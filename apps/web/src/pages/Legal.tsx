@@ -1,8 +1,9 @@
 // Legal pages (PRD I-7). Not legal advice: have a privacy lawyer review before public launch (Part 5).
 // The operator's details below are shown publicly, as the law requires for the legal notice.
 const OWNER = {
-  name: 'TODO name',
-  address: ['TODO street', 'TODO postcode and city', 'Germany'],
+  name: 'Juan Tejeda',
+  business: 'AdaptiveFrame',
+  address: ['Winsstr. 14', '10405 Berlin', 'Germany'],
   email: 'hello@mymixtape.fun',
 };
 const UPDATED = '10 December 2026';
@@ -14,7 +15,7 @@ const Page = ({ title, children }: { title: string; children: React.ReactNode })
 
 export const ImprintPage = () => (
   <Page title="Legal notice">
-    <p>{OWNER.name}<br />{OWNER.address.map((l) => <span key={l}>{l}<br /></span>)}</p>
+    <p>{OWNER.name}<br />{OWNER.business}<br />{OWNER.address.map((l) => <span key={l}>{l}<br /></span>)}</p>
     <p>Email: <Mail /></p>
     <p>Responsible for the content: {OWNER.name}, address as above.</p>
   </Page>
@@ -25,7 +26,7 @@ export const PrivacyPage = () => (
     <p className="lede">mixedTape keeps as little as it can: no accounts, no cookies, no ads, no tracking.</p>
 
     <h2>Who is responsible</h2>
-    <p>{OWNER.name}, {OWNER.address.join(', ')}. Email: <Mail />.</p>
+    <p>{OWNER.name} ({OWNER.business}), {OWNER.address.join(', ')}. Email: <Mail />.</p>
 
     <h2>When you make a tape</h2>
     <p>We store the song’s Audius id, the colours, the words on the case, your note, your first name, your friend’s first name and the time.
@@ -60,7 +61,7 @@ export const PrivacyPage = () => (
     <h2>Your rights</h2>
     <p>You can ask us what we store about you, and ask us to correct or delete it, limit its use, or object to it. You can also ask
       for a copy. To delete a tape, email <Mail /> with its link. You can complain to a data protection authority, for example
-      the one where you live.</p>
+      the one where you live. Ours is the Berlin Commissioner for Data Protection and Freedom of Information.</p>
   </Page>
 );
 
