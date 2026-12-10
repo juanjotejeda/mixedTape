@@ -2,6 +2,8 @@
 // API Terms: titles, artwork and audio stay in this page's memory only. Nothing is stored or copied.
 export const API = 'https://api.audius.co/v1';
 const APP = 'mixedtape';
+// Our Audius API key: gives us our own rate limit. Public by design (it ships in browser code); there is no secret here.
+const KEY = '24b13eea092f6197de97e5864f6abb228164a740';
 
 // Audius's own genre and mood lists (spoken-word and podcast genres left out: this is music).
 export const GENRES = ['Electronic','Rock','Metal','Alternative','Hip-Hop/Rap','Experimental','Punk','Folk','Pop','Ambient','Soundtrack','World','Jazz','Acoustic','Funk','R&B/Soul','Devotional','Classical','Reggae','Country','Blues','Latin','Lo-Fi','Hyperpop','Dancehall','Techno','Trap','House','Tech House','Deep House','Disco','Electro','Jungle','Progressive House','Hardstyle','Glitch Hop','Trance','Future Bass','Future House','Tropical House','Downtempo','Drum & Bass','Dubstep','Jersey Club','Vaporwave','Moombahton'];
@@ -21,7 +23,7 @@ export type Raw = {
 export const newList = (): List => ({ tracks: [], seen: new Set(), failed: false });
 export const labelOf = (key: string) => key.split(/:(.*)/)[1];
 const q = (o: Record<string, string | number>) =>
-  new URLSearchParams({ ...Object.fromEntries(Object.entries(o).map(([k, v]) => [k, String(v)])), app_name: APP });
+  new URLSearchParams({ ...Object.fromEntries(Object.entries(o).map(([k, v]) => [k, String(v)])), app_name: APP, api_key: KEY });
 
 export function urlFor(key: string, limit = 100) {
   const [kind, v] = key.split(/:(.*)/);
@@ -29,7 +31,7 @@ export function urlFor(key: string, limit = 100) {
     ? `${API}/tracks/trending?${q({ genre: v, time: 'allTime', limit })}`
     : `${API}/tracks/search?${q({ mood: v, sort_method: 'popular', limit })}`;
 }
-export const streamUrl = (id: string) => `${API}/tracks/${encodeURIComponent(id)}/stream?app_name=${APP}`;
+export const streamUrl = (id: string) => `${API}/tracks/${encodeURIComponent(id)}/stream?app_name=${APP}&api_key=${KEY}`;
 
 /** Every track seen this visit, so the same song keeps the same look in every view. */
 export class Store {
@@ -68,7 +70,7 @@ export async function getJSON(url: string, tries = 4, f: Fetch = fetch, wait = 1
 
 /** One track by id, e.g. for a saved tape. null = gone or unreachable. */
 export async function getTrack(store: Store, id: string, f: Fetch = fetch): Promise<Track | null> {
-  const r = await f(`${API}/tracks/${encodeURIComponent(id)}?app_name=${APP}`).catch(() => null);
+  const r = await f(`${API}/tracks/${encodeURIComponent(id)}?app_name=${APP}&api_key=${KEY}`).catch(() => null);
   if (!r?.ok) return null;
   const L = newList();
   store.shape([(await r.json()).data], L);

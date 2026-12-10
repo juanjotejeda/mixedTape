@@ -178,7 +178,7 @@ Browser ──► mixedTape service (Node, Railway EU) ──► Postgres (Railw
 ## T-3. Audius
 
 - **Pile data, as in the prototype:** the mix = trending all-time, 12 per genre × 46 genres (≈ 549), fetched 4 at a time with a retry on "too many requests". Genre filter = trending in that genre, top 100. Mood filter = search by mood, popular, top 100. Each list loaded once per visit; nothing fetched while zooming.
-- The prototype only sends `app_name`, no API key. That works but shares the anonymous rate limits. Before launch, get an **Audius API key** (safe in browser code; free plan 10 requests/second, 500,000/month).
+- Every request sends our **Audius API key** as `api_key` (added 2026-12-10; public by design, it ships in browser code). Free plan: 10 requests/second, 500,000/month.
 - **Session-only caching:** titles, artwork and audio live in memory only; nothing copied, stored or uploaded. The tape keeps only the track id.
 - **Attribution** (Open Music License): artist, "© artist", Audius link, license line.
 - Not allowed: scraping, benchmarking, AI training on the music.
