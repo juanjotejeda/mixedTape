@@ -1,9 +1,8 @@
+import { AUDIUS_KEY as KEY } from '@mixedtape/shared';
 // Audius: lists for the pile, fetched straight from the browser.
 // API Terms: titles, artwork and audio stay in this page's memory only. Nothing is stored or copied.
 export const API = 'https://api.audius.co/v1';
 const APP = 'mixedtape';
-// Our Audius API key: gives us our own rate limit. Public by design (it ships in browser code); there is no secret here.
-const KEY = '24b13eea092f6197de97e5864f6abb228164a740';
 
 // Audius's own genre and mood lists (spoken-word and podcast genres left out: this is music).
 export const GENRES = ['Electronic','Rock','Metal','Alternative','Hip-Hop/Rap','Experimental','Punk','Folk','Pop','Ambient','Soundtrack','World','Jazz','Acoustic','Funk','R&B/Soul','Devotional','Classical','Reggae','Country','Blues','Latin','Lo-Fi','Hyperpop','Dancehall','Techno','Trap','House','Tech House','Deep House','Disco','Electro','Jungle','Progressive House','Hardstyle','Glitch Hop','Trance','Future Bass','Future House','Tropical House','Downtempo','Drum & Bass','Dubstep','Jersey Club','Vaporwave','Moombahton'];

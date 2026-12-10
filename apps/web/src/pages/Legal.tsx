@@ -1,0 +1,88 @@
+// Legal pages (PRD I-7). Not legal advice: have a privacy lawyer review before public launch (Part 5).
+// The operator's details below are shown publicly, as the law requires for the legal notice.
+const OWNER = {
+  name: 'Juan Tejeda',
+  business: 'AdaptiveFrame',
+  address: ['Winsstr. 14', '10405 Berlin', 'Germany'],
+  email: 'hello@mymixtape.fun',
+};
+const UPDATED = '10 December 2026';
+
+const Mail = () => <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>;
+const Page = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <section className="wrap legal"><div className="eyebrow">MIXEDTAPE</div><h1>{title}</h1>{children}<p className="credits">Last updated {UPDATED}.</p></section>
+);
+
+export const ImprintPage = () => (
+  <Page title="Legal notice">
+    <p>{OWNER.name}<br />{OWNER.business}<br />{OWNER.address.map((l) => <span key={l}>{l}<br /></span>)}</p>
+    <p>Email: <Mail /></p>
+    <p>Responsible for the content: {OWNER.name}, address as above.</p>
+  </Page>
+);
+
+export const PrivacyPage = () => (
+  <Page title="Privacy policy">
+    <p className="lede">mixedTape keeps as little as it can: no accounts, no cookies, no ads, no tracking.</p>
+
+    <h2>Who is responsible</h2>
+    <p>{OWNER.name} ({OWNER.business}), {OWNER.address.join(', ')}. Email: <Mail />.</p>
+
+    <h2>When you make a tape</h2>
+    <p>We store the song’s Audius id, the colours, the words on the case, your note, your first name, your friend’s first name and the time.
+      We need these so the link works. Legal basis: you asked us to make the tape (Art. 6(1)(b) GDPR).
+      We keep a tape until you ask us to delete it, or until we remove it.</p>
+
+    <h2>When a tape is opened</h2>
+    <p>For each tape we count when it was opened, played and answered with a tape back, with the time.
+      We store no IP address, no device id and no cookie with these counts. The person who made the tape sees whether it was played.
+      Legal basis: our legitimate interest in knowing whether mixedTape works (Art. 6(1)(f) GDPR).</p>
+
+    <h2>Reports</h2>
+    <p>If you report a tape, we store what you wrote and the time, to review the tape.</p>
+
+    <h2>Hosting and security</h2>
+    <p>The site and its database run on Railway (Railway Corporation, USA) in its EU region. To keep the service safe, our host keeps
+      short technical logs that include IP addresses, and we keep IP addresses in memory for up to one hour to limit abuse.
+      Legal basis: our legitimate interest in a secure service (Art. 6(1)(f) GDPR).</p>
+
+    <h2>Music from Audius</h2>
+    <p>Songs, titles and artwork come straight from Audius. When you look through the pile or play a tape, your browser connects to
+      Audius in the USA, which sees your IP address. We don’t store any of it. See the{' '}
+      <a href="https://audius.co/legal/privacy-policy" target="_blank" rel="noopener">Audius Privacy Policy</a> and{' '}
+      <a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">Audius API Terms</a>.</p>
+
+    <h2>No cookies, no tracking</h2>
+    <p>We use no cookies, no analytics and no ads. Fonts are served from our own server.</p>
+
+    <h2>Age</h2>
+    <p>You must be 16 or older to make a tape.</p>
+
+    <h2>Your rights</h2>
+    <p>You can ask us what we store about you, and ask us to correct or delete it, limit its use, or object to it. You can also ask
+      for a copy. To delete a tape, email <Mail /> with its link. You can complain to a data protection authority, for example
+      the one where you live. Ours is the Berlin Commissioner for Data Protection and Freedom of Information.</p>
+  </Page>
+);
+
+export const TermsPage = () => (
+  <Page title="Terms">
+    <h2>What mixedTape is</h2>
+    <p>A free website to send one song with a note to a friend as a link. Anyone who has the link can open the tape.</p>
+
+    <h2>Your part</h2>
+    <p>You must be 16 or older to make a tape. Don’t write anything unlawful, hateful or harassing, and don’t send tapes to people who
+      don’t want them. Use first names only.</p>
+
+    <h2>Our part</h2>
+    <p>We may switch off or delete a tape that breaks these terms or is reported. mixedTape is free and comes without a guarantee:
+      it may change, pause or stop. A song can disappear if it is removed from Audius.</p>
+
+    <h2>The music</h2>
+    <p>The songs belong to their artists. They stream from Audius under the{' '}
+      <a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">Audius API Terms</a>. mixedTape doesn’t copy or store them.</p>
+
+    <h2>Contact</h2>
+    <p><Mail /> · <a href="/privacy">Privacy policy</a> · <a href="/imprint">Legal notice</a></p>
+  </Page>
+);

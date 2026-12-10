@@ -27,3 +27,6 @@ export const newTape = z.object({
   replyTo: z.string().max(32).optional(),
 });
 export type NewTape = z.infer<typeof newTape>;
+
+/** Our Audius API key: our own rate limit. Public by design (it ships in browser code); there is no secret. */
+export const AUDIUS_KEY = '24b13eea092f6197de97e5864f6abb228164a740';

@@ -1,0 +1,69 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { desc, eq, gt, sql } from 'drizzle-orm';
+import type { FastifyInstance } from 'fastify';
+import { AUDIUS_KEY } from '@mixedtape/shared';
+import { schema, type Db } from './db';
+
+const { tapes, tapeEvents, reports } = schema;
+const sha = (s: string) => createHash('sha256').update(s).digest();
+type Usage = { remaining: number; limit: number } | null;
+
+/** Our monthly Audius budget, read from the headers Audius sends back. */
+export async function audiusUsage(): Promise<Usage> {
+  const r = await fetch(`https://api.audius.co/v1/tracks/trending?limit=1&app_name=mixedtape&api_key=${AUDIUS_KEY}`).catch(() => null);
+  const remaining = Number(r?.headers.get('x-ratelimit-remaining-month')), limit = Number(r?.headers.get('x-ratelimit-limit-month'));
+  return remaining >= 0 && limit > 0 ? { remaining, limit } : null;
+}
+
+/** Distinct tapes per period: made, opened, played, sent back. Newest first. */
+async function funnel(db: Db, unit: 'day' | 'week', since: Date) {
+  const period = (col: typeof tapes.createdAt | typeof tapeEvents.at) => sql<string>`to_char(date_trunc(${unit}, ${col}), 'YYYY-MM-DD')`;
+  const made = await db.select({ period: period(tapes.createdAt), n: sql<number>`count(*)::int` }).from(tapes)
+    .where(gt(tapes.createdAt, since)).groupBy(sql`1`);
+  const evs = await db.select({ period: period(tapeEvents.at), type: tapeEvents.type, n: sql<number>`count(distinct ${tapeEvents.tapeId})::int` })
+    .from(tapeEvents).where(gt(tapeEvents.at, since)).groupBy(sql`1`, tapeEvents.type);
+  const rows = new Map<string, { period: string; made: number; opened: number; played: number; replied: number; delivered: number }>();
+  const row = (p: string) => rows.get(p) ?? rows.set(p, { period: p, made: 0, opened: 0, played: 0, replied: 0, delivered: 0 }).get(p)!;
+  for (const m of made) row(m.period).made = m.n;
+  for (const e of evs) row(e.period)[e.type] = e.n;
+  return [...rows.values()].sort((a, b) => b.period.localeCompare(a.period));
+}
+
+export async function adminRoutes(app: FastifyInstance, { db, password, usage = audiusUsage }: { db: Db; password?: string; usage?: () => Promise<Usage> }) {
+  const want = password ? sha(password) : null;
+  app.addHook('onRequest', async (req, reply) => {
+    if (!want) return reply.status(503).send({ error: 'Admin is off: set ADMIN_PASSWORD in Railway' });
+    const got = /^Bearer (.+)$/.exec(req.headers.authorization ?? '')?.[1];
+    if (!got || !timingSafeEqual(sha(got), want)) return reply.status(401).send({ error: 'Wrong password' });
+  });
+  const limit = { config: { rateLimit: { max: 30, timeWindow: '1 minute' } } };
+  const day = 86_400_000;
+
+  app.get('/api/admin/stats', limit, async () => ({
+    days: await funnel(db, 'day', new Date(Date.now() - 14 * day)),
+    weeks: await funnel(db, 'week', new Date(Date.now() - 8 * 7 * day)),
+    audius: await usage(),
+  }));
+
+  app.get('/api/admin/reports', limit, async () =>
+    db.select({ id: reports.id, tapeId: reports.tapeId, reason: reports.reason, at: reports.at, handled: reports.handled,
+      status: tapes.status, fromName: tapes.fromName, toName: tapes.toName, note: tapes.note, words: tapes.words })
+      .from(reports).innerJoin(tapes, eq(reports.tapeId, tapes.id)).orderBy(desc(reports.at)).limit(50));
+
+  app.post<{ Params: { id: string } }>('/api/admin/tapes/:id/disable', limit, async (req, reply) => {
+    const r = await db.update(tapes).set({ status: 'disabled' }).where(eq(tapes.id, req.params.id)).returning({ id: tapes.id });
+    return reply.status(r.length ? 204 : 404).send();
+  });
+
+  app.delete<{ Params: { id: string } }>('/api/admin/tapes/:id', limit, async (req, reply) => {
+    const r = await db.delete(tapes).where(eq(tapes.id, req.params.id)).returning({ id: tapes.id }); // events and reports go with it
+    return reply.status(r.length ? 204 : 404).send();
+  });
+
+  app.post<{ Params: { id: string } }>('/api/admin/reports/:id/handled', limit, async (req, reply) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) return reply.status(404).send();
+    const r = await db.update(reports).set({ handled: true }).where(eq(reports.id, id)).returning({ id: reports.id });
+    return reply.status(r.length ? 204 : 404).send();
+  });
+}
