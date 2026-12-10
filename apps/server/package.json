@@ -8,16 +8,20 @@
     "start": "tsx src/index.ts"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@types/node": "^26.6.11",
     "drizzle-kit": "^0.31.11"
   },
   "dependencies": {
     "@fastify/helmet": "^13.2.1",
+    "@fastify/rate-limit": "^11.3.0",
     "@fastify/static": "^11.0.0",
+    "@mixedtape/shared": "*",
+    "@resvg/resvg-js": "^2.6.2",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.8",
     "postgres": "^4.3.0",
-    "tsx": "^4.23.15",
-    "@mixedtape/shared": "*"
+    "satori": "^0.64.3",
+    "tsx": "^4.23.15"
   }
 }

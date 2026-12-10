@@ -52,6 +52,9 @@ export class Store {
   }
 }
 
+/** This visit only, in memory. */
+export const store = new Store();
+
 type Fetch = typeof fetch;
 /** Audius rate-limits bursts: wait and retry on 429. null = no answer. */
 export async function getJSON(url: string, tries = 4, f: Fetch = fetch, wait = 1200): Promise<Raw[] | null> {
@@ -61,4 +64,13 @@ export async function getJSON(url: string, tries = 4, f: Fetch = fetch, wait = 1
     return getJSON(url, tries - 1, f, wait);
   }
   return r?.ok ? ((await r.json()).data as Raw[]) || [] : null;
+}
+
+/** One track by id, e.g. for a saved tape. null = gone or unreachable. */
+export async function getTrack(store: Store, id: string, f: Fetch = fetch): Promise<Track | null> {
+  const r = await f(`${API}/tracks/${encodeURIComponent(id)}?app_name=${APP}`).catch(() => null);
+  if (!r?.ok) return null;
+  const L = newList();
+  store.shape([(await r.json()).data], L);
+  return L.tracks[0] ?? null;
 }

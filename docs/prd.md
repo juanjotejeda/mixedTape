@@ -1,7 +1,7 @@
 # mixedTape MVP — Product Requirements
 
 > Status: draft v2, 2026-12-10. Updated to match the clickable prototype (`prototypes/pile/index.html`).
-> Repo: `github.com/juanjotejeda/mixedTape` · Hosting: Railway project `ingenious-renewal` · Domain: `mymixedtape.fun`.
+> Repo: `github.com/juanjotejeda/mixedTape` · Hosting: Railway project `ingenious-renewal` · Domain: `mymixtape.fun`.
 > v1 (a full two-sided mixtape with accounts) is kept as "Later" below; the prototype narrowed the MVP to **one song**.
 
 ## 1. TL;DR
@@ -36,7 +36,7 @@ A web app where you pick **one song** from a big pile of cassettes, dress up its
 | Accounts | **None in the MVP.** Sender gives first name + email; friend gets first name + email | prototype |
 | Names | **First names only** (one word, max 30 characters) | prototype |
 | Delivery | Every tape gets a **smart link** (shows the case as a preview in chats). The sender can **share it on WhatsApp**, copy it, or have us **email it** to the friend | owner, 2026-12-10 |
-| Domain | **mymixedtape.fun** (registered at Strato; CNAME pointed to Railway) | owner, 2026-12-10 |
+| Domain | **mymixtape.fun** (registered at Strato; CNAME pointed to Railway) | owner, 2026-12-10 |
 | Privacy | GDPR by design: EU hosting, minimal data, no trackers, no ad cookies | v1 |
 | Money | None | v1 |
 
@@ -107,7 +107,7 @@ The cassette carries the feeling; everything else stays quiet. Desktop first for
 
 ## I-3. Send
 
-- **Smart link page:** the finished case, the link (`mymixedtape.fun/t/…`), buttons **WhatsApp** (opens WhatsApp with "I made you a tape 📼" + link), **Copy link**, **Email it**. On phones also the system Share sheet.
+- **Smart link page:** the finished case, the link (`mymixtape.fun/t/…`), buttons **WhatsApp** (opens WhatsApp with "I made you a tape 📼" + link), **Copy link**, **Email it**. On phones also the system Share sheet.
 - **Smart link preview:** WhatsApp, iMessage etc. show the case image and "A tape for Sam, from Juan".
 - **Check your email:** "We sent a link to {your email}. Click it to send your tape to {friend}." Resend after 60 s.
 - **Sent:** the finished case, "Your tape is on its way to {friend}." "Send another".
@@ -156,7 +156,7 @@ Browser ──► mixedTape service (Node, Railway EU) ──► Postgres (Railw
 | Database | Postgres on Railway, EU region | GDPR |
 | DB access | Drizzle with migrations | Typed, versioned |
 | Validation | Zod schemas shared by web and server | One definition of a tape |
-| Email | EU provider (Brevo or Mailjet) | GDPR, signed data processing agreement |
+| Email | **Brevo** (EU, chosen 2026-12-10) | GDPR, signed data processing agreement |
 | Repo | `apps/web`, `apps/server`, `packages/shared` | Shared types |
 
 ## T-1. Data (and nothing more)
@@ -187,7 +187,7 @@ Browser ──► mixedTape service (Node, Railway EU) ──► Postgres (Railw
 
 ## T-4. Smart link and case image
 
-- `mymixedtape.fun/t/{random id}` serves preview tags (title, description, image) so chat apps show the case.
+- `mymixtape.fun/t/{random id}` serves preview tags (title, description, image) so chat apps show the case.
 - The server draws a PNG of the case from the tape's own design (sleeve, shell, words, "For Sam"), **without** Audius artwork or song title, for the link preview and the email.
 - WhatsApp sharing uses the public `wa.me/?text=` link: no WhatsApp account or API needed.
 
@@ -237,8 +237,8 @@ Events counted per tape only. No cookies at all for visitors → no cookie banne
 - Railway (owner sets it up): EU region, Postgres, a `staging` environment next to `production`, deploy on push to `main`.
 - Server with health check and security headers; migrations for T-1; shared Zod schema.
 - Web app shell with the routes: `/` pile, `/make`, `/sent`, `/t/:id` received tape, `/admin`, legal pages.
-- Domain: `mymixedtape.fun` CNAME at Strato → Railway custom domain.
-- **Done when:** `main` deploys to Railway and the health check and empty pages load on mymixedtape.fun.
+- Domain: `mymixtape.fun` CNAME at Strato → Railway custom domain.
+- **Done when:** `main` deploys to Railway and the health check and empty pages load on mymixtape.fun.
 
 ## Part 1 — The pile
 
@@ -265,7 +265,7 @@ Lawyer review, processing agreements, backups tested, rate limits tested, emails
 # Open questions
 
 1. **Sender confirm step** for "Email it": needed to stop abuse. OK? (WhatsApp and Copy link need no confirm.)
-2. **Email provider** (Brevo or Mailjet) and the sending address on mymixedtape.fun.
+2. **Sending address** for Brevo on mymixtape.fun (e.g. tapes@mymixtape.fun).
 3. **Where you operate from** (legal notice, supervisory authority).
 4. **Repo visibility:** public now; fine as long as no secrets are committed. Keep it public?
 5. **Abuse via links:** anyone with a link can play the tape. Fine for one song and a note?

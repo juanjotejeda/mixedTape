@@ -3,10 +3,13 @@ import { fileURLToPath } from 'node:url';
 import Fastify from 'fastify';
 import helmet from '@fastify/helmet';
 import fastifyStatic from '@fastify/static';
+import rateLimit from '@fastify/rate-limit';
+import type { Db } from './db';
+import { readIndex, tapeRoutes } from './tapes';
 
 const webDist = fileURLToPath(new URL('../../web/dist', import.meta.url));
 
-export function buildApp({ logger = false } = {}) {
+export function buildApp({ logger = false, db }: { logger?: boolean; db?: Db } = {}) {
   const app = Fastify({ logger, trustProxy: true });
 
   app.register(helmet, {
@@ -31,7 +34,10 @@ export function buildApp({ logger = false } = {}) {
     reply.status(status).send({ error: status === 500 ? 'Something went wrong' : err.message });
   });
 
+  app.register(rateLimit, { global: false });
+
   app.get('/api/health', async () => ({ ok: true }));
+  if (db) app.register(tapeRoutes, { db, indexHtml: readIndex(`${webDist}/index.html`) });
 
   // Unbuilt routes answer 501 until their part is done.
   app.all('/api/*', async (_req, reply) => reply.status(501).send({ error: 'Not implemented' }));

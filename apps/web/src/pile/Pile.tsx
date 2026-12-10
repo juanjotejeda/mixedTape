@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { EMOJI, GENRES, getJSON, labelOf, MOODS, newList, Store, streamUrl, urlFor, type List, type Track } from './audius';
+import { EMOJI, GENRES, getJSON, labelOf, MOODS, newList, store, streamUrl, urlFor, type List, type Track } from './audius';
 import { Case, Cassette } from './Case';
 import { bounds, ITEM_H, layout, place } from './layout';
 import { lookOf, SHELLS, rnd, tilt } from './looks';
-import './pile.css';
 
-const store = new Store(); // this visit only, in memory
 const lists: Record<string, List> = {};
 const MAX_K = 2;
 let mixStarted = false;
