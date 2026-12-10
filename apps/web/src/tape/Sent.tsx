@@ -10,7 +10,7 @@ export function SentPage() {
   if (!tape) return <Missing what="That tape isn’t here" />;
 
   const link = `${location.origin}/t/${tape.id}`;
-  const message = `I made you a tape 📼 ${link}`;
+  const message = `I sent you a song 📼 ${link}`;
   const copy = async () => { await navigator.clipboard.writeText(link).catch(() => {}); setCopied(true); };
   const canShare = typeof navigator.share === 'function';
 
@@ -29,7 +29,7 @@ export function SentPage() {
           <div className="actions">
             <a className="btn solid" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
               href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener">Send on WhatsApp</a>
-            {canShare && <button type="button" className="btn ghost" onClick={() => navigator.share({ title: `A tape for ${tape.toName}`, text: 'I made you a tape 📼', url: link }).catch(() => {})}>Share…</button>}
+            {canShare && <button type="button" className="btn ghost" onClick={() => navigator.share({ title: `A tape for ${tape.toName}`, text: 'I sent you a song 📼', url: link }).catch(() => {})}>Share…</button>}
             <button type="button" className="btn ghost" disabled title="Coming soon">Email it (soon)</button>
           </div>
           <p className="fine" role="status">{tape.played ? `${tape.toName} played it ✓` : `${tape.toName} hasn’t played it yet. Keep this page to check later.`}</p>

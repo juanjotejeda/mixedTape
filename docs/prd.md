@@ -107,7 +107,7 @@ The cassette carries the feeling; everything else stays quiet. Desktop first for
 
 ## I-3. Send
 
-- **Smart link page:** the finished case, the link (`mymixtape.fun/t/…`), buttons **WhatsApp** (opens WhatsApp with "I made you a tape 📼" + link), **Copy link**, **Email it**. On phones also the system Share sheet.
+- **Smart link page:** the finished case, the link (`mymixtape.fun/t/…`), buttons **WhatsApp** (opens WhatsApp with "I sent you a song 📼" + link), **Copy link**, **Email it**. On phones also the system Share sheet.
 - **Smart link preview:** WhatsApp, iMessage etc. show the case image and "A tape for Sam, from Juan".
 - **Check your email:** "We sent a link to {your email}. Click it to send your tape to {friend}." Resend after 60 s.
 - **Sent:** the finished case, "Your tape is on its way to {friend}." "Send another".
