@@ -52,12 +52,6 @@ export const PrivacyPage = () => (
       <a href="https://audius.co/legal/privacy-policy" target="_blank" rel="noopener">Audius Privacy Policy</a> and{' '}
       <a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">Audius API Terms</a>.</p>
 
-    <h2>Searching by description</h2>
-    <p>When you describe the music you want in the search box, our server sends only those words (not your name or IP address) to
-      Anthropic (Anthropic PBC, USA), whose AI turns them into Audius search terms. We don’t store your words. Please don’t type
-      personal details there. See the{' '}
-      <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic Privacy Policy</a>.</p>
-
     <h2>No cookies, no tracking</h2>
     <p>We use no cookies, no analytics and no ads. Fonts are served from our own server.</p>
 

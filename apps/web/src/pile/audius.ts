@@ -1,12 +1,13 @@
-import { AUDIUS_KEY as KEY, GENRES as G, MOODS as M } from '@mixedtape/shared';
+import { AUDIUS_KEY as KEY } from '@mixedtape/shared';
 // Audius: lists for the pile, fetched straight from the browser.
 // API Terms: titles, artwork and audio stay in this page's memory only. Nothing is stored or copied.
 export const API = 'https://api.audius.co/v1';
 const APP = 'mixedtape';
 
-export const GENRES: readonly string[] = G;
+// Audius's own genre and mood lists (spoken-word and podcast genres left out: this is music).
+export const GENRES = ['Electronic','Rock','Metal','Alternative','Hip-Hop/Rap','Experimental','Punk','Folk','Pop','Ambient','Soundtrack','World','Jazz','Acoustic','Funk','R&B/Soul','Devotional','Classical','Reggae','Country','Blues','Latin','Lo-Fi','Hyperpop','Dancehall','Techno','Trap','House','Tech House','Deep House','Disco','Electro','Jungle','Progressive House','Hardstyle','Glitch Hop','Trance','Future Bass','Future House','Tropical House','Downtempo','Drum & Bass','Dubstep','Jersey Club','Vaporwave','Moombahton'];
 export const EMOJI: Record<string, string> = {Aggressive:'🤬',Brooding:'🤔',Cool:'😎',Defiant:'😈',Easygoing:'🙂',Empowering:'💪',Energizing:'🤩',Excited:'🎉',Fiery:'🔥',Gritty:'😤',Melancholy:'😢',Peaceful:'🕊️',Romantic:'💕',Rowdy:'🤘',Sentimental:'🥲',Serious:'😐',Sophisticated:'🍷',Stirring:'😮',Tender:'🥰',Upbeat:'😁',Yearning:'🥺',Sensual:'🌹'};
-export const MOODS: readonly string[] = M;
+export const MOODS = Object.keys(EMOJI); // Audius's moods, minus its catch-all "Other"
 
 export type Track = {
   id: string; i: number; title: string; artist: string; genre: string; mood?: string;
@@ -19,22 +20,15 @@ export type Raw = {
 };
 
 export const newList = (): List => ({ tracks: [], seen: new Set(), failed: false });
-export const labelOf = (key: string) => {
-  const [kind, v] = key.split(/:(.*)/);
-  return kind === 'search' ? `“${new URLSearchParams(v).get('text')}”` : v;
-};
-/** A pile for a description: the person's own words, plus the terms the AI picked if it answered. */
-export const searchKey = (text: string, t?: { query: string; genre?: string; mood?: string }) =>
-  'search:' + new URLSearchParams(Object.entries({ text, ...(t ?? { query: text }) }).filter(([, v]) => v) as [string, string][]);
+export const labelOf = (key: string) => key.split(/:(.*)/)[1];
 const q = (o: Record<string, string | number>) =>
   new URLSearchParams({ ...Object.fromEntries(Object.entries(o).map(([k, v]) => [k, String(v)])), app_name: APP, api_key: KEY });
 
 export function urlFor(key: string, limit = 100) {
   const [kind, v] = key.split(/:(.*)/);
-  if (kind === 'genre') return `${API}/tracks/trending?${q({ genre: v, time: 'allTime', limit })}`;
-  if (kind === 'mood') return `${API}/tracks/search?${q({ mood: v, sort_method: 'popular', limit })}`;
-  const { text: _, ...terms } = Object.fromEntries(new URLSearchParams(v)); // their words stay here, only the terms go to Audius
-  return `${API}/tracks/search?${q({ ...terms, limit })}`;
+  return kind === 'genre'
+    ? `${API}/tracks/trending?${q({ genre: v, time: 'allTime', limit })}`
+    : `${API}/tracks/search?${q({ mood: v, sort_method: 'popular', limit })}`;
 }
 export const streamUrl = (id: string) => `${API}/tracks/${encodeURIComponent(id)}/stream?app_name=${APP}&api_key=${KEY}`;
 
