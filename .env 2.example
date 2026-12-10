@@ -1,3 +1,0 @@
-# Copy to .env for local work. Real values live only in Railway variables.
-PORT=3000
-DATABASE_URL=postgres://user:pass@localhost:5432/mixedtape
