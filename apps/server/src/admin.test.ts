@@ -1,0 +1,62 @@
+import { PGlite } from '@electric-sql/pglite';
+import { drizzle } from 'drizzle-orm/pglite';
+import { migrate } from 'drizzle-orm/pglite/migrator';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { buildApp } from './app';
+import { schema, type Db } from './db';
+
+let db: Db;
+beforeAll(async () => {
+  db = drizzle(new PGlite(), { schema }) as unknown as Db;
+  await migrate(db as never, { migrationsFolder: new URL('../drizzle', import.meta.url).pathname });
+});
+
+const tape = { trackId: 'QVkPv', sleeve: 'rose', shell: 'ocean', note: 'Hi', fromName: 'Juan', toName: 'Sam', ageConfirmed: true };
+const PW = 'correct horse battery staple';
+const auth = { authorization: `Bearer ${PW}` };
+const app = () => buildApp({ db, adminPassword: PW, audiusUsage: async () => null });
+const make = async (a: ReturnType<typeof buildApp>) => (await a.inject({ method: 'POST', url: '/api/tapes', payload: tape })).json().id as string;
+
+describe('admin', () => {
+  it('is off when no password is set', async () => {
+    const res = await buildApp({ db }).inject({ url: '/api/admin/stats', headers: auth });
+    expect(res.statusCode).toBe(503);
+  });
+
+  it('refuses a missing or wrong password', async () => {
+    expect((await app().inject('/api/admin/stats')).statusCode).toBe(401);
+    expect((await app().inject({ url: '/api/admin/stats', headers: { authorization: 'Bearer nope' } })).statusCode).toBe(401);
+  });
+
+  it('counts made, opened, played and sent back per day and week', async () => {
+    const a = app();
+    const id = await make(a);
+    for (const type of ['opened', 'opened', 'played']) await a.inject({ method: 'POST', url: `/api/tapes/${id}/events`, payload: { type } });
+    await a.inject({ method: 'POST', url: '/api/tapes', payload: { ...tape, replyTo: id } });
+    const res = await a.inject({ url: '/api/admin/stats', headers: auth });
+    expect(res.statusCode).toBe(200);
+    const { days, weeks } = res.json();
+    const today = new Date().toISOString().slice(0, 10);
+    expect(days[0]).toMatchObject({ period: today, opened: 1, played: 1, replied: 1 }); // distinct tapes, not clicks
+    expect(days[0].made).toBeGreaterThanOrEqual(2);
+    expect(weeks[0].played).toBeGreaterThanOrEqual(1);
+  });
+
+  it('lists reports and can disable, mark done and delete', async () => {
+    const a = app();
+    const id = await make(a);
+    await a.inject({ method: 'POST', url: `/api/tapes/${id}/report`, payload: { reason: 'Rude note' } });
+    const list = (await a.inject({ url: '/api/admin/reports', headers: auth })).json();
+    const r = list.find((x: { tapeId: string }) => x.tapeId === id);
+    expect(r).toMatchObject({ reason: 'Rude note', note: 'Hi', fromName: 'Juan', status: 'finished', handled: false });
+
+    expect((await a.inject({ method: 'POST', url: `/api/admin/tapes/${id}/disable`, headers: auth })).statusCode).toBe(204);
+    expect((await a.inject(`/api/tapes/${id}`)).statusCode).toBe(404);
+    expect((await a.inject({ method: 'POST', url: `/api/admin/reports/${r.id}/handled`, headers: auth })).statusCode).toBe(204);
+
+    expect((await a.inject({ method: 'DELETE', url: `/api/admin/tapes/${id}`, headers: auth })).statusCode).toBe(204);
+    expect((await a.inject({ method: 'DELETE', url: `/api/admin/tapes/${id}`, headers: auth })).statusCode).toBe(404);
+    const after = (await a.inject({ url: '/api/admin/reports', headers: auth })).json();
+    expect(after.some((x: { tapeId: string }) => x.tapeId === id)).toBe(false);
+  });
+});

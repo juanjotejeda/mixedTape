@@ -234,7 +234,7 @@ export function PilePage() {
         Pinch or ⌘ + scroll to zoom · Tracks and artwork live from <a href="https://audius.co" target="_blank" rel="noopener">Audius</a> ·{' '}
         <a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">API Terms</a> ·{' '}
         <a href="https://audius.co/legal/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> ·{' '}
-        <a href="/privacy">Our privacy policy</a>
+        <a href="/privacy">Our privacy policy</a> · <a href="/terms">Terms</a> · <a href="/imprint">Legal notice</a>
       </footer>
       {open && <Opened t={open} playing={playing} onToggle={() => (playing ? stop() : play(open))} onShut={shut}
         onChoose={() => { stop(); const q = new URLSearchParams(location.search); q.set('track', open.id); location.assign(`/make?${q}`); }} />}
