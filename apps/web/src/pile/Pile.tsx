@@ -1,0 +1,274 @@
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { EMOJI, GENRES, getJSON, labelOf, MOODS, newList, Store, streamUrl, urlFor, type List, type Track } from './audius';
+import { Case, Cassette } from './Case';
+import { bounds, ITEM_H, layout, place } from './layout';
+import { lookOf, SHELLS, rnd, tilt } from './looks';
+import './pile.css';
+
+const store = new Store(); // this visit only, in memory
+const lists: Record<string, List> = {};
+const MAX_K = 2;
+let mixStarted = false;
+
+export function PilePage() {
+  const [view, setView] = useState('mix');
+  const [, bump] = useState(0); // re-render when a list finishes loading
+  const [msg, setMsg] = useState('');
+  const [menu, setMenu] = useState<'genre' | 'mood' | null>(null);
+  const [filter, setFilter] = useState<{ genre?: string; mood?: string }>({});
+  const [open, setOpen] = useState<Track | null>(null);
+  const [playing, setPlaying] = useState(false);
+
+  const vp = useRef<HTMLDivElement>(null), world = useRef<HTMLDivElement>(null);
+  const head = useRef<HTMLDivElement>(null), bar = useRef<HTMLDivElement>(null), zl = useRef<HTMLOutputElement>(null);
+  const audio = useRef<HTMLAudioElement>(null);
+  const viewRef = useRef(view); viewRef.current = view;
+
+  const tracks = lists[view]?.tracks;
+  const piles = useMemo(() => (tracks?.length ? layout(tracks) : []), [tracks, tracks?.length]);
+
+  // ---- Loading ----
+  useEffect(() => {
+    if (mixStarted) return;
+    mixStarted = true;
+    const L = newList(); // shown only once every genre is in, so the pile doesn't jump while loading
+    (async () => {
+      setMsg('Digging through Audius…');
+      for (let i = 0; i < GENRES.length; i += 4) {
+        const got = await Promise.all(GENRES.slice(i, i + 4).map((g) => getJSON(urlFor(`genre:${g}`, 12))));
+        store.shape(got.flat().filter((x) => x !== null), L);
+        if (viewRef.current === 'mix') setMsg(`Digging through Audius… ${Math.min(i + 4, GENRES.length)} of ${GENRES.length} genres`);
+      }
+      L.tracks.sort((a, b) => rnd(a.i, 9) - rnd(b.i, 9));
+      lists.mix = L;
+      if (viewRef.current === 'mix') setMsg(L.tracks.length ? '' : 'Couldn’t reach Audius. Check your connection and reload.');
+      bump((n) => n + 1);
+    })();
+  }, []);
+
+  async function loadList(key: string) {
+    const L = (lists[key] = newList());
+    const data = await getJSON(urlFor(key));
+    if (data === null) L.failed = true; else store.shape(data, L);
+    if (viewRef.current === key) setMsg(L.failed ? 'Audius didn’t answer. Pick it again to retry.' : L.tracks.length ? '' : 'Nothing here on Audius yet.');
+    bump((n) => n + 1);
+  }
+  function pick(key: string) {
+    setView(key); setMenu(null);
+    if (lists[key]?.tracks.length) { setMsg(''); return; }
+    if (key === 'mix') { setMsg('Digging through Audius…'); return; } // still loading
+    setMsg(`Pulling ${labelOf(key)} from Audius…`);
+    if (!lists[key] || lists[key].failed) loadList(key);
+  }
+  function choose(kind: 'genre' | 'mood', v: string) {
+    const off = filter[kind] === v;
+    setFilter(off ? {} : { [kind]: v });
+    pick(off ? 'mix' : `${kind}:${v}`);
+  }
+  const clearAll = () => { setFilter({}); pick('mix'); };
+
+  // ---- Camera: drag or scroll to move; pinch, ⌘/Ctrl + scroll or the buttons to zoom ----
+  const cam = useRef({ x: 0, y: 0, k: 1, minK: 0.05 }).current;
+  const pilesRef = useRef(piles); pilesRef.current = piles;
+  const topEdge = () => (bar.current?.getBoundingClientRect().bottom ?? 0) + 16;
+
+  const apply = useCallback(() => {
+    const w = world.current; if (!w) return;
+    w.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`;
+    w.style.setProperty('--k', String(cam.k));
+    w.classList.toggle('far', cam.k < 0.3);
+    if (zl.current) zl.current.textContent = `${Math.round(cam.k * 100)}%`;
+    // Cassettes under the heading? Fade it so they show through; bring it back once the area is clear.
+    const h = head.current?.getBoundingClientRect();
+    if (h) head.current!.classList.toggle('gone', pilesRef.current.some((p) => {
+      const r = (p.r + ITEM_H * 0.6) * cam.k, x = p.cx * cam.k + cam.x, y = p.cy * cam.k + cam.y;
+      return x + r > h.left && x - r < h.right && y + r > h.top && y - r < h.bottom;
+    }));
+  }, [cam]);
+
+  // Fit every pile below the bar. On a fresh pile, start a bit closer so there's somewhere to zoom out to.
+  const frame = useCallback((fresh: boolean) => {
+    const ps = pilesRef.current; if (!ps.length) return;
+    const b = bounds(ps), top = topEdge(), h = innerHeight - top - 80;
+    const fit = Math.min(innerWidth / (b.r - b.l), h / (b.b - b.t), MAX_K);
+    cam.minK = fit * 0.6;
+    const k = fresh ? Math.min(Math.max(fit, 0.55), 1) : fit;
+    const near = fresh && k > fit;
+    const fx = near ? ps[0].cx : (b.l + b.r) / 2, fy = near ? ps[0].cy : (b.t + b.b) / 2;
+    cam.k = k; cam.x = innerWidth / 2 - fx * k; cam.y = top + h / 2 - fy * k;
+    apply();
+  }, [apply, cam]);
+
+  const zoomAt = useCallback((f: number, sx: number, sy: number) => {
+    const k = Math.min(MAX_K, Math.max(cam.minK, cam.k * f));
+    cam.x = sx - ((sx - cam.x) * k) / cam.k; cam.y = sy - ((sy - cam.y) * k) / cam.k; cam.k = k;
+    apply();
+  }, [apply, cam]);
+
+  useLayoutEffect(() => frame(true), [piles, frame]);
+
+  useEffect(() => {
+    const el = vp.current!;
+    let drag: { x: number; y: number; cx: number; cy: number } | null = null, dragged = false;
+    const wheel = (e: WheelEvent) => {
+      e.preventDefault();
+      if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY); // trackpad pinch arrives as ctrl + wheel
+      else { cam.x -= e.deltaX; cam.y -= e.deltaY; apply(); }
+    };
+    const down = (e: PointerEvent) => { if (e.button === 0) { drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y }; dragged = false; } };
+    const move = (e: PointerEvent) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!dragged && Math.hypot(dx, dy) < 5) return;
+      dragged = true; el.classList.add('grabbing');
+      cam.x = drag.cx + dx; cam.y = drag.cy + dy; apply();
+    };
+    const up = () => { drag = null; el.classList.remove('grabbing'); };
+    // A drag that ends on a case shouldn't open it.
+    const click = (e: MouseEvent) => { if (dragged) { e.stopPropagation(); dragged = false; } };
+    // Tabbing to a case off screen brings it into view.
+    const focus = (e: FocusEvent) => {
+      el.scrollTo(0, 0);
+      const r = (e.target as HTMLElement).getBoundingClientRect(), top = topEdge();
+      if (r.top < top || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth) {
+        cam.x += innerWidth / 2 - (r.left + r.width / 2); cam.y += (top + innerHeight) / 2 - (r.top + r.height / 2); apply();
+      }
+    };
+    el.addEventListener('wheel', wheel, { passive: false });
+    el.addEventListener('pointerdown', down);
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', up);
+    el.addEventListener('click', click, true);
+    el.addEventListener('focusin', focus);
+    return () => {
+      el.removeEventListener('wheel', wheel); el.removeEventListener('pointerdown', down);
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+      el.removeEventListener('click', click, true); el.removeEventListener('focusin', focus);
+    };
+  }, [apply, cam, zoomAt]);
+
+  const zoomBtn = (f: number) => zoomAt(f, innerWidth / 2, (topEdge() + innerHeight) / 2);
+
+  // ---- Listening. The click that opens a case counts as the go-ahead, so the browser lets it play. ----
+  function play(t: Track) {
+    const a = audio.current!;
+    a.src = streamUrl(t.id);
+    a.play().then(() => setPlaying(true), () => setPlaying(false));
+    setPlaying(true);
+  }
+  function stop() { const a = audio.current!; a.pause(); a.removeAttribute('src'); setPlaying(false); }
+  const openCase = (t: Track) => { setOpen(t); play(t); };
+  const shut = () => { stop(); setOpen(null); };
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; if (menu) setMenu(null); else if (open) shut(); };
+    const outside = (e: MouseEvent) => { if (menu && !(e.target as Element).closest('.dd-wrap')) setMenu(null); };
+    addEventListener('keydown', key); addEventListener('click', outside);
+    return () => { removeEventListener('keydown', key); removeEventListener('click', outside); };
+  });
+
+  const n = tracks?.length ?? 0;
+  const count = !n ? '' : view === 'mix' ? `${n} tapes in ${piles.length} piles` : `${n} ${labelOf(view)} tapes${piles.length > 1 ? ` in ${piles.length} piles` : ''}`;
+  const dropdown = (id: 'genre' | 'mood', title: string, values: string[]) => (
+    <div className="dd-wrap">
+      <button type="button" className={`dd ${filter[id] ? 'on' : ''}`} aria-expanded={menu === id} onClick={() => setMenu(menu === id ? null : id)}>
+        {filter[id] || title}
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg>
+      </button>
+      {menu === id && (
+        <div className="panel">
+          {values.map((v) => (
+            <button key={v} type="button" className={`opt ${filter[id] === v ? 'sel' : ''}`} aria-pressed={filter[id] === v} onClick={() => choose(id, v)}>
+              {id === 'mood' && <span className="emo" aria-hidden="true">{EMOJI[v]}</span>}<span>{v}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <>
+      <div className="vp" ref={vp}>
+        <div className="world" ref={world}>
+          {piles.map((p, pi) => (
+            <div key={`${view}:${p.name}`}>
+              <div className="blob" style={{ left: p.cx, top: p.cy, width: Math.round(p.r * 2 + 500), height: Math.round(p.r * 2 + 500) }} />
+              <div className="plabel" style={{ left: p.cx, top: Math.round(p.cy - p.r - ITEM_H / 2 - 30) }}>{p.name} <span>{p.ts.length}</span></div>
+              {place(p, pi).map(({ t, k, x, y, rot, scale, z, delay }) => {
+                const style = { left: x, top: y, rotate: `${rot}deg`, scale: String(scale), zIndex: z, animationDelay: `${delay}ms` };
+                return t ? (
+                  <button key={k} type="button" className="item case-btn" aria-label={`${t.title} by ${t.artist}. Open`} style={style} onClick={() => openCase(t)}>
+                    <Case t={t} />
+                  </button>
+                ) : (
+                  <div key={k} className="item deco" aria-hidden="true" style={style}>
+                    <Cassette shell={SHELLS[Math.floor(rnd(k, 7) * SHELLS.length)][2]} solo />
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="top">
+        <div className="head" ref={head}>
+          <div className="eyebrow">MIXEDTAPE · STEP 1 OF 2</div>
+          <h1>Dig through the pile</h1>
+          <p className="lede">Drag to look around, zoom out to see every pile, click a case to open it.</p>
+        </div>
+        <div className="bar" ref={bar}>
+          {dropdown('genre', 'Genre', GENRES)}
+          {dropdown('mood', 'Mood', MOODS)}
+          <span className="count">{count}</span>
+          {view !== 'mix' && <button type="button" className="clear" onClick={clearAll}>Clear filter</button>}
+        </div>
+      </div>
+      <div className="msg" aria-live="polite">{msg}</div>
+      <div className="zoom" role="group" aria-label="Zoom">
+        <button type="button" aria-label="Zoom out" onClick={() => zoomBtn(1 / 1.4)}>−</button>
+        <output ref={zl}>100%</output>
+        <button type="button" aria-label="Zoom in" onClick={() => zoomBtn(1.4)}>+</button>
+        <button type="button" className="all" onClick={() => frame(false)}>Show all</button>
+      </div>
+      <footer className="credit">
+        Pinch or ⌘ + scroll to zoom · Tracks and artwork live from <a href="https://audius.co" target="_blank" rel="noopener">Audius</a> ·{' '}
+        <a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">API Terms</a> ·{' '}
+        <a href="https://audius.co/legal/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> ·{' '}
+        <a href="/privacy">Our privacy policy</a>
+      </footer>
+      {open && <Opened t={open} playing={playing} onToggle={() => (playing ? stop() : play(open))} onShut={shut}
+        onChoose={() => { stop(); location.assign(`/make?track=${encodeURIComponent(open.id)}`); }} />}
+      <audio ref={audio} preload="none" onEnded={() => setPlaying(false)} />
+    </>
+  );
+}
+
+function Opened({ t, playing, onToggle, onShut, onChoose }: { t: Track; playing: boolean; onToggle: () => void; onShut: () => void; onChoose: () => void }) {
+  const first = useRef<HTMLButtonElement>(null);
+  useEffect(() => first.current?.focus(), []);
+  const m = t.secs ? `${Math.floor(t.secs / 60)}:${String(t.secs % 60).padStart(2, '0')}` : '';
+  const k = Math.max(0.9, Math.min(1.6, (innerHeight - 230) / 262)).toFixed(2);
+  return (
+    <div className="overlay" role="dialog" aria-modal="true" aria-label={t.title}>
+      <button type="button" className="backdrop" aria-label="Put the tape back" onClick={onShut} />
+      <div className="stage" style={{ '--r': `${tilt(t.i, false)}deg`, '--k': k } as React.CSSProperties}>
+        <div className="lift"><Case t={t} look={lookOf(t)} out /></div>
+      </div>
+      <div className="card">
+        <div className="meta">
+          <span className="ttl">{t.title}</span>
+          <span className="sub">
+            <a href={t.url} target="_blank" rel="noopener">{t.artist} on Audius</a> · © {t.artist} · {m} · {t.genre}
+            {t.mood ? ` · ${EMOJI[t.mood] || ''} ${t.mood}` : ''}
+          </span>
+        </div>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <button ref={first} type="button" className="btn ghost" onClick={onToggle}>{playing ? '■ Stop' : '▶ Listen'}</button>
+          <button type="button" className="btn solid" onClick={onChoose}>Choose this song</button>
+        </div>
+      </div>
+      <button type="button" className="back" onClick={onShut}>Put it back</button>
+    </div>
+  );
+}

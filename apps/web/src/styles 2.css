@@ -1,0 +1,5 @@
+:root { --paper: #f3efe6; --ink: #2a2a2c; --accent: #b4531a; color: var(--ink); background: var(--paper); font-family: system-ui, sans-serif; }
+main { max-width: 40rem; margin: 4rem auto; padding: 0 1rem; }
+nav { display: flex; flex-wrap: wrap; gap: .75rem; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

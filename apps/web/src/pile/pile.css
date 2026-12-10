@@ -1,0 +1,88 @@
+button:focus-visible,a:focus-visible{outline:3px solid #e8742c;outline-offset:3px}
+.eyebrow{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;letter-spacing:.14em;color:#b4531a}
+h1{margin:8px 0;font-family:'Space Grotesk',sans-serif;font-size:44px;line-height:1.05}
+.lede{margin:0 0 32px;font-size:17px;color:#55524c}
+
+/* Heading and filter bar stay put; the heading fades while cassettes pass behind it */
+.top{position:fixed;top:0;left:0;right:0;z-index:30;max-width:1280px;margin:0 auto;padding:32px 32px 0;pointer-events:none}
+.top .bar{pointer-events:auto}
+.head{transition:opacity .25s ease}
+.head.gone{opacity:0;pointer-events:none}
+/* Filter bar */
+.bar{position:relative;z-index:30;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px;border-radius:14px;background:#fff;border:1px solid #e2dfd8;box-shadow:0 4px 14px rgb(0 0 0/.05)}
+.dd-wrap{position:relative}
+.dd{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border-radius:8px;background:#fff;color:#1c1b19;font-size:16px;font-weight:600;cursor:pointer;border:1.5px solid #d6d3cc}
+.dd[aria-expanded=true],.dd.on{border-color:#a970ff}
+.panel{position:absolute;top:56px;left:0;width:320px;max-height:460px;overflow-y:auto;background:#fff;border:1px solid #e2dfd8;border-radius:12px;box-shadow:0 18px 40px rgb(0 0 0/.14);padding:8px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:6px;background:transparent;color:#1c1b19;font-size:17px;text-align:left;cursor:pointer}
+.opt:hover{background:#f3f1ec}
+.opt.sel{background:#f1eaff;color:#5b2bb5}
+.opt .emo{width:24px;font-size:20px;line-height:1}
+.opt .n{margin-left:auto;font-size:13px;color:#77736b}
+.count{margin-left:auto;font-size:14px;color:#55524c}
+.clear{height:44px;padding:0 14px;border-radius:8px;border:1px solid #d6d3cc;background:transparent;color:#1c1b19;font-size:14px;cursor:pointer}
+
+/* The canvas: one pile per genre on an endless table you can drag and zoom */
+.vp{position:fixed;inset:0;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.vp.grabbing{cursor:grabbing}
+.vp img{-webkit-user-drag:none}
+.world{position:absolute;left:0;top:0;transform-origin:0 0}
+.item{position:absolute;left:0;top:0;filter:drop-shadow(0 10px 14px rgb(0 0 0/.22));animation:drop .5s cubic-bezier(.3,.8,.3,1) both}
+@keyframes drop{from{opacity:0;translate:0 -40px}}
+.deco{pointer-events:none}
+.case-btn{padding:0;border:0;background:none;cursor:zoom-in;transition:translate .2s ease,scale .2s ease,filter .2s ease}
+.case-btn:hover,.case-btn:focus-visible{translate:0 -12px;scale:1.08 !important;z-index:100000 !important;filter:drop-shadow(0 22px 26px rgb(0 0 0/.4))}
+/* Under every pile, a soft shadow sized by how many tapes it holds: zoomed out, it shows where they're thickest */
+.blob{position:absolute;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgb(70 45 20/.16),rgb(70 45 20/.07) 45%,transparent 70%);pointer-events:none;transition:opacity .3s}
+.far .item{filter:none;animation:none}
+.far .blob{background:radial-gradient(circle,rgb(180 83 26/.38),rgb(180 83 26/.14) 45%,transparent 70%)}
+.plabel{position:absolute;z-index:200000;translate:-50% -100%;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:min(calc(17px / var(--k,1)),190px);line-height:1.1;width:1000px;text-align:center;text-wrap:balance;pointer-events:none;color:#1c1b19}
+.plabel span{font-weight:500;color:#77736b}
+.msg{position:fixed;left:0;right:0;top:50%;z-index:20;text-align:center;font-size:18px;color:#55524c;pointer-events:none}
+.zoom{position:fixed;right:20px;bottom:20px;z-index:30;display:flex;align-items:center;gap:4px;padding:6px;border-radius:12px;background:#fff;border:1px solid #e2dfd8;box-shadow:0 4px 14px rgb(0 0 0/.08)}
+.zoom button{min-width:44px;height:44px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:#1c1b19;font-size:20px;cursor:pointer}
+.zoom button:hover{background:#f3f1ec}
+.zoom .all{font-size:14px;font-weight:600}
+.zoom output{min-width:52px;text-align:center;font-size:14px;color:#55524c}
+.credit{position:fixed;left:20px;bottom:20px;z-index:30;margin:0;padding:6px 10px;border-radius:8px;background:rgb(239 237 232/.9);font-size:12px;color:#77736b;text-align:left}
+
+/* Card sleeve with the cover, cassette tucked in from the right */
+.sleeve{position:relative;width:176px;height:262px;margin-right:40px}
+.box{position:absolute;inset:0;z-index:2;border-radius:3px;background:var(--sl);background-image:linear-gradient(90deg,rgb(0 0 0/.06),transparent 7%,transparent 93%,rgb(0 0 0/.07)),radial-gradient(rgb(0 0 0/.035) 1px,transparent 1.5px);background-size:auto,5px 5px;box-shadow:inset 0 0 0 1px rgb(0 0 0/.07)}
+.box::after{content:'';position:absolute;right:0;top:58px;bottom:16px;width:7px;border-left:1px solid rgb(0 0 0/.13);border-radius:3px 0 0 3px}
+.box img{position:absolute;left:22px;top:16px;width:112px;height:112px;object-fit:cover;background:#cfc9bd}
+.box .lab{position:absolute;left:22px;top:134px;width:112px;height:112px;padding:11px 9px;background:#f8f7f3;display:flex;flex-direction:column;justify-content:center;gap:6px;overflow:hidden}
+.box .t{font-weight:800;font-size:14px;line-height:1.08;letter-spacing:-.01em;color:#111;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.box .a{font-size:9.5px;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cass{position:absolute;left:16px;top:70px;z-index:1;width:200px;height:128px;border-radius:9px;background:var(--sh);box-shadow:inset 0 0 0 1.5px rgb(0 0 0/.28),inset 0 0 0 5px rgb(255 255 255/.12);transition:translate .35s ease}
+.cass .cl{position:absolute;left:14px;right:14px;top:10px;height:76px;border-radius:4px;background:#f5f4f0}
+.cass .ct{position:absolute;left:9px;right:9px;top:3px;font-family:'Permanent Marker',cursive;font-size:11px;color:#2a2a2a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cass .cw{position:absolute;left:28px;right:28px;top:25px;height:32px;border-radius:16px;background:#56555b;box-shadow:inset 0 2px 5px rgb(0 0 0/.55);display:flex;justify-content:space-between;align-items:center;padding:0 5px}
+.cass .cw i{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,#fff 0 3.5px,#aaa 4px 5.5px,#eee 6px 10px,#7a7a7a 10.5px)}
+.cass .cw b{flex:1;height:18px;margin:0 4px;border-radius:2px;background:repeating-linear-gradient(90deg,#3b2c24 0 3px,#4a382d 3px 6px)}
+.cass .cb{position:absolute;left:40px;right:40px;bottom:0;height:26px;clip-path:polygon(9% 0,91% 0,100% 100%,0 100%);background:rgb(0 0 0/.14)}
+.cass .sc{position:absolute;width:7px;height:7px;border-radius:50%;background:#2b2b2e}
+.cass.solo{position:relative;left:auto;top:auto}
+.case-btn:hover .cass{translate:26px 0}
+.out .cass{translate:150px 0;animation:slide .8s .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes slide{from{translate:0 0}}
+
+/* Opened case */
+.overlay{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px}
+.backdrop{position:absolute;inset:0;border:0;background:rgb(16 14 12/.66);cursor:zoom-out;animation:fade .3s ease-out both}
+@keyframes fade{from{opacity:0}}
+.stage{position:relative;width:calc(366px * var(--k));height:calc(262px * var(--k));pointer-events:none}
+.lift{position:absolute;left:0;top:0;transform-origin:0 0;scale:var(--k);filter:drop-shadow(0 18px 24px rgb(0 0 0/.45));animation:pop .5s cubic-bezier(.2,.85,.25,1.12) both}
+@keyframes pop{from{scale:.9;rotate:var(--r);opacity:.4}}
+.card{position:relative;background:#fbfaf7;border-radius:16px;padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;box-shadow:0 20px 50px rgb(0 0 0/.4);max-width:660px;animation:rise .4s .15s ease-out both}
+@keyframes rise{from{opacity:0;translate:0 16px}}
+.card .meta{display:flex;flex-direction:column;gap:4px;min-width:240px;flex:1}
+.card .ttl{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:24px}
+.card .sub{font-size:15px;color:#55524c}
+.card .sub a{color:#55524c}
+.btn{height:48px;padding:0 20px;border-radius:24px;font-size:15px;font-weight:600;cursor:pointer}
+.btn.ghost{border:1.5px solid #1c1b19;background:transparent;color:#1c1b19}
+.btn.solid{border:0;background:#1c1b19;color:#fbfaf7}
+.back{position:relative;height:44px;padding:0 16px;border:0;background:transparent;color:#efede8;font-size:15px;cursor:pointer;animation:rise .4s .2s ease-out both}
+
+@media (prefers-reduced-motion: reduce){.item,.lift,.card,.back,.backdrop,.out .cass{animation:none}.case-btn,.cass{transition:none}}
