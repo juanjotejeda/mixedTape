@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { EMOJI, GENRES, getJSON, labelOf, MOODS, newList, searchKey, store, streamUrl, urlFor, type List, type Track } from './audius';
+import { EMOJI, GENRES, getJSON, labelOf, MOODS, newList, store, streamUrl, urlFor, type List, type Track } from './audius';
 import { Case, Cassette } from './Case';
 import { bounds, ITEM_H, layout, place } from './layout';
 import { lookOf, SHELLS, tilt } from './looks';
@@ -14,7 +14,6 @@ export function PilePage() {
   const [msg, setMsg] = useState('');
   const [menu, setMenu] = useState<'genre' | 'mood' | null>(null);
   const [filter, setFilter] = useState<{ genre?: string; mood?: string }>({ genre: 'Rock' });
-  const [words, setWords] = useState('');
   const [open, setOpen] = useState<Track | null>(null);
   const [playing, setPlaying] = useState(false);
   const backTo = new URLSearchParams(location.search).get('to'); // set by "Send one back"
@@ -45,19 +44,10 @@ export function PilePage() {
   }
   function choose(kind: 'genre' | 'mood', v: string) {
     const off = filter[kind] === v;
-    setFilter(off ? { genre: 'Rock' } : { [kind]: v }); setWords('');
+    setFilter(off ? { genre: 'Rock' } : { [kind]: v });
     pick(off ? HOME : `${kind}:${v}`);
   }
-  const clearAll = () => { setFilter({ genre: 'Rock' }); setWords(''); pick(HOME); };
-  /** Find songs from a description: the AI picks Audius terms when it's on, otherwise a plain text search. */
-  async function find(e: React.FormEvent) {
-    e.preventDefault();
-    const text = words.trim(); if (!text) return;
-    setFilter({}); setMenu(null); setMsg(`Pulling “${text}” from Audius…`);
-    const terms = await fetch('/api/describe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) })
-      .then((r) => (r.ok ? r.json() : undefined)).catch(() => undefined);
-    pick(searchKey(text, terms));
-  }
+  const clearAll = () => { setFilter({ genre: 'Rock' }); pick(HOME); };
 
   // ---- Camera: drag or scroll to move; pinch, ⌘/Ctrl + scroll or the buttons to zoom ----
   const cam = useRef({ x: 0, y: 0, k: 1, minK: 0.05 }).current;
@@ -176,7 +166,7 @@ export function PilePage() {
 
   const n = tracks?.length ?? 0;
   const count = !n ? '' : `${n} ${labelOf(view)} tapes${piles.length > 1 ? ` in ${piles.length} piles` : ''}`;
-  const dropdown = (id: 'genre' | 'mood', title: string, values: readonly string[]) => (
+  const dropdown = (id: 'genre' | 'mood', title: string, values: string[]) => (
     <div className="dd-wrap">
       <button type="button" className={`dd ${filter[id] ? 'on' : ''}`} aria-expanded={menu === id} onClick={() => setMenu(menu === id ? null : id)}>
         {filter[id] || title}
@@ -221,11 +211,6 @@ export function PilePage() {
           <p className="lede">{backTo ? `Pick a song to send back to ${backTo}. ` : ''}Drag to look around, zoom out to see every pile, click a case to open it.</p>
         </div>
         <div className="bar" ref={bar}>
-          <form className="find" role="search" onSubmit={find}>
-            <input type="search" value={words} onChange={(e) => setWords(e.target.value)} maxLength={200}
-              placeholder="Describe it: songs for a rainy Sunday" aria-label="Describe the music you want" />
-            <button type="submit">Find</button>
-          </form>
           {dropdown('genre', 'Genre', GENRES)}
           {dropdown('mood', 'Mood', MOODS)}
           <span className="count">{count}</span>

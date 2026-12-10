@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getJSON, labelOf, newList, searchKey, Store, urlFor, type Raw } from './audius';
+import { getJSON, newList, Store, urlFor, type Raw } from './audius';
 import { bounds, layout, place } from './layout';
 
 const raw = (id: string, genre = 'Rock', extra: Partial<Raw> = {}): Raw =>
@@ -23,16 +23,6 @@ describe('urlFor', () => {
   it('asks trending for a genre and popular search for a mood', () => {
     expect(urlFor('genre:R&B/Soul')).toContain('/tracks/trending?genre=R%26B%2FSoul&time=allTime&limit=100');
     expect(urlFor('mood:Cool')).toContain('/tracks/search?mood=Cool&sort_method=popular&limit=100');
-  });
-
-  it('searches the words someone typed, or the terms the AI picked, labelled with their words', () => {
-    const plain = searchKey('rainy sunday');
-    expect(urlFor(plain)).toContain('/tracks/search?query=rainy+sunday&limit=100');
-    expect(labelOf(plain)).toBe('“rainy sunday”');
-    const ai = searchKey('songs for a rainy sunday', { query: 'rain', genre: 'Lo-Fi' });
-    expect(urlFor(ai)).toContain('/tracks/search?query=rain&genre=Lo-Fi&limit=100');
-    expect(urlFor(ai)).not.toContain('songs');
-    expect(labelOf(ai)).toBe('“songs for a rainy sunday”');
   });
 });
 

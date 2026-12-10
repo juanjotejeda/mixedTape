@@ -6,16 +6,12 @@ import fastifyStatic from '@fastify/static';
 import rateLimit from '@fastify/rate-limit';
 import type { Db } from './db';
 import { adminRoutes, audiusUsage } from './admin';
-import { describeRoutes, type Interpret } from './describe';
 import { readIndex, tapeRoutes } from './tapes';
 
 const webDist = fileURLToPath(new URL('../../web/dist', import.meta.url));
 
-type Options = {
-  logger?: boolean; db?: Db; adminPassword?: string; audiusUsage?: typeof audiusUsage;
-  interpret?: Interpret; describeCap?: number;
-};
-export function buildApp({ logger = false, db, adminPassword, audiusUsage: usage, interpret, describeCap = 500 }: Options = {}) {
+type Options = { logger?: boolean; db?: Db; adminPassword?: string; audiusUsage?: typeof audiusUsage };
+export function buildApp({ logger = false, db, adminPassword, audiusUsage: usage }: Options = {}) {
   const app = Fastify({ logger, trustProxy: true });
 
   app.register(helmet, {
@@ -45,7 +41,6 @@ export function buildApp({ logger = false, db, adminPassword, audiusUsage: usage
   app.get('/api/health', async () => ({ ok: true }));
   if (db) app.register(tapeRoutes, { db, indexHtml: readIndex(`${webDist}/index.html`) });
   if (db) app.register(adminRoutes, { db, password: adminPassword, usage });
-  app.register(describeRoutes, { interpret, cap: describeCap });
 
   // Unbuilt routes answer 501 until their part is done.
   app.all('/api/*', async (_req, reply) => reply.status(501).send({ error: 'Not implemented' }));
