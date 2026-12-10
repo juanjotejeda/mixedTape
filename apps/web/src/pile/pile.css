@@ -11,6 +11,10 @@ h1{margin:8px 0;font-family:'Space Grotesk',sans-serif;font-size:44px;line-heigh
 /* Filter bar */
 .bar{position:relative;z-index:30;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px;border-radius:14px;background:#fff;border:1px solid #e2dfd8;box-shadow:0 4px 14px rgb(0 0 0/.05)}
 .dd-wrap{position:relative}
+.bar .find{display:flex;flex-direction:row;gap:8px;flex-basis:100%;max-width:none}
+.find input{flex:1;min-width:0;height:48px;padding:0 14px;border-radius:8px;border:1.5px solid #d6d3cc;font:inherit;font-size:16px}
+.find input:focus{outline:none;border-color:#a970ff}
+.find button{height:48px;padding:0 18px;border-radius:8px;border:0;background:#1c1b19;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
 .dd{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border-radius:8px;background:#fff;color:#1c1b19;font-size:16px;font-weight:600;cursor:pointer;border:1.5px solid #d6d3cc}
 .dd[aria-expanded=true],.dd.on{border-color:#a970ff}
 .panel{position:absolute;top:56px;left:0;width:320px;max-height:460px;overflow-y:auto;background:#fff;border:1px solid #e2dfd8;border-radius:12px;box-shadow:0 18px 40px rgb(0 0 0/.14);padding:8px}
@@ -95,6 +99,7 @@ h1{margin:8px 0;font-family:'Space Grotesk',sans-serif;font-size:44px;line-heigh
   .head .lede{font-size:14px;margin:0 0 10px}
   .bar{padding:10px;gap:8px}
   .dd{height:44px;padding:0 12px;font-size:15px}
+  .find input,.find button{height:44px}
   .dd-wrap{position:static}
   .panel{top:calc(100% + 6px);left:0;right:0;width:auto;max-height:60vh}
   .count{width:100%;margin-left:0;font-size:13px}

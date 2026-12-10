@@ -30,3 +30,7 @@ export type NewTape = z.infer<typeof newTape>;
 
 /** Our Audius API key: our own rate limit. Public by design (it ships in browser code); there is no secret. */
 export const AUDIUS_KEY = '24b13eea092f6197de97e5864f6abb228164a740';
+
+// Audius's own genre and mood lists (spoken-word and podcast genres left out: this is music; mood "Other" left out).
+export const GENRES = ['Electronic','Rock','Metal','Alternative','Hip-Hop/Rap','Experimental','Punk','Folk','Pop','Ambient','Soundtrack','World','Jazz','Acoustic','Funk','R&B/Soul','Devotional','Classical','Reggae','Country','Blues','Latin','Lo-Fi','Hyperpop','Dancehall','Techno','Trap','House','Tech House','Deep House','Disco','Electro','Jungle','Progressive House','Hardstyle','Glitch Hop','Trance','Future Bass','Future House','Tropical House','Downtempo','Drum & Bass','Dubstep','Jersey Club','Vaporwave','Moombahton'] as const;
+export const MOODS = ['Aggressive','Brooding','Cool','Defiant','Easygoing','Empowering','Energizing','Excited','Fiery','Gritty','Melancholy','Peaceful','Romantic','Rowdy','Sentimental','Serious','Sophisticated','Stirring','Tender','Upbeat','Yearning','Sensual'] as const;
