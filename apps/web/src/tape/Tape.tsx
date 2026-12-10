@@ -20,7 +20,7 @@ export function TapePage({ id }: { id: string }) {
   return (
     <section className="wrap gift">
       <div className="eyebrow">MIXEDTAPE</div>
-      <h1>{tape.fromName} made you a tape</h1>
+      <h1>{tape.fromName} sent you a song</h1>
       <div className="make-grid">
         <div className="pv">
           {t ? <Preview t={t} look={lookOfTape(tape)} spin={player.sounding} /> : <p className="lede">This song is no longer available.</p>}
