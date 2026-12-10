@@ -2,18 +2,18 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { EMOJI, GENRES, getJSON, labelOf, MOODS, newList, store, streamUrl, urlFor, type List, type Track } from './audius';
 import { Case, Cassette } from './Case';
 import { bounds, ITEM_H, layout, place } from './layout';
-import { lookOf, SHELLS, rnd, tilt } from './looks';
+import { lookOf, SHELLS, tilt } from './looks';
 
 const lists: Record<string, List> = {};
 const MAX_K = 2;
-let mixStarted = false;
+const HOME = 'genre:Rock'; // the pile you land on; "Clear filter" comes back here
 
 export function PilePage() {
-  const [view, setView] = useState('mix');
+  const [view, setView] = useState(HOME);
   const [, bump] = useState(0); // re-render when a list finishes loading
   const [msg, setMsg] = useState('');
   const [menu, setMenu] = useState<'genre' | 'mood' | null>(null);
-  const [filter, setFilter] = useState<{ genre?: string; mood?: string }>({});
+  const [filter, setFilter] = useState<{ genre?: string; mood?: string }>({ genre: 'Rock' });
   const [open, setOpen] = useState<Track | null>(null);
   const [playing, setPlaying] = useState(false);
   const backTo = new URLSearchParams(location.search).get('to'); // set by "Send one back"
@@ -27,23 +27,7 @@ export function PilePage() {
   const piles = useMemo(() => (tracks?.length ? layout(tracks) : []), [tracks, tracks?.length]);
 
   // ---- Loading ----
-  useEffect(() => {
-    if (mixStarted) return;
-    mixStarted = true;
-    const L = newList(); // shown only once every genre is in, so the pile doesn't jump while loading
-    (async () => {
-      setMsg('Digging through Audius…');
-      for (let i = 0; i < GENRES.length; i += 4) {
-        const got = await Promise.all(GENRES.slice(i, i + 4).map((g) => getJSON(urlFor(`genre:${g}`, 12))));
-        store.shape(got.flat().filter((x) => x !== null), L);
-        if (viewRef.current === 'mix') setMsg(`Digging through Audius… ${Math.min(i + 4, GENRES.length)} of ${GENRES.length} genres`);
-      }
-      L.tracks.sort((a, b) => rnd(a.i, 9) - rnd(b.i, 9));
-      lists.mix = L;
-      if (viewRef.current === 'mix') setMsg(L.tracks.length ? '' : 'Couldn’t reach Audius. Check your connection and reload.');
-      bump((n) => n + 1);
-    })();
-  }, []);
+  useEffect(() => { pick(HOME); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function loadList(key: string) {
     const L = (lists[key] = newList());
@@ -55,16 +39,15 @@ export function PilePage() {
   function pick(key: string) {
     setView(key); setMenu(null);
     if (lists[key]?.tracks.length) { setMsg(''); return; }
-    if (key === 'mix') { setMsg('Digging through Audius…'); return; } // still loading
     setMsg(`Pulling ${labelOf(key)} from Audius…`);
     if (!lists[key] || lists[key].failed) loadList(key);
   }
   function choose(kind: 'genre' | 'mood', v: string) {
     const off = filter[kind] === v;
-    setFilter(off ? {} : { [kind]: v });
-    pick(off ? 'mix' : `${kind}:${v}`);
+    setFilter(off ? { genre: 'Rock' } : { [kind]: v });
+    pick(off ? HOME : `${kind}:${v}`);
   }
-  const clearAll = () => { setFilter({}); pick('mix'); };
+  const clearAll = () => { setFilter({ genre: 'Rock' }); pick(HOME); };
 
   // ---- Camera: drag or scroll to move; pinch, ⌘/Ctrl + scroll or the buttons to zoom ----
   const cam = useRef({ x: 0, y: 0, k: 1, minK: 0.05 }).current;
@@ -90,8 +73,8 @@ export function PilePage() {
     const ps = pilesRef.current; if (!ps.length) return;
     const b = bounds(ps), top = topEdge(), h = innerHeight - top - 80;
     const fit = Math.min(innerWidth / (b.r - b.l), h / (b.b - b.t), MAX_K);
-    cam.minK = fit * 0.6;
-    const k = fresh ? Math.min(Math.max(fit, 0.55), 1) : fit;
+    cam.minK = Math.min(fit * 0.6, 0.5);
+    const k = fresh ? 1 : fit; // a fresh pile opens at 100%
     const near = fresh && k > fit;
     const fx = near ? ps[0].cx : (b.l + b.r) / 2, fy = near ? ps[0].cy : (b.t + b.b) / 2;
     cam.k = k; cam.x = innerWidth / 2 - fx * k; cam.y = top + h / 2 - fy * k;
@@ -167,7 +150,7 @@ export function PilePage() {
   });
 
   const n = tracks?.length ?? 0;
-  const count = !n ? '' : view === 'mix' ? `${n} tapes in ${piles.length} piles` : `${n} ${labelOf(view)} tapes${piles.length > 1 ? ` in ${piles.length} piles` : ''}`;
+  const count = !n ? '' : `${n} ${labelOf(view)} tapes${piles.length > 1 ? ` in ${piles.length} piles` : ''}`;
   const dropdown = (id: 'genre' | 'mood', title: string, values: string[]) => (
     <div className="dd-wrap">
       <button type="button" className={`dd ${filter[id] ? 'on' : ''}`} aria-expanded={menu === id} onClick={() => setMenu(menu === id ? null : id)}>
@@ -196,14 +179,10 @@ export function PilePage() {
               <div className="plabel" style={{ left: p.cx, top: Math.round(p.cy - p.r - ITEM_H / 2 - 30) }}>{p.name} <span>{p.ts.length}</span></div>
               {place(p, pi).map(({ t, k, x, y, rot, scale, z, delay }) => {
                 const style = { left: x, top: y, rotate: `${rot}deg`, scale: String(scale), zIndex: z, animationDelay: `${delay}ms` };
-                return t ? (
+                return (
                   <button key={k} type="button" className="item case-btn" aria-label={`${t.title} by ${t.artist}. Open`} style={style} onClick={() => openCase(t)}>
                     <Case t={t} />
                   </button>
-                ) : (
-                  <div key={k} className="item deco" aria-hidden="true" style={style}>
-                    <Cassette shell={SHELLS[Math.floor(rnd(k, 7) * SHELLS.length)][2]} solo />
-                  </div>
                 );
               })}
             </div>
@@ -220,10 +199,13 @@ export function PilePage() {
           {dropdown('genre', 'Genre', GENRES)}
           {dropdown('mood', 'Mood', MOODS)}
           <span className="count">{count}</span>
-          {view !== 'mix' && <button type="button" className="clear" onClick={clearAll}>Clear filter</button>}
+          {view !== HOME && <button type="button" className="clear" onClick={clearAll}>Clear filter</button>}
         </div>
       </div>
-      <div className="msg" aria-live="polite">{msg}</div>
+      <div className="msg" aria-live="polite">
+        {msg.startsWith('Pulling') && <div className="loader reels on" aria-hidden="true"><Cassette shell={SHELLS[0][2]} words="Loading…" solo /></div>}
+        {msg}
+      </div>
       <div className="zoom" role="group" aria-label="Zoom">
         <button type="button" aria-label="Zoom out" onClick={() => zoomBtn(1 / 1.4)}>−</button>
         <output ref={zl}>100%</output>

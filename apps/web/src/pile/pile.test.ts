@@ -50,10 +50,10 @@ describe('layout', () => {
     const [a, b] = piles;
     expect(Math.hypot(a.cx - b.cx, a.cy - b.cy)).toBeGreaterThan(a.r + b.r);
   });
-  it('places every case and some loose cassettes inside the bounds', () => {
+  it('places every case inside the bounds, and nothing else', () => {
     const items = place(piles[0], 0), b = bounds(piles);
-    expect(items.filter((x) => x.t)).toHaveLength(20);
-    expect(items.filter((x) => !x.t)).toHaveLength(5);
+    expect(items).toHaveLength(20);
+    expect(items.every((x) => x.t)).toBe(true);
     for (const x of items) { expect(x.x).toBeGreaterThanOrEqual(b.l); expect(x.y).toBeGreaterThanOrEqual(b.t); }
   });
   it('puts the middle of a pile on top', () => {
