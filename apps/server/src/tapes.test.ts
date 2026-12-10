@@ -3,6 +3,7 @@ import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from './app';
+import { eq } from 'drizzle-orm';
 import { schema, type Db } from './db';
 
 let db: Db;
@@ -39,6 +40,48 @@ describe('tapes', () => {
     const app = buildApp({ db });
     expect((await app.inject('/api/tapes/nope1234nope1234')).statusCode).toBe(404);
     expect((await app.inject('/api/tapes/%3Cscript%3E')).statusCode).toBe(404);
+  });
+
+  it('counts opens and plays, and remembers the first play', async () => {
+    const app = buildApp({ db });
+    const { id } = (await make(app)).json();
+    expect((await app.inject(`/api/tapes/${id}`)).json().played).toBe(false);
+    const ev = (type: string) => app.inject({ method: 'POST', url: `/api/tapes/${id}/events`, payload: { type } });
+    expect((await ev('opened')).statusCode).toBe(204);
+    expect((await ev('played')).statusCode).toBe(204);
+    expect((await ev('played')).statusCode).toBe(204);
+    expect((await ev('replied')).statusCode).toBe(400); // only the server records replies
+    expect((await app.inject(`/api/tapes/${id}`)).json().played).toBe(true);
+    const events = await db.select().from(schema.tapeEvents).where(eq(schema.tapeEvents.tapeId, id));
+    expect(events.map((e) => e.type).sort()).toEqual(['opened', 'played', 'played']);
+    const [t] = await db.select().from(schema.tapes).where(eq(schema.tapes.id, id));
+    expect(t.firstPlayedAt).toBeInstanceOf(Date);
+  });
+
+  it('refuses events for a tape that is not there', async () => {
+    const res = await buildApp({ db }).inject({ method: 'POST', url: '/api/tapes/nope1234nope1234/events', payload: { type: 'played' } });
+    expect(res.statusCode).toBe(404);
+  });
+
+  it('records a reply on the tape it answers', async () => {
+    const app = buildApp({ db });
+    const { id } = (await make(app)).json();
+    const back = await make(app, { ...tape, fromName: 'Sam', toName: 'Juan', replyTo: id });
+    expect(back.statusCode).toBe(201);
+    const events = await db.select().from(schema.tapeEvents).where(eq(schema.tapeEvents.tapeId, id));
+    expect(events.map((e) => e.type)).toEqual(['replied']);
+    const lost = await make(app, { ...tape, replyTo: 'nope1234nope1234' });
+    expect(lost.statusCode).toBe(201); // a reply to a missing tape is still a tape
+  });
+
+  it('takes a report with a reason', async () => {
+    const app = buildApp({ db });
+    const { id } = (await make(app)).json();
+    const rep = (reason: string) => app.inject({ method: 'POST', url: `/api/tapes/${id}/report`, payload: { reason } });
+    expect((await rep('')).statusCode).toBe(400);
+    expect((await rep('Spam')).statusCode).toBe(201);
+    const rows = await db.select().from(schema.reports).where(eq(schema.reports.tapeId, id));
+    expect(rows.map((r) => r.reason)).toEqual(['Spam']);
   });
 
   it('limits how many tapes one address can make', async () => {

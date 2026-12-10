@@ -37,3 +37,13 @@ footer a{color:#55524c}
 .credits{font-size:13px;color:#77736b}
 .credits a{color:#55524c}
 @media (max-width:900px){.make-grid{grid-template-columns:1fr}.pv{position:static}.wrap{padding:24px 16px 80px}h1{font-size:34px}.row{grid-template-columns:1fr}}
+.reels .cass .cw i{background:conic-gradient(#0000 0 80deg,#8a8a8a 80deg 100deg,#0000 100deg 200deg,#8a8a8a 200deg 220deg,#0000 220deg 320deg,#8a8a8a 320deg 340deg,#0000 340deg),radial-gradient(circle,#fff 0 3.5px,#aaa 4px 5.5px,#eee 6px 10px,#7a7a7a 10.5px);animation:reel 1.8s linear infinite paused}
+.reels.on .cass .cw i{animation-play-state:running}
+@keyframes reel{to{rotate:-360deg}}
+.prog{width:min(360px,100%);height:6px;accent-color:#1c1b19}
+.gift .actions .btn{display:inline-flex;align-items:center;text-decoration:none}
+.report summary{cursor:pointer;font-size:13px;color:#77736b}
+.report form{margin-top:12px;gap:12px}
+@media (prefers-reduced-motion:reduce){.reels .cass .cw i{animation:none}}
+@media (max-width:510px){.pv .stage{--k:.85!important}}
+@media (max-width:360px){.pv .stage{--k:.75!important}}
