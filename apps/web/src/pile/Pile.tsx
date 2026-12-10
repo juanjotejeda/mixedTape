@@ -189,7 +189,7 @@ export function PilePage() {
       <div className="vp" ref={vp}>
         <div className="world" ref={world}>
           {piles.map((p, pi) => (
-            <div key={`${view}:${p.name}`}>
+            <div key={`${view}:${p.name}`} className="pile" style={{ animationDelay: `${pi * 120}ms` }}>
               <div className="blob" style={{ left: p.cx, top: p.cy, width: Math.round(p.r * 2 + 500), height: Math.round(p.r * 2 + 500) }} />
               <div className="plabel" style={{ left: p.cx, top: Math.round(p.cy - p.r - ITEM_H / 2 - 30) }}>{p.name} <span>{p.ts.length}</span></div>
               {place(p, pi).map(({ t, k, x, y, rot, scale, z, delay }) => {
