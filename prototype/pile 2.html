@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixtape — pick a song from the pile</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=Permanent+Marker&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#efede8;color:#1c1b19;font-family:Inter,system-ui,sans-serif}
+button{font-family:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid #e8742c;outline-offset:3px}
+.wrap{max-width:1280px;margin:0 auto;padding:32px 32px 140px}
+.eyebrow{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;letter-spacing:.14em;color:#b4531a}
+h1{margin:8px 0;font-family:'Space Grotesk',sans-serif;font-size:44px;line-height:1.05}
+.lede{margin:0 0 32px;font-size:17px;color:#55524c}
+
+/* Heading and filter bar stay put; the heading fades while cassettes pass behind it */
+.top{position:fixed;top:0;left:0;right:0;z-index:30;max-width:1280px;margin:0 auto;padding:32px 32px 0;pointer-events:none}
+.top .bar{pointer-events:auto}
+.head{transition:opacity .25s ease}
+.head.gone{opacity:0;pointer-events:none}
+/* Filter bar */
+.bar{position:relative;z-index:30;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px;border-radius:14px;background:#fff;border:1px solid #e2dfd8;box-shadow:0 4px 14px rgb(0 0 0/.05)}
+.dd-wrap{position:relative}
+.dd{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border-radius:8px;background:#fff;color:#1c1b19;font-size:16px;font-weight:600;cursor:pointer;border:1.5px solid #d6d3cc}
+.dd[aria-expanded=true],.dd.on{border-color:#a970ff}
+.panel{position:absolute;top:56px;left:0;width:320px;max-height:460px;overflow-y:auto;background:#fff;border:1px solid #e2dfd8;border-radius:12px;box-shadow:0 18px 40px rgb(0 0 0/.14);padding:8px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:6px;background:transparent;color:#1c1b19;font-size:17px;text-align:left;cursor:pointer}
+.opt:hover{background:#f3f1ec}
+.opt.sel{background:#f1eaff;color:#5b2bb5}
+.opt .emo{width:24px;font-size:20px;line-height:1}
+.opt .n{margin-left:auto;font-size:13px;color:#77736b}
+.count{margin-left:auto;font-size:14px;color:#55524c}
+.clear{height:44px;padding:0 14px;border-radius:8px;border:1px solid #d6d3cc;background:transparent;color:#1c1b19;font-size:14px;cursor:pointer}
+
+/* The canvas: one pile per genre on an endless table you can drag and zoom */
+.vp{position:fixed;inset:0;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.vp.grabbing{cursor:grabbing}
+.vp img{-webkit-user-drag:none}
+.world{position:absolute;left:0;top:0;transform-origin:0 0}
+.item{position:absolute;left:0;top:0;filter:drop-shadow(0 10px 14px rgb(0 0 0/.22));animation:drop .5s cubic-bezier(.3,.8,.3,1) both}
+@keyframes drop{from{opacity:0;translate:0 -40px}}
+.deco{pointer-events:none}
+.case-btn{padding:0;border:0;background:none;cursor:zoom-in;transition:translate .2s ease,scale .2s ease,filter .2s ease}
+.case-btn:hover,.case-btn:focus-visible{translate:0 -12px;scale:1.08 !important;z-index:100000 !important;filter:drop-shadow(0 22px 26px rgb(0 0 0/.4))}
+/* Under every pile, a soft shadow sized by how many tapes it holds: zoomed out, it shows where they're thickest */
+.blob{position:absolute;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgb(70 45 20/.16),rgb(70 45 20/.07) 45%,transparent 70%);pointer-events:none;transition:opacity .3s}
+.far .item{filter:none;animation:none}
+.far .blob{background:radial-gradient(circle,rgb(180 83 26/.38),rgb(180 83 26/.14) 45%,transparent 70%)}
+.plabel{position:absolute;z-index:200000;translate:-50% -100%;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:min(calc(17px / var(--k,1)),190px);line-height:1.1;width:1000px;text-align:center;text-wrap:balance;pointer-events:none;color:#1c1b19}
+.plabel span{font-weight:500;color:#77736b}
+.msg{position:fixed;left:0;right:0;top:50%;z-index:20;text-align:center;font-size:18px;color:#55524c;pointer-events:none}
+.zoom{position:fixed;right:20px;bottom:20px;z-index:30;display:flex;align-items:center;gap:4px;padding:6px;border-radius:12px;background:#fff;border:1px solid #e2dfd8;box-shadow:0 4px 14px rgb(0 0 0/.08)}
+.zoom button{min-width:44px;height:44px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:#1c1b19;font-size:20px;cursor:pointer}
+.zoom button:hover{background:#f3f1ec}
+.zoom .all{font-size:14px;font-weight:600}
+.zoom output{min-width:52px;text-align:center;font-size:14px;color:#55524c}
+.credit{position:fixed;left:20px;bottom:20px;z-index:30;margin:0;padding:6px 10px;border-radius:8px;background:rgb(239 237 232/.9);font-size:12px;color:#77736b;text-align:left}
+
+/* Card sleeve with the cover, cassette tucked in from the right */
+.sleeve{position:relative;width:176px;height:262px;margin-right:40px}
+.box{position:absolute;inset:0;z-index:2;border-radius:3px;background:var(--sl);background-image:linear-gradient(90deg,rgb(0 0 0/.06),transparent 7%,transparent 93%,rgb(0 0 0/.07)),radial-gradient(rgb(0 0 0/.035) 1px,transparent 1.5px);background-size:auto,5px 5px;box-shadow:inset 0 0 0 1px rgb(0 0 0/.07)}
+.box::after{content:'';position:absolute;right:0;top:58px;bottom:16px;width:7px;border-left:1px solid rgb(0 0 0/.13);border-radius:3px 0 0 3px}
+.box img{position:absolute;left:22px;top:16px;width:112px;height:112px;object-fit:cover;background:#cfc9bd}
+.box .lab{position:absolute;left:22px;top:134px;width:112px;height:112px;padding:11px 9px;background:#f8f7f3;display:flex;flex-direction:column;justify-content:center;gap:6px;overflow:hidden}
+.box .t{font-weight:800;font-size:14px;line-height:1.08;letter-spacing:-.01em;color:#111;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.box .a{font-size:9.5px;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cass{position:absolute;left:16px;top:70px;z-index:1;width:200px;height:128px;border-radius:9px;background:var(--sh);box-shadow:inset 0 0 0 1.5px rgb(0 0 0/.28),inset 0 0 0 5px rgb(255 255 255/.12);transition:translate .35s ease}
+.cass .cl{position:absolute;left:14px;right:14px;top:10px;height:76px;border-radius:4px;background:#f5f4f0}
+.cass .ct{position:absolute;left:9px;right:9px;top:3px;font-family:'Permanent Marker',cursive;font-size:11px;color:#2a2a2a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cass .cw{position:absolute;left:28px;right:28px;top:25px;height:32px;border-radius:16px;background:#56555b;box-shadow:inset 0 2px 5px rgb(0 0 0/.55);display:flex;justify-content:space-between;align-items:center;padding:0 5px}
+.cass .cw i{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,#fff 0 3.5px,#aaa 4px 5.5px,#eee 6px 10px,#7a7a7a 10.5px)}
+.cass .cw b{flex:1;height:18px;margin:0 4px;border-radius:2px;background:repeating-linear-gradient(90deg,#3b2c24 0 3px,#4a382d 3px 6px)}
+.cass .cb{position:absolute;left:40px;right:40px;bottom:0;height:26px;clip-path:polygon(9% 0,91% 0,100% 100%,0 100%);background:rgb(0 0 0/.14)}
+.cass .sc{position:absolute;width:7px;height:7px;border-radius:50%;background:#2b2b2e}
+.cass.solo{position:relative;left:auto;top:auto}
+.case-btn:hover .cass{translate:26px 0}
+.out .cass{translate:150px 0;animation:slide .8s .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes slide{from{translate:0 0}}
+
+/* Opened case */
+.overlay{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px}
+.backdrop{position:absolute;inset:0;border:0;background:rgb(16 14 12/.66);cursor:zoom-out;animation:fade .3s ease-out both}
+@keyframes fade{from{opacity:0}}
+.stage{position:relative;width:calc(366px * var(--k));height:calc(262px * var(--k));pointer-events:none}
+.lift{position:absolute;left:0;top:0;transform-origin:0 0;scale:var(--k);filter:drop-shadow(0 18px 24px rgb(0 0 0/.45));animation:pop .5s cubic-bezier(.2,.85,.25,1.12) both}
+@keyframes pop{from{scale:.9;rotate:var(--r);opacity:.4}}
+.card{position:relative;background:#fbfaf7;border-radius:16px;padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;box-shadow:0 20px 50px rgb(0 0 0/.4);max-width:660px;animation:rise .4s .15s ease-out both}
+@keyframes rise{from{opacity:0;translate:0 16px}}
+.card .meta{display:flex;flex-direction:column;gap:4px;min-width:240px;flex:1}
+.card .ttl{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:24px}
+.card .sub{font-size:15px;color:#55524c}
+.card .sub a{color:#55524c}
+.btn{height:48px;padding:0 20px;border-radius:24px;font-size:15px;font-weight:600;cursor:pointer}
+.btn.ghost{border:1.5px solid #1c1b19;background:transparent;color:#1c1b19}
+.btn.solid{border:0;background:#1c1b19;color:#fbfaf7}
+.back{position:relative;height:44px;padding:0 16px;border:0;background:transparent;color:#efede8;font-size:15px;cursor:pointer;animation:rise .4s .2s ease-out both}
+
+/* Step 2: make it yours */
+.link{height:44px;padding:0;border:0;background:none;color:#55524c;font-size:15px;cursor:pointer;margin-bottom:16px}
+.make-grid{display:grid;grid-template-columns:520px 1fr;gap:48px;align-items:start;margin-top:24px}
+.pv{position:sticky;top:32px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.pv .lift,.pv .out .cass{animation:none}
+form,.done{display:flex;flex-direction:column;gap:28px;max-width:560px}
+fieldset{margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:12px}
+legend{padding:0;margin-bottom:12px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.f input,.f textarea{font:inherit;font-weight:400;font-size:16px;padding:12px 14px;border-radius:8px;border:1.5px solid #d6d3cc;background:#fff;color:#1c1b19}
+.f textarea{resize:vertical;min-height:140px;line-height:1.5}
+.f input:focus,.f textarea:focus{outline:none;border-color:#a970ff}
+.f input:user-invalid{border-color:#c0392b}
+.hint{font-size:13px;font-weight:400;color:#77736b}
+.sws{display:flex;flex-wrap:wrap;gap:14px}
+.sw{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;cursor:pointer}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw span{width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(0 0 0/.18)}
+.sw input:checked+span{outline:3px solid #1c1b19;outline-offset:3px}
+.sw input:focus-visible+span{outline:3px solid #e8742c;outline-offset:3px}
+.fine{margin:0;padding:12px 14px;border-radius:8px;background:#fff;border:1px dashed #c9c5bc;font-size:14px;color:#55524c}
+.letter{padding:28px 30px;border-radius:4px;background:#fffdf8;box-shadow:0 10px 30px rgb(0 0 0/.1);font-size:17px;line-height:1.6}
+.letter .hand{font-family:'Permanent Marker',cursive;font-size:22px}
+.letter p{margin:12px 0;white-space:pre-wrap}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+footer{margin-top:64px;font-size:13px;color:#77736b;text-align:center}
+footer a{color:#55524c}
+</style>
+</head>
+<body>
+<div id="dig">
+  <div class="vp" id="vp"><div class="world" id="world"></div></div>
+  <div class="top">
+    <div class="head" id="head"><div class="eyebrow">MIXTAPE · STEP 1 OF 2</div>
+    <h1>Dig through the pile</h1>
+    <p class="lede">Drag to look around, zoom out to see every pile, click a case to open it.</p></div>
+    <div class="bar" id="bar"></div>
+  </div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <div class="zoom" role="group" aria-label="Zoom">
+    <button type="button" data-zoom="out" aria-label="Zoom out">−</button><output id="zl">100%</output>
+    <button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" class="all" data-zoom="all">Show all</button>
+  </div>
+  <footer class="credit">Pinch or ⌘ + scroll to zoom · Tracks and artwork live from <a href="https://audius.co" target="_blank" rel="noopener">Audius</a> ·
+    <a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">API Terms</a> ·
+    <a href="https://audius.co/legal/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a></footer>
+</div>
+<section class="wrap" id="make" hidden></section>
+<div id="overlay"></div>
+<audio id="audio" preload="none"></audio>
+
+<script>
+const API = 'https://api.audius.co/v1';
+const APP = 'mixtape-prototype';
+
+// Audius's own genre and mood lists (spoken-word and podcast genres left out: this is music).
+const GENRES = ['Electronic','Rock','Metal','Alternative','Hip-Hop/Rap','Experimental','Punk','Folk','Pop','Ambient','Soundtrack','World','Jazz','Acoustic','Funk','R&B/Soul','Devotional','Classical','Reggae','Country','Blues','Latin','Lo-Fi','Hyperpop','Dancehall','Techno','Trap','House','Tech House','Deep House','Disco','Electro','Jungle','Progressive House','Hardstyle','Glitch Hop','Trance','Future Bass','Future House','Tropical House','Downtempo','Drum & Bass','Dubstep','Jersey Club','Vaporwave','Moombahton'];
+const EMOJI = {Aggressive:'🤬',Brooding:'🤔',Cool:'😎',Defiant:'😈',Easygoing:'🙂',Empowering:'💪',Energizing:'🤩',Excited:'🎉',Fiery:'🔥',Gritty:'😤',Melancholy:'😢',Peaceful:'🕊️',Romantic:'💕',Rowdy:'🤘',Sentimental:'🥲',Serious:'😐',Sophisticated:'🍷',Stirring:'😮',Tender:'🥰',Upbeat:'😁',Yearning:'🥺',Sensual:'🌹'};
+// Case and tape colors: the pile mixes them, step 2 lets the sender choose.
+const SLEEVES = [['Kraft','#e2dccf'],['Chalk','#f6f5f1'],['Ink','#2a2a2c'],['Rose','#efc7cc'],['Sky','#c4dbef'],['Moss','#cbd4b6']];
+const SHELLS = [['Smoke','rgb(96 96 108/.62)'],['Clear','rgb(255 255 255/.5)'],['Black','#202024'],['Cherry','rgb(205 40 48/.78)'],['Ocean','rgb(40 104 200/.7)'],['Lime','rgb(150 200 40/.75)']];
+
+const rnd = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = (id) => document.getElementById(id);
+
+const MOODS = Object.keys(EMOJI);  // Audius's moods, minus its catch-all "Other"
+const PAGE = 100;                   // one Audius request per pick
+const byId = new Map();             // every track seen this visit, kept in memory only
+const lists = {};                   // 'mix' | 'genre:Rock' | 'mood:Cool' → what's loaded for it
+let view = 'mix';
+let counter = 0;                    // gives each tape its own pose in the pile
+const state = { menu: null, genre: null, mood: null, open: null, playing: false, chosen: null, draft: null, sent: false };
+
+// Audius rate-limits bursts: wait and retry on 429.
+async function getJSON(url, tries = 4) {
+  const r = await fetch(url).catch(() => null);
+  if (r?.status === 429 && tries) { await new Promise((ok) => setTimeout(ok, 1200)); return getJSON(url, tries - 1); }
+  return r?.ok ? (await r.json()).data || [] : null;
+}
+const q = (o) => new URLSearchParams({ ...o, app_name: APP });
+const urlFor = (key, offset) => {
+  const [kind, v] = key.split(/:(.*)/);
+  return kind === 'genre'
+    ? `${API}/tracks/trending?${q({ genre: v, time: 'allTime', limit: PAGE, offset })}`
+    : `${API}/tracks/search?${q({ mood: v, sort_method: 'popular', limit: PAGE, offset })}`;
+};
+// Keep tracks that have a cover and can play, once per list.
+function shape(raw, L) {
+  const out = [];
+  for (const t of raw) {
+    if (!t.artwork?.['480x480'] || t.is_streamable === false || L.seen.has(t.id)) continue;
+    L.seen.add(t.id);
+    let x = byId.get(t.id);
+    if (!x) {
+      x = { id: t.id, i: counter++, title: t.title, artist: t.user?.name || 'Unknown', genre: t.genre, mood: t.mood,
+        art: t.artwork['480x480'], mirrors: t.artwork.mirrors || [], url: 'https://audius.co' + t.permalink, secs: t.duration };
+      byId.set(t.id, x);
+    }
+    out.push(x);
+  }
+  L.tracks.push(...out);
+  return out;
+}
+const newList = () => ({ tracks: [], seen: new Set(), failed: false });
+const labelOf = (key) => key.split(/:(.*)/)[1];
+
+// The opening pile: a dozen popular songs from every genre, shuffled.
+async function loadMix() {
+  const L = lists.mix = newList();
+  $('msg').textContent = 'Digging through Audius…';
+  for (let i = 0; i < GENRES.length; i += 4) {
+    const got = await Promise.all(GENRES.slice(i, i + 4).map((g) => getJSON(`${API}/tracks/trending?${q({ genre: g, time: 'allTime', limit: 12 })}`)));
+    shape(got.flat().filter(Boolean), L);
+    if (view === 'mix') $('msg').textContent = `Digging through Audius… ${Math.min(i + 4, GENRES.length)} of ${GENRES.length} genres`;
+  }
+  L.tracks.sort((a, b) => rnd(a.i, 9) - rnd(b.i, 9));
+  if (view === 'mix') L.tracks.length ? render() : ($('msg').textContent = 'Couldn’t reach Audius. Check your connection and reload.');
+}
+
+// A genre or mood: its top 100 from Audius, fetched once per visit.
+async function loadList(key) {
+  const L = lists[key] = newList();
+  const data = await getJSON(urlFor(key, 0));
+  if (data === null) { L.failed = true; if (view === key) $('msg').textContent = 'Audius didn’t answer. Pick it again to retry.'; return; }
+  shape(data, L);
+  if (view === key) L.tracks.length ? render() : ($('msg').textContent = 'Nothing here on Audius yet.');
+}
+function pick(key) {
+  view = key;
+  if (lists[key]?.tracks.length) return render();
+  piles = []; $('world').innerHTML = ''; $('msg').textContent = `Pulling ${labelOf(key)} from Audius…`; renderBar();
+  if (!lists[key] || lists[key].failed) loadList(key);
+}
+
+function renderBar() {
+  const L = lists[view];
+  const menu = (id, title, values) => `
+    <div class="dd-wrap">
+      <button type="button" class="dd ${state[id] ? 'on' : ''}" data-menu="${id}" aria-expanded="${state.menu === id}">${esc(state[id] || title)}
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+      ${state.menu === id ? `<div class="panel">${values.map((v) => `
+        <button type="button" class="opt ${state[id] === v ? 'sel' : ''}" data-pick="${id}" data-val="${esc(v)}" aria-pressed="${state[id] === v}">
+          ${id === 'mood' ? `<span class="emo" aria-hidden="true">${EMOJI[v]}</span>` : ''}<span>${esc(v)}</span></button>`).join('')}</div>` : ''}
+    </div>`;
+  const n = L ? L.tracks.length : 0;
+  const count = !n ? '' : view === 'mix' ? `${n} tapes in ${piles.length} piles` : `${n} ${esc(labelOf(view))} tapes${piles.length > 1 ? ` in ${piles.length} piles` : ''}`;
+  $('bar').innerHTML = menu('genre', 'Genre', GENRES) + menu('mood', 'Mood', MOODS)
+    + `<span class="count">${count}</span>`
+    + (view !== 'mix' ? '<button type="button" class="clear" data-clearall>Clear filter</button>' : '');
+}
+function cassHTML(sh, words = '', solo = false) {
+  return `<div class="cass${solo ? ' solo' : ''}" style="--sh:${sh}"><span class="sc" style="left:6px;top:6px"></span><span class="sc" style="right:6px;top:6px"></span><span class="sc" style="left:6px;bottom:6px"></span><span class="sc" style="right:6px;bottom:6px"></span>
+    <div class="cl"><span class="ct">${esc(words)}</span><div class="cw"><i></i><b></b><i></i></div></div><span class="cb"></span></div>`;
+}
+// look: { sl: sleeve color, sh: tape color, words: what's written on the case, tape: what's written on the cassette }
+const lookOf = (t) => ({ sl: SLEEVES[Math.floor(rnd(t.i, 21) * SLEEVES.length)][1], sh: SHELLS[Math.floor(rnd(t.i, 22) * SHELLS.length)][1], words: t.title, tape: '' });
+function caseHTML(t, look = lookOf(t), out = false) {
+  return `<div class="sleeve${out ? ' out' : ''}">${cassHTML(look.sh, look.tape)}
+    <div class="box" style="--sl:${look.sl}"><img src="${esc(t.art)}" alt="" loading="${out ? 'eager' : 'lazy'}" data-mirrors="${esc(t.mirrors.join(' '))}">
+    <div class="lab"><span class="t">${esc(look.words || t.title)}</span><span class="a">by ${esc(t.artist)}</span></div></div></div>`;
+}
+const pose = (k, sideways) => {
+  const tilt = (rnd(k, 1) - 0.5) * 40;
+  const rot = Math.round(sideways && rnd(k, 13) > 0.8 ? tilt + (rnd(k, 14) > 0.5 ? 90 : -90) : tilt);
+  return { rot, css: `rotate:${rot}deg;transform:translate(${Math.round((rnd(k, 2) - 0.5) * 100)}px,${Math.round((rnd(k, 15) - 0.5) * 70)}px) scale(${(0.92 + rnd(k, 17) * 0.16).toFixed(2)});z-index:${1 + Math.floor(rnd(k, 16) * 9)}` };
+};
+
+// One pile per genre. A pile's size follows how many tapes it holds; piles are packed row by row.
+const ITEM_W = 216, ITEM_H = 262;
+let piles = [];
+function layout(tracks) {
+  const groups = new Map();
+  for (const t of tracks) { const g = t.genre || 'Other'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(t); }
+  const ps = [...groups].map(([name, ts]) => {
+    const entries = [];
+    // Every few cases, a bare cassette lies in the pile. It's scenery: not clickable.
+    ts.forEach((t, j) => { if (j % 4 === 2) entries.push({ k: t.i + 5000 }); entries.push({ t, k: t.i }); });
+    return { name, ts, entries, r: 150 * Math.sqrt(entries.length) + 80 };
+  }).sort((a, b) => b.ts.length - a.ts.length);
+  const GAP = 650, W = Math.sqrt(ps.reduce((s, p) => s + (2 * p.r + GAP) ** 2, 0)) * 1.1;
+  let x = 0, y = 0, rowH = 0;
+  ps.forEach((p, j) => {
+    const d = 2 * p.r + GAP;
+    if (x && x + d > W) { x = 0; y += rowH; rowH = 0; }
+    p.cx = Math.round(x + d / 2 + (rnd(j, 31) - 0.5) * GAP * 0.5);
+    p.cy = Math.round(y + d / 2 + (rnd(j, 32) - 0.5) * GAP * 0.5);
+    x += d; rowH = Math.max(rowH, d);
+  });
+  return ps;
+}
+// Golden-angle scatter, tighter toward the middle, middle on top: it reads as a heap.
+function pileHTML(p, pi) {
+  const n = p.entries.length;
+  let html = `<div class="blob" style="left:${p.cx}px;top:${p.cy}px;width:${Math.round(p.r * 2 + 500)}px;height:${Math.round(p.r * 2 + 500)}px"></div>
+    <div class="plabel" style="left:${p.cx}px;top:${Math.round(p.cy - p.r - ITEM_H / 2 - 30)}px">${esc(p.name)} <span>${p.ts.length}</span></div>`;
+  p.entries.forEach(({ t, k }, i) => {
+    const a = i * 2.39996 + rnd(k, 3), d = p.r * Math.sqrt((i + 0.5) / n);
+    const x = Math.round(p.cx + Math.cos(a) * d - ITEM_W / 2), y = Math.round(p.cy + Math.sin(a) * d - ITEM_H / 2);
+    const style = `left:${x}px;top:${y}px;rotate:${pose(k, !t).rot}deg;scale:${(0.92 + rnd(k, 17) * 0.16).toFixed(2)};z-index:${(pi + 1) * 1000 + n - i};animation-delay:${Math.min(i, 30) * 12}ms`;
+    html += t
+      ? `<button type="button" class="item case-btn" data-open="${t.id}" aria-label="${esc(t.title)} by ${esc(t.artist)}. Open" style="${style}">${caseHTML(t)}</button>`
+      : `<div class="item deco" aria-hidden="true" style="${style}">${cassHTML(SHELLS[Math.floor(rnd(k, 7) * SHELLS.length)][1], '', true)}</div>`;
+  });
+  return html;
+}
+
+function render() {
+  piles = layout(lists[view].tracks);
+  renderBar();
+  $('msg').textContent = '';
+  $('world').innerHTML = piles.map(pileHTML).join('');
+  frame(true);
+  renderOverlay();
+}
+
+// ---- Camera: drag or scroll to move; pinch, ⌘/Ctrl + scroll or the buttons to zoom ----
+const cam = { x: 0, y: 0, k: 1, minK: 0.05 };
+const MAX_K = 2;
+const topEdge = () => $('bar').getBoundingClientRect().bottom + 16;
+function bounds() {
+  const b = { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity };
+  for (const p of piles) {
+    b.l = Math.min(b.l, p.cx - p.r - ITEM_W); b.r = Math.max(b.r, p.cx + p.r + ITEM_W);
+    b.t = Math.min(b.t, p.cy - p.r - ITEM_H); b.b = Math.max(b.b, p.cy + p.r + ITEM_H);
+  }
+  return b;
+}
+// Fit every pile below the bar. On a fresh pile, start a bit closer than that so there's somewhere to zoom out to.
+function frame(fresh) {
+  if (!piles.length) return;
+  const b = bounds(), top = topEdge(), h = innerHeight - top - 80;
+  const fit = Math.min(innerWidth / (b.r - b.l), h / (b.b - b.t), MAX_K);
+  cam.minK = fit * 0.6;
+  const k = fresh ? Math.min(Math.max(fit, 0.55), 1) : fit;
+  const fx = fresh && k > fit ? piles[0].cx : (b.l + b.r) / 2, fy = fresh && k > fit ? piles[0].cy : (b.t + b.b) / 2;
+  cam.k = k; cam.x = innerWidth / 2 - fx * k; cam.y = top + h / 2 - fy * k;
+  apply();
+}
+function apply() {
+  const w = $('world');
+  w.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`;
+  w.style.setProperty('--k', cam.k);
+  w.classList.toggle('far', cam.k < 0.3);
+  $('zl').textContent = `${Math.round(cam.k * 100)}%`;
+  fadeHead();
+}
+function zoomAt(f, sx, sy) {
+  const k = Math.min(MAX_K, Math.max(cam.minK, cam.k * f));
+  cam.x = sx - (sx - cam.x) * k / cam.k; cam.y = sy - (sy - cam.y) * k / cam.k; cam.k = k;
+  apply();
+}
+$('vp').addEventListener('wheel', (e) => {
+  e.preventDefault();
+  if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);  // trackpad pinch arrives as ctrl + wheel
+  else { cam.x -= e.deltaX; cam.y -= e.deltaY; apply(); }
+}, { passive: false });
+let drag = null, dragged = false;
+$('vp').addEventListener('pointerdown', (e) => { if (e.button === 0) { drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y }; dragged = false; } });
+addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!dragged && Math.hypot(dx, dy) < 5) return;
+  dragged = true; $('vp').classList.add('grabbing');
+  cam.x = drag.cx + dx; cam.y = drag.cy + dy; apply();
+});
+addEventListener('pointerup', () => { drag = null; $('vp').classList.remove('grabbing'); });
+// A drag that ends on a case shouldn't open it.
+$('vp').addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); dragged = false; } }, true);
+// Tabbing to a case off screen brings it into view.
+$('vp').addEventListener('focusin', (e) => {
+  $('vp').scrollTo(0, 0);
+  const r = e.target.getBoundingClientRect(), top = topEdge();
+  if (r.top < top || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth) {
+    cam.x += innerWidth / 2 - (r.left + r.width / 2); cam.y += (top + innerHeight) / 2 - (r.top + r.height / 2); apply();
+  }
+});
+
+function renderOverlay() {
+  const t = byId.get(state.open);
+  if (!t) { $('overlay').innerHTML = ''; return; }
+  const m = t.secs ? `${Math.floor(t.secs / 60)}:${String(t.secs % 60).padStart(2, '0')}` : '';
+  $('overlay').innerHTML = `<div class="overlay" role="dialog" aria-modal="true" aria-label="${esc(t.title)}">
+    <button type="button" class="backdrop" data-shut aria-label="Put the tape back"></button>
+    <div class="stage" style="--r:${pose(t.i, false).rot}deg;--k:${Math.max(0.9, Math.min(1.6, (innerHeight - 230) / 262)).toFixed(2)}"><div class="lift">${caseHTML(t, lookOf(t), true)}</div></div>
+    <div class="card"><div class="meta"><span class="ttl">${esc(t.title)}</span>
+      <span class="sub"><a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.artist)} on Audius</a> · ${m} · ${esc(t.genre)}${t.mood ? ` · ${EMOJI[t.mood] || ''} ${esc(t.mood)}` : ''}</span></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn ghost" data-play>${state.playing ? '■ Stop' : '▶ Listen'}</button>
+      <button type="button" class="btn solid" data-choose>Choose this song</button></div></div>
+    <button type="button" class="back" data-shut>Put it back</button></div>`;
+  $('overlay').querySelector('[data-play]').focus();
+}
+// Step 2. Everything typed lives in this page's memory only: no storage, no network, gone on reload.
+const draftLook = (t, d) => ({ sl: SLEEVES[d.sleeve][1], sh: SHELLS[d.shell][1], words: d.words, tape: d.toName ? `For ${d.toName}` : '' });
+function previewHTML() {
+  const t = byId.get(state.chosen), d = state.draft;
+  return `<div class="stage" style="--k:1.3"><div class="lift">${caseHTML(t, draftLook(t, d), true)}</div></div>`;
+}
+function renderMake() {
+  const t = byId.get(state.chosen), d = state.draft;
+  if (!t) return;
+  const sw = (name, list) => `<div class="sws">${list.map(([n, c], k) => `<label class="sw"><input type="radio" name="${name}" value="${k}" ${+d[name] === k ? 'checked' : ''}><span style="background:${c}"></span>${n}</label>`).join('')}</div>`;
+  const field = (name, label, type, extra = '') => `<label class="f">${label}<input name="${name}" type="${type}" value="${esc(d[name])}" required ${extra}></label>`;
+  const first = 'maxlength="30" pattern="[^\\s]+" title="First name only, no last name"';
+  const pv = `<div class="pv"><div id="preview">${previewHTML()}</div>
+    <button type="button" class="btn ghost" data-play>${state.playing ? '■ Stop' : '▶ Listen'}</button></div>`;
+  $('make').innerHTML = `<button type="button" class="link" data-back>← Pick a different song</button>
+    <div class="eyebrow">MIXTAPE · STEP 2 OF 2</div><h1>${state.sent ? 'Ready to go' : 'Make it yours'}</h1>
+    <p class="lede">${esc(t.title)} by ${esc(t.artist)}</p>
+    <div class="make-grid">${pv}${state.sent ? `
+      <div class="done">
+        <div class="letter"><div class="hand">Hi ${esc(d.toName)},</div><p>${esc(d.note)}</p><div class="hand">— ${esc(d.fromName)}</div></div>
+        <p class="fine">This is a test. Nothing was sent to ${esc(d.toEmail)} and nothing was saved. Reload the page and it’s all gone.</p>
+        <div class="actions"><button type="button" class="btn ghost" data-edit>Edit</button><button type="button" class="btn solid" data-restart>Start over</button></div>
+      </div>` : `
+      <form id="form" autocomplete="off">
+        <fieldset><legend>The cassette</legend>
+          <span class="f">Case color</span>${sw('sleeve', SLEEVES)}
+          <span class="f">Tape color</span>${sw('shell', SHELLS)}
+          <label class="f">Words on the case<input name="words" type="text" maxlength="40" value="${esc(d.words)}"><span class="hint">Up to 40 characters. The song title until you change it.</span></label>
+        </fieldset>
+        <fieldset><legend>Your note</legend>
+          <label class="f">Write something to your friend<textarea name="note" maxlength="500" required>${esc(d.note)}</textarea><span class="hint" id="left">${500 - d.note.length} characters left</span></label>
+        </fieldset>
+        <fieldset><legend>From you</legend><div class="row">${field('fromName', 'Your first name', 'text', first)}${field('fromEmail', 'Your email', 'email')}</div></fieldset>
+        <fieldset><legend>To your friend</legend><div class="row">${field('toName', 'Their first name', 'text', first)}${field('toEmail', 'Their email', 'email')}</div></fieldset>
+        <p class="fine">Prototype: nothing you type here is sent or saved. It stays on this page until you reload.</p>
+        <div class="actions"><button type="submit" class="btn solid">Wrap it up</button></div>
+      </form>`}</div>`;
+}
+function show(page) {
+  $('dig').hidden = page !== 'dig'; $('make').hidden = page !== 'make';
+  window.scrollTo({ top: 0 });
+}
+document.addEventListener('input', (e) => {
+  if (!e.target.form || e.target.form.id !== 'form') return;
+  const { name, value } = e.target;
+  state.draft[name] = value;
+  if (name === 'note') $('left').textContent = `${500 - value.length} characters left`;
+  $('preview').innerHTML = previewHTML();
+});
+document.addEventListener('submit', (e) => {
+  e.preventDefault();  // never leaves the page
+  state.sent = true; renderMake(); window.scrollTo({ top: 0 });
+});
+
+// The click that opens a case counts as the user's go-ahead, so the browser lets it play.
+function play() { const a = $('audio'); a.src = `${API}/tracks/${state.open || state.chosen}/stream?app_name=${APP}`; a.play().catch(() => { state.playing = false; redraw(); }); state.playing = true; }
+const redraw = () => (state.open ? renderOverlay() : !$('make').hidden && renderMake());
+function stop() { const a = $('audio'); a.pause(); a.removeAttribute('src'); state.playing = false; }
+
+document.addEventListener('click', (e) => {
+  // A click anywhere outside the open menu closes it.
+  if (state.menu && !e.target.closest('.dd-wrap')) { state.menu = null; renderBar(); }
+  const el = e.target.closest('button');
+  if (!el) return;
+  if (el.dataset.menu) { state.menu = state.menu === el.dataset.menu ? null : el.dataset.menu; renderBar(); }
+  else if (el.dataset.pick) {
+    const id = el.dataset.pick, v = el.dataset.val, off = el.classList.contains('sel');
+    state.genre = state.mood = state.menu = null;
+    if (!off) state[id] = v;
+    pick(off ? 'mix' : `${id}:${v}`);
+  }
+  else if ('clearall' in el.dataset) { state.genre = state.mood = state.menu = null; pick('mix'); }
+  else if (el.dataset.zoom) el.dataset.zoom === 'all' ? frame(false) : zoomAt(el.dataset.zoom === 'in' ? 1.4 : 1 / 1.4, innerWidth / 2, (topEdge() + innerHeight) / 2);
+  else if (el.dataset.open) { state.open = el.dataset.open; play(); renderOverlay(); }
+  else if ('shut' in el.dataset) { stop(); state.open = null; renderOverlay(); }
+  else if ('play' in el.dataset) {
+    if (state.playing) stop(); else play();
+    redraw();
+  }
+  else if ('choose' in el.dataset) {
+    const t = byId.get(state.open), look = lookOf(t);
+    stop(); state.chosen = state.open; state.open = null; state.sent = false;
+    state.draft = { sleeve: SLEEVES.findIndex((x) => x[1] === look.sl), shell: SHELLS.findIndex((x) => x[1] === look.sh), words: t.title, note: '', fromName: '', fromEmail: '', toName: '', toEmail: '' };
+    renderOverlay(); renderMake(); show('make');
+  }
+  else if ('back' in el.dataset) { stop(); show('dig'); }
+  else if ('edit' in el.dataset) { state.sent = false; renderMake(); }
+  else if ('restart' in el.dataset) { stop(); state.chosen = state.draft = null; state.sent = false; $('make').innerHTML = ''; show('dig'); }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (state.menu) { state.menu = null; renderBar(); } else if (state.open) { stop(); state.open = null; renderOverlay(); }
+});
+$('audio').addEventListener('ended', () => { state.playing = false; redraw(); });
+// A content node can be down: fall back to the artwork mirrors Audius lists.
+document.addEventListener('error', (e) => {
+  const img = e.target;
+  if (img.tagName !== 'IMG' || !img.dataset.mirrors) return;
+  const [next, ...rest] = img.dataset.mirrors.split(' ').filter(Boolean);
+  if (!next) return;
+  img.dataset.mirrors = rest.join(' ');
+  img.src = next + new URL(img.src).pathname;
+}, true);
+
+// Cassettes under the heading? Fade it so they show through; bring it back once the area is clear.
+function fadeHead() {
+  const h = $('head').getBoundingClientRect();
+  $('head').classList.toggle('gone', piles.some((p) => {
+    const r = (p.r + ITEM_H * 0.6) * cam.k, x = p.cx * cam.k + cam.x, y = p.cy * cam.k + cam.y;
+    return x + r > h.left && x - r < h.right && y + r > h.top && y - r < h.bottom;
+  }));
+}
+renderBar();
+loadMix();
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import { getJSON, newList, Store, urlFor, type Raw } from './audius';
+import { bounds, layout, place } from './layout';
+
+const raw = (id: string, genre = 'Rock', extra: Partial<Raw> = {}): Raw =>
+  ({ id, title: `Song ${id}`, genre, duration: 200, permalink: `/a/${id}`, user: { name: 'Ana' }, artwork: { '480x480': `https://x/${id}.jpg` }, ...extra });
+
+describe('Store.shape', () => {
+  it('keeps playable tracks with a cover, once per list', () => {
+    const s = new Store(), L = newList();
+    s.shape([raw('1'), raw('1'), raw('2', 'Rock', { artwork: {} }), raw('3', 'Rock', { is_streamable: false })], L);
+    expect(L.tracks.map((t) => t.id)).toEqual(['1']);
+    expect(L.tracks[0]).toMatchObject({ artist: 'Ana', url: 'https://audius.co/a/1', secs: 200 });
+  });
+  it('gives a song the same identity in every list', () => {
+    const s = new Store(), a = newList(), b = newList();
+    s.shape([raw('1')], a); s.shape([raw('1')], b);
+    expect(a.tracks[0]).toBe(b.tracks[0]);
+  });
+});
+
+describe('urlFor', () => {
+  it('asks trending for a genre and popular search for a mood', () => {
+    expect(urlFor('genre:R&B/Soul')).toContain('/tracks/trending?genre=R%26B%2FSoul&time=allTime&limit=100');
+    expect(urlFor('mood:Cool')).toContain('/tracks/search?mood=Cool&sort_method=popular&limit=100');
+  });
+});
+
+describe('getJSON', () => {
+  it('retries after "too many requests", then gives the data', async () => {
+    let calls = 0;
+    const f = (async () => (++calls < 3 ? new Response('', { status: 429 }) : Response.json({ data: [raw('1')] }))) as typeof fetch;
+    expect(await getJSON('u', 4, f, 0)).toHaveLength(1);
+    expect(calls).toBe(3);
+  });
+  it('returns null when Audius does not answer', async () => {
+    const f = (async () => { throw new Error('offline'); }) as typeof fetch;
+    expect(await getJSON('u', 4, f, 0)).toBeNull();
+  });
+});
+
+describe('layout', () => {
+  const s = new Store(), L = newList();
+  s.shape([...Array(20)].map((_, i) => raw(`r${i}`, 'Rock')).concat([...Array(5)].map((_, i) => raw(`j${i}`, 'Jazz'))), L);
+  const piles = layout(L.tracks);
+  it('makes one pile per genre, biggest first', () => {
+    expect(piles.map((p) => [p.name, p.ts.length])).toEqual([['Rock', 20], ['Jazz', 5]]);
+  });
+  it('keeps piles apart', () => {
+    const [a, b] = piles;
+    expect(Math.hypot(a.cx - b.cx, a.cy - b.cy)).toBeGreaterThan(a.r + b.r);
+  });
+  it('places every case and some loose cassettes inside the bounds', () => {
+    const items = place(piles[0], 0), b = bounds(piles);
+    expect(items.filter((x) => x.t)).toHaveLength(20);
+    expect(items.filter((x) => !x.t)).toHaveLength(5);
+    for (const x of items) { expect(x.x).toBeGreaterThanOrEqual(b.l); expect(x.y).toBeGreaterThanOrEqual(b.t); }
+  });
+  it('puts the middle of a pile on top', () => {
+    const items = place(piles[0], 0);
+    expect(items[0].z).toBeGreaterThan(items[items.length - 1].z);
+  });
+});

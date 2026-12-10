@@ -13,6 +13,9 @@
     "vite": "^8.4.2"
   },
   "dependencies": {
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/permanent-marker": "^5.3.1",
+    "@fontsource/space-grotesk": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }

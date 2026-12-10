@@ -1,0 +1,55 @@
+import type { Track } from './audius';
+import { rnd, tilt } from './looks';
+
+export const ITEM_W = 216, ITEM_H = 262;
+export type Entry = { t?: Track; k: number };
+export type Pile = { name: string; ts: Track[]; entries: Entry[]; r: number; cx: number; cy: number };
+export type Placed = { t?: Track; k: number; x: number; y: number; rot: number; scale: number; z: number; delay: number };
+
+/** One pile per genre, sized by how many tapes it holds, packed row by row. */
+export function layout(tracks: Track[]): Pile[] {
+  const groups = new Map<string, Track[]>();
+  for (const t of tracks) { const g = t.genre || 'Other'; if (!groups.has(g)) groups.set(g, []); groups.get(g)!.push(t); }
+  const ps = [...groups].map(([name, ts]) => {
+    const entries: Entry[] = [];
+    // Every few cases, a bare cassette lies in the pile. Scenery: not clickable.
+    ts.forEach((t, j) => { if (j % 4 === 2) entries.push({ k: t.i + 5000 }); entries.push({ t, k: t.i }); });
+    return { name, ts, entries, r: 150 * Math.sqrt(entries.length) + 80, cx: 0, cy: 0 };
+  }).sort((a, b) => b.ts.length - a.ts.length);
+  const GAP = 650, W = Math.sqrt(ps.reduce((s, p) => s + (2 * p.r + GAP) ** 2, 0)) * 1.1;
+  let x = 0, y = 0, rowH = 0;
+  ps.forEach((p, j) => {
+    const d = 2 * p.r + GAP;
+    if (x && x + d > W) { x = 0; y += rowH; rowH = 0; }
+    p.cx = Math.round(x + d / 2 + (rnd(j, 31) - 0.5) * GAP * 0.5);
+    p.cy = Math.round(y + d / 2 + (rnd(j, 32) - 0.5) * GAP * 0.5);
+    x += d; rowH = Math.max(rowH, d);
+  });
+  return ps;
+}
+
+/** Golden-angle scatter, even spacing, middle on top: it reads as a heap. */
+export function place(p: Pile, pi: number): Placed[] {
+  const n = p.entries.length;
+  return p.entries.map(({ t, k }, i) => {
+    const a = i * 2.39996 + rnd(k, 3), d = p.r * Math.sqrt((i + 0.5) / n);
+    return {
+      t, k,
+      x: Math.round(p.cx + Math.cos(a) * d - ITEM_W / 2),
+      y: Math.round(p.cy + Math.sin(a) * d - ITEM_H / 2),
+      rot: tilt(k, !t),
+      scale: +(0.92 + rnd(k, 17) * 0.16).toFixed(2),
+      z: (pi + 1) * 1000 + n - i,
+      delay: Math.min(i, 30) * 12,
+    };
+  });
+}
+
+export function bounds(piles: Pile[]) {
+  const b = { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity };
+  for (const p of piles) {
+    b.l = Math.min(b.l, p.cx - p.r - ITEM_W); b.r = Math.max(b.r, p.cx + p.r + ITEM_W);
+    b.t = Math.min(b.t, p.cy - p.r - ITEM_H); b.b = Math.max(b.b, p.cy + p.r + ITEM_H);
+  }
+  return b;
+}
