@@ -74,7 +74,7 @@ export function PilePage() {
     const b = bounds(ps), top = topEdge(), h = innerHeight - top - 80;
     const fit = Math.min(innerWidth / (b.r - b.l), h / (b.b - b.t), MAX_K);
     cam.minK = Math.min(fit * 0.6, 0.5);
-    const k = fresh ? 1 : fit; // a fresh pile opens at 100%
+    const k = fresh ? (innerWidth < 600 ? 0.6 : 1) : fit; // a fresh pile opens at 100%; phones start further out
     const near = fresh && k > fit;
     const fx = near ? ps[0].cx : (b.l + b.r) / 2, fy = near ? ps[0].cy : (b.t + b.b) / 2;
     cam.k = k; cam.x = innerWidth / 2 - fx * k; cam.y = top + h / 2 - fy * k;
@@ -92,20 +92,34 @@ export function PilePage() {
   useEffect(() => {
     const el = vp.current!;
     let drag: { x: number; y: number; cx: number; cy: number } | null = null, dragged = false;
+    // Two fingers on a touch screen: pinch to zoom around the point between them.
+    const fingers = new Map<number, { x: number; y: number }>();
+    let pinch = 0; // last distance between the two fingers
+    const spread = () => { const [a, b] = [...fingers.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
       if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY); // trackpad pinch arrives as ctrl + wheel
       else { cam.x -= e.deltaX; cam.y -= e.deltaY; apply(); }
     };
-    const down = (e: PointerEvent) => { if (e.button === 0) { drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y }; dragged = false; } };
+    const down = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (fingers.size === 2) { drag = null; dragged = true; pinch = spread().d; return; }
+      if (e.button === 0) { drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y }; dragged = false; }
+    };
     const move = (e: PointerEvent) => {
+      if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (fingers.size === 2 && pinch) { const s = spread(); zoomAt(s.d / pinch, s.x, s.y); pinch = s.d; return; }
       if (!drag) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (!dragged && Math.hypot(dx, dy) < 5) return;
       dragged = true; el.classList.add('grabbing');
       cam.x = drag.cx + dx; cam.y = drag.cy + dy; apply();
     };
-    const up = () => { drag = null; el.classList.remove('grabbing'); };
+    const up = (e: PointerEvent) => {
+      fingers.delete(e.pointerId);
+      if (fingers.size < 2) pinch = 0;
+      drag = null; el.classList.remove('grabbing');
+    };
     // A drag that ends on a case shouldn't open it.
     const click = (e: MouseEvent) => { if (dragged) { e.stopPropagation(); dragged = false; } };
     // Tabbing to a case off screen brings it into view.
@@ -120,11 +134,12 @@ export function PilePage() {
     el.addEventListener('pointerdown', down);
     addEventListener('pointermove', move);
     addEventListener('pointerup', up);
+    addEventListener('pointercancel', up);
     el.addEventListener('click', click, true);
     el.addEventListener('focusin', focus);
     return () => {
       el.removeEventListener('wheel', wheel); el.removeEventListener('pointerdown', down);
-      removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
       el.removeEventListener('click', click, true); el.removeEventListener('focusin', focus);
     };
   }, [apply, cam, zoomAt]);
@@ -229,7 +244,8 @@ function Opened({ t, playing, onToggle, onShut, onChoose }: { t: Track; playing:
   const first = useRef<HTMLButtonElement>(null);
   useEffect(() => first.current?.focus(), []);
   const m = t.secs ? `${Math.floor(t.secs / 60)}:${String(t.secs % 60).padStart(2, '0')}` : '';
-  const k = Math.max(0.9, Math.min(1.6, (innerHeight - 230) / 262)).toFixed(2);
+  // As big as fits: room for the card below, and the case's full width on narrow phones.
+  const k = Math.max(0.6, Math.min(1.6, (innerHeight - 300) / 262, (innerWidth - 32) / 366)).toFixed(2);
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-label={t.title}>
       <button type="button" className="backdrop" aria-label="Put the tape back" onClick={onShut} />

@@ -88,3 +88,23 @@ h1{margin:8px 0;font-family:'Space Grotesk',sans-serif;font-size:44px;line-heigh
 .loader{display:flex;justify-content:center;margin-bottom:16px;animation:breathe 1.6s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.6}}
 @media (prefers-reduced-motion: reduce){.loader{animation:none}}
+/* Phones: same pile, smaller chrome. */
+@media (max-width:600px){
+  .top{padding:12px 12px 0}
+  .head h1{font-size:28px;margin:4px 0}
+  .head .lede{font-size:14px;margin:0 0 10px}
+  .bar{padding:10px;gap:8px}
+  .dd{height:44px;padding:0 12px;font-size:15px}
+  .dd-wrap{position:static}
+  .panel{top:calc(100% + 6px);left:0;right:0;width:auto;max-height:60vh}
+  .count{width:100%;margin-left:0;font-size:13px}
+  .credit{left:8px;right:8px;bottom:8px;font-size:11px;padding:4px 8px}
+  .zoom{right:8px;bottom:64px;padding:4px}
+  .zoom output{min-width:44px}
+  .overlay{gap:16px;padding:12px}
+  .card{padding:16px;gap:12px;max-width:100%}
+  .card .meta{min-width:0}
+  .card .ttl{font-size:19px}
+  .card>div:last-child{width:100%}
+  .card .btn{flex:1}
+}

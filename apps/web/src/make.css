@@ -59,3 +59,4 @@ footer a{color:#55524c}
 .legal h2{margin:32px 0 8px;font-family:'Space Grotesk',sans-serif;font-size:20px}
 .legal p{line-height:1.6}
 footer.legal-links{margin:0 0 32px}
+.linkbox input{min-width:0}
