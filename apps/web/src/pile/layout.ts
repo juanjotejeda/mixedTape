@@ -2,18 +2,16 @@ import type { Track } from './audius';
 import { rnd, tilt } from './looks';
 
 export const ITEM_W = 216, ITEM_H = 262;
-export type Entry = { t?: Track; k: number };
+export type Entry = { t: Track; k: number };
 export type Pile = { name: string; ts: Track[]; entries: Entry[]; r: number; cx: number; cy: number };
-export type Placed = { t?: Track; k: number; x: number; y: number; rot: number; scale: number; z: number; delay: number };
+export type Placed = { t: Track; k: number; x: number; y: number; rot: number; scale: number; z: number; delay: number };
 
 /** One pile per genre, sized by how many tapes it holds, packed row by row. */
 export function layout(tracks: Track[]): Pile[] {
   const groups = new Map<string, Track[]>();
   for (const t of tracks) { const g = t.genre || 'Other'; if (!groups.has(g)) groups.set(g, []); groups.get(g)!.push(t); }
   const ps = [...groups].map(([name, ts]) => {
-    const entries: Entry[] = [];
-    // Every few cases, a bare cassette lies in the pile. Scenery: not clickable.
-    ts.forEach((t, j) => { if (j % 4 === 2) entries.push({ k: t.i + 5000 }); entries.push({ t, k: t.i }); });
+    const entries: Entry[] = ts.map((t) => ({ t, k: t.i }));
     return { name, ts, entries, r: 150 * Math.sqrt(entries.length) + 80, cx: 0, cy: 0 };
   }).sort((a, b) => b.ts.length - a.ts.length);
   const GAP = 650, W = Math.sqrt(ps.reduce((s, p) => s + (2 * p.r + GAP) ** 2, 0)) * 1.1;
@@ -37,7 +35,7 @@ export function place(p: Pile, pi: number): Placed[] {
       t, k,
       x: Math.round(p.cx + Math.cos(a) * d - ITEM_W / 2),
       y: Math.round(p.cy + Math.sin(a) * d - ITEM_H / 2),
-      rot: tilt(k, !t),
+      rot: tilt(k, false),
       scale: +(0.92 + rnd(k, 17) * 0.16).toFixed(2),
       z: (pi + 1) * 1000 + n - i,
       delay: Math.min(i, 30) * 12,
