@@ -3,7 +3,7 @@
 const OWNER = {
   name: 'TODO name',
   address: ['TODO street', 'TODO postcode and city', 'Germany'],
-  email: 'TODO email',
+  email: 'hello@mymixtape.fun',
 };
 const UPDATED = '10 December 2026';
 
