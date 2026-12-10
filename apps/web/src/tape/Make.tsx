@@ -13,10 +13,12 @@ export function MakePage() {
 function MakeForm({ trackId }: { trackId: string }) {
   const t = useTrack(trackId)!;
   const start = lookOf(t);
+  const q = new URLSearchParams(location.search); // "Send one back" arrives with the names swapped
+  const replyTo = q.get('reply') ?? undefined;
   const [d, setD] = useState({
     sleeve: SLEEVES.find((s) => s[2] === start.sl)![0] as string,
     shell: SHELLS.find((s) => s[2] === start.sh)![0] as string,
-    words: t.title.slice(0, 40), note: '', fromName: '', toName: '', ageConfirmed: false,
+    words: t.title.slice(0, 40), note: '', fromName: q.get('from') ?? '', toName: q.get('to') ?? '', ageConfirmed: false,
   });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -27,7 +29,7 @@ function MakeForm({ trackId }: { trackId: string }) {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true); setErr('');
-    const r = await fetch('/api/tapes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ trackId: t.id, ...d }) }).catch(() => null);
+    const r = await fetch('/api/tapes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ trackId: t.id, ...d, replyTo }) }).catch(() => null);
     const body = await r?.json().catch(() => null);
     if (r?.ok && body?.id) { player.stop(); location.assign(`/sent?id=${encodeURIComponent(body.id)}`); return; }
     setBusy(false);

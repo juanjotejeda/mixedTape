@@ -16,6 +16,7 @@ export function PilePage() {
   const [filter, setFilter] = useState<{ genre?: string; mood?: string }>({});
   const [open, setOpen] = useState<Track | null>(null);
   const [playing, setPlaying] = useState(false);
+  const backTo = new URLSearchParams(location.search).get('to'); // set by "Send one back"
 
   const vp = useRef<HTMLDivElement>(null), world = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLDivElement>(null), bar = useRef<HTMLDivElement>(null), zl = useRef<HTMLOutputElement>(null);
@@ -213,7 +214,7 @@ export function PilePage() {
         <div className="head" ref={head}>
           <div className="eyebrow">MIXEDTAPE · STEP 1 OF 2</div>
           <h1>Dig through the pile</h1>
-          <p className="lede">Drag to look around, zoom out to see every pile, click a case to open it.</p>
+          <p className="lede">{backTo ? `Pick a song to send back to ${backTo}. ` : ''}Drag to look around, zoom out to see every pile, click a case to open it.</p>
         </div>
         <div className="bar" ref={bar}>
           {dropdown('genre', 'Genre', GENRES)}
@@ -236,7 +237,7 @@ export function PilePage() {
         <a href="/privacy">Our privacy policy</a>
       </footer>
       {open && <Opened t={open} playing={playing} onToggle={() => (playing ? stop() : play(open))} onShut={shut}
-        onChoose={() => { stop(); location.assign(`/make?track=${encodeURIComponent(open.id)}`); }} />}
+        onChoose={() => { stop(); const q = new URLSearchParams(location.search); q.set('track', open.id); location.assign(`/make?${q}`); }} />}
       <audio ref={audio} preload="none" onEnded={() => setPlaying(false)} />
     </>
   );
