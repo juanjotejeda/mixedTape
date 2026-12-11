@@ -224,7 +224,7 @@ export function PilePage() {
           {dropdown('genre', 'Genre', GENRES)}
           {dropdown('mood', 'Mood', MOODS)}
           {view !== HOME && <button type="button" className="clear" onClick={clearAll}>Clear filter</button>}
-          <span className="count">{count}</span>
+          <span className="count">{count}{count && <span className="narrow"> · pinch to zoom</span>}</span>
           <div className="zoom" role="group" aria-label="Zoom">
             <button type="button" aria-label="Zoom out" onClick={() => zoomBtn(1 / 1.4)}>−</button>
             <output ref={zl}>100%</output>
@@ -232,7 +232,7 @@ export function PilePage() {
             <button type="button" className="all" onClick={() => frame(false)}>Show all</button>
           </div>
           <footer className="credit">
-            Pinch or ⌘ + scroll to zoom · Tracks and artwork live from <a href="https://audius.co" target="_blank" rel="noopener">Audius</a> ·{' '}
+            <span className="wide">Pinch or ⌘ + scroll to zoom · </span>Tracks and artwork live from <a href="https://audius.co" target="_blank" rel="noopener">Audius</a><span className="wide"> · </span><br className="narrow" />
             <a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">API Terms</a> ·{' '}
             <a href="https://audius.co/legal/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> ·{' '}
             <a href="/privacy">Our privacy policy</a> · <a href="/terms">Terms</a> · <a href="/imprint">Legal notice</a>
