@@ -17,7 +17,7 @@ const fonts = [
 type El = { type: string; props: { style?: Record<string, unknown>; children?: unknown } };
 const div = (style: Record<string, unknown>, children?: unknown): El => ({ type: 'div', props: { style: { display: 'flex', ...style }, children } });
 
-export type PreviewTape = { sleeve: string; shell: string; words: string; fromName: string; toName: string };
+export type PreviewTape = { sleeve: string; shell: string; label?: string; words: string; fromName: string; toName: string };
 
 const abs = (left: number, top: number, width: number, height: number, style: Record<string, unknown> = {}, children?: unknown) =>
   div({ position: 'absolute', left, top, width, height, boxSizing: 'border-box', ...style }, children);
@@ -36,7 +36,7 @@ export async function renderPreview(t: PreviewTape): Promise<Buffer> {
   const SX = 50, SY = 53, CW = 332, CH = 524;
   const [, body] = shellSet(t.shell);
   const cassette = div({ position: 'absolute', left: SX + 250, top: SY + 133, width: 400, height: 247 }, [
-    img(0, 0, 400, 247, cassetteSvg(t.shell)),
+    img(0, 0, 400, 247, cassetteSvg(t.shell, undefined, t.label)),
     abs(56, 25, 288, 42, { fontFamily: 'Marker', fontSize: 24, color: '#2a2a2a', justifyContent: 'center', alignItems: 'center' }, t.words || `For ${t.toName}`),
   ]);
   const sleeve = div({ position: 'absolute', left: SX, top: SY, width: CW, height: CH }, [

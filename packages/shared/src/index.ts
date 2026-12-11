@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LABELS, type LabelId } from './cassette';
 
 // Palettes from the prototype (docs/prd.md, I-0).
 export const SLEEVES = ['kraft', 'chalk', 'ink', 'rose', 'sky', 'moss'] as const;
@@ -34,6 +35,7 @@ export const newTape = z.object({
   words: z.string().trim().max(40).default(''),
   note: z.string().trim().max(2000).default(''),
   decor: z.array(decorItem).max(24).default([]),
+  label: z.enum(Object.keys(LABELS) as [LabelId, ...LabelId[]]).default('cream'),
   fromName: firstName,
   toName: firstName,
   fromEmail: z.email().max(254).optional(),

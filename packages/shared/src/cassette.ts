@@ -16,6 +16,14 @@ export type ShellId = keyof typeof SHELL_SETS;
 export type ShellColors = readonly [string, string, string, string, string, string];
 export const shellSet = (id: string) => SHELL_SETS[(id in SHELL_SETS ? id : 'clear') as ShellId];
 
+/** Label colours people can pick for the cassette: id -> [name, colour]. Light, so the handwriting stays readable. */
+export const LABELS = {
+  cream: ['Cream', '#faedcd'], white: ['White', '#ffffff'], lemon: ['Lemon', '#fff1a8'], peach: ['Peach', '#ffd3b0'],
+  pink: ['Pink', '#ffc8dd'], lilac: ['Lilac', '#e0cdf5'], sky: ['Sky', '#c9e4ff'], mint: ['Mint', '#c8f0d8'],
+} as const;
+export type LabelId = keyof typeof LABELS;
+export const labelColour = (id?: string) => LABELS[(id && id in LABELS ? id : 'cream') as LabelId][1];
+
 export const CASSETTE_VIEWBOX = '0 0 405.79 250.17';
 export const CASE_VIEWBOX = '0 0 277.22 436.93';
 /** The case outline, notch included. The top 63.4% (a square) is where the cover goes. */
@@ -24,7 +32,7 @@ export const CASE_PATH = 'M259.88,308.25c-2.38-1.29-3.94-4.36-3.94-7.78v-167.9c0
 const SPOKES = 'M0-23.7q-.93.03-1.85.14v5.98c0,1.03.83,1.85,1.85,1.85s1.84-.82,1.84-1.85v-6.04Q.92-23.69,0-23.7ZM19.53-13.41l-5.23,3.02c-.89.51-1.19,1.64-.67,2.52.51.89,1.63,1.19,2.52.68l5.23-3.02C20.85-11.32,20.23-12.39,19.53-13.41ZM-19.5-13.39c-.7,1.01-1.32,2.08-1.86,3.19l5.22,3.01c.88.51,2.01.21,2.52-.68.51-.88.2-2.01-.68-2.52ZM-15.09,6.95c-.35-.03-.72.05-1.05.24l-5.22,3.01c.54,1.11,1.16,2.18,1.86,3.19l5.2-3c.88-.52,1.19-1.64.68-2.52C-13.94,7.31-14.5,6.99-15.09,6.95ZM15.09,6.95c-.59.04-1.14.36-1.46.92-.52.88-.22,2,.67,2.52l5.2,3c.7-1.01,1.32-2.08,1.86-3.19l-5.21-3.01C15.81,7,15.45,6.92,15.09,6.95ZM0,15.73c-1.02,0-1.85.83-1.85,1.85v5.98q.92.1,1.85.13t1.84-.13v-5.98C1.84,16.56,1.02,15.73,0,15.73Z';
 
 /** The cassette as SVG markup in a colour set. Each reel is a `.reel` group (the site spins them). */
-export function cassetteSvg(id: string, colours?: ShellColors): string {
+export function cassetteSvg(id: string, colours?: ShellColors, label?: string): string {
   const [body, edge, band, foot, win, hub] = colours ?? shellSet(id).slice(1);
   const reel = (x: number) => `<g transform="translate(${x} 113.43)"><g class="reel"><circle r="23.7" fill="#141c23"/><circle r="22.14" fill="${hub}"/><circle r="19.03" fill="#faedcd"/><path d="${SPOKES}" fill="#141c23"/></g></g>`;
   const screw = ([x, y]: number[]) => `<circle cx="${x}" cy="${y}" r="6.03" fill="#658198"/><rect fill="#3f515f" x="${x - 0.87}" y="${y - 5.97}" width="1.75" height="11.93"/>`;
@@ -40,7 +48,7 @@ export function cassetteSvg(id: string, colours?: ShellColors): string {
     + `<rect fill="#faedcd" x="155.12" y="86.24" width="91.67" height="52.83"/>`
     + `<path fill="#552200" d="M155.11,86.24v52.83h14.8c3.76-7.75,5.86-16.45,5.86-25.64,0-9.81-2.41-19.06-6.66-27.19ZM219.8,86.24c-3.32,8.42-5.17,17.59-5.17,27.19,0,9.01,1.61,17.65,4.55,25.64h27.61v-52.83Z"/>`
     + `<path fill="#fff" d="M169.25,100.7h3.24v23.9h-3.24ZM181.28,100.7h3.25v23.9h-3.25ZM193.32,100.7h3.24v23.9h-3.24ZM205.35,100.7h3.24v23.9h-3.24ZM217.38,100.7h3.24v23.9h-3.24ZM229.41,100.7h3.25v23.9h-3.25Z"/>`
-    + `<rect fill="#faedcd" x="49.52" y="25.81" width="305.8" height="42.68" rx="8.92"/>`
+    + `<rect fill="${labelColour(label)}" x="49.52" y="25.81" width="305.8" height="42.68" rx="8.92"/>`
     + `<rect fill="#faedcd" x="19.29" y="161.5" width="367.99" height="25.73"/>`
     + `</svg>`;
 }

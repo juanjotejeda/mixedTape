@@ -15,7 +15,7 @@ async function publicTape(db: Db, id: string) {
   if (!ID.test(id)) return null;
   const [t] = await db.select().from(tapes).where(eq(tapes.id, id)).limit(1);
   if (!t || t.status !== 'finished') return null;
-  return { id: t.id, trackId: t.trackId, sleeve: t.sleeve, shell: t.shell, words: t.words, note: t.note, decor: t.decor, fromName: t.fromName, toName: t.toName, played: t.firstPlayedAt !== null };
+  return { id: t.id, trackId: t.trackId, sleeve: t.sleeve, shell: t.shell, words: t.words, note: t.note, label: t.label, decor: t.decor, fromName: t.fromName, toName: t.toName, played: t.firstPlayedAt !== null };
 }
 
 export async function tapeRoutes(app: FastifyInstance, { db, indexHtml }: { db: Db; indexHtml?: string }) {
@@ -26,7 +26,7 @@ export async function tapeRoutes(app: FastifyInstance, { db, indexHtml }: { db: 
     const id = randomBytes(12).toString('base64url'); // 16 characters, unguessable
     const answers = v.replyTo ? await publicTape(db, v.replyTo) : null;
     await db.insert(tapes).values({
-      id, trackId: v.trackId, sleeve: v.sleeve, shell: v.shell, words: v.words, note: v.note, decor: v.decor,
+      id, trackId: v.trackId, sleeve: v.sleeve, shell: v.shell, words: v.words, note: v.note, label: v.label, decor: v.decor,
       fromName: v.fromName, toName: v.toName, replyTo: answers?.id ?? null,
     });
     if (answers) await db.insert(tapeEvents).values({ tapeId: answers.id, type: 'replied' });
