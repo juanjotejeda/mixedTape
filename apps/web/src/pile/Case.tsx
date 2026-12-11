@@ -42,8 +42,14 @@ export function Case({ t, look, out = false }: { t: Track; look?: Look; out?: bo
   // A node can also hang without ever failing: if the cover isn't in after 5 s, try the next mirror (then our own picture).
   const img = useRef<HTMLImageElement>(null);
   useEffect(() => {
-    if (!out) return; // lazy pile covers may simply not have started yet
-    const id = setInterval(() => { const el = img.current; if (!el || el.complete) clearInterval(id); else tryNext(el); }, 5000);
+    // Lazy pile covers off screen haven't started yet: only judge ones in view.
+    // ponytail: one interval per case until its cover is in; fine for the pile's size.
+    const id = setInterval(() => {
+      const el = img.current;
+      if (!el || el.complete) return clearInterval(id);
+      const r = el.getBoundingClientRect();
+      if (out || (r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth)) tryNext(el);
+    }, 5000);
     return () => clearInterval(id);
   }, [t.art, out]);
   return (
