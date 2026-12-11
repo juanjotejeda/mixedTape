@@ -52,7 +52,9 @@ export function PilePage() {
   // ---- Camera: drag or scroll to move; pinch, ⌘/Ctrl + scroll or the buttons to zoom ----
   const cam = useRef({ x: 0, y: 0, k: 1, minK: 0.05 }).current;
   const pilesRef = useRef(piles); pilesRef.current = piles;
-  const topEdge = () => (bar.current?.getBoundingClientRect().bottom ?? 0) + 16;
+  // Piles are framed between the heading and the bar near the bottom.
+  const topEdge = () => (head.current?.getBoundingClientRect().bottom ?? 0) + 16;
+  const bottomEdge = () => (bar.current?.getBoundingClientRect().top ?? innerHeight) - 16;
 
   const apply = useCallback(() => {
     const w = world.current; if (!w) return;
@@ -71,7 +73,7 @@ export function PilePage() {
   // Fit every pile below the bar. On a fresh pile, start a bit closer so there's somewhere to zoom out to.
   const frame = useCallback((fresh: boolean) => {
     const ps = pilesRef.current; if (!ps.length) return;
-    const b = bounds(ps), top = topEdge(), h = innerHeight - top - 80;
+    const b = bounds(ps), top = topEdge(), h = bottomEdge() - top;
     const fit = Math.min(innerWidth / (b.r - b.l), h / (b.b - b.t), MAX_K);
     cam.minK = Math.min(fit * 0.6, 0.5);
     const k = fresh ? (innerWidth < 600 ? 0.6 : 1) : fit; // a fresh pile opens at 100%; phones start further out
@@ -125,9 +127,9 @@ export function PilePage() {
     // Tabbing to a case off screen brings it into view.
     const focus = (e: FocusEvent) => {
       el.scrollTo(0, 0);
-      const r = (e.target as HTMLElement).getBoundingClientRect(), top = topEdge();
-      if (r.top < top || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth) {
-        cam.x += innerWidth / 2 - (r.left + r.width / 2); cam.y += (top + innerHeight) / 2 - (r.top + r.height / 2); apply();
+      const r = (e.target as HTMLElement).getBoundingClientRect(), top = topEdge(), bottom = bottomEdge();
+      if (r.top < top || r.bottom > bottom || r.left < 0 || r.right > innerWidth) {
+        cam.x += innerWidth / 2 - (r.left + r.width / 2); cam.y += (top + bottom) / 2 - (r.top + r.height / 2); apply();
       }
     };
     el.addEventListener('wheel', wheel, { passive: false });
@@ -144,7 +146,7 @@ export function PilePage() {
     };
   }, [apply, cam, zoomAt]);
 
-  const zoomBtn = (f: number) => zoomAt(f, innerWidth / 2, (topEdge() + innerHeight) / 2);
+  const zoomBtn = (f: number) => zoomAt(f, innerWidth / 2, (topEdge() + bottomEdge()) / 2);
 
   // ---- Listening. The click that opens a case counts as the go-ahead, so the browser lets it play. ----
   function play(t: Track) {
@@ -210,29 +212,31 @@ export function PilePage() {
           <h1>Dig through the pile</h1>
           <p className="lede">{backTo ? `Pick a song to send back to ${backTo}. ` : ''}Drag to look around, zoom out to see every pile, click a case to open it.</p>
         </div>
+      </div>
+      <div className="dock">
         <div className="bar" ref={bar}>
           {dropdown('genre', 'Genre', GENRES)}
           {dropdown('mood', 'Mood', MOODS)}
           <span className="count">{count}</span>
           {view !== HOME && <button type="button" className="clear" onClick={clearAll}>Clear filter</button>}
+          <div className="zoom" role="group" aria-label="Zoom">
+            <button type="button" aria-label="Zoom out" onClick={() => zoomBtn(1 / 1.4)}>−</button>
+            <output ref={zl}>100%</output>
+            <button type="button" aria-label="Zoom in" onClick={() => zoomBtn(1.4)}>+</button>
+            <button type="button" className="all" onClick={() => frame(false)}>Show all</button>
+          </div>
+          <footer className="credit">
+            Pinch or ⌘ + scroll to zoom · Tracks and artwork live from <a href="https://audius.co" target="_blank" rel="noopener">Audius</a> ·{' '}
+            <a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">API Terms</a> ·{' '}
+            <a href="https://audius.co/legal/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> ·{' '}
+            <a href="/privacy">Our privacy policy</a> · <a href="/terms">Terms</a> · <a href="/imprint">Legal notice</a>
+          </footer>
         </div>
       </div>
       <div className="msg" aria-live="polite">
         {msg.startsWith('Pulling') && <div className="loader reels on" aria-hidden="true"><Cassette shell={SHELLS[0][0]} words="Loading…" solo /></div>}
         {msg}
       </div>
-      <div className="zoom" role="group" aria-label="Zoom">
-        <button type="button" aria-label="Zoom out" onClick={() => zoomBtn(1 / 1.4)}>−</button>
-        <output ref={zl}>100%</output>
-        <button type="button" aria-label="Zoom in" onClick={() => zoomBtn(1.4)}>+</button>
-        <button type="button" className="all" onClick={() => frame(false)}>Show all</button>
-      </div>
-      <footer className="credit">
-        Pinch or ⌘ + scroll to zoom · Tracks and artwork live from <a href="https://audius.co" target="_blank" rel="noopener">Audius</a> ·{' '}
-        <a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">API Terms</a> ·{' '}
-        <a href="https://audius.co/legal/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> ·{' '}
-        <a href="/privacy">Our privacy policy</a> · <a href="/terms">Terms</a> · <a href="/imprint">Legal notice</a>
-      </footer>
       {open && <Opened t={open} playing={playing} onToggle={() => (playing ? stop() : play(open))} onShut={shut}
         onChoose={() => { stop(); const q = new URLSearchParams(location.search); q.set('track', open.id); location.assign(`/make?${q}`); }} />}
       <audio ref={audio} preload="none" onEnded={() => setPlaying(false)} />
