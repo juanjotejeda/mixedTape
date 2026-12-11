@@ -90,3 +90,9 @@ footer.legal-links{margin:0 0 32px}
 .home:hover{color:#1c1b19;text-decoration:underline}
 /* The make page's main heading */
 form>fieldset:first-of-type>legend{font-family:Ranchers,cursive;font-weight:400;font-size:30px;letter-spacing:.01em;translate:0 -6px}
+/* Make page: more air between the heading, the colour rows and the name field */
+form>fieldset:first-of-type{gap:14px}
+form>fieldset:first-of-type>legend{margin-bottom:24px}
+form>fieldset:first-of-type>.sws{gap:16px 22px}
+form>fieldset:first-of-type>.sws .sw{gap:8px}
+form>fieldset:first-of-type>.sws+*{margin-top:28px}
