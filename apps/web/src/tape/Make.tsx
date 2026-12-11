@@ -61,7 +61,7 @@ function MakeForm({ trackId }: { trackId: string }) {
           <Credits t={t} />
         </div>
         <form onSubmit={submit} autoComplete="off">
-          <fieldset><legend>The cassette</legend>
+          <fieldset><legend>Customize your cassette and send a note</legend>
             <span className="f">Tape colour</span>{swatches}
             <label className="f">Name your tape<input name="words" className="hand" type="text" maxLength={30} value={d.words} onChange={set('words')}
               placeholder={d.toName ? `For ${d.toName}` : 'For …'} />
