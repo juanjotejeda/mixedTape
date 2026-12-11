@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { EMOJI, GENRES, getJSON, labelOf, MOODS, newList, store, streamUrl, urlFor, type List, type Track } from './audius';
 import { Case, Cassette } from './Case';
 import logo from './logo.svg';
+import { watchSound } from './sound';
 import xIcon from './x.svg';
 import { bounds, ITEM_H, layout, place } from './layout';
 import { lookOf, SHELLS, tilt } from './looks';
@@ -19,6 +20,7 @@ export function PilePage() {
   const [open, setOpen] = useState<Track | null>(null);
   const [playing, setPlaying] = useState(false);
   const [sounding, setSounding] = useState(false); // audio actually coming out: drives the reels
+  useEffect(() => watchSound(audio.current!, setSounding), []);
   const backTo = new URLSearchParams(location.search).get('to'); // set by "Send one back"
 
   const vp = useRef<HTMLDivElement>(null), world = useRef<HTMLDivElement>(null);
@@ -252,13 +254,12 @@ export function PilePage() {
         </div>
       </div>
       <div className="msg" aria-live="polite">
-        {msg.startsWith('Pulling') && <div className="loader reels on" aria-hidden="true"><Cassette shell={SHELLS[0][0]} words="Loading…" solo /></div>}
+        {msg.startsWith('Pulling') && <div className="loader" aria-hidden="true"><Cassette shell={SHELLS[0][0]} words="Loading…" solo /></div>}
         {msg}
       </div>
       {open && <Opened t={open} playing={playing} sounding={sounding} onToggle={() => toggle(open)} onSkip={skip} onShut={shut}
         onChoose={() => { stop(); const q = new URLSearchParams(location.search); q.set('track', open.id); location.assign(`/make?${q}`); }} />}
-      <audio ref={audio} preload="none" onEnded={() => setPlaying(false)}
-        onPlaying={() => setSounding(true)} onPause={() => setSounding(false)} onWaiting={() => setSounding(false)} onEmptied={() => setSounding(false)} />
+      <audio ref={audio} preload="none" onEnded={() => setPlaying(false)} />
     </>
   );
 }

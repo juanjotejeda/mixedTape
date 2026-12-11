@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { getTrack, store, streamUrl, type Track } from '../pile/audius';
 import { Case } from '../pile/Case';
 import { shellOf, type Look } from '../pile/looks';
+import { watchSound } from '../pile/sound';
 
 export type SavedTape = { id: string; trackId: string; sleeve: string; shell: string; words: string; note: string; fromName: string; toName: string; played?: boolean };
 
@@ -35,11 +36,11 @@ export function usePlayer(trackId?: string, onFirstPlay?: () => void) {
   useEffect(() => {
     const a = (audio.current = new Audio());
     let heard = false;
-    a.onplaying = () => { setSounding(true); setEnded(false); if (!heard) { heard = true; first.current?.(); } };
-    a.onpause = a.onwaiting = () => setSounding(false);
-    a.onended = () => { setPlaying(false); setSounding(false); setEnded(true); };
+    a.onplaying = () => { setEnded(false); if (!heard) { heard = true; first.current?.(); } };
+    a.onended = () => { setPlaying(false); setEnded(true); };
+    const unwatch = watchSound(a, setSounding);
     a.ontimeupdate = () => setProgress(a.duration ? a.currentTime / a.duration : 0);
-    return () => { a.pause(); a.removeAttribute('src'); };
+    return () => { unwatch(); a.pause(); a.removeAttribute('src'); };
   }, []);
   const toggle = () => {
     const a = audio.current!;
