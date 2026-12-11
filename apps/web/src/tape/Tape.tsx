@@ -24,7 +24,7 @@ export function TapePage({ id }: { id: string }) {
         <div className="pv">
           {t ? <Preview t={t} look={lookOfTape(tape)} spin={player.sounding} /> : <p className="lede">This song is no longer available.</p>}
           {t && <>
-            <button type="button" className="btn solid listen" onClick={player.toggle}>
+            <button type="button" className="btn ghost listen" onClick={player.toggle}>
               {player.playing ? '❚❚ Pause' : player.ended ? '↺ Play again' : '▶ Tap to play'}
             </button>
             <progress className="prog" value={player.progress} max={1} aria-label="How far the song has played" />
