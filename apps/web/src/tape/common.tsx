@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { getTrack, store, streamUrl, type Track } from '../pile/audius';
 import { Case } from '../pile/Case';
-import { SHELLS, SLEEVES, type Look } from '../pile/looks';
+import { shellOf, type Look } from '../pile/looks';
 
 export type SavedTape = { id: string; trackId: string; sleeve: string; shell: string; words: string; note: string; fromName: string; toName: string; played?: boolean };
 
-export const sleeveHex = (id: string) => SLEEVES.find((s) => s[0] === id)?.[2] ?? SLEEVES[0][2];
-export const shellHex = (id: string) => SHELLS.find((s) => s[0] === id)?.[2] ?? SHELLS[0][2];
-export const lookOfTape = (t: Pick<SavedTape, 'sleeve' | 'shell' | 'words' | 'toName'>): Look =>
-  ({ sl: sleeveHex(t.sleeve), sh: shellHex(t.shell), words: t.words, tape: t.toName ? `For ${t.toName}` : '' });
+export const lookOfTape = (t: Pick<SavedTape, 'shell' | 'words' | 'toName'>): Look =>
+  ({ sh: shellOf(t.shell)[0], words: t.words, tape: t.toName ? `For ${t.toName}` : '' });
 
 /** undefined = loading, null = not found. */
 export function useTrack(id: string | null) {

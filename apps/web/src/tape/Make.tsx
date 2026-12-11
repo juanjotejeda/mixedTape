@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { lookOf, SHELLS, SLEEVES } from '../pile/looks';
+import { lookOf, SHELLS } from '../pile/looks';
 import { Credits, lookOfTape, Missing, Preview, usePlayer, useTrack } from './common';
 
 export function MakePage() {
@@ -16,8 +16,8 @@ function MakeForm({ trackId }: { trackId: string }) {
   const q = new URLSearchParams(location.search); // "Send one back" arrives with the names swapped
   const replyTo = q.get('reply') ?? undefined;
   const [d, setD] = useState({
-    sleeve: SLEEVES.find((s) => s[2] === start.sl)![0] as string,
-    shell: SHELLS.find((s) => s[2] === start.sh)![0] as string,
+    sleeve: 'kraft', // the case is always grey now; the field stays so the saved-tape format doesn't change
+    shell: start.sh,
     words: t.title.slice(0, 40), note: '', fromName: q.get('from') ?? '', toName: q.get('to') ?? '', ageConfirmed: false,
   });
   const [err, setErr] = useState('');
@@ -36,12 +36,12 @@ function MakeForm({ trackId }: { trackId: string }) {
     setErr(r?.status === 429 ? 'You’ve made a lot of tapes. Try again in an hour.' : body?.error || 'Couldn’t save your tape. Check your connection and try again.');
   }
 
-  const swatches = (name: 'sleeve' | 'shell', list: typeof SLEEVES | typeof SHELLS) => (
+  const swatches = (
     <div className="sws">
-      {list.map(([id, label, color]) => (
+      {SHELLS.map(([id, label, body, , band]) => (
         <label key={id} className="sw">
-          <input type="radio" name={name} value={id} checked={d[name] === id} onChange={set(name)} />
-          <span style={{ background: color }} />{label}
+          <input type="radio" name="shell" value={id} checked={d.shell === id} onChange={set('shell')} />
+          <span style={{ background: `linear-gradient(${body} 0 55%, ${band} 55% 75%, ${body} 75%)` }} />{label}
         </label>
       ))}
     </div>
@@ -62,8 +62,7 @@ function MakeForm({ trackId }: { trackId: string }) {
         </div>
         <form onSubmit={submit} autoComplete="off">
           <fieldset><legend>The cassette</legend>
-            <span className="f">Case colour</span>{swatches('sleeve', SLEEVES)}
-            <span className="f">Tape colour</span>{swatches('shell', SHELLS)}
+            <span className="f">Tape colour</span>{swatches}
             <label className="f">Words on the case<input name="words" type="text" maxLength={40} value={d.words} onChange={set('words')} />
               <span className="hint">Up to 40 characters. The song title until you change it.</span></label>
           </fieldset>

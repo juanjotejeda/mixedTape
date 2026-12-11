@@ -1,16 +1,25 @@
 import type { Track } from './audius';
 
-// Case and tape colours. Ids match @mixedtape/shared SLEEVES / SHELLS.
-export const SLEEVES = [['kraft','Kraft','#e2dccf'],['chalk','Chalk','#f6f5f1'],['ink','Ink','#2a2a2c'],['rose','Rose','#efc7cc'],['sky','Sky','#c4dbef'],['moss','Moss','#cbd4b6']] as const;
-export const SHELLS = [['smoke','Smoke','rgb(96 96 108/.62)'],['clear','Clear','rgb(255 255 255/.5)'],['black','Black','#202024'],['cherry','Cherry','rgb(205 40 48/.78)'],['ocean','Ocean','rgb(40 104 200/.7)'],['lime','Lime','rgb(150 200 40/.75)']] as const;
+// Tape colour sets. Ids match @mixedtape/shared SHELLS (saved tapes store the id, so ids never change;
+// 'clear' is shown as Grape). [id, name, body, edge, band, foot, window, hub]
+export const SHELLS = [
+  ['smoke', 'Smoke', '#8e9099', '#6c6e77', '#e0a526', '#a6a8b0', '#dcdee3', '#2d2f36'],
+  ['clear', 'Grape', '#b07bb5', '#89608d', '#c2185b', '#be93c2', '#e5c8ea', '#4a1d5a'],
+  ['black', 'Black', '#2c2c31', '#18181b', '#e4572e', '#3c3c42', '#5a5a61', '#0e0e10'],
+  ['cherry', 'Cherry', '#d64550', '#a8303a', '#f4c430', '#e06a73', '#f6c9cc', '#5a1217'],
+  ['ocean', 'Ocean', '#3f7fc9', '#2c5f9a', '#ff8c42', '#6a9ed8', '#cfe1f5', '#15325a'],
+  ['lime', 'Lime', '#9cc43a', '#77982a', '#6a2c8c', '#b4d461', '#e6f2c4', '#2f4210'],
+] as const;
+export type Shell = (typeof SHELLS)[number];
+export const shellOf = (id: string): Shell => SHELLS.find((s) => s[0] === id) ?? SHELLS[1];
 
 /** Stable pseudo-random number in [0, 1) for item i and purpose k. */
 export const rnd = (i: number, k: number) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
 
-export type Look = { sl: string; sh: string; words: string; tape: string };
+/** sh is a SHELLS id. */
+export type Look = { sh: string; words: string; tape: string };
 export const lookOf = (t: Track): Look => ({
-  sl: SLEEVES[Math.floor(rnd(t.i, 21) * SLEEVES.length)][2],
-  sh: SHELLS[Math.floor(rnd(t.i, 22) * SHELLS.length)][2],
+  sh: SHELLS[Math.floor(rnd(t.i, 22) * SHELLS.length)][0],
   words: t.title,
   tape: '',
 });
