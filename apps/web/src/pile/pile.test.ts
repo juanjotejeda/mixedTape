@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getJSON, newList, Store, urlFor, type Raw } from './audius';
-import { bounds, layout, place } from './layout';
+import { bounds, ITEM_H, ITEM_W, layout, place } from './layout';
 
 const raw = (id: string, genre = 'Rock', extra: Partial<Raw> = {}): Raw =>
   ({ id, title: `Song ${id}`, genre, duration: 200, permalink: `/a/${id}`, user: { name: 'Ana' }, artwork: { '480x480': `https://x/${id}.jpg` }, ...extra });
@@ -49,6 +49,9 @@ describe('layout', () => {
   it('keeps piles apart', () => {
     const [a, b] = piles;
     expect(Math.hypot(a.cx - b.cx, a.cy - b.cy)).toBeGreaterThan(a.r + b.r);
+  });
+  it('gives each case room so the covers show (pile area at least 2x the cases)', () => {
+    for (const p of piles) expect(Math.PI * p.r ** 2).toBeGreaterThanOrEqual(2 * p.ts.length * ITEM_W * ITEM_H);
   });
   it('places every case inside the bounds, and nothing else', () => {
     const items = place(piles[0], 0), b = bounds(piles);

@@ -12,7 +12,7 @@ export function layout(tracks: Track[]): Pile[] {
   for (const t of tracks) { const g = t.genre || 'Other'; if (!groups.has(g)) groups.set(g, []); groups.get(g)!.push(t); }
   const ps = [...groups].map(([name, ts]) => {
     const entries: Entry[] = ts.map((t) => ({ t, k: t.i }));
-    return { name, ts, entries, r: 150 * Math.sqrt(entries.length) + 80, cx: 0, cy: 0 };
+    return { name, ts, entries, r: 210 * Math.sqrt(entries.length) + 80, cx: 0, cy: 0 };
   }).sort((a, b) => b.ts.length - a.ts.length);
   const GAP = 650, W = Math.sqrt(ps.reduce((s, p) => s + (2 * p.r + GAP) ** 2, 0)) * 1.1;
   let x = 0, y = 0, rowH = 0;
@@ -26,7 +26,7 @@ export function layout(tracks: Track[]): Pile[] {
   return ps;
 }
 
-/** Golden-angle scatter, even spacing, middle on top: it reads as a heap. */
+/** Golden-angle scatter, roomy enough that most of each cover shows, middle on top. */
 export function place(p: Pile, pi: number): Placed[] {
   const n = p.entries.length;
   return p.entries.map(({ t, k }, i) => {
@@ -38,7 +38,7 @@ export function place(p: Pile, pi: number): Placed[] {
       rot: tilt(k, false),
       scale: +(0.92 + rnd(k, 17) * 0.16).toFixed(2),
       z: (pi + 1) * 1000 + n - i,
-      delay: Math.min(i, 30) * 12,
+      delay: Math.min(i, 40) * 30,
     };
   });
 }
