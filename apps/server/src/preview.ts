@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { Resvg } from '@resvg/resvg-js';
 import satori from 'satori';
+import { CASE_PATH, CASE_VIEWBOX, cassetteSvg, shellSet } from '@mixedtape/shared';
 
 const require = createRequire(import.meta.url);
 const font = (pkg: string, file: string) => readFileSync(require.resolve(`@fontsource/${pkg}/files/${file}`));
@@ -13,10 +14,6 @@ const fonts = [
   { name: 'Marker', data: font('permanent-marker', 'permanent-marker-latin-400-normal.woff'), weight: 400 as const },
 ];
 
-export const SLEEVE_HEX: Record<string, string> = { kraft: '#e2dccf', chalk: '#f6f5f1', ink: '#2a2a2c', rose: '#efc7cc', sky: '#c4dbef', moss: '#cbd4b6' };
-// Opaque versions of the see-through shells (the picture has no pile behind it).
-export const SHELL_HEX: Record<string, string> = { smoke: '#7d7d86', clear: '#d9d8d3', black: '#202024', cherry: '#c93a40', ocean: '#3a70c4', lime: '#9cc63a' };
-
 type El = { type: string; props: { style?: Record<string, unknown>; children?: unknown } };
 const div = (style: Record<string, unknown>, children?: unknown): El => ({ type: 'div', props: { style: { display: 'flex', ...style }, children } });
 
@@ -25,23 +22,26 @@ export type PreviewTape = { sleeve: string; shell: string; words: string; fromNa
 const abs = (left: number, top: number, width: number, height: number, style: Record<string, unknown> = {}, children?: unknown) =>
   div({ position: 'absolute', left, top, width, height, boxSizing: 'border-box', ...style }, children);
 
+const dataUrl = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
+const img = (left: number, top: number, width: number, height: number, svg: string): El =>
+  ({ type: 'img', props: { src: dataUrl(svg), width, height, style: { position: 'absolute', left, top } } as never });
+
+/** The grey case with the tape's colour where the cover art goes on the site. */
+const caseSvg = (cover: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${CASE_VIEWBOX}">`
+  + `<clipPath id="c"><path d="${CASE_PATH}"/></clipPath><g clip-path="url(#c)">`
+  + `<rect width="277.22" height="436.93" fill="#d1d3d4"/><rect width="277.22" height="277" fill="${cover}"/></g></svg>`;
+
 export async function renderPreview(t: PreviewTape): Promise<Buffer> {
-  // Same shapes as the case on the site, at 2x: sleeve 352x524, cassette 400x256 slid out to the right.
-  const SX = 50, SY = 53;
-  const reel = (left: number) => abs(left, 14, 48, 48, { borderRadius: 24, background: '#eeeeee', border: '10px solid #9a9a9a' });
-  const screw = (left: number, top: number) => abs(left, top, 14, 14, { borderRadius: 7, background: '#2b2b2e' });
-  const cassette = abs(SX + 32 + 240, SY + 140, 400, 256, { borderRadius: 18, background: SHELL_HEX[t.shell] }, [
-    screw(12, 12), screw(374, 12), screw(12, 230), screw(374, 230),
-    abs(28, 20, 344, 152, { borderRadius: 8, background: '#f5f4f0' }, [
-      abs(18, 8, 308, 40, { fontFamily: 'Marker', fontSize: 26, color: '#2a2a2a', justifyContent: 'center' }, `For ${t.toName}`),
-      abs(28, 56, 288, 76, { borderRadius: 38, background: '#56555b' }, [reel(14), abs(78, 22, 132, 32, { background: '#3b2c24', borderRadius: 4 }), reel(226)]),
-    ]),
-    abs(80, 204, 240, 52, { background: 'rgba(0,0,0,0.14)' }),
+  // Same shapes as on the site, at 2x: case 332x524, cassette 400x247 slid out to the right.
+  const SX = 50, SY = 53, CW = 332, CH = 524;
+  const [, body] = shellSet(t.shell);
+  const cassette = div({ position: 'absolute', left: SX + 250, top: SY + 133, width: 400, height: 247 }, [
+    img(0, 0, 400, 247, cassetteSvg(t.shell)),
+    abs(56, 25, 288, 42, { fontFamily: 'Marker', fontSize: 24, color: '#2a2a2a', justifyContent: 'center', alignItems: 'center' }, `For ${t.toName}`),
   ]);
-  const sleeve = abs(SX, SY, 352, 524, { borderRadius: 6, background: SLEEVE_HEX[t.sleeve], boxShadow: '0 24px 48px rgba(0,0,0,0.28)' }, [
-    abs(44, 32, 224, 224, { background: SHELL_HEX[t.shell] }),
-    abs(44, 268, 224, 224, { background: '#f8f7f3', padding: 20, alignItems: 'center' },
-      div({ fontFamily: 'Marker', fontSize: 32, lineHeight: 1.15, color: '#111' }, t.words || `For ${t.toName}`)),
+  const sleeve = div({ position: 'absolute', left: SX, top: SY, width: CW, height: CH }, [
+    img(0, 0, CW, CH, caseSvg(body)),
+    abs(24, 344, CW - 60, CH - 360, { alignItems: 'center', fontFamily: 'Inter', fontWeight: 800, fontSize: 30, lineHeight: 1.1, color: '#111' }, t.words || `For ${t.toName}`),
   ]);
   const text = abs(790, 0, 380, 630, { flexDirection: 'column', justifyContent: 'center', fontFamily: 'Inter', color: '#1c1b19' }, [
     div({ fontSize: 24, fontWeight: 500, color: '#b4531a', letterSpacing: 3 }, 'MIXEDTAPE'),
