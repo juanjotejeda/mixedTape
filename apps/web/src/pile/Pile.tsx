@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { EMOJI, GENRES, getJSON, labelOf, MOODS, newList, store, streamUrl, urlFor, type List, type Track } from './audius';
 import { Case, Cassette } from './Case';
 import logo from './logo.svg';
+import xIcon from './x.svg';
 import { bounds, ITEM_H, layout, place } from './layout';
 import { lookOf, SHELLS, tilt } from './looks';
 
@@ -267,12 +268,13 @@ function Opened({ t, playing, sounding, onToggle, onSkip, onShut, onChoose }: { 
   useEffect(() => first.current?.focus(), []);
   const m = t.secs ? `${Math.floor(t.secs / 60)}:${String(t.secs % 60).padStart(2, '0')}` : '';
   // As big as fits: room for the words and buttons below, and the case's full width on narrow phones.
-  const k = Math.max(0.6, Math.min(1.6, (innerHeight - 300) / 262, (innerWidth - 32) / 436)).toFixed(2);
+  const k = Math.max(0.6, Math.min(1.6, (innerHeight - 300) / 262, (innerWidth - 32) / 381)).toFixed(2);
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-label={t.title}>
       <button type="button" className="backdrop" aria-label="Put the tape back" onClick={onShut} />
       <div className={`stage reels${sounding ? ' on' : ''}`} style={{ '--r': `${tilt(t.i, false)}deg`, '--k': k } as React.CSSProperties}>
         <div className="lift"><Case t={t} out /></div>
+        <button type="button" className="close" onClick={onShut} aria-label="Close"><img src={xIcon} alt="" /></button>
       {/* Wide enough: controls sit in the space under the slid-out cassette, beside the case. */}
       <div className={`info${+k >= 1.3 ? ' under' : ''}`}>
         <div className="ctl">
@@ -286,7 +288,6 @@ function Opened({ t, playing, sounding, onToggle, onSkip, onShut, onChoose }: { 
         </span>
       </div>
       </div>
-      <button type="button" className="close" onClick={onShut} aria-label="Close">×</button>
     </div>
   );
 }
