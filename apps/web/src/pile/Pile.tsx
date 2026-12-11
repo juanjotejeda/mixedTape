@@ -17,6 +17,7 @@ export function PilePage() {
   const [filter, setFilter] = useState<{ genre?: string; mood?: string }>({ genre: 'Rock' });
   const [open, setOpen] = useState<Track | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [sounding, setSounding] = useState(false); // audio actually coming out: drives the reels
   const backTo = new URLSearchParams(location.search).get('to'); // set by "Send one back"
 
   const vp = useRef<HTMLDivElement>(null), world = useRef<HTMLDivElement>(null);
@@ -253,14 +254,15 @@ export function PilePage() {
         {msg.startsWith('Pulling') && <div className="loader reels on" aria-hidden="true"><Cassette shell={SHELLS[0][0]} words="Loading…" solo /></div>}
         {msg}
       </div>
-      {open && <Opened t={open} playing={playing} onToggle={() => toggle(open)} onSkip={skip} onShut={shut}
+      {open && <Opened t={open} playing={playing} sounding={sounding} onToggle={() => toggle(open)} onSkip={skip} onShut={shut}
         onChoose={() => { stop(); const q = new URLSearchParams(location.search); q.set('track', open.id); location.assign(`/make?${q}`); }} />}
-      <audio ref={audio} preload="none" onEnded={() => setPlaying(false)} />
+      <audio ref={audio} preload="none" onEnded={() => setPlaying(false)}
+        onPlaying={() => setSounding(true)} onPause={() => setSounding(false)} onWaiting={() => setSounding(false)} onEmptied={() => setSounding(false)} />
     </>
   );
 }
 
-function Opened({ t, playing, onToggle, onSkip, onShut, onChoose }: { t: Track; playing: boolean; onToggle: () => void; onSkip: () => void; onShut: () => void; onChoose: () => void }) {
+function Opened({ t, playing, sounding, onToggle, onSkip, onShut, onChoose }: { t: Track; playing: boolean; sounding: boolean; onToggle: () => void; onSkip: () => void; onShut: () => void; onChoose: () => void }) {
   const first = useRef<HTMLButtonElement>(null);
   useEffect(() => first.current?.focus(), []);
   const m = t.secs ? `${Math.floor(t.secs / 60)}:${String(t.secs % 60).padStart(2, '0')}` : '';
@@ -269,7 +271,7 @@ function Opened({ t, playing, onToggle, onSkip, onShut, onChoose }: { t: Track; 
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-label={t.title}>
       <button type="button" className="backdrop" aria-label="Put the tape back" onClick={onShut} />
-      <div className={`stage reels${playing ? ' on' : ''}`} style={{ '--r': `${tilt(t.i, false)}deg`, '--k': k } as React.CSSProperties}>
+      <div className={`stage reels${sounding ? ' on' : ''}`} style={{ '--r': `${tilt(t.i, false)}deg`, '--k': k } as React.CSSProperties}>
         <div className="lift"><Case t={t} look={lookOf(t)} out /></div>
       </div>
       <div className="info">
