@@ -84,7 +84,8 @@ footer.legal-links{margin:0 0 32px}
 .success .lede{margin:0}
 .success .btn{display:inline-flex;align-items:center;text-decoration:none}
 /* Listen sits right under the cassette (its centre is 83 case-px right of the middle, its bottom 189 case-px down) */
-.pv .listen{position:absolute;left:calc(50% + 83px * var(--k));top:calc(189px * var(--k) + 30px);translate:-50% 0;white-space:nowrap}
+.pv>.stage{translate:-10px 0}
+.pv .listen{position:absolute;left:calc(50% + 83px * var(--k) - 10px);top:calc(189px * var(--k) + 30px);translate:-50% 0;white-space:nowrap}
 .home{display:inline-flex;align-items:center;min-height:44px;margin-top:40px;color:#55524c;font-size:15px;text-decoration:none}
 .home:hover{color:#1c1b19;text-decoration:underline}
 /* The make page's main heading */
