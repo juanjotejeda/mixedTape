@@ -1,3 +1,6 @@
+import noCover from './no-cover.webp';
+/** Our own picture for songs with no cover (not Audius artwork). */
+export const NO_COVER: string = noCover;
 import { AUDIUS_KEY as KEY } from '@mixedtape/shared';
 // Audius: lists for the pile, fetched straight from the browser.
 // API Terms: titles, artwork and audio stay in this page's memory only. Nothing is stored or copied.
@@ -36,11 +39,11 @@ export const streamUrl = (id: string) => `${API}/tracks/${encodeURIComponent(id)
 export class Store {
   byId = new Map<string, Track>();
   counter = 0;
-  /** Keep tracks that have a cover and can play, once per list. */
+  /** Keep tracks that can play, once per list. No cover: NO_COVER. */
   shape(raw: Raw[], L: List) {
     for (const t of raw) {
-      const art = t.artwork?.['480x480'];
-      if (!art || t.is_streamable === false || L.seen.has(t.id)) continue;
+      const art = t.artwork?.['480x480'] || NO_COVER;
+      if (t.is_streamable === false || L.seen.has(t.id)) continue;
       L.seen.add(t.id);
       let x = this.byId.get(t.id);
       if (!x) {

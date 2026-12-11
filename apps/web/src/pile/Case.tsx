@@ -1,5 +1,5 @@
 import { useState, type SyntheticEvent } from 'react';
-import type { Track } from './audius';
+import { NO_COVER, type Track } from './audius';
 import { cassetteSvg, type DecorItem, type ShellColors } from '@mixedtape/shared';
 import { paletteFor, readPalette } from './palette';
 import { lookOf, type Look } from './looks';
@@ -27,7 +27,7 @@ function nextMirror(e: SyntheticEvent<HTMLImageElement>) {
   const img = e.currentTarget;
   if (img.crossOrigin !== null) { img.removeAttribute('crossorigin'); img.src = img.src; return; }
   const [next, ...rest] = (img.dataset.mirrors || '').split(' ').filter(Boolean);
-  if (!next) return;
+  if (!next) { if (!img.src.endsWith(NO_COVER)) img.src = NO_COVER; return; }
   img.dataset.mirrors = rest.join(' ');
   img.src = next + new URL(img.src).pathname;
 }
