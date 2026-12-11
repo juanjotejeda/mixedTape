@@ -267,7 +267,7 @@ function Opened({ t, playing, sounding, onToggle, onSkip, onShut, onChoose }: { 
   useEffect(() => first.current?.focus(), []);
   const m = t.secs ? `${Math.floor(t.secs / 60)}:${String(t.secs % 60).padStart(2, '0')}` : '';
   // As big as fits: room for the words and buttons below, and the case's full width on narrow phones.
-  const k = Math.max(0.6, Math.min(1.6, (innerHeight - 300) / 262, (innerWidth - 32) / 366)).toFixed(2);
+  const k = Math.max(0.6, Math.min(1.6, (innerHeight - 300) / 262, (innerWidth - 32) / 436)).toFixed(2);
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-label={t.title}>
       <button type="button" className="backdrop" aria-label="Put the tape back" onClick={onShut} />
