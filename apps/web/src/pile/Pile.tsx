@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { EMOJI, GENRES, getJSON, labelOf, MOODS, newList, store, streamUrl, urlFor, type List, type Track } from './audius';
 import { Case, Cassette } from './Case';
+import logo from './logo.svg';
 import { bounds, ITEM_H, layout, place } from './layout';
 import { lookOf, SHELLS, tilt } from './looks';
 
@@ -229,9 +230,10 @@ export function PilePage() {
       </div>
       <div className="dock">
         <div className="bar" ref={bar}>
+          <img className="logo" src={logo} alt="mixedTape" />
+          <span className="count">{count}</span>
           {dropdown('genre', 'Genre', GENRES)}
           {dropdown('mood', 'Mood', MOODS)}
-          <span className="count">{count}</span>
           {view !== HOME && <button type="button" className="clear" onClick={clearAll}>Clear filter</button>}
           <div className="zoom" role="group" aria-label="Zoom">
             <button type="button" aria-label="Zoom out" onClick={() => zoomBtn(1 / 1.4)}>−</button>
