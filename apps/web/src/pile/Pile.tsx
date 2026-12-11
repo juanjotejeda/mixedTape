@@ -21,10 +21,9 @@ export function PilePage() {
   const [playing, setPlaying] = useState(false);
   const [sounding, setSounding] = useState(false); // audio actually coming out: drives the reels
   useEffect(() => watchSound(audio.current!, setSounding), []);
-  const backTo = new URLSearchParams(location.search).get('to'); // set by "Send one back"
 
   const vp = useRef<HTMLDivElement>(null), world = useRef<HTMLDivElement>(null);
-  const head = useRef<HTMLDivElement>(null), bar = useRef<HTMLDivElement>(null), zl = useRef<HTMLOutputElement>(null);
+  const bar = useRef<HTMLDivElement>(null), zl = useRef<HTMLOutputElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const viewRef = useRef(view); viewRef.current = view;
 
@@ -57,8 +56,8 @@ export function PilePage() {
   // ---- Camera: drag or scroll to move; pinch, ⌘/Ctrl + scroll or the buttons to zoom ----
   const cam = useRef({ x: 0, y: 0, k: 1, minK: 0.05 }).current;
   const pilesRef = useRef(piles); pilesRef.current = piles;
-  // Piles are framed between the heading and the bar near the bottom.
-  const topEdge = () => (head.current?.getBoundingClientRect().bottom ?? 0) + 16;
+  // Piles are framed between the top of the screen and the bar near the bottom.
+  const topEdge = () => 16;
   const bottomEdge = () => (bar.current?.getBoundingClientRect().top ?? innerHeight) - 16;
 
   const apply = useCallback(() => {
@@ -67,12 +66,6 @@ export function PilePage() {
     w.style.setProperty('--k', String(cam.k));
     w.classList.toggle('far', cam.k < 0.3);
     if (zl.current) zl.current.textContent = `${Math.round(cam.k * 100)}%`;
-    // Cassettes under the heading? Fade it so they show through; bring it back once the area is clear.
-    const h = head.current?.getBoundingClientRect();
-    if (h) head.current!.classList.toggle('gone', pilesRef.current.some((p) => {
-      const r = (p.r + ITEM_H * 0.6) * cam.k, x = p.cx * cam.k + cam.x, y = p.cy * cam.k + cam.y;
-      return x + r > h.left && x - r < h.right && y + r > h.top && y - r < h.bottom;
-    }));
   }, [cam]);
 
   // Fit every pile below the bar. On a fresh pile, start a bit closer so there's somewhere to zoom out to.
@@ -223,13 +216,6 @@ export function PilePage() {
               })}
             </div>
           ))}
-        </div>
-      </div>
-      <div className="top">
-        <div className="head" ref={head}>
-          <div className="eyebrow">MIXEDTAPE · STEP 1 OF 2</div>
-          <h1>Dig through the pile</h1>
-          <p className="lede">{backTo ? `Pick a song to send back to ${backTo}. ` : ''}Drag to look around, zoom out to see every pile, click a case to open it.</p>
         </div>
       </div>
       <div className="dock">
