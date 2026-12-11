@@ -272,7 +272,7 @@ function Opened({ t, playing, sounding, onToggle, onSkip, onShut, onChoose }: { 
     <div className="overlay" role="dialog" aria-modal="true" aria-label={t.title}>
       <button type="button" className="backdrop" aria-label="Put the tape back" onClick={onShut} />
       <div className={`stage reels${sounding ? ' on' : ''}`} style={{ '--r': `${tilt(t.i, false)}deg`, '--k': k } as React.CSSProperties}>
-        <div className="lift"><Case t={t} look={lookOf(t)} out /></div>
+        <div className="lift"><Case t={t} out /></div>
       </div>
       <div className="info">
         <span className="sub">
