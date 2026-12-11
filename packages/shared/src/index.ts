@@ -32,7 +32,7 @@ export const newTape = z.object({
   sleeve: z.enum(SLEEVES),
   shell: z.enum(SHELLS),
   words: z.string().trim().max(40).default(''),
-  note: z.string().trim().max(500).default(''),
+  note: z.string().trim().max(2000).default(''),
   decor: z.array(decorItem).max(24).default([]),
   fromName: firstName,
   toName: firstName,

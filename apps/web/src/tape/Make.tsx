@@ -57,7 +57,7 @@ function MakeForm({ trackId }: { trackId: string }) {
       <div className="make-grid">
         <div className="pv">
           <Preview t={t} look={lookOfTape(d)} />
-          <button type="button" className="btn ghost" onClick={player.toggle}>{player.playing ? '■ Stop' : '▶ Listen'}</button>
+          <button type="button" className="btn ghost listen" onClick={player.toggle}>{player.playing ? '■ Stop' : '▶ Listen'}</button>
           <Credits t={t} />
         </div>
         <form onSubmit={submit} autoComplete="off">
@@ -69,9 +69,9 @@ function MakeForm({ trackId }: { trackId: string }) {
             <Deck shell={shellOf(d.shell)[0]} label={lookOfTape(d).tape} decor={d.decor} onChange={(decor) => setD({ ...d, decor })} />
           </fieldset>
           <fieldset><legend>Your note</legend>
-            <label className="f">Write something to your friend<textarea name="note" className="paper" maxLength={500} required value={d.note} onChange={set('note')}
+            <label className="f">Write something to your friend<textarea name="note" className="paper" maxLength={2000} required value={d.note} onChange={set('note')}
               placeholder={`Hi ${d.toName || 'there'},`} />
-              <span className="hint">{500 - d.note.length} characters left</span></label>
+              <span className="hint">{2000 - d.note.length} characters left</span></label>
           </fieldset>
           <fieldset><legend>Names</legend>
             <div className="row">

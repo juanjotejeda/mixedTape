@@ -11,7 +11,7 @@ export const tapes = pgTable('tapes', {
   sleeve: varchar('sleeve', { length: 16 }).notNull(),
   shell: varchar('shell', { length: 16 }).notNull(),
   words: varchar('words', { length: 40 }).notNull().default(''),
-  note: varchar('note', { length: 500 }).notNull().default(''),
+  note: varchar('note', { length: 2000 }).notNull().default(''),
   decor: jsonb('decor').$type<{ k: 's' | 't'; v: string; x: number; y: number; r: number; s: number }[]>().notNull().default([]), // stickers and words on the cassette
   fromName: varchar('from_name', { length: 30 }).notNull(),
   toName: varchar('to_name', { length: 30 }).notNull(),
