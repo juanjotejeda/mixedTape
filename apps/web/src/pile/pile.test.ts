@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { getJSON, newList, Store, urlFor, type Raw } from './audius';
+import { getJSON, newList, NO_COVER, Store, urlFor, type Raw } from './audius';
 import { bounds, ITEM_H, ITEM_W, layout, place } from './layout';
 
 const raw = (id: string, genre = 'Rock', extra: Partial<Raw> = {}): Raw =>
   ({ id, title: `Song ${id}`, genre, duration: 200, permalink: `/a/${id}`, user: { name: 'Ana' }, artwork: { '480x480': `https://x/${id}.jpg` }, ...extra });
 
 describe('Store.shape', () => {
-  it('keeps playable tracks with a cover, once per list', () => {
+  it('keeps playable tracks once per list; no cover gets the stand-in picture', () => {
     const s = new Store(), L = newList();
     s.shape([raw('1'), raw('1'), raw('2', 'Rock', { artwork: {} }), raw('3', 'Rock', { is_streamable: false })], L);
-    expect(L.tracks.map((t) => t.id)).toEqual(['1']);
+    expect(L.tracks.map((t) => t.id)).toEqual(['1', '2']);
+    expect(L.tracks[1].art).toBe(NO_COVER);
     expect(L.tracks[0]).toMatchObject({ artist: 'Ana', url: 'https://audius.co/a/1', secs: 200 });
   });
   it('gives a song the same identity in every list', () => {
