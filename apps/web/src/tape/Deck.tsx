@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { STICKERS, type DecorItem } from '@mixedtape/shared';
+import { STICKER_NAMES, STICKERS, type DecorItem } from '@mixedtape/shared';
+import { stickerSrc } from '../stickers';
 import { Cassette, Piece } from '../pile/Case';
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
@@ -65,7 +66,7 @@ export function Deck({ shell, label, labelColour, decor, onChange }: { shell: st
       )}
       <span className="f">Add some stickers to your cassette</span>
       <div className="stk">
-        {STICKERS.map((v) => <button key={v} type="button" aria-label={`Add sticker ${v}`} disabled={full} onClick={() => add({ k: 's', v })}>{v}</button>)}
+        {STICKERS.map((v) => <button key={v} type="button" aria-label={`Add sticker: ${STICKER_NAMES[v]}`} title={STICKER_NAMES[v]} disabled={full} onClick={() => add({ k: 's', v })}><img src={stickerSrc(v)} alt="" /></button>)}
       </div>
       <label className="f" htmlFor="deck-words">Write on the cassette</label>
       <div className="addw">

@@ -34,11 +34,15 @@ describe('newTape', () => {
   it('refuses unknown stickers, long words, off-cassette spots and too many pieces', () => {
     const one = { k: 's', v: STICKERS[0], x: 50, y: 50, r: 0, s: 1 };
     expect(newTape.safeParse({ ...ok, decor: [{ ...one, v: '<img>' }] }).success).toBe(false);
+    expect(newTape.safeParse({ ...ok, decor: [{ ...one, v: '❤️' }] }).success).toBe(false); // old emoji: shown on old tapes, not offered
     expect(newTape.safeParse({ ...ok, decor: [{ ...one, k: 't', v: 'x'.repeat(31) }] }).success).toBe(false);
     expect(newTape.safeParse({ ...ok, decor: [{ ...one, k: 't', v: '   ' }] }).success).toBe(false);
     expect(newTape.safeParse({ ...ok, decor: [{ ...one, x: 101 }] }).success).toBe(false);
     expect(newTape.safeParse({ ...ok, decor: [{ ...one, s: 9 }] }).success).toBe(false);
     expect(newTape.safeParse({ ...ok, decor: Array(25).fill(one) }).success).toBe(false);
+  });
+  it('offers the ten drawn stickers, in one list', () => {
+    expect(STICKERS).toEqual(['hi', 'eye', 'good', 'stars', 'funny', 'bomb', 'heart', 'cool', 'super', 'niceday']);
   });
   it('keeps a label colour, cream by default, known colours only', () => {
     expect(newTape.safeParse(ok).data?.label).toBe('cream');

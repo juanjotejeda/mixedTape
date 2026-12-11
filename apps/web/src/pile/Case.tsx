@@ -1,6 +1,7 @@
 import { useState, type SyntheticEvent } from 'react';
 import { NO_COVER, type Track } from './audius';
 import { cassetteSvg, type DecorItem, type ShellColors } from '@mixedtape/shared';
+import { stickerSrc } from '../stickers';
 import { paletteFor, readPalette } from './palette';
 import { lookOf, type Look } from './looks';
 
@@ -8,7 +9,8 @@ import { lookOf, type Look } from './looks';
 /** A sticker or typed words on the cassette, placed in % so it looks the same at any size. */
 export const Piece = ({ d, ...rest }: { d: DecorItem } & React.HTMLAttributes<HTMLSpanElement>) => (
   <span {...rest} className={`piece ${d.k === 't' ? 'words' : 'sticker'} ${rest.className ?? ''}`}
-    style={{ left: `${d.x}%`, top: `${d.y}%`, rotate: `${d.r}deg`, '--s': d.s } as React.CSSProperties}>{d.v}</span>
+    style={{ left: `${d.x}%`, top: `${d.y}%`, rotate: `${d.r}deg`, '--s': d.s } as React.CSSProperties}>
+    {d.k === 's' && stickerSrc(d.v) ? <img src={stickerSrc(d.v)} alt="" draggable={false} /> : d.v}</span>
 );
 
 export function Cassette({ shell, colours, words = '', solo = false, decor = [], label }: { shell: string; colours?: ShellColors; words?: string; solo?: boolean; decor?: DecorItem[]; label?: string }) {

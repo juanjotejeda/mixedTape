@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 689.23 689.23">
+  <defs>
+    <style>
+      .cls-1 {
+        font-family: JellyBellyFont-Regular, 'JellyBellyFont Regular';
+        font-size: 61.19px;
+      }
+
+      .cls-1, .cls-2 {
+        fill: #fff;
+      }
+
+      .cls-3 {
+        fill: #4ee9e3;
+      }
+
+      .cls-4 {
+        fill: #602fd9;
+      }
+
+      .cls-5 {
+        fill: #ff4050;
+      }
+    </style>
+  </defs>
+  <g id="mmg">
+    <text class="cls-1" transform="translate(539.68 342.6) rotate(93.9)"><tspan x="0" y="0">#</tspan></text>
+    <text class="cls-1" transform="translate(538.93 371.28) rotate(105.25)"><tspan x="0" y="0">m</tspan></text>
+    <text class="cls-1" transform="translate(526.39 418.41) rotate(119.54)"><tspan x="0" y="0">m</tspan></text>
+    <text class="cls-1" transform="translate(501.65 460.69) rotate(131.56)"><tspan x="0" y="0">g</tspan></text>
+    <text class="cls-1" transform="translate(479.36 485.01) rotate(138.15)"><tspan x="0" y="0"> </tspan></text>
+    <text class="cls-1" transform="translate(470.24 493.17) rotate(141.39)"><tspan x="0" y="0"> </tspan></text>
+    <text class="cls-1" transform="translate(461.11 501.07) rotate(147.73)"><tspan x="0" y="0">#</tspan></text>
+    <text class="cls-1" transform="translate(437.56 517.38) rotate(159.17)"><tspan x="0" y="0">m</tspan></text>
+    <text class="cls-1" transform="translate(392.05 534.98) rotate(173.54)"><tspan x="0" y="0">m</tspan></text>
+    <text class="cls-1" transform="translate(343.32 539.84) rotate(-174.58)"><tspan x="0" y="0">g</tspan></text>
+    <text class="cls-1" transform="translate(310.49 536.18) rotate(-168.02)"><tspan x="0" y="0"> </tspan></text>
+    <text class="cls-1" transform="translate(298.41 533.64) rotate(-164.4)"><tspan x="0" y="0"> </tspan></text>
+    <text class="cls-1" transform="translate(286.79 530.93) rotate(-158.34)"><tspan x="0" y="0">#</tspan></text>
+    <text class="cls-1" transform="translate(259.73 521.49) rotate(-146.89)"><tspan x="0" y="0">m</tspan></text>
+    <text class="cls-1" transform="translate(218.73 495.07) rotate(-132.54)"><tspan x="0" y="0">m</tspan></text>
+    <text class="cls-1" transform="translate(186.08 458.53) rotate(-120.74)"><tspan x="0" y="0">g</tspan></text>
+    <text class="cls-1" transform="translate(169.66 429.86) rotate(-114.11)"><tspan x="0" y="0"> </tspan></text>
+    <text class="cls-1" transform="translate(164.61 418.63) rotate(-110.46)"><tspan x="0" y="0"> </tspan></text>
+    <text class="cls-1" transform="translate(159.94 407.61) rotate(-104.34)"><tspan x="0" y="0">#</tspan></text>
+    <text class="cls-1" transform="translate(151.69 380.21) rotate(-92.93)"><tspan x="0" y="0">m</tspan></text>
+    <text class="cls-1" transform="translate(148.92 331.48) rotate(-78.71)"><tspan x="0" y="0">m</tspan></text>
+    <text class="cls-1" transform="translate(159.16 283.58) rotate(-66.81)"><tspan x="0" y="0">g</tspan></text>
+    <text class="cls-1" transform="translate(172.66 253.44) rotate(-60.18)"><tspan x="0" y="0"> </tspan></text>
+    <text class="cls-1" transform="translate(178.78 242.73) rotate(-56.52)"><tspan x="0" y="0"> </tspan></text>
+    <text class="cls-1" transform="translate(184.91 232.51) rotate(-50.41)"><tspan x="0" y="0">#</tspan></text>
+    <text class="cls-1" transform="translate(202.26 209.67) rotate(-39.03)"><tspan x="0" y="0">m</tspan></text>
+    <text class="cls-1" transform="translate(239.97 178.7) rotate(-24.82)"><tspan x="0" y="0">m</tspan></text>
+    <text class="cls-1" transform="translate(284.7 158.75) rotate(-12.81)"><tspan x="0" y="0">g</tspan></text>
+    <text class="cls-1" transform="translate(317 151.96) rotate(-6.19)"><tspan x="0" y="0"> </tspan></text>
+    <text class="cls-1" transform="translate(329.27 150.61) rotate(-2.57)"><tspan x="0" y="0"> </tspan></text>
+    <text class="cls-1" transform="translate(341.15 149.56) rotate(3.47)"><tspan x="0" y="0">#</tspan></text>
+    <text class="cls-1" transform="translate(369.83 150.11) rotate(14.82)"><tspan x="0" y="0">m</tspan></text>
+    <text class="cls-1" transform="translate(417.06 162.3) rotate(29.12)"><tspan x="0" y="0">m</tspan></text>
+    <text class="cls-1" transform="translate(459.5 186.7) rotate(41.12)"><tspan x="0" y="0">g</tspan></text>
+    <text class="cls-1" transform="translate(484.03 208.84) rotate(47.73)"><tspan x="0" y="0"> </tspan></text>
+    <text class="cls-1" transform="translate(492.39 218.01) rotate(51.34)"><tspan x="0" y="0"> </tspan></text>
+  </g>
+  <g id="eye">
+    <g>
+      <g>
+        <path class="cls-3" d="M416.16,386.11c-22.7,9.74-46.84,14.63-71.75,14.55-49.52-.16-96.73-20.66-130.68-56.5,16.79-17.47,37.15-31.61,59.29-41.11,22.7-9.73,46.84-14.63,71.76-14.55,49.51.16,96.73,20.67,130.67,56.5-16.78,17.48-37.14,31.61-59.28,41.11h0Z"/>
+        <path class="cls-5" d="M276.27,310.62c21.66-9.29,44.7-13.96,68.48-13.88,25.26.08,49.58,5.5,72.28,16.09,17.38,8.11,33.07,18.89,46.79,32.12-14.85,14.09-32.21,25.57-50.91,33.59-21.65,9.29-44.69,13.96-68.47,13.88-25.26-.08-49.58-5.49-72.28-16.08-17.39-8.11-33.07-18.89-46.79-32.13C240.22,330.12,257.58,318.64,276.27,310.62M269.78,295.48c-25.9,11.11-48.81,27.83-67.21,48.64,34.51,39.54,85.21,64.6,141.82,64.78,26.63.09,52-5.34,75.02-15.22,25.89-11.1,48.81-27.82,67.21-48.64-34.51-39.54-85.21-64.59-141.82-64.78C318.17,280.18,292.79,285.61,269.78,295.48H269.78Z"/>
+      </g>
+      <circle class="cls-4" cx="344.59" cy="344.58" r="42.26"/>
+      <path d="M363.01,346.62c4.4-4.37,4.5-11.49.21-15.81-4.29-4.31-11.41-4.27-15.81.11l-1.6,1.58c-.63.61-1.63.61-2.25-.01l-1.57-1.59c-4.38-4.4-11.49-4.5-15.81-.21-4.32,4.29-4.27,11.41.11,15.81l17.17,17.27c.62.62,1.63.63,2.25,0L363.01,346.62Z"/>
+      <path class="cls-2" d="M417.22,365.54c-1.96.84-4.32.49-5.96-1.07-2.2-2.09-2.28-5.57-.19-7.77,7.14-7.49,6.86-19.39-.64-26.53-2.19-2.1-2.28-5.57-.18-7.77,2.09-2.2,5.57-2.28,7.76-.19,11.88,11.32,12.33,30.19,1.01,42.07C418.5,364.84,417.88,365.26,417.22,365.54Z"/>
+      <path class="cls-2" d="M281.22,365.1c-1.96.84-4.31.49-5.95-1.07-11.88-11.32-12.34-30.19-1.02-42.07,2.09-2.19,5.57-2.28,7.77-.19,2.19,2.09,2.28,5.57.18,7.77-7.14,7.49-6.85,19.4.64,26.54,2.2,2.09,2.28,5.56.19,7.76C282.5,364.4,281.88,364.82,281.22,365.1Z"/>
+    </g>
+  </g>
+</svg>
