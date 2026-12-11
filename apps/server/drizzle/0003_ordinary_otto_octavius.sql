@@ -1,0 +1,1 @@
+ALTER TABLE "tapes" ADD COLUMN "label" varchar(16) DEFAULT 'cream' NOT NULL;

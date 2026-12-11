@@ -11,10 +11,10 @@ export const Piece = ({ d, ...rest }: { d: DecorItem } & React.HTMLAttributes<HT
     style={{ left: `${d.x}%`, top: `${d.y}%`, rotate: `${d.r}deg`, '--s': d.s } as React.CSSProperties}>{d.v}</span>
 );
 
-export function Cassette({ shell, colours, words = '', solo = false, decor = [] }: { shell: string; colours?: ShellColors; words?: string; solo?: boolean; decor?: DecorItem[] }) {
+export function Cassette({ shell, colours, words = '', solo = false, decor = [], label }: { shell: string; colours?: ShellColors; words?: string; solo?: boolean; decor?: DecorItem[]; label?: string }) {
   return (
     <div className={`cass${solo ? ' solo' : ''}`}>
-      <span className="art" dangerouslySetInnerHTML={{ __html: cassetteSvg(shell, colours) }} />
+      <span className="art" dangerouslySetInnerHTML={{ __html: cassetteSvg(shell, colours, label) }} />
       <span className="ct">{words}</span>
       {decor.map((d, i) => <Piece key={i} d={d} />)}
     </div>
@@ -39,7 +39,7 @@ export function Case({ t, look, out = false }: { t: Track; look?: Look; out?: bo
   const l = look ?? lookOf(t);
   return (
     <div className={`sleeve${out ? ' out' : ''}`}>
-      <Cassette shell={l.sh} colours={colours} words={l.tape} decor={l.decor} />
+      <Cassette shell={l.sh} colours={colours} words={l.tape} decor={l.decor} label={l.label} />
       <div className="box">
         <img src={t.art} alt="" crossOrigin={look ? undefined : 'anonymous'}
           onLoad={look || colours ? undefined : (e) => setColours(readPalette(e.currentTarget, t.art))}

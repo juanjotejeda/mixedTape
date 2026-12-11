@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { lookOf, shellOf, SHELLS } from '../pile/looks';
-import type { DecorItem } from '@mixedtape/shared';
+import { LABELS, type DecorItem } from '@mixedtape/shared';
 import { Credits, lookOfTape, Missing, Preview, usePlayer, useTrack } from './common';
 import { Deck } from './Deck';
 
@@ -20,7 +20,7 @@ function MakeForm({ trackId }: { trackId: string }) {
   const [d, setD] = useState({
     sleeve: 'kraft', // the case is always grey now; the field stays so the saved-tape format doesn't change
     shell: start.sh,
-    words: '', note: '', decor: [] as DecorItem[], fromName: q.get('from') ?? '', toName: q.get('to') ?? '', ageConfirmed: false,
+    words: '', note: '', decor: [] as DecorItem[], label: 'cream', fromName: q.get('from') ?? '', toName: q.get('to') ?? '', ageConfirmed: false,
   });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -52,6 +52,7 @@ function MakeForm({ trackId }: { trackId: string }) {
 
   return (
     <section className="wrap">
+      <a className="home" href="/">← Back to the pile</a>
       <div className="make-grid">
         <div className="pv">
           <Preview t={t} look={lookOfTape(d)} spin={player.sounding} />
@@ -61,10 +62,19 @@ function MakeForm({ trackId }: { trackId: string }) {
         <form onSubmit={submit} autoComplete="off">
           <fieldset><legend>Customize your cassette and send a note</legend>
             <span className="f">Tape colour</span>{swatches}
+            <span className="f">Label colour</span>
+            <div className="sws">
+              {Object.entries(LABELS).map(([id, [name, colour]]) => (
+                <label key={id} className="sw">
+                  <input type="radio" name="label" value={id} checked={d.label === id} onChange={set('label')} />
+                  <span style={{ background: colour }} />{name}
+                </label>
+              ))}
+            </div>
             <label className="f">Name your tape<input name="words" className="hand" type="text" maxLength={30} value={d.words} onChange={set('words')}
               placeholder={d.toName ? `For ${d.toName}` : 'For …'} />
               <span className="hint">Goes on the cassette label. “For {d.toName || 'your friend'}” until you name it.</span></label>
-            <Deck shell={shellOf(d.shell)[0]} label={lookOfTape(d).tape} decor={d.decor} onChange={(decor) => setD({ ...d, decor })} />
+            <Deck shell={shellOf(d.shell)[0]} label={lookOfTape(d).tape} labelColour={d.label} decor={d.decor} onChange={(decor) => setD({ ...d, decor })} />
           </fieldset>
           <fieldset><legend>Your note</legend>
             <label className="f">Write something to your friend<textarea name="note" className="paper" maxLength={2000} required value={d.note} onChange={set('note')}

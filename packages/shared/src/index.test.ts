@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newTape, STICKERS } from './index';
+import { cassetteSvg, LABELS, newTape, STICKERS } from './index';
 
 const ok = { trackId: 'abc', sleeve: 'kraft', shell: 'smoke', fromName: 'Juan', toName: 'Sam', ageConfirmed: true };
 
@@ -39,5 +39,14 @@ describe('newTape', () => {
     expect(newTape.safeParse({ ...ok, decor: [{ ...one, x: 101 }] }).success).toBe(false);
     expect(newTape.safeParse({ ...ok, decor: [{ ...one, s: 9 }] }).success).toBe(false);
     expect(newTape.safeParse({ ...ok, decor: Array(25).fill(one) }).success).toBe(false);
+  });
+  it('keeps a label colour, cream by default, known colours only', () => {
+    expect(newTape.safeParse(ok).data?.label).toBe('cream');
+    expect(newTape.safeParse({ ...ok, label: 'mint' }).data?.label).toBe('mint');
+    expect(newTape.safeParse({ ...ok, label: '"/><script>' }).success).toBe(false);
+  });
+  it('paints the cassette label in the chosen colour', () => {
+    expect(cassetteSvg('ocean', undefined, 'mint')).toContain(`fill="${LABELS.mint[1]}" x="49.52"`);
+    expect(cassetteSvg('ocean')).toContain('fill="#faedcd" x="49.52"');
   });
 });

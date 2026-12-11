@@ -5,11 +5,11 @@ import { shellOf, type Look } from '../pile/looks';
 import { watchSound } from '../pile/sound';
 import type { DecorItem } from '@mixedtape/shared';
 
-export type SavedTape = { id: string; trackId: string; sleeve: string; shell: string; words: string; note: string; decor?: DecorItem[]; fromName: string; toName: string; played?: boolean };
+export type SavedTape = { id: string; trackId: string; sleeve: string; shell: string; words: string; note: string; label?: string; decor?: DecorItem[]; fromName: string; toName: string; played?: boolean };
 
 /** The tape's name goes on the cassette label ("For Sam" until it has one); the case keeps the song title. */
-export const lookOfTape = (t: Pick<SavedTape, 'shell' | 'words' | 'toName' | 'decor'>): Look =>
-  ({ sh: shellOf(t.shell)[0], words: '', tape: t.words || (t.toName ? `For ${t.toName}` : ''), decor: t.decor ?? [] });
+export const lookOfTape = (t: Pick<SavedTape, 'shell' | 'words' | 'toName' | 'decor' | 'label'>): Look =>
+  ({ sh: shellOf(t.shell)[0], words: '', tape: t.words || (t.toName ? `For ${t.toName}` : ''), decor: t.decor ?? [], label: t.label });
 
 /** undefined = loading, null = not found. */
 export function useTrack(id: string | null) {

@@ -6,7 +6,7 @@ const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n
 const round = (n: number) => Math.round(n * 10) / 10;
 
 /** A big cassette to decorate: tap a sticker or add words, then drag them anywhere. The selected piece gets size, turn and remove. */
-export function Deck({ shell, label, decor, onChange }: { shell: string; label: string; decor: DecorItem[]; onChange: (d: DecorItem[]) => void }) {
+export function Deck({ shell, label, labelColour, decor, onChange }: { shell: string; label: string; labelColour?: string; decor: DecorItem[]; onChange: (d: DecorItem[]) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const [sel, setSel] = useState<number | null>(null);
   const [text, setText] = useState('');
@@ -44,7 +44,7 @@ export function Deck({ shell, label, decor, onChange }: { shell: string; label: 
     <div className="deck">
       <div ref={box} onPointerDown={(e) => { if (e.target === e.currentTarget || !(e.target as HTMLElement).closest('.piece')) setSel(null); }}>
         <div style={{ position: 'relative', maxWidth: 460 }}>
-          <Cassette shell={shell} words={label} solo />
+          <Cassette shell={shell} words={label} label={labelColour} solo />
           <div style={{ position: 'absolute', inset: 0, zIndex: 2, containerType: 'inline-size' }}>
             {decor.map((d, i) => (
               <Piece key={i} d={d} className={i === sel ? 'sel' : ''} tabIndex={0} role="button"
