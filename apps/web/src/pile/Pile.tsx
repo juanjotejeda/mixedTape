@@ -3,6 +3,7 @@ import { EMOJI, GENRES, getJSON, labelOf, MOODS, newList, store, streamUrl, urlF
 import { Case, Cassette } from './Case';
 import logo from './logo.svg';
 import { watchSound } from './sound';
+import { glide, releaseSpeed } from './fling';
 import xIcon from './x.svg';
 import { bounds, ITEM_H, layout, place } from './layout';
 import { lookOf, SHELLS, tilt } from './looks';
@@ -92,19 +93,33 @@ export function PilePage() {
   useEffect(() => {
     const el = vp.current!;
     let drag: { x: number; y: number; cx: number; cy: number } | null = null, dragged = false;
+    // Momentum: track the drag's speed (px/ms); on release the table keeps gliding and eases to a stop.
+    let vx = 0, vy = 0, lastT = 0, lastX = 0, lastY = 0, raf = 0;
+    const halt = () => { cancelAnimationFrame(raf); raf = 0; };
+    const fling = (sx: number, sy: number) => {
+      let t = performance.now();
+      const step = (now: number) => {
+        const dt = Math.min(now - t, 50); t = now;
+        const gx = glide(sx, dt), gy = glide(sy, dt);
+        cam.x += gx.d; cam.y += gy.d; sx = gx.v; sy = gy.v; apply();
+        raf = sx || sy ? requestAnimationFrame(step) : 0;
+      };
+      if (sx || sy) raf = requestAnimationFrame(step);
+    };
     // Two fingers on a touch screen: pinch to zoom around the point between them.
     const fingers = new Map<number, { x: number; y: number }>();
     let pinch = 0; // last distance between the two fingers
     const spread = () => { const [a, b] = [...fingers.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
     const wheel = (e: WheelEvent) => {
-      e.preventDefault();
+      e.preventDefault(); halt();
       if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY); // trackpad pinch arrives as ctrl + wheel
       else { cam.x -= e.deltaX; cam.y -= e.deltaY; apply(); }
     };
     const down = (e: PointerEvent) => {
+      halt();
       if (e.pointerType === 'touch') fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (fingers.size === 2) { drag = null; dragged = true; pinch = spread().d; return; }
-      if (e.button === 0) { drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y }; dragged = false; }
+      if (e.button === 0) { drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y }; dragged = false; vx = vy = 0; lastT = e.timeStamp; lastX = e.clientX; lastY = e.clientY; }
     };
     const move = (e: PointerEvent) => {
       if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -114,10 +129,14 @@ export function PilePage() {
       if (!dragged && Math.hypot(dx, dy) < 5) return;
       dragged = true; el.classList.add('grabbing');
       cam.x = drag.cx + dx; cam.y = drag.cy + dy; apply();
+      const dt = e.timeStamp - lastT;
+      if (dt > 0) { const a = Math.min(1, dt / 40); vx += ((e.clientX - lastX) / dt - vx) * a; vy += ((e.clientY - lastY) / dt - vy) * a; } // smoothed over ~40ms
+      lastT = e.timeStamp; lastX = e.clientX; lastY = e.clientY;
     };
     const up = (e: PointerEvent) => {
       fingers.delete(e.pointerId);
       if (fingers.size < 2) pinch = 0;
+      if (drag && dragged) { const since = e.timeStamp - lastT; fling(releaseSpeed(vx, since), releaseSpeed(vy, since)); }
       drag = null; el.classList.remove('grabbing');
     };
     // A drag that ends on a case shouldn't open it.
@@ -144,7 +163,7 @@ export function PilePage() {
     el.addEventListener('click', click, true);
     el.addEventListener('focusin', focus);
     return () => {
-      el.removeEventListener('wheel', wheel); el.removeEventListener('pointerdown', down);
+      halt(); el.removeEventListener('wheel', wheel); el.removeEventListener('pointerdown', down);
       removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
       el.removeEventListener('click', click, true); el.removeEventListener('focusin', focus);
     };
