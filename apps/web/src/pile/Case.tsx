@@ -1,4 +1,4 @@
-import { useState, type SyntheticEvent } from 'react';
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { NO_COVER, type Track } from './audius';
 import { cassetteSvg, type DecorItem, type ShellColors } from '@mixedtape/shared';
 import { stickerSrc } from '../stickers';
@@ -25,8 +25,8 @@ export function Cassette({ shell, colours, words = '', solo = false, decor = [],
 
 // A content node can be down: fall back to the artwork mirrors Audius lists.
 // A node without CORS refuses the cover when asked for it readably: show it anyway, without cover colours.
-function nextMirror(e: SyntheticEvent<HTMLImageElement>) {
-  const img = e.currentTarget;
+function nextMirror(e: SyntheticEvent<HTMLImageElement>) { tryNext(e.currentTarget); }
+function tryNext(img: HTMLImageElement) {
   if (img.crossOrigin !== null) { img.removeAttribute('crossorigin'); img.src = img.src; return; }
   const [next, ...rest] = (img.dataset.mirrors || '').split(' ').filter(Boolean);
   if (!next) { if (!img.src.endsWith(NO_COVER)) img.src = NO_COVER; return; }
@@ -39,11 +39,18 @@ function nextMirror(e: SyntheticEvent<HTMLImageElement>) {
 export function Case({ t, look, out = false }: { t: Track; look?: Look; out?: boolean }) {
   const [colours, setColours] = useState(() => (look ? undefined : paletteFor(t.art)));
   const l = look ?? lookOf(t);
+  // A node can also hang without ever failing: if the cover isn't in after 5 s, try the next mirror (then our own picture).
+  const img = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    if (!out) return; // lazy pile covers may simply not have started yet
+    const id = setInterval(() => { const el = img.current; if (!el || el.complete) clearInterval(id); else tryNext(el); }, 5000);
+    return () => clearInterval(id);
+  }, [t.art, out]);
   return (
     <div className={`sleeve${out ? ' out' : ''}`}>
       <Cassette shell={l.sh} colours={colours} words={l.tape} decor={l.decor} label={l.label} />
       <div className="box">
-        <img src={t.art} alt="" crossOrigin={look ? undefined : 'anonymous'}
+        <img ref={img} src={t.art} alt="" crossOrigin={look ? undefined : 'anonymous'}
           onLoad={look || colours ? undefined : (e) => setColours(readPalette(e.currentTarget, t.art))}
           loading={out ? 'eager' : 'lazy'} data-mirrors={t.mirrors.join(' ')} onError={nextMirror} />
         <div className="lab"><span className="t">{l.words || t.title}</span><span className="a">by {t.artist}</span></div>
