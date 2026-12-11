@@ -218,7 +218,7 @@ export function PilePage() {
         </div>
       </div>
       <div className="msg" aria-live="polite">
-        {msg.startsWith('Pulling') && <div className="loader reels on" aria-hidden="true"><Cassette shell={SHELLS[0][2]} words="Loading…" solo /></div>}
+        {msg.startsWith('Pulling') && <div className="loader reels on" aria-hidden="true"><Cassette shell={SHELLS[0][0]} words="Loading…" solo /></div>}
         {msg}
       </div>
       <div className="zoom" role="group" aria-label="Zoom">
