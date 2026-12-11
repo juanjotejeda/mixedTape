@@ -1,15 +1,22 @@
 import { useState, type SyntheticEvent } from 'react';
 import type { Track } from './audius';
-import { cassetteSvg, type ShellColors } from '@mixedtape/shared';
+import { cassetteSvg, type DecorItem, type ShellColors } from '@mixedtape/shared';
 import { paletteFor, readPalette } from './palette';
 import { lookOf, type Look } from './looks';
 
 /** Your cassette drawing in the chosen colour set (markup from @mixedtape/shared, no user input in it). */
-export function Cassette({ shell, colours, words = '', solo = false }: { shell: string; colours?: ShellColors; words?: string; solo?: boolean }) {
+/** A sticker or typed words on the cassette, placed in % so it looks the same at any size. */
+export const Piece = ({ d, ...rest }: { d: DecorItem } & React.HTMLAttributes<HTMLSpanElement>) => (
+  <span {...rest} className={`piece ${d.k === 't' ? 'words' : 'sticker'} ${rest.className ?? ''}`}
+    style={{ left: `${d.x}%`, top: `${d.y}%`, rotate: `${d.r}deg`, '--s': d.s } as React.CSSProperties}>{d.v}</span>
+);
+
+export function Cassette({ shell, colours, words = '', solo = false, decor = [] }: { shell: string; colours?: ShellColors; words?: string; solo?: boolean; decor?: DecorItem[] }) {
   return (
     <div className={`cass${solo ? ' solo' : ''}`}>
       <span className="art" dangerouslySetInnerHTML={{ __html: cassetteSvg(shell, colours) }} />
       <span className="ct">{words}</span>
+      {decor.map((d, i) => <Piece key={i} d={d} />)}
     </div>
   );
 }
@@ -32,7 +39,7 @@ export function Case({ t, look, out = false }: { t: Track; look?: Look; out?: bo
   const l = look ?? lookOf(t);
   return (
     <div className={`sleeve${out ? ' out' : ''}`}>
-      <Cassette shell={l.sh} colours={colours} words={l.tape} />
+      <Cassette shell={l.sh} colours={colours} words={l.tape} decor={l.decor} />
       <div className="box">
         <img src={t.art} alt="" crossOrigin={look ? undefined : 'anonymous'}
           onLoad={look || colours ? undefined : (e) => setColours(readPalette(e.currentTarget, t.art))}

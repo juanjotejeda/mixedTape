@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newTape } from './index';
+import { newTape, STICKERS } from './index';
 
 const ok = { trackId: 'abc', sleeve: 'kraft', shell: 'smoke', fromName: 'Juan', toName: 'Sam', ageConfirmed: true };
 
@@ -23,5 +23,21 @@ describe('newTape', () => {
   });
   it('requires the 16+ confirmation', () => {
     expect(newTape.safeParse({ ...ok, ageConfirmed: false }).success).toBe(false);
+  });
+  it('keeps stickers and words placed on the cassette', () => {
+    const decor = [{ k: 's', v: STICKERS[0], x: 20, y: 40, r: -10, s: 1.5 }, { k: 't', v: 'for the road', x: 60, y: 80, r: 5, s: 1 }];
+    const r = newTape.safeParse({ ...ok, decor });
+    expect(r.success).toBe(true);
+    expect(r.data?.decor).toEqual(decor);
+    expect(newTape.safeParse(ok).data?.decor).toEqual([]);
+  });
+  it('refuses unknown stickers, long words, off-cassette spots and too many pieces', () => {
+    const one = { k: 's', v: STICKERS[0], x: 50, y: 50, r: 0, s: 1 };
+    expect(newTape.safeParse({ ...ok, decor: [{ ...one, v: '<img>' }] }).success).toBe(false);
+    expect(newTape.safeParse({ ...ok, decor: [{ ...one, k: 't', v: 'x'.repeat(31) }] }).success).toBe(false);
+    expect(newTape.safeParse({ ...ok, decor: [{ ...one, k: 't', v: '   ' }] }).success).toBe(false);
+    expect(newTape.safeParse({ ...ok, decor: [{ ...one, x: 101 }] }).success).toBe(false);
+    expect(newTape.safeParse({ ...ok, decor: [{ ...one, s: 9 }] }).success).toBe(false);
+    expect(newTape.safeParse({ ...ok, decor: Array(25).fill(one) }).success).toBe(false);
   });
 });

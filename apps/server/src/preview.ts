@@ -37,11 +37,11 @@ export async function renderPreview(t: PreviewTape): Promise<Buffer> {
   const [, body] = shellSet(t.shell);
   const cassette = div({ position: 'absolute', left: SX + 250, top: SY + 133, width: 400, height: 247 }, [
     img(0, 0, 400, 247, cassetteSvg(t.shell)),
-    abs(56, 25, 288, 42, { fontFamily: 'Marker', fontSize: 24, color: '#2a2a2a', justifyContent: 'center', alignItems: 'center' }, `For ${t.toName}`),
+    abs(56, 25, 288, 42, { fontFamily: 'Marker', fontSize: 24, color: '#2a2a2a', justifyContent: 'center', alignItems: 'center' }, t.words || `For ${t.toName}`),
   ]);
   const sleeve = div({ position: 'absolute', left: SX, top: SY, width: CW, height: CH }, [
     img(0, 0, CW, CH, caseSvg(body)),
-    abs(24, 344, CW - 60, CH - 360, { alignItems: 'center', fontFamily: 'Inter', fontWeight: 800, fontSize: 30, lineHeight: 1.1, color: '#111' }, t.words || `For ${t.toName}`),
+    abs(24, 344, CW - 60, CH - 360, { alignItems: 'center', fontFamily: 'Inter', fontWeight: 800, fontSize: 30, lineHeight: 1.1, color: '#111' }, `From ${t.fromName}`),
   ]);
   const text = abs(790, 0, 380, 630, { flexDirection: 'column', justifyContent: 'center', fontFamily: 'Inter', color: '#1c1b19' }, [
     div({ fontSize: 24, fontWeight: 500, color: '#b4531a', letterSpacing: 3 }, 'MIXEDTAPE'),

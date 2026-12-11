@@ -12,6 +12,20 @@ export const firstName = z
   .max(30)
   .regex(/^\S+$/, 'First name only, no last name');
 
+/** Emoji stickers people can put on the cassette. */
+export const STICKERS = ['❤️', '⭐', '🔥', '🌈', '🎸', '✨', '🌸', '😎', '🎧', '🍒', '⚡', '🌙'] as const;
+
+/** One sticker (k 's') or a few typed words (k 't') on the cassette. x/y: % of the cassette, r: degrees, s: size. */
+export const decorItem = z.object({
+  k: z.enum(['s', 't']),
+  v: z.string().trim().min(1).max(30),
+  x: z.number().min(0).max(100),
+  y: z.number().min(0).max(100),
+  r: z.number().min(-180).max(180),
+  s: z.number().min(0.5).max(3),
+}).refine((d) => d.k === 't' || (STICKERS as readonly string[]).includes(d.v), 'Unknown sticker');
+export type DecorItem = z.infer<typeof decorItem>;
+
 /** What the browser sends to make a tape. Emails are optional (PRD I-2). */
 export const newTape = z.object({
   trackId: z.string().min(1).max(64),
@@ -19,6 +33,7 @@ export const newTape = z.object({
   shell: z.enum(SHELLS),
   words: z.string().trim().max(40).default(''),
   note: z.string().trim().max(500).default(''),
+  decor: z.array(decorItem).max(24).default([]),
   fromName: firstName,
   toName: firstName,
   fromEmail: z.email().max(254).optional(),

@@ -1,6 +1,6 @@
 import type { Track } from './audius';
 
-import { SHELL_SETS, type ShellId } from '@mixedtape/shared';
+import { SHELL_SETS, type DecorItem, type ShellId } from '@mixedtape/shared';
 
 // Tape colour sets: [id, name, body, edge, band, foot, window, hub]. The colours live in @mixedtape/shared.
 export const SHELLS = (Object.keys(SHELL_SETS) as ShellId[]).map((id) => [id, ...SHELL_SETS[id]] as const);
@@ -11,7 +11,7 @@ export const shellOf = (id: string): Shell => SHELLS.find((s) => s[0] === id) ??
 export const rnd = (i: number, k: number) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
 
 /** sh is a SHELLS id. */
-export type Look = { sh: string; words: string; tape: string };
+export type Look = { sh: string; words: string; tape: string; decor?: DecorItem[] };
 export const lookOf = (t: Track): Look => ({
   sh: SHELLS[Math.floor(rnd(t.i, 22) * SHELLS.length)][0],
   words: t.title,
