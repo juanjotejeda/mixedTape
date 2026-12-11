@@ -3,9 +3,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #e8742c;outline-offset:3p
 h1{margin:8px 0;font-family:'Space Grotesk',sans-serif;font-size:44px;line-height:1.05}
 .lede{margin:0 0 32px;font-size:17px;color:#55524c}
 
-/* Heading stays at the top and fades while cassettes pass behind it; the bar (filters, zoom, credits) sits 20% up from the bottom */
+/* Heading stays at the top and fades while cassettes pass behind it; the bar (filters, zoom, credits) sits 5% up from the bottom */
 .top{position:fixed;top:0;left:0;right:0;z-index:30;max-width:1280px;margin:0 auto;padding:32px 32px 0;pointer-events:none}
-.dock{position:fixed;left:0;right:0;bottom:20vh;z-index:30;max-width:1280px;margin:0 auto;padding:0 32px;pointer-events:none}
+.dock{position:fixed;left:0;right:0;bottom:5vh;z-index:30;max-width:1280px;margin:0 auto;padding:0 32px;pointer-events:none}
 .dock .bar{pointer-events:auto}
 .head{transition:opacity .25s ease}
 .head.gone{opacity:0;pointer-events:none}
