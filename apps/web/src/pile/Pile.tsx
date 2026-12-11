@@ -286,7 +286,7 @@ function Opened({ t, playing, sounding, onToggle, onSkip, onShut, onChoose }: { 
         </span>
       </div>
       </div>
-      <button type="button" className="back" onClick={onShut}>Put it back</button>
+      <button type="button" className="close" onClick={onShut} aria-label="Close">×</button>
     </div>
   );
 }
