@@ -54,7 +54,7 @@ function MakeForm({ trackId }: { trackId: string }) {
     <section className="wrap">
       <div className="make-grid">
         <div className="pv">
-          <Preview t={t} look={lookOfTape(d)} />
+          <Preview t={t} look={lookOfTape(d)} spin={player.sounding} />
           <button type="button" className="btn ghost listen" onClick={player.toggle}>{player.playing ? '■ Stop' : '▶ Listen'}</button>
           <Credits t={t} />
         </div>
