@@ -89,4 +89,4 @@ footer.legal-links{margin:0 0 32px}
 .home{display:inline-flex;align-items:center;min-height:44px;margin-top:40px;color:#55524c;font-size:15px;text-decoration:none}
 .home:hover{color:#1c1b19;text-decoration:underline}
 /* The make page's main heading */
-form>fieldset:first-of-type>legend{font-family:Ranchers,cursive;font-weight:400;font-size:30px;letter-spacing:.01em}
+form>fieldset:first-of-type>legend{font-family:Ranchers,cursive;font-weight:400;font-size:30px;letter-spacing:.01em;translate:0 -6px}
