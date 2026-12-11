@@ -1,16 +1,56 @@
-/** Calls set(true) only while the song's position is actually moving forward, and set(false) as
- *  soon as it pauses, loads, stalls or ends (or stops moving for 700ms). Drives the turning reels,
- *  so they never move before the music. Returns a cleanup function. */
-export function watchSound(a: HTMLAudioElement, set: (on: boolean) => void): () => void {
-  let last = -1, timer: ReturnType<typeof setTimeout> | undefined;
-  const off = () => { clearTimeout(timer); last = -1; set(false); };
+/** Drives the turning reels: set(true) only once the song is actually heard. A song counts as heard
+ *  when its position moves and the sound level is up (not a silent intro, not still loading). After
+ *  that the reels keep turning while the position moves, through quiet bars, and stop on pause,
+ *  buffering, a 700ms stall, the end, or a new song (which must be heard again). Returns a cleanup. */
+export function watchSound(a: HTMLAudioElement, set: (on: boolean) => void, level: () => number | null = meter(a)): () => void {
+  let last = -1, heard = false, on = false, stuck = 0;
+  const put = (v: boolean) => { if (v !== on) { on = v; set(v); } };
   const tick = () => {
-    if (a.paused || a.currentTime <= 0 || a.currentTime === last) return;
-    last = a.currentTime; set(true);
-    clearTimeout(timer); timer = setTimeout(off, 700);
+    if (a.paused) return put(false);
+    const moved = a.currentTime > 0 && a.currentTime !== last;
+    last = a.currentTime;
+    if (!moved) { if ((stuck += 100) >= 700) put(false); return; }
+    stuck = 0;
+    const l = level();
+    if (!heard && (l === null || l > 0.02)) heard = true; // null: no meter possible, go by the position
+    put(heard);
   };
-  const stops = ['pause', 'waiting', 'emptied', 'ended', 'error'];
-  a.addEventListener('timeupdate', tick);
+  const timer = setInterval(tick, 100);
+  const off = () => { last = -1; stuck = 0; put(false); };
+  const fresh = () => { heard = false; off(); };
+  const stops = ['pause', 'waiting', 'ended', 'error'];
   stops.forEach((e) => a.addEventListener(e, off));
-  return () => { clearTimeout(timer); a.removeEventListener('timeupdate', tick); stops.forEach((e) => a.removeEventListener(e, off)); };
+  a.addEventListener('emptied', fresh);
+  return () => { clearInterval(timer); stops.forEach((e) => a.removeEventListener(e, off)); a.removeEventListener('emptied', fresh); };
+}
+
+/** Loudness (RMS, 0–1) of what the element plays: 0 while the meter is still being set up, null if it
+ *  can't be (no Web Audio, audio not CORS-enabled, or the browser keeps audio suspended). It is wired on
+ *  the first 'playing', i.e. once a CORS-approved stream loaded, so the music is never muted.
+ *  ponytail: a later song from a server without CORS would fail to load; all 30 streams tested had it. */
+const meters = new WeakMap<HTMLAudioElement, () => number | null>(); // one per element: Web Audio allows only one
+function meter(a: HTMLAudioElement): () => number | null {
+  const known = meters.get(a); if (known) return known;
+  let an: AnalyserNode | null = null, buf: Uint8Array<ArrayBuffer> | null = null, state: 'pending' | 'on' | 'off' = 'pending';
+  a.addEventListener('playing', async () => {
+    if (state !== 'pending') return;
+    if (typeof AudioContext === 'undefined' || a.crossOrigin !== 'anonymous') { state = 'off'; return; }
+    try {
+      const ctx = new AudioContext();
+      await ctx.resume();
+      if (ctx.state !== 'running') { ctx.close(); state = 'off'; return; }
+      const node = ctx.createAnalyser(); node.fftSize = 1024;
+      ctx.createMediaElementSource(a).connect(node).connect(ctx.destination);
+      an = node; buf = new Uint8Array(node.fftSize); state = 'on';
+    } catch { state = 'off'; }
+  });
+  const read = () => {
+    if (state === 'off' || a.crossOrigin !== 'anonymous') return null;
+    if (!an || !buf) return 0;
+    an.getByteTimeDomainData(buf);
+    let s = 0; for (const v of buf) { const x = (v - 128) / 128; s += x * x; }
+    return Math.sqrt(s / buf.length);
+  };
+  meters.set(a, read);
+  return read;
 }
