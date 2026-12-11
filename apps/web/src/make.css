@@ -78,3 +78,6 @@ footer.legal-links{margin:0 0 32px}
 /* The note: lined paper in handwriting */
 .f textarea.paper{font-family:'Indie Flower',cursive;font-size:22px;line-height:32px;min-height:224px;padding:6px 16px;background:#fffdf8 repeating-linear-gradient(transparent 0 31px,#e4dfd3 31px 32px);background-attachment:local}
 .f input.hand{font-family:'Indie Flower',cursive;font-size:22px;padding:6px 14px}
+.brand{display:inline-block;margin-bottom:8px}
+.brand img{display:block;height:140px;width:auto;filter:drop-shadow(0 6px 10px rgb(0 0 0/.15))}
+@media (max-width:600px){.brand{display:none}}
