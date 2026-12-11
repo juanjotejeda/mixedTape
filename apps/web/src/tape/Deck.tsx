@@ -63,7 +63,7 @@ export function Deck({ shell, label, labelColour, decor, onChange }: { shell: st
           <button type="button" onClick={() => remove(sel)}>Remove</button>
         </div>
       )}
-      <span className="f">Stickers</span>
+      <span className="f">Add some stickers to your cassette</span>
       <div className="stk">
         {STICKERS.map((v) => <button key={v} type="button" aria-label={`Add sticker ${v}`} disabled={full} onClick={() => add({ k: 's', v })}>{v}</button>)}
       </div>
