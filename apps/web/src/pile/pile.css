@@ -66,23 +66,26 @@ h1{margin:8px 0;font-family:'Space Grotesk',sans-serif;font-size:44px;line-heigh
 
 /* Opened case */
 .overlay{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px}
-.backdrop{position:absolute;inset:0;border:0;background:rgb(16 14 12/.66);cursor:zoom-out;animation:fade .3s ease-out both}
+.backdrop{position:absolute;inset:0;border:0;background:rgb(16 14 12/.76);cursor:zoom-out;animation:fade .3s ease-out both}
 @keyframes fade{from{opacity:0}}
 .stage{position:relative;width:calc(366px * var(--k));height:calc(262px * var(--k));pointer-events:none}
 .lift{position:absolute;left:0;top:0;transform-origin:0 0;scale:var(--k);filter:drop-shadow(0 18px 24px rgb(0 0 0/.45));animation:pop .5s cubic-bezier(.2,.85,.25,1.12) both}
 @keyframes pop{from{scale:.9;rotate:var(--r);opacity:.4}}
-.card{position:relative;background:#fbfaf7;border-radius:16px;padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;box-shadow:0 20px 50px rgb(0 0 0/.4);max-width:660px;animation:rise .4s .15s ease-out both}
+/* Opened case: words and buttons straight on the dark backdrop, no card */
+.info{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:660px;text-align:center;color:#f6f4ef;animation:rise .4s .15s ease-out both}
+.info .sub{font-size:14px;color:#c9c5bc}
+.info .sub a{color:#c9c5bc}
+.info .ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+.info .btn.ghost{border-color:#f6f4ef;color:#f6f4ef}
+.info .btn.ghost:hover{background:rgb(255 255 255/.1)}
+.info .btn.solid{background:#f6f4ef;color:#1c1b19;margin-left:14px}
 @keyframes rise{from{opacity:0;translate:0 16px}}
-.card .meta{display:flex;flex-direction:column;gap:4px;min-width:240px;flex:1}
-.card .ttl{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:24px}
-.card .sub{font-size:15px;color:#55524c}
-.card .sub a{color:#55524c}
 .btn{height:48px;padding:0 20px;border-radius:24px;font-size:15px;font-weight:600;cursor:pointer}
 .btn.ghost{border:1.5px solid #1c1b19;background:transparent;color:#1c1b19}
 .btn.solid{border:0;background:#1c1b19;color:#fbfaf7}
 .back{position:relative;height:44px;padding:0 16px;border:0;background:transparent;color:#efede8;font-size:15px;cursor:pointer;animation:rise .4s .2s ease-out both}
 
-@media (prefers-reduced-motion: reduce){.pile,.item,.lift,.card,.back,.backdrop,.out .cass{animation:none}.case-btn,.cass{transition:none}}
+@media (prefers-reduced-motion: reduce){.pile,.item,.lift,.info,.back,.backdrop,.out .cass{animation:none}.case-btn,.cass{transition:none}}
 .loader{display:flex;justify-content:center;margin-bottom:16px;animation:breathe 1.6s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.6}}
 @media (prefers-reduced-motion: reduce){.loader{animation:none}}
@@ -101,9 +104,6 @@ h1{margin:8px 0;font-family:'Space Grotesk',sans-serif;font-size:44px;line-heigh
   .zoom{margin-left:auto}
   .zoom output{min-width:44px}
   .overlay{gap:16px;padding:12px}
-  .card{padding:16px;gap:12px;max-width:100%}
-  .card .meta{min-width:0}
-  .card .ttl{font-size:19px}
-  .card>div:last-child{width:100%}
-  .card .btn{flex:1}
+  .info .ctl .btn{flex:1}
+  .info .btn.solid{flex-basis:100%;margin-left:0}
 }

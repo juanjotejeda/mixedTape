@@ -124,13 +124,19 @@ export function PilePage() {
     };
     // A drag that ends on a case shouldn't open it.
     const click = (e: MouseEvent) => { if (dragged) { e.stopPropagation(); dragged = false; } };
-    // Tabbing to a case off screen brings it into view.
+    // A case that's partly hidden gets brought into view. Tabbing: right away. Clicking: only after the
+    // click lands (moving it under the pointer mid-click used to swallow the click), behind the opened case.
     const focus = (e: FocusEvent) => {
       el.scrollTo(0, 0);
-      const r = (e.target as HTMLElement).getBoundingClientRect(), top = topEdge(), bottom = bottomEdge();
-      if (r.top < top || r.bottom > bottom || r.left < 0 || r.right > innerWidth) {
-        cam.x += innerWidth / 2 - (r.left + r.width / 2); cam.y += (top + bottom) / 2 - (r.top + r.height / 2); apply();
-      }
+      const b = e.target as HTMLElement;
+      const centre = () => {
+        const r = b.getBoundingClientRect(), top = topEdge(), bottom = bottomEdge();
+        if (r.top < top || r.bottom > bottom || r.left < 0 || r.right > innerWidth) {
+          cam.x += innerWidth / 2 - (r.left + r.width / 2); cam.y += (top + bottom) / 2 - (r.top + r.height / 2); apply();
+        }
+      };
+      if (b.matches(':focus-visible')) centre();
+      else addEventListener('pointerup', () => { const d = dragged; setTimeout(() => { if (!d) centre(); }); }, { once: true });
     };
     el.addEventListener('wheel', wheel, { passive: false });
     el.addEventListener('pointerdown', down);
@@ -156,6 +162,14 @@ export function PilePage() {
     setPlaying(true);
   }
   function stop() { const a = audio.current!; a.pause(); a.removeAttribute('src'); setPlaying(false); }
+  // Play/pause keeps the place in the song; +15 s skips ahead (to the end at most).
+  function toggle(t: Track) {
+    const a = audio.current!;
+    if (playing) { a.pause(); setPlaying(false); }
+    else if (a.getAttribute('src')) a.play().then(() => setPlaying(true), () => setPlaying(false));
+    else play(t);
+  }
+  function skip() { const a = audio.current!; a.currentTime = Math.min(a.currentTime + 15, a.duration || a.currentTime + 15); }
   const openCase = (t: Track) => { setOpen(t); play(t); };
   const shut = () => { stop(); setOpen(null); };
 
@@ -237,36 +251,34 @@ export function PilePage() {
         {msg.startsWith('Pulling') && <div className="loader reels on" aria-hidden="true"><Cassette shell={SHELLS[0][0]} words="Loading…" solo /></div>}
         {msg}
       </div>
-      {open && <Opened t={open} playing={playing} onToggle={() => (playing ? stop() : play(open))} onShut={shut}
+      {open && <Opened t={open} playing={playing} onToggle={() => toggle(open)} onSkip={skip} onShut={shut}
         onChoose={() => { stop(); const q = new URLSearchParams(location.search); q.set('track', open.id); location.assign(`/make?${q}`); }} />}
       <audio ref={audio} preload="none" onEnded={() => setPlaying(false)} />
     </>
   );
 }
 
-function Opened({ t, playing, onToggle, onShut, onChoose }: { t: Track; playing: boolean; onToggle: () => void; onShut: () => void; onChoose: () => void }) {
+function Opened({ t, playing, onToggle, onSkip, onShut, onChoose }: { t: Track; playing: boolean; onToggle: () => void; onSkip: () => void; onShut: () => void; onChoose: () => void }) {
   const first = useRef<HTMLButtonElement>(null);
   useEffect(() => first.current?.focus(), []);
   const m = t.secs ? `${Math.floor(t.secs / 60)}:${String(t.secs % 60).padStart(2, '0')}` : '';
-  // As big as fits: room for the card below, and the case's full width on narrow phones.
+  // As big as fits: room for the words and buttons below, and the case's full width on narrow phones.
   const k = Math.max(0.6, Math.min(1.6, (innerHeight - 300) / 262, (innerWidth - 32) / 366)).toFixed(2);
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-label={t.title}>
       <button type="button" className="backdrop" aria-label="Put the tape back" onClick={onShut} />
-      <div className="stage" style={{ '--r': `${tilt(t.i, false)}deg`, '--k': k } as React.CSSProperties}>
+      <div className={`stage reels${playing ? ' on' : ''}`} style={{ '--r': `${tilt(t.i, false)}deg`, '--k': k } as React.CSSProperties}>
         <div className="lift"><Case t={t} look={lookOf(t)} out /></div>
       </div>
-      <div className="card">
-        <div className="meta">
-          <span className="ttl">{t.title}</span>
-          <span className="sub">
-            <a href={t.url} target="_blank" rel="noopener">{t.artist} on Audius</a> · © {t.artist} · {m} · {t.genre}
-            {t.mood ? ` · ${EMOJI[t.mood] || ''} ${t.mood}` : ''}
-          </span>
-        </div>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <button ref={first} type="button" className="btn ghost" onClick={onToggle}>{playing ? '■ Stop' : '▶ Listen'}</button>
-          <button type="button" className="btn solid" onClick={onChoose}>Choose this song</button>
+      <div className="info">
+        <span className="sub">
+          <a href={t.url} target="_blank" rel="noopener">View on Audius</a> · {m} · {t.genre}
+          {t.mood ? ` · ${EMOJI[t.mood] || ''} ${t.mood}` : ''}
+        </span>
+        <div className="ctl">
+          <button ref={first} type="button" className="btn ghost" onClick={onToggle}>{playing ? '❚❚ Pause' : '▶ Play'}</button>
+          <button type="button" className="btn ghost" onClick={onSkip} aria-label="Skip ahead 15 seconds">+15 s</button>
+          <button type="button" className="btn solid" onClick={onChoose}>Choose this song →</button>
         </div>
       </div>
       <button type="button" className="back" onClick={onShut}>Put it back</button>
