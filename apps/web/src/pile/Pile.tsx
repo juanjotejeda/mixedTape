@@ -231,10 +231,10 @@ export function PilePage() {
       <div className="dock">
         <div className="bar" ref={bar}>
           <img className="logo" src={logo} alt="mixedTape" />
-          <span className="count">{count}</span>
           {dropdown('genre', 'Genre', GENRES)}
           {dropdown('mood', 'Mood', MOODS)}
           {view !== HOME && <button type="button" className="clear" onClick={clearAll}>Clear filter</button>}
+          <span className="count">{count}</span>
           <div className="zoom" role="group" aria-label="Zoom">
             <button type="button" aria-label="Zoom out" onClick={() => zoomBtn(1 / 1.4)}>−</button>
             <output ref={zl}>100%</output>
