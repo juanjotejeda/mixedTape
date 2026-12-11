@@ -1,6 +1,6 @@
 .link{height:44px;padding:0;border:0;background:none;color:#55524c;font-size:15px;cursor:pointer;margin-bottom:16px}
 .make-grid{display:grid;grid-template-columns:520px 1fr;gap:48px;align-items:start;margin-top:32px}
-.pv{position:sticky;top:32px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.pv{--k:1.3;position:sticky;top:32px;display:flex;flex-direction:column;align-items:center;gap:20px}
 .pv .lift,.pv .out .cass{animation:none}
 form,.done{display:flex;flex-direction:column;gap:28px;max-width:560px}
 fieldset{margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:12px}
@@ -36,7 +36,7 @@ footer a{color:#55524c}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .credits{font-size:13px;color:#77736b}
 .credits a{color:#55524c}
-@media (max-width:900px){.make-grid{grid-template-columns:1fr}.pv{position:static}.wrap{padding:24px 16px 80px}h1{font-size:34px}.row{grid-template-columns:1fr}}
+@media (max-width:900px){.make-grid{grid-template-columns:1fr}.pv{position:relative;top:0}.wrap{padding:24px 16px 80px}h1{font-size:34px}.row{grid-template-columns:1fr}}
 .reels .cass .reel{animation:reel 1.8s linear infinite paused}
 .reels.on .cass .reel{animation-play-state:running}
 @keyframes reel{to{rotate:-360deg}}
@@ -84,15 +84,21 @@ footer.legal-links{margin:0 0 32px}
 .success .lede{margin:0}
 .success .btn{display:inline-flex;align-items:center;text-decoration:none}
 /* Listen sits right under the cassette (its centre is 83 case-px right of the middle, its bottom 189 case-px down) */
-.pv{--k:1.3}
 .pv .listen{position:absolute;left:calc(50% + 83px * var(--k));top:calc(189px * var(--k) + 30px);translate:-50% 0;white-space:nowrap}
 .home{display:inline-flex;align-items:center;min-height:44px;margin-top:40px;color:#55524c;font-size:15px;text-decoration:none}
 .home:hover{color:#1c1b19;text-decoration:underline}
 /* The make page's main heading */
-form>fieldset:first-of-type>legend{font-family:Ranchers,cursive;font-weight:400;font-size:30px;letter-spacing:.01em;translate:0 -6px}
+form>fieldset:first-of-type>legend,.ttl{font-family:Ranchers,cursive;font-weight:400;font-size:30px;letter-spacing:.01em;translate:0 -6px}
 /* Make page: more air between the heading, the colour rows and the name field */
 form>fieldset:first-of-type{gap:14px}
 form>fieldset:first-of-type>legend{margin-bottom:24px}
 form>fieldset:first-of-type>.sws{gap:16px 22px}
 form>fieldset:first-of-type>.sws .sw{gap:8px}
 form>fieldset:first-of-type>.sws+*{margin-top:28px}
+/* Friend page: same look as the make page */
+.done .ttl{margin:0 0 -4px;line-height:normal}
+.gift .letter{padding:6px 24px 10px;line-height:32px;background:#fffdf8 repeating-linear-gradient(transparent 0 31px,#e4dfd3 31px 32px);background-position:0 6px;border-radius:8px;box-shadow:0 1px 0 #d6d3cc,0 10px 30px rgb(0 0 0/.08)}
+.gift .letter p{margin:0}
+.gift .letter .hand{font-size:24px}
+@media (max-width:900px){.gift .make-grid{display:flex;flex-direction:column;gap:28px}.gift .done{display:contents}.gift .ttl{order:-1}}
+.pv .listen+*{margin-top:24px}

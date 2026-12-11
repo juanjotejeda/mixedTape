@@ -19,26 +19,26 @@ export function TapePage({ id }: { id: string }) {
   const back = `/?${new URLSearchParams({ reply: tape.id, to: tape.fromName, from: tape.toName })}`;
   return (
     <section className="wrap gift">
-      <div className="eyebrow">MIXEDTAPE</div>
-      <h1>{tape.fromName} sent you a song</h1>
+      <a className="home" href="/">← Back to the pile</a>
       <div className="make-grid">
         <div className="pv">
           {t ? <Preview t={t} look={lookOfTape(tape)} spin={player.sounding} /> : <p className="lede">This song is no longer available.</p>}
           {t && <>
-            <button type="button" className="btn solid" onClick={player.toggle}>
+            <button type="button" className="btn solid listen" onClick={player.toggle}>
               {player.playing ? '❚❚ Pause' : player.ended ? '↺ Play again' : '▶ Tap to play'}
             </button>
             <progress className="prog" value={player.progress} max={1} aria-label="How far the song has played" />
+            <Credits t={t} />
           </>}
         </div>
         <div className="done">
+          <h1 className="ttl">{tape.fromName} sent you a song</h1>
           <div className="letter">
             <div className="hand">Hi {tape.toName},</div>
             <p>{tape.note}</p>
             <div className="hand">— {tape.fromName}</div>
           </div>
           <div className="actions"><a className="btn solid" href={back}>Send one back to {tape.fromName}</a></div>
-          {t && <Credits t={t} />}
           <Report id={tape.id} />
         </div>
       </div>
