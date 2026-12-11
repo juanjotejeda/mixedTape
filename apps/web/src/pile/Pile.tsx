@@ -245,7 +245,7 @@ export function PilePage() {
       </div>
       {open && <Opened t={open} playing={playing} sounding={sounding} onToggle={() => toggle(open)} onSkip={skip} onShut={shut}
         onChoose={() => { stop(); const q = new URLSearchParams(location.search); q.set('track', open.id); location.assign(`/make?${q}`); }} />}
-      <audio ref={audio} preload="none" onEnded={() => setPlaying(false)} />
+      <audio ref={audio} crossOrigin="anonymous" preload="none" onEnded={() => setPlaying(false)} />
     </>
   );
 }

@@ -35,6 +35,7 @@ export function usePlayer(trackId?: string, onFirstPlay?: () => void) {
   const [progress, setProgress] = useState(0);
   useEffect(() => {
     const a = (audio.current = new Audio());
+    a.crossOrigin = 'anonymous'; // lets the reels hear when the music starts
     let heard = false;
     a.onplaying = () => { setEnded(false); if (!heard) { heard = true; first.current?.(); } };
     a.onended = () => { setPlaying(false); setEnded(true); };
