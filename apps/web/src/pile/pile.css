@@ -8,8 +8,8 @@ h1{margin:8px 0;font-family:'Space Grotesk',sans-serif;font-size:44px;line-heigh
 .dock{position:fixed;left:0;right:0;bottom:5vh;z-index:30;max-width:1280px;margin:0 auto;padding:0 32px;pointer-events:none}
 .dock .bar{pointer-events:auto}
 /* Logo stands at the left end of the bar, in front of it and taller than it */
-.dock .bar{padding-left:132px}
-.logo{position:absolute;left:18px;bottom:10px;height:170px;width:auto;z-index:1;pointer-events:none;filter:drop-shadow(0 6px 10px rgb(0 0 0/.18))}
+.dock .bar{padding-left:176px}
+.logo{position:absolute;left:18px;bottom:10px;height:250px;width:auto;z-index:1;pointer-events:none;filter:drop-shadow(0 6px 10px rgb(0 0 0/.18))}
 .head{transition:opacity .25s ease}
 .head.gone{opacity:0;pointer-events:none}
 /* Filter bar */
@@ -101,8 +101,8 @@ h1{margin:8px 0;font-family:'Space Grotesk',sans-serif;font-size:44px;line-heigh
   .dd{height:44px;padding:0 12px;font-size:15px}
   .dd-wrap{position:static}
   .dock{padding:0 12px}
-  .dock .bar{padding-left:92px}
-  .logo{left:12px;height:120px}
+  .dock .bar{padding-left:104px}
+  .logo{left:10px;height:150px}
   .panel{bottom:calc(100% + 6px);left:0;right:0;width:auto;max-height:50vh}
   .count{flex:1;margin-left:4px;font-size:13px}
   .credit{font-size:11px;padding-top:8px}
