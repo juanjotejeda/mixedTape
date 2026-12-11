@@ -1,5 +1,5 @@
 // Tables from docs/prd.md T-1. Store nothing more than this.
-import { boolean, pgEnum, pgTable, serial, text, timestamp, varchar } from 'drizzle-orm/pg-core';
+import { boolean, jsonb, pgEnum, pgTable, serial, text, timestamp, varchar } from 'drizzle-orm/pg-core';
 
 export const tapeStatus = pgEnum('tape_status', ['finished', 'disabled']);
 export const eventType = pgEnum('event_type', ['delivered', 'opened', 'played', 'replied']);
@@ -12,6 +12,7 @@ export const tapes = pgTable('tapes', {
   shell: varchar('shell', { length: 16 }).notNull(),
   words: varchar('words', { length: 40 }).notNull().default(''),
   note: varchar('note', { length: 500 }).notNull().default(''),
+  decor: jsonb('decor').$type<{ k: 's' | 't'; v: string; x: number; y: number; r: number; s: number }[]>().notNull().default([]), // stickers and words on the cassette
   fromName: varchar('from_name', { length: 30 }).notNull(),
   toName: varchar('to_name', { length: 30 }).notNull(),
   fromEmail: varchar('from_email', { length: 254 }), // erased 30 days after sending

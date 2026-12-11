@@ -30,7 +30,6 @@ export function SentPage() {
             <a className="btn solid" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
               href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener">Send on WhatsApp</a>
             {canShare && <button type="button" className="btn ghost" onClick={() => navigator.share({ title: `A tape for ${tape.toName}`, text: 'I sent you a song 📼', url: link }).catch(() => {})}>Share…</button>}
-            <button type="button" className="btn ghost" disabled title="Coming soon">Email it (soon)</button>
           </div>
           <p className="fine" role="status">{tape.played ? `${tape.toName} played it ✓` : `${tape.toName} hasn’t played it yet. Keep this page to check later.`}</p>
           <p className="fine">Opening the link plays the tape. <a href={link}>See what {tape.toName} will see</a> · <a href="/">Make another</a></p>

@@ -30,6 +30,15 @@ describe('tapes', () => {
     expect(got.body).not.toContain('example.com');
   });
 
+  it('keeps the stickers and words on the cassette', async () => {
+    const app = buildApp({ db });
+    const decor = [{ k: 't', v: 'road trip', x: 30, y: 70, r: 8, s: 1.2 }];
+    const { id } = (await make(app, { ...tape, decor })).json();
+    expect((await app.inject(`/api/tapes/${id}`)).json().decor).toEqual(decor);
+    const { id: plain } = (await make(app)).json();
+    expect((await app.inject(`/api/tapes/${plain}`)).json().decor).toEqual([]);
+  });
+
   it('refuses a last name with the reason', async () => {
     const res = await make(buildApp({ db }), { ...tape, toName: 'Sam Smith' });
     expect(res.statusCode).toBe(400);
