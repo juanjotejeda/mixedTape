@@ -59,6 +59,11 @@ describe('layout', () => {
     expect(items.every((x) => x.t)).toBe(true);
     for (const x of items) { expect(x.x).toBeGreaterThanOrEqual(b.l); expect(x.y).toBeGreaterThanOrEqual(b.t); }
   });
+  it('lays the cases out differently on every load', () => {
+    const spot = () => Object.fromEntries(place(layout(L.tracks)[0], 0).map((x) => [x.k, `${x.x},${x.y}`]));
+    const a = spot(), b = spot();
+    expect(Object.keys(a).some((k) => a[k] !== b[k])).toBe(true);
+  });
   it('puts the middle of a pile on top', () => {
     const items = place(piles[0], 0);
     expect(items[0].z).toBeGreaterThan(items[items.length - 1].z);

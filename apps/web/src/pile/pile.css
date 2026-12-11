@@ -4,14 +4,11 @@ h1{margin:8px 0;font-family:'Space Grotesk',sans-serif;font-size:44px;line-heigh
 .lede{margin:0 0 32px;font-size:17px;color:#55524c}
 
 /* Heading stays at the top and fades while cassettes pass behind it; the bar (filters, zoom, credits) sits 5% up from the bottom */
-.top{position:fixed;top:0;left:0;right:0;z-index:30;max-width:1280px;margin:0 auto;padding:32px 32px 0;pointer-events:none}
 .dock{position:fixed;left:0;right:0;bottom:5vh;z-index:30;max-width:1280px;margin:0 auto;padding:0 32px;pointer-events:none}
 .dock .bar{pointer-events:auto}
 /* Logo stands at the left end of the bar, in front of it and taller than it */
 .dock .bar{padding-left:176px}
 .logo{position:absolute;left:18px;bottom:10px;height:250px;width:auto;z-index:1;pointer-events:none;filter:drop-shadow(0 6px 10px rgb(0 0 0/.18))}
-.head{transition:opacity .25s ease}
-.head.gone{opacity:0;pointer-events:none}
 /* Filter bar */
 .bar{position:relative;z-index:30;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px;border-radius:14px;background:#fff;border:1px solid #e2dfd8;box-shadow:0 4px 14px rgb(0 0 0/.05)}
 .dd-wrap{position:relative}
@@ -108,9 +105,6 @@ h1{margin:8px 0;font-family:'Space Grotesk',sans-serif;font-size:44px;line-heigh
 @media (prefers-reduced-motion: reduce){.loader{animation:none}}
 /* Phones: same pile, smaller chrome. */
 @media (max-width:600px){
-  .top{padding:12px 12px 0}
-  .head h1{font-size:28px;margin:4px 0}
-  .head .lede{font-size:14px;margin:0 0 10px}
   .bar{padding:10px;gap:8px}
   .dd{height:44px;padding:0 12px;font-size:15px}
   .dd-wrap{position:static}

@@ -11,16 +11,18 @@ export function layout(tracks: Track[]): Pile[] {
   const groups = new Map<string, Track[]>();
   for (const t of tracks) { const g = t.genre || 'Other'; if (!groups.has(g)) groups.set(g, []); groups.get(g)!.push(t); }
   const ps = [...groups].map(([name, ts]) => {
-    const entries: Entry[] = ts.map((t) => ({ t, k: t.i }));
+    // Shuffled on every load, so each visit lays the cases out somewhere new.
+    const entries: Entry[] = ts.map((t) => ({ t, k: t.i, o: Math.random() })).sort((a, b) => a.o - b.o).map(({ t, k }) => ({ t, k }));
     return { name, ts, entries, r: 210 * Math.sqrt(entries.length) + 80, cx: 0, cy: 0 };
   }).sort((a, b) => b.ts.length - a.ts.length);
   const GAP = 650, W = Math.sqrt(ps.reduce((s, p) => s + (2 * p.r + GAP) ** 2, 0)) * 1.1;
   let x = 0, y = 0, rowH = 0;
+  const seed = Math.random() * 1000;
   ps.forEach((p, j) => {
     const d = 2 * p.r + GAP;
     if (x && x + d > W) { x = 0; y += rowH; rowH = 0; }
-    p.cx = Math.round(x + d / 2 + (rnd(j, 31) - 0.5) * GAP * 0.5);
-    p.cy = Math.round(y + d / 2 + (rnd(j, 32) - 0.5) * GAP * 0.5);
+    p.cx = Math.round(x + d / 2 + (rnd(j + seed, 31) - 0.5) * GAP * 0.5);
+    p.cy = Math.round(y + d / 2 + (rnd(j + seed, 32) - 0.5) * GAP * 0.5);
     x += d; rowH = Math.max(rowH, d);
   });
   return ps;
