@@ -123,6 +123,9 @@ h1{margin:8px 0;font-family:'Space Grotesk',sans-serif;font-size:44px;line-heigh
   .count{flex-basis:100%;margin:0;font-size:13px}
   .credit{position:absolute;top:calc(100% + 8px);left:-6px;right:-6px;padding:4px 0;border:0;border-radius:8px;background:rgb(239 237 232/.9);font-size:11px;line-height:1.5;color:#55524c;text-align:center}
   .overlay{gap:16px;padding:12px}
-  .info .ctl .btn{flex:1}
-  .info .btn.solid{flex-basis:100%;margin-left:0}
+  /* Opened case on a phone: buttons stacked, full width, bigger to tap */
+  .info .ctl{flex-direction:column;align-self:stretch;gap:10px;padding:0 8px}
+  .info .btn{height:52px;border-radius:26px;font-size:16px;font-weight:600}
+  .info .btn.ghost{border-width:1.5px}
+  .info .btn.solid{margin-left:0}
 }
