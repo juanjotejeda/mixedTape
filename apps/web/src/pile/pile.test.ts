@@ -64,6 +64,9 @@ describe('layout', () => {
     const a = spot(), b = spot();
     expect(Object.keys(a).some((k) => a[k] !== b[k])).toBe(true);
   });
+  it('slides every case in from far away', () => {
+    for (const x of place(piles[0], 0)) expect(Math.hypot(x.dx, x.dy)).toBeGreaterThanOrEqual(500);
+  });
   it('puts the middle of a pile on top', () => {
     const items = place(piles[0], 0);
     expect(items[0].z).toBeGreaterThan(items[items.length - 1].z);

@@ -206,8 +206,8 @@ export function PilePage() {
             <div key={`${view}:${p.name}`} className="pile" style={{ animationDelay: `${pi * 120}ms` }}>
               <div className="blob" style={{ left: p.cx, top: p.cy, width: Math.round(p.r * 2 + 500), height: Math.round(p.r * 2 + 500) }} />
               <div className="plabel" style={{ left: p.cx, top: Math.round(p.cy - p.r - ITEM_H / 2 - 30) }}>{p.name} <span>{p.ts.length}</span></div>
-              {place(p, pi).map(({ t, k, x, y, rot, scale, z, delay }) => {
-                const style = { left: x, top: y, rotate: `${rot}deg`, scale: String(scale), zIndex: z, animationDelay: `${delay}ms` };
+              {place(p, pi).map(({ t, k, x, y, rot, scale, z, delay, dx, dy, spin }) => {
+                const style = { left: x, top: y, rotate: `${rot}deg`, scale: String(scale), zIndex: z, animationDelay: `${delay}ms`, '--dx': `${dx}px`, '--dy': `${dy}px`, '--from': `${rot + spin}deg` } as React.CSSProperties;
                 return (
                   <button key={k} type="button" className="item case-btn" aria-label={`${t.title} by ${t.artist}. Open`} style={style} onClick={() => openCase(t)}>
                     <Case t={t} />

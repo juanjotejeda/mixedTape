@@ -4,7 +4,7 @@ import { rnd, tilt } from './looks';
 export const ITEM_W = 216, ITEM_H = 262;
 export type Entry = { t: Track; k: number };
 export type Pile = { name: string; ts: Track[]; entries: Entry[]; r: number; cx: number; cy: number };
-export type Placed = { t: Track; k: number; x: number; y: number; rot: number; scale: number; z: number; delay: number };
+export type Placed = { t: Track; k: number; x: number; y: number; rot: number; scale: number; z: number; delay: number; dx: number; dy: number; spin: number };
 
 /** One pile per genre, sized by how many tapes it holds, packed row by row. */
 export function layout(tracks: Track[]): Pile[] {
@@ -40,7 +40,10 @@ export function place(p: Pile, pi: number): Placed[] {
       rot: tilt(k, false),
       scale: +(0.92 + rnd(k, 17) * 0.16).toFixed(2),
       z: (pi + 1) * 1000 + n - i,
-      delay: Math.min(i, 40) * 30,
+      delay: Math.min(i, 40) * 35,
+      // Thrown in like a card: from 500–800px out in a random direction, turning 20–50° as it slides.
+      spin: Math.round((Math.random() < 0.5 ? -1 : 1) * (20 + Math.random() * 30)),
+      ...((s) => ({ dx: Math.round(Math.cos(s) * (500 + Math.random() * 300)), dy: Math.round(Math.sin(s) * (500 + Math.random() * 300)) }))(Math.random() * Math.PI * 2),
     };
   });
 }
