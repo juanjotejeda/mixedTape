@@ -78,10 +78,16 @@ h1{margin:8px 0;font-family:'Space Grotesk',sans-serif;font-size:44px;line-heigh
 .info{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:660px;text-align:center;color:#f6f4ef;animation:rise .4s .15s ease-out both}
 .info .sub{font-size:14px;color:#c9c5bc}
 .info .sub a{color:#c9c5bc}
-.info .ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+.stage .info{position:absolute;left:0;right:0;top:calc(100% + 14px);margin:0 auto;pointer-events:auto}
+.stage:has(.info:not(.under)){margin-bottom:96px}
+/* Under the cassette: it spans x 166–366, y 66–190 in case units (scaled by --k). */
+.stage .info.under{left:calc(166px * var(--k));width:calc(200px * var(--k));top:calc(202px * var(--k))}
+.info.under .btn.solid{margin-left:0}
+.info .ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.info .btn{height:36px;padding:0 14px;border-radius:18px;font-size:13px}
 .info .btn.ghost{border-color:#f6f4ef;color:#f6f4ef}
 .info .btn.ghost:hover{background:rgb(255 255 255/.1)}
-.info .btn.solid{background:#f6f4ef;color:#1c1b19;margin-left:14px}
+.info .btn.solid{background:#f6f4ef;color:#1c1b19;margin-left:8px}
 @keyframes rise{from{opacity:0;translate:0 16px}}
 .btn{height:48px;padding:0 20px;border-radius:24px;font-size:15px;font-weight:600;cursor:pointer}
 .btn.ghost{border:1.5px solid #1c1b19;background:transparent;color:#1c1b19}

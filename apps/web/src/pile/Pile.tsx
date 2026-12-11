@@ -273,17 +273,18 @@ function Opened({ t, playing, sounding, onToggle, onSkip, onShut, onChoose }: { 
       <button type="button" className="backdrop" aria-label="Put the tape back" onClick={onShut} />
       <div className={`stage reels${sounding ? ' on' : ''}`} style={{ '--r': `${tilt(t.i, false)}deg`, '--k': k } as React.CSSProperties}>
         <div className="lift"><Case t={t} out /></div>
-      </div>
-      <div className="info">
-        <span className="sub">
-          <a href={t.url} target="_blank" rel="noopener">View on Audius</a> · {m} · {t.genre}
-          {t.mood ? ` · ${EMOJI[t.mood] || ''} ${t.mood}` : ''}
-        </span>
+      {/* Wide enough: controls sit in the space under the slid-out cassette, beside the case. */}
+      <div className={`info${+k >= 1.3 ? ' under' : ''}`}>
         <div className="ctl">
           <button ref={first} type="button" className="btn ghost" onClick={onToggle}>{playing ? '❚❚ Pause' : '▶ Play'}</button>
           <button type="button" className="btn ghost" onClick={onSkip} aria-label="Skip ahead 15 seconds">+15 s</button>
           <button type="button" className="btn solid" onClick={onChoose}>Choose this song →</button>
         </div>
+        <span className="sub">
+          <a href={t.url} target="_blank" rel="noopener">View on Audius</a> · {m} · {t.genre}
+          {t.mood ? ` · ${EMOJI[t.mood] || ''} ${t.mood}` : ''}
+        </span>
+      </div>
       </div>
       <button type="button" className="back" onClick={onShut}>Put it back</button>
     </div>
