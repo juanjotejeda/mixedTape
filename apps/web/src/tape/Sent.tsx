@@ -29,7 +29,6 @@ export function SentPage() {
 
   return (
     <section className="wrap">
-      <div className="eyebrow">MIXEDTAPE · DONE</div>
       <h1>Your tape for {tape.toName} is ready</h1>
       <p className="lede">Send the link however you like. Anyone with it can play the tape.</p>
       <div className="make-grid">

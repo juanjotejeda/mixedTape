@@ -14,7 +14,12 @@ export const firstName = z
   .regex(/^\S+$/, 'First name only, no last name');
 
 /** Emoji stickers people can put on the cassette. */
-export const STICKERS = ['❤️', '⭐', '🔥', '🌈', '🎸', '✨', '🌸', '😎', '🎧', '🍒', '⚡', '🌙'] as const;
+/** Drawn stickers (apps/web/src/stickers/<id>.svg). Tapes sent before these keep their emoji; only these are offered. */
+export const STICKERS = ['hi', 'eye', 'good', 'stars', 'funny', 'bomb', 'heart', 'cool', 'super', 'niceday'] as const;
+export const STICKER_NAMES: Record<(typeof STICKERS)[number], string> = {
+  hi: 'Hi to everyone', eye: 'Heart eye', good: 'Life is good', stars: 'Stars and lightning', funny: 'Funny',
+  bomb: 'Bomb', heart: 'Happy heart', cool: 'It’s really cool', super: 'Super!', niceday: 'Have a nice day',
+};
 
 /** One sticker (k 's') or a few typed words (k 't') on the cassette. x/y: % of the cassette, r: degrees, s: size. */
 export const decorItem = z.object({

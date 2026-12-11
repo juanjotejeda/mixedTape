@@ -133,3 +133,4 @@ h1{margin:8px 0;font-family:Ranchers,cursive;font-weight:400;letter-spacing:.01e
   .info .btn.ghost{border-width:1.5px}
   .info .btn.solid{margin-left:0}
 }
+.piece.sticker img{display:block;width:18cqw;height:18cqw;object-fit:contain}
