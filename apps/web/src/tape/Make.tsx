@@ -3,7 +3,6 @@ import { lookOf, shellOf, SHELLS } from '../pile/looks';
 import type { DecorItem } from '@mixedtape/shared';
 import { Credits, lookOfTape, Missing, Preview, usePlayer, useTrack } from './common';
 import { Deck } from './Deck';
-import logo from '../pile/logo.svg';
 
 export function MakePage() {
   const trackId = new URLSearchParams(location.search).get('track');
@@ -53,7 +52,6 @@ function MakeForm({ trackId }: { trackId: string }) {
 
   return (
     <section className="wrap">
-      <a className="brand" href="/" aria-label="mixedTape: back to the pile"><img src={logo} alt="My Mix Tape .fun" /></a>
       <div className="make-grid">
         <div className="pv">
           <Preview t={t} look={lookOfTape(d)} />
