@@ -1,5 +1,5 @@
 .link{height:44px;padding:0;border:0;background:none;color:#55524c;font-size:15px;cursor:pointer;margin-bottom:16px}
-.make-grid{display:grid;grid-template-columns:520px 1fr;gap:48px;align-items:start;margin-top:0}
+.make-grid{display:grid;grid-template-columns:520px 1fr;gap:48px;align-items:start;margin-top:32px}
 .pv{position:sticky;top:32px;display:flex;flex-direction:column;align-items:center;gap:20px}
 .pv .lift,.pv .out .cass{animation:none}
 form,.done{display:flex;flex-direction:column;gap:28px;max-width:560px}
@@ -76,7 +76,7 @@ footer.legal-links{margin:0 0 32px}
 .tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:#55524c}
 .tools button{min-width:44px;height:40px;padding:0 10px;border:1.5px solid #d6d3cc;border-radius:8px;background:#fff;font-size:16px;cursor:pointer}
 /* The note: lined paper in handwriting */
-.f textarea.paper{font-family:'Indie Flower',cursive;font-size:22px;line-height:32px;min-height:448px;padding:6px 16px;background:#fffdf8 repeating-linear-gradient(transparent 0 31px,#e4dfd3 31px 32px);background-attachment:local}
+.f textarea.paper{font-family:'Indie Flower',cursive;font-size:22px;line-height:32px;min-height:224px;padding:6px 16px;background:#fffdf8 repeating-linear-gradient(transparent 0 31px,#e4dfd3 31px 32px);background-attachment:local}
 .f input.hand{font-family:'Indie Flower',cursive;font-size:22px;padding:6px 14px}
 .success{display:flex;flex-direction:column;align-items:center;text-align:center;gap:20px;padding-top:64px}
 .success-logo{height:220px;width:auto;filter:drop-shadow(0 8px 14px rgb(0 0 0/.18))}
