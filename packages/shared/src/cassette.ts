@@ -12,6 +12,8 @@ export const SHELL_SETS = {
   lime: ['Lime', '#9cc43a', '#77982a', '#6a2c8c', '#b4d461', '#e6f2c4', '#2f4210'],
 } as const;
 export type ShellId = keyof typeof SHELL_SETS;
+/** [body, edge, band, foot, window, hub] as CSS colours, e.g. picked from a cover. */
+export type ShellColors = readonly [string, string, string, string, string, string];
 export const shellSet = (id: string) => SHELL_SETS[(id in SHELL_SETS ? id : 'clear') as ShellId];
 
 export const CASSETTE_VIEWBOX = '0 0 405.79 250.17';
@@ -22,8 +24,8 @@ export const CASE_PATH = 'M259.88,308.25c-2.38-1.29-3.94-4.36-3.94-7.78v-167.9c0
 const SPOKES = 'M0-23.7q-.93.03-1.85.14v5.98c0,1.03.83,1.85,1.85,1.85s1.84-.82,1.84-1.85v-6.04Q.92-23.69,0-23.7ZM19.53-13.41l-5.23,3.02c-.89.51-1.19,1.64-.67,2.52.51.89,1.63,1.19,2.52.68l5.23-3.02C20.85-11.32,20.23-12.39,19.53-13.41ZM-19.5-13.39c-.7,1.01-1.32,2.08-1.86,3.19l5.22,3.01c.88.51,2.01.21,2.52-.68.51-.88.2-2.01-.68-2.52ZM-15.09,6.95c-.35-.03-.72.05-1.05.24l-5.22,3.01c.54,1.11,1.16,2.18,1.86,3.19l5.2-3c.88-.52,1.19-1.64.68-2.52C-13.94,7.31-14.5,6.99-15.09,6.95ZM15.09,6.95c-.59.04-1.14.36-1.46.92-.52.88-.22,2,.67,2.52l5.2,3c.7-1.01,1.32-2.08,1.86-3.19l-5.21-3.01C15.81,7,15.45,6.92,15.09,6.95ZM0,15.73c-1.02,0-1.85.83-1.85,1.85v5.98q.92.1,1.85.13t1.84-.13v-5.98C1.84,16.56,1.02,15.73,0,15.73Z';
 
 /** The cassette as SVG markup in a colour set. Each reel is a `.reel` group (the site spins them). */
-export function cassetteSvg(id: string): string {
-  const [, body, edge, band, foot, win, hub] = shellSet(id);
+export function cassetteSvg(id: string, colours?: ShellColors): string {
+  const [body, edge, band, foot, win, hub] = colours ?? shellSet(id).slice(1);
   const reel = (x: number) => `<g transform="translate(${x} 113.43)"><g class="reel"><circle r="23.7" fill="#141c23"/><circle r="22.14" fill="${hub}"/><circle r="19.03" fill="#faedcd"/><path d="${SPOKES}" fill="#141c23"/></g></g>`;
   const screw = ([x, y]: number[]) => `<circle cx="${x}" cy="${y}" r="6.03" fill="#658198"/><rect fill="#3f515f" x="${x - 0.87}" y="${y - 5.97}" width="1.75" height="11.93"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${CASSETTE_VIEWBOX}" aria-hidden="true">`

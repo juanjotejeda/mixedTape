@@ -1,34 +1,43 @@
-import type { SyntheticEvent } from 'react';
+import { useState, type SyntheticEvent } from 'react';
 import type { Track } from './audius';
-import { cassetteSvg } from '@mixedtape/shared';
+import { cassetteSvg, type ShellColors } from '@mixedtape/shared';
+import { paletteFor, readPalette } from './palette';
 import { lookOf, type Look } from './looks';
 
 /** Your cassette drawing in the chosen colour set (markup from @mixedtape/shared, no user input in it). */
-export function Cassette({ shell, words = '', solo = false }: { shell: string; words?: string; solo?: boolean }) {
+export function Cassette({ shell, colours, words = '', solo = false }: { shell: string; colours?: ShellColors; words?: string; solo?: boolean }) {
   return (
     <div className={`cass${solo ? ' solo' : ''}`}>
-      <span className="art" dangerouslySetInnerHTML={{ __html: cassetteSvg(shell) }} />
+      <span className="art" dangerouslySetInnerHTML={{ __html: cassetteSvg(shell, colours) }} />
       <span className="ct">{words}</span>
     </div>
   );
 }
 
 // A content node can be down: fall back to the artwork mirrors Audius lists.
+// A node without CORS refuses the cover when asked for it readably: show it anyway, without cover colours.
 function nextMirror(e: SyntheticEvent<HTMLImageElement>) {
-  const img = e.currentTarget, [next, ...rest] = (img.dataset.mirrors || '').split(' ').filter(Boolean);
+  const img = e.currentTarget;
+  if (img.crossOrigin !== null) { img.removeAttribute('crossorigin'); img.src = img.src; return; }
+  const [next, ...rest] = (img.dataset.mirrors || '').split(' ').filter(Boolean);
   if (!next) return;
   img.dataset.mirrors = rest.join(' ');
   img.src = next + new URL(img.src).pathname;
 }
 
-/** The case (References/case.svg) with the cover art masked into its top, the words below, cassette tucked in from the right. `out` slides the cassette out. */
-export function Case({ t, look = lookOf(t), out = false }: { t: Track; look?: Look; out?: boolean }) {
+/** The case (References/case.svg) with the cover art masked into its top, the words below, cassette tucked in from the right. `out` slides the cassette out.
+ *  Without a `look` (the pile) the cassette takes its colours from the cover; a sent tape keeps the sender's colour. */
+export function Case({ t, look, out = false }: { t: Track; look?: Look; out?: boolean }) {
+  const [colours, setColours] = useState(() => (look ? undefined : paletteFor(t.art)));
+  const l = look ?? lookOf(t);
   return (
     <div className={`sleeve${out ? ' out' : ''}`}>
-      <Cassette shell={look.sh} words={look.tape} />
+      <Cassette shell={l.sh} colours={colours} words={l.tape} />
       <div className="box">
-        <img src={t.art} alt="" loading={out ? 'eager' : 'lazy'} data-mirrors={t.mirrors.join(' ')} onError={nextMirror} />
-        <div className="lab"><span className="t">{look.words || t.title}</span><span className="a">by {t.artist}</span></div>
+        <img src={t.art} alt="" crossOrigin={look ? undefined : 'anonymous'}
+          onLoad={look || colours ? undefined : (e) => setColours(readPalette(e.currentTarget, t.art))}
+          loading={out ? 'eager' : 'lazy'} data-mirrors={t.mirrors.join(' ')} onError={nextMirror} />
+        <div className="lab"><span className="t">{l.words || t.title}</span><span className="a">by {t.artist}</span></div>
       </div>
     </div>
   );
