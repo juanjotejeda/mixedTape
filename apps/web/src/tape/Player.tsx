@@ -50,13 +50,20 @@ export function TapePlayer({ look, player, secs, note, song, off }: { look: Look
   const dur = player.dur || secs;
   const [wind, setWind] = useState<'' | ' ff' | ' rw'>('');
   const timer = useRef(0);
+  const resume = useRef(false); // the music was on when FF / REW was pressed: carry on after the whirr
+  const live = useRef(player); live.current = player; // the timer needs the player as it is then, not at the click
   const skip = (by: number) => {
+    if (player.playing) { resume.current = true; player.stop(); }
     player.seek(player.time + by);
     try { whirr(by > 0); } catch { /* no Web Audio: skip silently */ }
     setWind(by > 0 ? ' ff' : ' rw');
     clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setWind(''), 700);
+    timer.current = window.setTimeout(() => {
+      setWind('');
+      if (resume.current) { resume.current = false; void live.current.play(); }
+    }, 700);
   };
+  const stop = () => { resume.current = false; player.stop(); };
   const t = Math.min(player.time, dur);
   return (
     <div className="deckp" style={vars}>
@@ -73,7 +80,7 @@ export function TapePlayer({ look, player, secs, note, song, off }: { look: Look
           <svg viewBox="0 0 24 16"><path d="M12 1v14L2 8zM22 1v14L12 8z" /></svg></button>
         <button type="button" aria-label="Forward 15 seconds" disabled={off} onClick={() => skip(15)}>
           <svg viewBox="0 0 24 16"><path d="M2 1v14l10-7zM12 1v14l10-7z" /></svg></button>
-        <button type="button" className="gap" aria-label="Stop" disabled={off} onClick={player.stop}>
+        <button type="button" className="gap" aria-label="Stop" disabled={off} onClick={stop}>
           <svg viewBox="0 0 24 16"><rect x="6" y="2" width="12" height="12" rx="1.5" /></svg></button>
         <button type="button" aria-label="Play" aria-pressed={player.playing} disabled={off} onClick={player.play}>
           <svg viewBox="0 0 24 16"><path d="M7 0v16l13-8z" /></svg></button>
