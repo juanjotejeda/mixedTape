@@ -31,11 +31,15 @@ export function VoiceRecorder({ take, onTake }: { take: VoiceTake | null; onTake
   async function start() {
     setErr('');
     let stream: MediaStream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: micId ? { deviceId: { ideal: micId } } : true }); }
-    catch { setErr('The browser didn’t let us use the microphone. Allow it in the address bar and try again.'); return; }
+    const ask = (id?: string) => navigator.mediaDevices.getUserMedia({ audio: id ? { deviceId: { exact: id } } : true });
+    try {
+      // The microphone picked in the menu, and no other. If it's gone (unplugged), fall back to the browser's choice.
+      stream = micId ? await ask(micId).catch(() => { pick(''); return ask(); }) : await ask();
+    } catch { setErr('The browser didn’t let us use the microphone. Allow it in the address bar and try again.'); return; }
     // A Mac can hand over a nearby iPhone's microphone as the default. Unless the sender picked it, use the computer's own instead.
     if (!micId && /iphone|ipad/i.test(stream.getAudioTracks()[0]?.label ?? '')) {
-      const own = (await navigator.mediaDevices.enumerateDevices()).find((d) => d.kind === 'audioinput' && d.label && !/iphone|ipad/i.test(d.label) && d.deviceId !== 'default' && d.deviceId !== 'communications');
+      const all = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.label && !/iphone|ipad/i.test(d.label) && d.deviceId !== 'default' && d.deviceId !== 'communications');
+      const own = all.find((d) => /built-in|macbook|internal/i.test(d.label)) ?? all[0]; // the computer's own mic first, not a virtual one
       if (own) {
         stream.getTracks().forEach((t) => t.stop());
         try { stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: { exact: own.deviceId } } }); pick(own.deviceId); }
