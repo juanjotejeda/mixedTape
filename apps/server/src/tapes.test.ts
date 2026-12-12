@@ -108,5 +108,7 @@ describe('tapes', () => {
     expect(res.statusCode).toBe(200);
     expect(res.headers['content-type']).toBe('image/png');
     expect(res.rawPayload.subarray(1, 4).toString()).toBe('PNG');
+    // Chat apps (WhatsApp on the Mac and web) show it from their own site.
+    expect(res.headers['cross-origin-resource-policy']).toBe('cross-origin');
   }, 20000);
 });

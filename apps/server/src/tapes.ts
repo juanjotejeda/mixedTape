@@ -65,7 +65,8 @@ export async function tapeRoutes(app: FastifyInstance, { db, indexHtml }: { db: 
     if (!t) return reply.status(404).send({ error: 'Not found' });
     let png = pngs.get(t.id);
     if (!png) { png = await renderPreview(t); pngs.set(t.id, png); }
-    return reply.type('image/png').header('cache-control', 'public, max-age=31536000, immutable').send(png);
+    return reply.type('image/png').header('cache-control', 'public, max-age=31536000, immutable')
+      .header('cross-origin-resource-policy', 'cross-origin').send(png); // chat apps load it from their own site
   });
 
   // The smart link: the web app's page, plus the tags chat apps read for the preview.
