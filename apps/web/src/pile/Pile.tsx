@@ -4,6 +4,7 @@ import { Case, Cassette } from './Case';
 import logo from './logo.svg';
 import { watchSound } from './sound';
 import { whirr } from '../tape/Player';
+import { Steps } from '../tape/Steps';
 import { glide, releaseSpeed } from './fling';
 import xIcon from './x.svg';
 import { bounds, ITEM_H, layout, place } from './layout';
@@ -252,6 +253,7 @@ export function PilePage() {
           ))}
         </div>
       </div>
+      <div className="steps-home"><Steps now={1} /></div>
       <div className="dock">
         <div className="bar" ref={bar}>
           <img className="logo" src={logo} alt="mymixtape.fun" />
