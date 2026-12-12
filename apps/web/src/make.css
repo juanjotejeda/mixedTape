@@ -89,7 +89,7 @@ footer.legal-links{margin:0 0 32px}
 .home{display:inline-flex;align-items:center;min-height:44px;margin-top:40px;color:#55524c;font-size:15px;text-decoration:none}
 .home:hover{color:#1c1b19;text-decoration:underline}
 /* The make page's main heading */
-form>fieldset.cz>legend,form>fieldset.voice>legend,.ttl{font-family:'JellyBelly',Inter,sans-serif;text-transform:uppercase;font-weight:400;font-size:30px;letter-spacing:.01em;translate:0 -6px}
+form>fieldset>legend,.ttl{font-family:'JellyBelly',Inter,sans-serif;text-transform:uppercase;font-weight:400;font-size:30px;letter-spacing:.01em;translate:0 -6px}
 /* Make page: more air between the heading, the colour rows and the name field */
 form>fieldset.cz{gap:14px}
 form>fieldset.cz>legend{margin-bottom:24px}
@@ -127,3 +127,12 @@ form>fieldset.cz>.sws+*{margin-top:28px}
 .rec-done audio{width:100%;max-width:420px}
 .row-btns{display:flex;gap:10px;flex-wrap:wrap}
 @keyframes recblink{50%{opacity:.25}}
+
+/* Where you are in making the tape: the four steps from the board. */
+.steps{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 28px;padding:0;list-style:none;font-size:14px;color:#8a867e}
+.steps li{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.steps span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;font-size:12px;font-weight:700}
+.steps .now{color:#1a1a1a;font-weight:600}
+.steps .now span{background:#1a1a1a;border-color:#1a1a1a;color:#fff}
+.steps .done{color:#55524c}
+fieldset .actions{margin-top:12px}
