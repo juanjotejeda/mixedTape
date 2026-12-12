@@ -3,14 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 export type VoiceTake = { blob: Blob; secs: number };
 const MAX = 30;
 
-/** Testing switch: /?voice=1 turns voice messages on for this browser, /?voice=0 turns them off. */
-export const voiceOn = (() => {
-  const v = new URLSearchParams(location.search).get('voice');
-  if (v === '1') localStorage.setItem('voice', '1');
-  if (v === '0') localStorage.removeItem('voice');
-  return localStorage.getItem('voice') === '1';
-})();
-
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 /** Record up to 30 seconds from the microphone, listen back, record again or remove. */
