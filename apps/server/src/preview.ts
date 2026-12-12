@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { Resvg } from '@resvg/resvg-js';
 import satori from 'satori';
-import { CASE_PATH, CASE_VIEWBOX, cassetteSvg, shellSet } from '@mixedtape/shared';
+import { cassetteSvg } from '@mixedtape/shared';
 
 const require = createRequire(import.meta.url);
 const font = (pkg: string, file: string) => readFileSync(require.resolve(`@fontsource/${pkg}/files/${file}`));
@@ -26,29 +26,20 @@ const dataUrl = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).t
 const img = (left: number, top: number, width: number, height: number, svg: string): El =>
   ({ type: 'img', props: { src: dataUrl(svg), width, height, style: { position: 'absolute', left, top } } as never });
 
-/** The grey case with the tape's colour where the cover art goes on the site. */
-const caseSvg = (cover: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${CASE_VIEWBOX}">`
-  + `<clipPath id="c"><path d="${CASE_PATH}"/></clipPath><g clip-path="url(#c)">`
-  + `<rect width="277.22" height="436.93" fill="#d1d3d4"/><rect width="277.22" height="277" fill="${cover}"/></g></svg>`;
-
 export async function renderPreview(t: PreviewTape): Promise<Buffer> {
-  // Same shapes as on the site, at 2x: case 332x524, cassette 400x247 slid out to the right.
-  const SX = 50, SY = 53, CW = 332, CH = 524;
-  const [, body] = shellSet(t.shell);
-  const cassette = div({ position: 'absolute', left: SX + 250, top: SY + 133, width: 400, height: 247 }, [
-    img(0, 0, 400, 247, cassetteSvg(t.shell, undefined, t.label)),
-    abs(56, 25, 288, 42, { fontFamily: 'Marker', fontSize: 24, color: '#2a2a2a', justifyContent: 'center', alignItems: 'center' }, t.words || `For ${t.toName}`),
+  // The tape's own cassette, big, with its name on the label; who it's for on the right.
+  const S = 1.45, CW = Math.round(400 * S), CH = Math.round(247 * S), CX = 60, CY = Math.round((630 - CH) / 2);
+  const label = t.words || `For ${t.toName}`;
+  const fs = Math.round(Math.min(34, 34 * 20 / label.length)); // long names shrink to stay on one line
+  const cassette = div({ position: 'absolute', left: CX, top: CY, width: CW, height: CH }, [
+    img(0, 0, CW, CH, cassetteSvg(t.shell, undefined, t.label)),
+    abs(56 * S, 25 * S, 288 * S, 42 * S, { fontFamily: 'Marker', fontSize: fs, whiteSpace: 'nowrap', color: '#2a2a2a', justifyContent: 'center', alignItems: 'center' }, label),
   ]);
-  const sleeve = div({ position: 'absolute', left: SX, top: SY, width: CW, height: CH }, [
-    img(0, 0, CW, CH, caseSvg(body)),
-    abs(24, 344, CW - 60, CH - 360, { alignItems: 'center', fontFamily: 'Inter', fontWeight: 800, fontSize: 30, lineHeight: 1.1, color: '#111' }, `From ${t.fromName}`),
-  ]);
-  const text = abs(790, 0, 380, 630, { flexDirection: 'column', justifyContent: 'center', fontFamily: 'Inter', color: '#1c1b19' }, [
-    div({ fontSize: 24, fontWeight: 500, color: '#b4531a', letterSpacing: 3 }, 'MIXEDTAPE'),
-    div({ marginTop: 16, fontSize: 58, fontWeight: 800, lineHeight: 1.05 }, `A tape for ${t.toName}`),
+  const text = abs(CX + CW + 50, 0, 1200 - (CX + CW + 50) - 50, 630, { flexDirection: 'column', justifyContent: 'center', fontFamily: 'Inter', color: '#1c1b19' }, [
+    div({ fontSize: 58, fontWeight: 800, lineHeight: 1.05 }, `A tape for ${t.toName}`),
     div({ marginTop: 14, fontSize: 32, fontWeight: 500, color: '#55524c' }, `from ${t.fromName}`),
   ]);
-  const svg = await satori(div({ width: 1200, height: 630, background: '#efede8', position: 'relative' }, [cassette, sleeve, text]) as never,
+  const svg = await satori(div({ width: 1200, height: 630, background: '#efede8', position: 'relative' }, [cassette, text]) as never,
     { width: 1200, height: 630, fonts });
   return new Resvg(svg).render().asPng();
 }

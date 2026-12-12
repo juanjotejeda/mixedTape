@@ -10,7 +10,7 @@ const UPDATED = '10 December 2026';
 
 const Mail = () => <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>;
 const Page = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="wrap legal"><div className="eyebrow">MIXEDTAPE</div><h1>{title}</h1>{children}<p className="credits">Last updated {UPDATED}.</p></section>
+  <section className="wrap legal"><h1>{title}</h1>{children}<p className="credits">Last updated {UPDATED}.</p></section>
 );
 
 export const ImprintPage = () => (
