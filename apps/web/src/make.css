@@ -113,3 +113,5 @@ form>fieldset:first-of-type>.sws+*{margin-top:28px}
 .tape .ttl{margin:0;order:0}
 .tape-head .btn{display:inline-flex;align-items:center;text-decoration:none}
 .tape .credits{margin:0}
+/* While the tape runs, the wound tape shows on the spools. */
+.reels.on .cass .spool,.reels.ff .cass .spool,.reels.rw .cass .spool{display:inline}

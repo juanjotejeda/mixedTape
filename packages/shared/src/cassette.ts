@@ -34,7 +34,7 @@ const SPOKES = 'M0-23.7q-.93.03-1.85.14v5.98c0,1.03.83,1.85,1.85,1.85s1.84-.82,1
 /** The cassette as SVG markup in a colour set. Each reel is a `.reel` group (the site spins them). */
 export function cassetteSvg(id: string, colours?: ShellColors, label?: string): string {
   const [body, edge, band, foot, win, hub] = colours ?? shellSet(id).slice(1);
-  const reel = (x: number) => `<g transform="translate(${x} 113.43)"><g class="reel"><circle r="23.7" fill="#141c23"/><circle r="22.14" fill="${hub}"/><circle r="19.03" fill="#faedcd"/><path d="${SPOKES}" fill="#141c23"/></g></g>`;
+  const reel = (x: number) => `<g transform="translate(${x} 113.43)"><g class="reel"><circle r="23.7" fill="#141c23"/><circle r="22.14" fill="${hub}"/><circle r="19.03" fill="#faedcd"/><path d="${SPOKES}" fill="#141c23"/><g class="spool" display="none"><circle r="15.06" fill="${hub}"/><circle r="3.74" fill="#fff"/></g></g></g>`; // spool: the wound tape, shown while playing (References/cassette.svg)
   const screw = ([x, y]: number[]) => `<circle cx="${x}" cy="${y}" r="6.03" fill="#658198"/><rect fill="#3f515f" x="${x - 0.87}" y="${y - 5.97}" width="1.75" height="11.93"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${CASSETTE_VIEWBOX}" aria-hidden="true">`
     + `<rect fill="${edge}" y="141.1" width="405.79" height="74.81" rx="5.53"/>`
