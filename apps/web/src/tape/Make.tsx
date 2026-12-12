@@ -3,6 +3,7 @@ import { lookOf, shellOf, SHELLS } from '../pile/looks';
 import { LABELS, type DecorItem } from '@mixedtape/shared';
 import { Credits, lookOfTape, Missing, Preview, usePlayer, useTrack } from './common';
 import { Deck } from './Deck';
+import { Steps } from './Steps';
 import { toBase64, VoiceRecorder, type VoiceTake } from './Voice';
 
 export function MakePage() {
@@ -66,13 +67,7 @@ function MakeForm({ trackId }: { trackId: string }) {
           <Credits t={t} />
         </div>
         <form onSubmit={submit} autoComplete="off">
-          <ol className="steps" aria-label="Steps">
-            {['Pick a song', 'Record a message', 'Customize the tape', 'Write a note and send'].map((name, i) => (
-              <li key={name} className={i + 1 < step ? 'done' : i + 1 === step ? 'now' : ''} aria-current={i + 1 === step ? 'step' : undefined}>
-                <span>{i + 1 < step ? '✓' : i + 1}</span>{name}
-              </li>
-            ))}
-          </ol>
+          <Steps now={step} />
           {step === 2 && (
             <fieldset className="voice"><legend>Record a message</legend>
               <span className="hint">Say something to your friend, up to 30 seconds. It plays at the start of the tape, before the song.</span>
@@ -83,7 +78,7 @@ function MakeForm({ trackId }: { trackId: string }) {
             </fieldset>
           )}
           {step === 3 && (
-            <fieldset className="cz"><legend>Customize the tape</legend>
+            <fieldset className="cz"><legend>Decorate your tape</legend>
               <span className="f">Tape colour</span>{swatches}
               <span className="f">Label colour</span>
               <div className="sws">
@@ -105,7 +100,7 @@ function MakeForm({ trackId }: { trackId: string }) {
             </fieldset>
           )}
           {step === 4 && (
-            <fieldset className="send"><legend>Write a note and send</legend>
+            <fieldset className="send"><legend>Write a note &amp; send</legend>
               <label className="f">Write something to your friend<textarea name="note" className="paper" maxLength={2000} required value={d.note} onChange={set('note')}
                 placeholder={`Hi ${d.toName || 'there'},`} />
                 <span className="hint">{2000 - d.note.length} characters left</span></label>

@@ -128,11 +128,4 @@ form>fieldset.cz>.sws+*{margin-top:28px}
 .row-btns{display:flex;gap:10px;flex-wrap:wrap}
 @keyframes recblink{50%{opacity:.25}}
 
-/* Where you are in making the tape: the four steps from the board. */
-.steps{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 28px;padding:0;list-style:none;font-size:14px;color:#8a867e}
-.steps li{display:flex;align-items:center;gap:8px;white-space:nowrap}
-.steps span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;font-size:12px;font-weight:700}
-.steps .now{color:#1a1a1a;font-weight:600}
-.steps .now span{background:#1a1a1a;border-color:#1a1a1a;color:#fff}
-.steps .done{color:#55524c}
 fieldset .actions{margin-top:12px}
