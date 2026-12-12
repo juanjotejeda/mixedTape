@@ -278,7 +278,7 @@ function Opened({ t, playing, sounding, onToggle, onSkip, onShut, onChoose }: { 
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-label={t.title}>
       <button type="button" className="backdrop" aria-label="Put the tape back" onClick={onShut} />
-      <div className={`stage reels${sounding ? ' on' : ''}`} style={{ '--r': `${tilt(t.i, false)}deg`, '--k': k } as React.CSSProperties}>
+      <div className={`stage home reels${sounding ? ' on' : ''}`} style={{ '--r': `${tilt(t.i, false)}deg`, '--k': k } as React.CSSProperties}>
         <div className="lift"><Case t={t} out /></div>
         <button type="button" className="close" onClick={onShut} aria-label="Close"><img src={xIcon} alt="" /></button>
       {/* Wide enough: controls sit in the space under the slid-out cassette, beside the case. */}
