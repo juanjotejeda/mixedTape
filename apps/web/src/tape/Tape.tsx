@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Credits, lookOfTape, Missing, usePlayer, useTape, useTrack } from './common';
 import { labelColour } from '@mixedtape/shared';
 import { TapePlayer } from './Player';
@@ -14,7 +14,8 @@ const count = (id: string, type: 'opened' | 'played') => {
 export function TapePage({ id }: { id: string }) {
   const tape = useTape(id);
   const t = useTrack(tape?.trackId ?? null);
-  const player = usePlayer(t?.id, () => count(id, 'played'));
+  const intro = useMemo(() => (tape?.voice ? { url: `/api/tapes/${encodeURIComponent(tape.id)}/voice`, secs: tape.voice } : undefined), [tape?.id, tape?.voice]);
+  const player = usePlayer(t?.id, () => count(id, 'played'), intro);
   useEffect(() => { if (tape) count(tape.id, 'opened'); }, [tape]);
   // Play as soon as the page opens. Browsers refuse sound before the first tap, so then the first tap or key anywhere starts it.
   useEffect(() => {
@@ -46,7 +47,7 @@ export function TapePage({ id }: { id: string }) {
         <h1 className="ttl">{tape.fromName} sent you a song</h1>
         <a className="btn solid" href={back}>Send one back to {tape.fromName}</a>
       </div>
-      <TapePlayer look={lookOfTape(tape)} player={player} secs={t?.secs ?? 0} note={letter} song={t ? `${t.title} · ${t.artist}` : undefined} off={!t} />
+      <TapePlayer look={lookOfTape(tape)} player={player} secs={t?.secs ?? 0} note={letter} song={player.inIntro ? `A message from ${tape.fromName}` : t ? `${t.title} · ${t.artist}` : undefined} off={!t} />
       {t ? <Credits t={t} /> : <p className="lede">This song is no longer available.</p>}
       <Report id={tape.id} />
     </section>

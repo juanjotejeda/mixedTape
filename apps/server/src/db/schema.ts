@@ -1,5 +1,7 @@
 // Tables from docs/prd.md T-1. Store nothing more than this.
-import { boolean, jsonb, pgEnum, pgTable, serial, text, timestamp, varchar } from 'drizzle-orm/pg-core';
+import { boolean, customType, jsonb, pgEnum, pgTable, real, serial, text, timestamp, varchar } from 'drizzle-orm/pg-core';
+
+const bytea = customType<{ data: Buffer; driverData: Buffer | Uint8Array }>({ dataType: () => 'bytea', fromDriver: (v) => Buffer.from(v) });
 
 export const tapeStatus = pgEnum('tape_status', ['finished', 'disabled']);
 export const eventType = pgEnum('event_type', ['delivered', 'opened', 'played', 'replied']);
@@ -46,4 +48,13 @@ export const reports = pgTable('reports', {
   reason: text('reason').notNull(),
   at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
   handled: boolean('handled').notNull().default(false),
+});
+
+// A voice message recorded on the start of the tape. Deleted 90 days after recording.
+export const voices = pgTable('voices', {
+  tapeId: varchar('tape_id', { length: 32 }).primaryKey().references(() => tapes.id, { onDelete: 'cascade' }),
+  audio: bytea('audio').notNull(),
+  type: varchar('type', { length: 16 }).notNull(), // audio/webm, audio/mp4 or audio/ogg
+  secs: real('secs').notNull(), // from the recorder: WebM files often don't say their own length
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });

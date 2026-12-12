@@ -1,0 +1,93 @@
+import { useEffect, useRef, useState } from 'react';
+
+export type VoiceTake = { blob: Blob; secs: number };
+const MAX = 30;
+
+/** Testing switch: /?voice=1 turns voice messages on for this browser, /?voice=0 turns them off. */
+export const voiceOn = (() => {
+  const v = new URLSearchParams(location.search).get('voice');
+  if (v === '1') localStorage.setItem('voice', '1');
+  if (v === '0') localStorage.removeItem('voice');
+  return localStorage.getItem('voice') === '1';
+})();
+
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+/** Record up to 30 seconds from the microphone, listen back, record again or remove. */
+export function VoiceRecorder({ take, onTake }: { take: VoiceTake | null; onTake: (t: VoiceTake | null) => void }) {
+  const [agree, setAgree] = useState(false);
+  const [secs, setSecs] = useState(0);
+  const [rec, setRec] = useState<MediaRecorder | null>(null);
+  const [err, setErr] = useState('');
+  const url = useRef('');
+  const [src, setSrc] = useState('');
+  useEffect(() => {
+    if (url.current) URL.revokeObjectURL(url.current);
+    url.current = take ? URL.createObjectURL(take.blob) : '';
+    setSrc(url.current);
+  }, [take]);
+  useEffect(() => () => { rec?.stream.getTracks().forEach((t) => t.stop()); }, [rec]);
+
+  async function start() {
+    setErr('');
+    let stream: MediaStream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch { setErr('The browser didn’t let us use the microphone. Allow it in the address bar and try again.'); return; }
+    const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find((t) => MediaRecorder.isTypeSupported(t));
+    const r = new MediaRecorder(stream, { mimeType: type, audioBitsPerSecond: 48000 });
+    const chunks: Blob[] = [];
+    const t0 = performance.now();
+    const tick = setInterval(() => {
+      const s = (performance.now() - t0) / 1000;
+      setSecs(s);
+      if (s >= MAX) r.stop(); // the timer ends the take at 0:30
+    }, 100);
+    r.ondataavailable = (e) => chunks.push(e.data);
+    r.onstop = () => {
+      clearInterval(tick);
+      stream.getTracks().forEach((t) => t.stop());
+      const s = Math.min(MAX, (performance.now() - t0) / 1000);
+      setRec(null);
+      if (s >= 1) onTake({ blob: new Blob(chunks, { type: r.mimeType }), secs: s });
+      else setErr('That was too short. Hold on a little longer.');
+    };
+    r.start(250);
+    setSecs(0);
+    setRec(r);
+  }
+
+  return (
+    <div className="voice-rec">
+      {!take && !rec && (
+        <label className="check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+          I agree that my voice message is kept with the tape and deleted after 90 days.</label>
+      )}
+      {rec ? (
+        <div className="rec-on">
+          <button type="button" className="btn solid" onClick={() => rec.stop()}>■ Stop</button>
+          <span className="rec-time" aria-live="off"><i className="rec-dot" />{mmss(secs)} / {mmss(MAX)}</span>
+          <span className="rec-bar"><i style={{ width: `${(secs / MAX) * 100}%` }} /></span>
+        </div>
+      ) : take ? (
+        <div className="rec-done">
+          <audio controls src={src} />
+          <span className="hint">{mmss(take.secs)} · plays at the start of the tape, before the song</span>
+          <div className="row-btns">
+            <button type="button" className="btn ghost" onClick={() => { onTake(null); void start(); }}>● Record again</button>
+            <button type="button" className="btn ghost" onClick={() => onTake(null)}>Remove</button>
+          </div>
+        </div>
+      ) : (
+        <button type="button" className="btn ghost rec-start" disabled={!agree} onClick={start}>● Record</button>
+      )}
+      {err && <p className="err" role="alert">{err}</p>}
+    </div>
+  );
+}
+
+export const toBase64 = (b: Blob) => new Promise<string>((ok, no) => {
+  const r = new FileReader();
+  r.onload = () => ok(String(r.result).split(',')[1] ?? '');
+  r.onerror = () => no(r.error);
+  r.readAsDataURL(b);
+});

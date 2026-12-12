@@ -33,6 +33,12 @@ export const PrivacyPage = () => (
       We need these so the link works. Legal basis: you asked us to make the tape (Art. 6(1)(b) GDPR).
       We keep a tape until you ask us to delete it, or until we remove it.</p>
 
+    <h2>Voice messages</h2>
+    <p>If you record a voice message for a tape, we store the recording with the tape so your friend can hear it. We only record after you agree and press Record,
+      and only up to 30 seconds. Legal basis: your consent (Art. 6(1)(a) GDPR), which you can withdraw at any time by asking us to delete it.
+      We delete every voice message 90 days after it was recorded. Copies in our host’s database backups disappear when those backups expire.
+      We don’t use the recording to identify you.</p>
+
     <h2>When a tape is opened</h2>
     <p>For each tape we count when it was opened, played and answered with a tape back, with the time.
       We store no IP address, no device id and no cookie with these counts. The person who made the tape sees whether it was played.

@@ -20,7 +20,7 @@ export function buildApp({ logger = false, db, adminPassword, audiusUsage: usage
         defaultSrc: ["'self'"],
         // Audius artwork and streams come from many content nodes. ponytail: tighten to a host list once known.
         imgSrc: ["'self'", 'data:', 'https:'],
-        mediaSrc: ["'self'", 'https:'],
+        mediaSrc: ["'self'", 'https:', 'blob:'], // blob: the sender listens back to their voice message
         connectSrc: ["'self'", 'https://api.audius.co', 'https:'],
         fontSrc: ["'self'"], // self-hosted fonts only (GDPR)
         frameAncestors: ["'none'"],

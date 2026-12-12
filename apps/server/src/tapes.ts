@@ -1,12 +1,28 @@
 import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, gt, isNull, lt } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { newTape } from '@mixedtape/shared';
 import { schema, type Db } from './db';
 import { renderPreview } from './preview';
 
-const { tapes, tapeEvents, reports } = schema;
+const { tapes, tapeEvents, reports, voices } = schema;
+const KEEP_VOICE = 90 * 864e5; // voice messages are deleted 90 days after recording
+const fresh = () => new Date(Date.now() - KEEP_VOICE);
+
+/** A recorded message from the make page, or null for none, or a reason it's refused. */
+function readVoice(v: unknown): { audio: Buffer; type: string; secs: number } | null | string {
+  if (v == null) return null;
+  const { data, secs } = v as { data?: unknown; secs?: unknown };
+  if (typeof data !== 'string' || data.length > 700_000 || typeof secs !== 'number' || !(secs > 0.5 && secs <= 31)) return 'Voice message must be 30 seconds or shorter';
+  const audio = Buffer.from(data, 'base64');
+  // Trust the bytes, not a label: only the formats browsers record in.
+  const type = audio.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3])) ? 'audio/webm'
+    : audio.subarray(4, 8).toString('latin1') === 'ftyp' ? 'audio/mp4'
+    : audio.subarray(0, 4).toString('latin1') === 'OggS' ? 'audio/ogg' : '';
+  if (!type || audio.length < 1000) return 'That voice message couldn’t be read';
+  return { audio, type, secs: Math.round(secs * 10) / 10 };
+}
 const ID = /^[A-Za-z0-9_-]{1,32}$/;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
@@ -15,20 +31,29 @@ async function publicTape(db: Db, id: string) {
   if (!ID.test(id)) return null;
   const [t] = await db.select().from(tapes).where(eq(tapes.id, id)).limit(1);
   if (!t || t.status !== 'finished') return null;
-  return { id: t.id, trackId: t.trackId, sleeve: t.sleeve, shell: t.shell, words: t.words, note: t.note, label: t.label, decor: t.decor, fromName: t.fromName, toName: t.toName, played: t.firstPlayedAt !== null };
+  const [v] = await db.select({ secs: voices.secs }).from(voices).where(and(eq(voices.tapeId, id), gt(voices.createdAt, fresh()))).limit(1);
+  return { voice: v ? Math.round(v.secs * 10) / 10 : null, id: t.id, trackId: t.trackId, sleeve: t.sleeve, shell: t.shell, words: t.words, note: t.note, label: t.label, decor: t.decor, fromName: t.fromName, toName: t.toName, played: t.firstPlayedAt !== null };
 }
 
 export async function tapeRoutes(app: FastifyInstance, { db, indexHtml }: { db: Db; indexHtml?: string }) {
-  app.post('/api/tapes', { config: { rateLimit: { max: 20, timeWindow: '1 hour' } } }, async (req, reply) => {
+  // Old voice messages go once a day (and at start), so nothing outlives the 90 days.
+  const sweep = () => db.delete(voices).where(lt(voices.createdAt, fresh())).catch((e) => app.log.error(e));
+  void sweep();
+  setInterval(sweep, 864e5).unref();
+
+  app.post('/api/tapes', { bodyLimit: 800_000, config: { rateLimit: { max: 20, timeWindow: '1 hour' } } }, async (req, reply) => {
     const parsed = newTape.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.issues[0].message, field: parsed.error.issues[0].path.join('.') });
     const v = parsed.data;
+    const voice = readVoice((req.body as { voice?: unknown }).voice);
+    if (typeof voice === 'string') return reply.status(400).send({ error: voice, field: 'voice' });
     const id = randomBytes(12).toString('base64url'); // 16 characters, unguessable
     const answers = v.replyTo ? await publicTape(db, v.replyTo) : null;
     await db.insert(tapes).values({
       id, trackId: v.trackId, sleeve: v.sleeve, shell: v.shell, words: v.words, note: v.note, label: v.label, decor: v.decor,
       fromName: v.fromName, toName: v.toName, replyTo: answers?.id ?? null,
     });
+    if (voice) await db.insert(voices).values({ tapeId: id, ...voice });
     if (answers) await db.insert(tapeEvents).values({ tapeId: answers.id, type: 'replied' });
     return reply.status(201).send({ id });
   });
@@ -36,6 +61,21 @@ export async function tapeRoutes(app: FastifyInstance, { db, indexHtml }: { db: 
   app.get<{ Params: { id: string } }>('/api/tapes/:id', async (req, reply) => {
     const t = await publicTape(db, req.params.id);
     return t ?? reply.status(404).send({ error: 'This tape isn’t here.' });
+  });
+
+  // The voice message, with byte ranges: Safari won't play audio without them.
+  app.get<{ Params: { id: string } }>('/api/tapes/:id/voice', async (req, reply) => {
+    const t = await publicTape(db, req.params.id);
+    const [v] = t?.voice ? await db.select().from(voices).where(eq(voices.tapeId, t.id)).limit(1) : [];
+    if (!v) return reply.status(404).send({ error: 'No voice message' });
+    const all = v.audio.length;
+    reply.type(v.type).header('accept-ranges', 'bytes').header('cache-control', 'private, max-age=3600');
+    const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
+    if (!m || (!m[1] && !m[2])) return reply.send(v.audio);
+    const start = m[1] ? Number(m[1]) : Math.max(0, all - Number(m[2]));
+    const end = m[1] && m[2] ? Math.min(Number(m[2]), all - 1) : all - 1;
+    if (start > end || start >= all) return reply.status(416).header('content-range', `bytes */${all}`).send();
+    return reply.status(206).header('content-range', `bytes ${start}-${end}/${all}`).send(v.audio.subarray(start, end + 1));
   });
 
   // What the friend did with the tape. No IP, no device: just the kind and the time.
