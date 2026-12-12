@@ -13,6 +13,12 @@ export function VoiceRecorder({ take, onTake }: { take: VoiceTake | null; onTake
   const [err, setErr] = useState('');
   const [level, setLevel] = useState(0); // 0–1, how loud the microphone is right now
   const [mic, setMic] = useState(''); // the microphone's name, so a wrong one is easy to spot
+  // The browser's default microphone can be the wrong one (a Mac may default to a nearby iPhone): let the sender pick, and remember it.
+  const [mics, setMics] = useState<MediaDeviceInfo[]>([]);
+  const [micId, setMicId] = useState(() => localStorage.getItem('mic') ?? '');
+  const listMics = () => navigator.mediaDevices?.enumerateDevices().then((all) => setMics(all.filter((d) => d.kind === 'audioinput' && d.label && d.deviceId !== 'default' && d.deviceId !== 'communications')), () => {});
+  useEffect(() => { void listMics(); }, []);
+  const pick = (id: string) => { setMicId(id); localStorage.setItem('mic', id); };
   const url = useRef('');
   const [src, setSrc] = useState('');
   useEffect(() => {
@@ -25,9 +31,19 @@ export function VoiceRecorder({ take, onTake }: { take: VoiceTake | null; onTake
   async function start() {
     setErr('');
     let stream: MediaStream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: micId ? { deviceId: { ideal: micId } } : true }); }
     catch { setErr('The browser didn’t let us use the microphone. Allow it in the address bar and try again.'); return; }
+    // A Mac can hand over a nearby iPhone's microphone as the default. Unless the sender picked it, use the computer's own instead.
+    if (!micId && /iphone|ipad/i.test(stream.getAudioTracks()[0]?.label ?? '')) {
+      const own = (await navigator.mediaDevices.enumerateDevices()).find((d) => d.kind === 'audioinput' && d.label && !/iphone|ipad/i.test(d.label) && d.deviceId !== 'default' && d.deviceId !== 'communications');
+      if (own) {
+        stream.getTracks().forEach((t) => t.stop());
+        try { stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: { exact: own.deviceId } } }); pick(own.deviceId); }
+        catch { setErr('The browser didn’t let us use the microphone. Allow it in the address bar and try again.'); return; }
+      }
+    }
     setMic(stream.getAudioTracks()[0]?.label ?? '');
+    void listMics(); // names are only readable once the browser allowed the microphone
     // Listen along while recording: the meter moves with your voice, and a take with no sound at all is caught.
     const ac = new AudioContext();
     const an = ac.createAnalyser(); an.fftSize = 1024;
@@ -71,6 +87,14 @@ export function VoiceRecorder({ take, onTake }: { take: VoiceTake | null; onTake
         <label className="check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
           I agree that my voice message is kept with the tape and deleted after 90 days.</label>
       )}
+      {!rec && mics.length > 1 && (
+        <label className="f mic-pick">Microphone
+          <select value={mics.some((d) => d.deviceId === micId) ? micId : ''} onChange={(e) => pick(e.target.value)}>
+            <option value="">Browser’s choice</option>
+            {mics.map((d) => <option key={d.deviceId} value={d.deviceId}>{d.label}</option>)}
+          </select>
+        </label>
+      )}
       {rec ? (
         <div className="rec-on">
           <button type="button" className="btn solid" onClick={() => rec.stop()}>■ Stop</button>
@@ -98,7 +122,7 @@ export function VoiceRecorder({ take, onTake }: { take: VoiceTake | null; onTake
         <div className="err" role="alert">
           <b>Hmm, we didn’t hear a thing.</b> {mic ? <>Your browser used “{mic}”. </> : null}Try this, then record again:
           <ul>
-            <li>Click the microphone icon in the address bar and pick the right microphone.</li>
+            <li>{mics.length > 1 ? 'Pick another microphone in the list above.' : 'Click the microphone icon in the address bar and pick the right microphone.'}</li>
             <li>On a Mac: System Settings → Privacy &amp; Security → Microphone, and switch your browser on.</li>
             <li>Check the microphone isn’t muted, and talk while the bars move.</li>
           </ul>
