@@ -286,7 +286,7 @@ function Opened({ t, playing, sounding, onToggle, onSkip, onShut, onChoose }: { 
         <div className="ctl">
           <button ref={first} type="button" className="btn ghost" onClick={onToggle}>{playing ? '❚❚ Pause' : '▶ Play'}</button>
           <button type="button" className="btn ghost" onClick={onSkip} aria-label="Skip ahead 15 seconds">+15 s</button>
-          <button type="button" className="btn solid" onClick={onChoose}>Choose this song →</button>
+          <button type="button" className="btn solid" onClick={onChoose}>Send this song to someone →</button>
         </div>
         <span className="sub">
           <a href={t.url} target="_blank" rel="noopener">View on Audius</a> · {m} · {t.genre}

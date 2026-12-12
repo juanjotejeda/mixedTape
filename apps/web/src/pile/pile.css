@@ -90,6 +90,9 @@ h1{margin:8px 0;font-family:Ranchers,cursive;font-weight:400;letter-spacing:.01e
 /* Under the cassette: it spans x 181–381, y 66–190 in case units (scaled by --k). */
 .stage .info.under{left:calc(181px * var(--k));width:calc(200px * var(--k));top:calc(190px * var(--k) + 32px);gap:12px}
 .info.under .btn.solid{margin-left:0}
+/* Under the cassette: Play and +15 s share a row, the send button gets its own full row. */
+.info.under .ctl{display:grid;grid-template-columns:1fr 1fr;align-self:stretch}
+.info.under .btn.solid{grid-column:1/-1}
 .info .ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .info .btn{height:30px;padding:0 12px;border-radius:15px;font-size:12px;font-weight:500}
 .info .btn.ghost{border-width:1px}
