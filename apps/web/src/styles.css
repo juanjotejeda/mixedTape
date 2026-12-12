@@ -17,3 +17,9 @@ button{font-family:inherit}
 main{max-width:40rem;margin:4rem auto;padding:0 1rem}
 main nav{display:flex;flex-wrap:wrap;gap:.75rem}
 main a{color:#b4531a}
+/* Press feedback on every button: a quick squeeze while held. The deck keys push down instead. */
+button,.btn{transition:scale .08s ease-out,filter .08s,opacity .08s}
+button:active:not(:disabled):not(.backdrop):not(.piece),.btn:active:not([disabled]){scale:.95;filter:brightness(.88)}
+.btn.solid:active:not([disabled]),.info .btn.solid:active{filter:none;opacity:.8}
+.deckp .keys button:active{scale:none;filter:none}
+@media (prefers-reduced-motion:reduce){button,.btn{transition:none}}
