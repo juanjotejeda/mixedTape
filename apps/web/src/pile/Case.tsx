@@ -26,8 +26,9 @@ export function Cassette({ shell, colours, words = '', solo = false, decor = [],
 // A content node can be down: fall back to the artwork mirrors Audius lists.
 // A node without CORS refuses the cover when asked for it readably: show it anyway, without cover colours.
 function nextMirror(e: SyntheticEvent<HTMLImageElement>) { tryNext(e.currentTarget); }
-function tryNext(img: HTMLImageElement) {
-  if (img.crossOrigin !== null) { img.removeAttribute('crossorigin'); img.src = img.src; return; }
+function tryNext(img: HTMLImageElement, hung = false) {
+  // A failed load may just be missing CORS: retry the same node plainly. A hung node gets nothing from a retry.
+  if (img.crossOrigin !== null && !hung) { img.removeAttribute('crossorigin'); img.src = img.src; return; }
   const [next, ...rest] = (img.dataset.mirrors || '').split(' ').filter(Boolean);
   if (!next) { if (!img.src.endsWith(NO_COVER)) img.src = NO_COVER; return; }
   img.dataset.mirrors = rest.join(' ');
@@ -48,7 +49,7 @@ export function Case({ t, look, out = false }: { t: Track; look?: Look; out?: bo
       const el = img.current;
       if (!el || el.complete) return clearInterval(id);
       const r = el.getBoundingClientRect();
-      if (out || (r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth)) tryNext(el);
+      if (out || (r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth)) tryNext(el, true);
     }, 5000);
     return () => clearInterval(id);
   }, [t.art, out]);
