@@ -20,9 +20,7 @@ export function TapePage({ id }: { id: string }) {
   const back = `/?${new URLSearchParams({ reply: tape.id, to: tape.fromName, from: tape.toName })}`;
   const letter = (
     <div className="letter">
-      <div className="hand">Hi {tape.toName},</div>
       <p>{tape.note}</p>
-      <div className="hand">— {tape.fromName}</div>
     </div>
   );
   return (
