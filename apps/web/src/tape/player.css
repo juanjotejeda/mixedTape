@@ -43,3 +43,6 @@
   .deckp .song{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 }
 @media (prefers-reduced-motion:reduce){.deckp .keys button{transition:none}}
+/* FF / REW: the reels race for a moment, backwards on rewind. */
+.deckp .reels.ff .cass .reel,.deckp .reels.rw .cass .reel{animation-duration:.25s;animation-play-state:running}
+.deckp .reels.rw .cass .reel{animation-direction:reverse}
