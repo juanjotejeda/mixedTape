@@ -23,7 +23,7 @@ export const ImprintPage = () => (
 
 export const PrivacyPage = () => (
   <Page title="Privacy policy">
-    <p className="lede">mixedTape keeps as little as it can: no accounts, no cookies, no ads, no tracking.</p>
+    <p className="lede">mymixtape.fun keeps as little as it can: no accounts, no cookies, no ads, no tracking.</p>
 
     <h2>Who is responsible</h2>
     <p>{OWNER.name} ({OWNER.business}), {OWNER.address.join(', ')}. Email: <Mail />.</p>
@@ -36,7 +36,7 @@ export const PrivacyPage = () => (
     <h2>When a tape is opened</h2>
     <p>For each tape we count when it was opened, played and answered with a tape back, with the time.
       We store no IP address, no device id and no cookie with these counts. The person who made the tape sees whether it was played.
-      Legal basis: our legitimate interest in knowing whether mixedTape works (Art. 6(1)(f) GDPR).</p>
+      Legal basis: our legitimate interest in knowing whether mymixtape.fun works (Art. 6(1)(f) GDPR).</p>
 
     <h2>Reports</h2>
     <p>If you report a tape, we store what you wrote and the time, to review the tape.</p>
@@ -67,7 +67,7 @@ export const PrivacyPage = () => (
 
 export const TermsPage = () => (
   <Page title="Terms">
-    <h2>What mixedTape is</h2>
+    <h2>What mymixtape.fun is</h2>
     <p>A free website to send one song with a note to a friend as a link. Anyone who has the link can open the tape.</p>
 
     <h2>Your part</h2>
@@ -75,12 +75,12 @@ export const TermsPage = () => (
       don’t want them. Use first names only.</p>
 
     <h2>Our part</h2>
-    <p>We may switch off or delete a tape that breaks these terms or is reported. mixedTape is free and comes without a guarantee:
+    <p>We may switch off or delete a tape that breaks these terms or is reported. mymixtape.fun is free and comes without a guarantee:
       it may change, pause or stop. A song can disappear if it is removed from Audius.</p>
 
     <h2>The music</h2>
     <p>The songs belong to their artists. They stream from Audius under the{' '}
-      <a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">Audius API Terms</a>. mixedTape doesn’t copy or store them.</p>
+      <a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">Audius API Terms</a>. mymixtape.fun doesn’t copy or store them.</p>
 
     <h2>Contact</h2>
     <p><Mail /> · <a href="/privacy">Privacy policy</a> · <a href="/imprint">Legal notice</a></p>

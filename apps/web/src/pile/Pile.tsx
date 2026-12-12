@@ -239,7 +239,7 @@ export function PilePage() {
       </div>
       <div className="dock">
         <div className="bar" ref={bar}>
-          <img className="logo" src={logo} alt="mixedTape" />
+          <img className="logo" src={logo} alt="mymixtape.fun" />
           {dropdown('genre', 'Genre', GENRES)}
           {dropdown('mood', 'Mood', MOODS)}
           {view !== HOME && <button type="button" className="clear" onClick={clearAll}>Clear filter</button>}

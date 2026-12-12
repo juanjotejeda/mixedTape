@@ -52,13 +52,14 @@ export function usePlayer(trackId?: string, onFirstPlay?: () => void) {
   }, []);
   const toggle = () => {
     const a = audio.current!;
-    if (playing || !trackId) { a.pause(); setPlaying(false); return; }
+    if (playing || !trackId) { a.pause(); setPlaying(false); return Promise.resolve(false); }
     if (!a.src) a.src = streamUrl(trackId);
-    a.play().then(() => setPlaying(true), () => setPlaying(false));
     setPlaying(true);
+    return a.play().then(() => { setPlaying(true); return true; }, () => { setPlaying(false); return false; });
   };
   const stop = () => { audio.current?.pause(); setPlaying(false); };
-  const play = () => { if (!playing) toggle(); };
+  /** Resolves false when the browser refuses (no tap on the page yet). */
+  const play = () => (playing ? Promise.resolve(true) : toggle());
   /** Jump to a second in the song (clamped). Before the first play there is nothing loaded to jump in. */
   const seek = (s: number) => {
     const a = audio.current;
