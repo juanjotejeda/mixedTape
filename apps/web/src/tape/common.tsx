@@ -11,11 +11,13 @@ export type SavedTape = { id: string; trackId: string; sleeve: string; shell: st
 export const lookOfTape = (t: Pick<SavedTape, 'shell' | 'words' | 'toName' | 'decor' | 'label'>): Look =>
   ({ sh: shellOf(t.shell)[0], words: '', tape: t.words || (t.toName ? `For ${t.toName}` : ''), decor: t.decor ?? [], label: t.label });
 
-/** undefined = loading, null = not found. */
+/** undefined = loading, null = not found. The answer is kept with its id, so a new id reads as loading
+ *  (the id arrives with the tape, after the first render), never as "not found". */
 export function useTrack(id: string | null) {
-  const [t, set] = useState<Track | null | undefined>(id ? store.byId.get(id) : null);
-  useEffect(() => { if (id && !store.byId.has(id)) getTrack(store, id).then(set); }, [id]);
-  return t;
+  const [got, set] = useState<[string | null, Track | null]>([null, null]);
+  useEffect(() => { if (id && !store.byId.has(id)) getTrack(store, id).then((t) => set([id, t])); }, [id]);
+  if (!id) return null;
+  return store.byId.get(id) ?? (got[0] === id ? got[1] : undefined);
 }
 export function useTape(id: string | null) {
   const [t, set] = useState<SavedTape | null | undefined>(id ? undefined : null);

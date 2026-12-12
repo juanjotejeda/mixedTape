@@ -29,7 +29,7 @@ export function TapePage({ id }: { id: string }) {
     <section className="wrap gift tape">
       <a className="home" href="/">← Back to the pile</a>
       <h1 className="ttl">{tape.fromName} sent you a song</h1>
-      <TapePlayer look={lookOfTape(tape)} player={player} secs={t?.secs ?? 0} note={letter} off={!t} />
+      <TapePlayer look={lookOfTape(tape)} player={player} secs={t?.secs ?? 0} note={letter} song={t ? `${t.title} · ${t.artist}` : undefined} off={!t} />
       {t ? <Credits t={t} /> : <p className="lede">This song is no longer available.</p>}
       <div className="actions"><a className="btn solid" href={back}>Send one back to {tape.fromName}</a></div>
       <Report id={tape.id} />
