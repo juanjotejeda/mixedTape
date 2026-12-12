@@ -139,5 +139,5 @@ h1{margin:8px 0;font-family:'JellyBelly',Inter,sans-serif;text-transform:upperca
   .info .btn.solid{margin-left:0}
 }
 .piece.sticker img{display:block;width:18cqw;height:18cqw;object-fit:contain}
-/* The home page keeps plain reels: no wound tape on the spools. */
-.pile .cass .spool,.stage.home .cass .spool{display:none}
+/* The cassettes lying in the pile keep plain reels; an opened one shows the tape on its spools. */
+.pile .cass .spool{display:none}
