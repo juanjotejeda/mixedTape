@@ -22,7 +22,7 @@ type Player = ReturnType<typeof usePlayer>;
 
 let ctx: AudioContext | undefined;
 /** The winding sound of a deck on FF / REW: a key clunk, motor hum and tape hiss sweeping up (FF) or down (REW). Made on the fly, no file. */
-function whirr(ff: boolean) {
+export function whirr(ff: boolean) {
   ctx ??= new AudioContext();
   const c = ctx, t = c.currentTime, len = 0.7;
   const [lo, hi] = ff ? [0, 1] : [1, 0];
