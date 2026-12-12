@@ -1,0 +1,41 @@
+/* The friend's cassette deck (References/player.svg, player-mobile.svg). Colours come in as --p1..--p5. */
+.deckp{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"door note" "keys seek";gap:12px 24px;
+  padding:28px;border-radius:22px;background:var(--p1);box-shadow:0 12px 0 var(--p2);margin-bottom:12px}
+.deckp i{display:block}
+.deckp .screw{position:absolute;width:12px;height:12px;border-radius:50%;background:#658198}
+.deckp .screw::after{content:'';position:absolute;left:5px;top:0;width:2px;height:12px;background:#3f515f}
+.deckp>.tl{left:10px;top:10px}.deckp>.tr{right:10px;top:10px}.deckp>.bl{left:10px;bottom:10px}.deckp>.br{right:10px;bottom:10px}
+.deckp .door{grid-area:door;display:flex;flex-direction:column;gap:8px}
+.deckp .bar{position:relative;height:30px;border-radius:6px;background:var(--p3)}
+.deckp .bar .screw{top:9px;left:12px;rotate:90deg}.deckp .bar .screw+.screw{left:auto;right:12px}
+.deckp .well{margin:0 10px;padding:4% 4.5%;border-radius:10px;background:var(--p5)}
+.deckp .well .cass{width:100%}
+.deckp .slots{display:flex;justify-content:space-evenly;padding:12px;border-radius:6px;background:var(--p3)}
+.deckp .slots i{width:20%;height:16px;border-radius:3px;background:var(--p4)}
+
+.deckp .keys{grid-area:keys;align-self:start;display:grid;grid-template-columns:1fr 1fr 18px 1fr 1fr;gap:6px;padding:6px 8px 10px;border-radius:8px;background:var(--p2)}
+.deckp .keys .gap{grid-column:4}
+.deckp .keys button{height:38px;border:0;border-radius:5px;background:#faedcd;color:var(--p4);box-shadow:0 4px 0 var(--p5);cursor:pointer;display:grid;place-items:center;transition:translate .08s,box-shadow .08s}
+.deckp .keys button svg{width:22px;height:15px;fill:currentColor}
+.deckp .keys button:active:not(:disabled),.deckp .keys [aria-pressed=true]{translate:0 3px;box-shadow:0 1px 0 var(--p5)}
+.deckp .keys button:disabled{cursor:default;opacity:.6}
+.deckp .keys button:focus-visible{outline:3px solid #faedcd;outline-offset:2px}
+
+.deckp .note{grid-area:note;display:flex;min-width:0}
+.deckp .note .letter{flex:1;margin:0;overflow-wrap:anywhere}
+
+.deckp .seek{grid-area:seek;align-self:start;padding-top:4px}
+.deckp input[type=range]{display:block;width:100%;height:18px;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer}
+.deckp input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#faedcd var(--f),var(--p4) var(--f))}
+.deckp input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#faedcd var(--f),var(--p4) var(--f))}
+.deckp input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-4px;border-radius:50%;background:radial-gradient(var(--p3) 0 4px,#faedcd 4.5px)}
+.deckp input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:radial-gradient(var(--p3) 0 4px,#faedcd 4.5px)}
+.deckp input[type=range]:disabled{cursor:default}
+.deckp .times{display:flex;justify-content:space-between;margin-top:6px;font:700 13px Inter,sans-serif;color:var(--txt);font-variant-numeric:tabular-nums}
+
+/* Phone: one column, the note last (player-mobile.svg). */
+@media (max-width:720px){
+  .deckp{grid-template-columns:minmax(0,1fr);grid-template-areas:"door" "keys" "seek" "note";padding:22px 16px 30px}
+  .deckp .well{margin:0 6px}
+}
+@media (prefers-reduced-motion:reduce){.deckp .keys button{transition:none}}
