@@ -70,7 +70,10 @@ export function VoiceRecorder({ take, onTake }: { take: VoiceTake | null; onTake
           </div>
         </div>
       ) : (
-        <button type="button" className="btn ghost rec-start" disabled={!agree} onClick={start}>● Record</button>
+        <>
+          <button type="button" className="btn ghost rec-start" disabled={!agree} onClick={start}>● Record</button>
+          <span className="hint">When you press Record, your browser asks to use your microphone. Choose “Allow” so we can hear you.</span>
+        </>
       )}
       {err && <p className="err" role="alert">{err}</p>}
     </div>
