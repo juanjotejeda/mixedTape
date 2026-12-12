@@ -90,10 +90,11 @@ h1{margin:8px 0;font-family:'JellyBelly',Inter,sans-serif;text-transform:upperca
 /* Fast-forward mark on +15 s: two play triangles pulled together. */
 .ff{letter-spacing:-.25em;margin-right:.25em}
 /* Under the cassette: it spans x 181–381, y 66–190 in case units (scaled by --k). */
-.stage .info.under{left:calc(181px * var(--k));width:calc(200px * var(--k));top:calc(190px * var(--k) + 32px);gap:12px}
+/* Buttons just under the cassette, the Audius line on the case's bottom edge. */
+.stage .info.under{left:calc(181px * var(--k));width:calc(200px * var(--k));top:calc(190px * var(--k) + 14px);bottom:0;justify-content:space-between;gap:8px}
 .info.under .btn.solid{margin-left:0}
 /* Under the cassette: Play and +15 s share a row, the send button gets its own full row. */
-.info.under .ctl{display:grid;grid-template-columns:1fr 1fr;align-self:stretch}
+.info.under .ctl{display:grid;grid-template-columns:1fr 1fr;align-self:stretch;row-gap:18px}
 .info.under .btn.solid{grid-column:1/-1}
 .info .ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .info .btn{height:30px;padding:0 12px;border-radius:15px;font-size:12px;font-weight:500}
