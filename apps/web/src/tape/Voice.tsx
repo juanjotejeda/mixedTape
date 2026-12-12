@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 export type VoiceTake = { blob: Blob; secs: number };
 const MAX = 30;
@@ -6,7 +6,7 @@ const MAX = 30;
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 /** Record up to 30 seconds from the microphone, listen back, record again or remove. */
-export function VoiceRecorder({ take, onTake }: { take: VoiceTake | null; onTake: (t: VoiceTake | null) => void }) {
+export function VoiceRecorder({ take, onTake, skip }: { take: VoiceTake | null; onTake: (t: VoiceTake | null) => void; skip?: ReactNode }) {
   const [agree, setAgree] = useState(false);
   const [secs, setSecs] = useState(0);
   const [rec, setRec] = useState<MediaRecorder | null>(null);
@@ -118,7 +118,10 @@ export function VoiceRecorder({ take, onTake }: { take: VoiceTake | null; onTake
         </div>
       ) : (
         <>
-          <button type="button" className="btn ghost rec-start" disabled={!agree} onClick={start}>● Record</button>
+          <div className="row-btns">
+            <button type="button" className="btn ghost rec-start" disabled={!agree} onClick={start}>● Record</button>
+            {skip && <><span className="or">or</span>{skip}</>}
+          </div>
           <span className="hint">When you press Record, your browser asks to use your microphone. Choose “Allow” so we can hear you.</span>
         </>
       )}
