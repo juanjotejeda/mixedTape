@@ -8,7 +8,7 @@ import { TapePage } from './tape/Tape';
 
 export function App() {
   const page = route(location.pathname);
-  if (page.name !== 'tape') document.title = page.name === '/' ? 'mixedTape — send a song to a friend' : `${page.title} · mixedTape`;
+  if (page.name !== 'tape') document.title = page.name === '/' ? 'mymixtape.fun — send a song to a friend' : `${page.title} · mymixtape.fun`;
   if (page.name === '/') return <PilePage />;
   const body = {
     '/make': <MakePage />, '/sent': <SentPage />, tape: <TapePage id={page.tapeId!} />, '/admin': <AdminPage />,
@@ -17,7 +17,7 @@ export function App() {
   return (
     <>
       {body}
-      <footer className="legal-links"><a href="/">mixedTape</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/imprint">Legal notice</a></footer>
+      <footer className="legal-links"><a href="/">mymixtape.fun</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/imprint">Legal notice</a></footer>
     </>
   );
 }

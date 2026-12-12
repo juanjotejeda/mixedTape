@@ -16,6 +16,16 @@ export function TapePage({ id }: { id: string }) {
   const t = useTrack(tape?.trackId ?? null);
   const player = usePlayer(t?.id, () => count(id, 'played'));
   useEffect(() => { if (tape) count(tape.id, 'opened'); }, [tape]);
+  // Play as soon as the page opens. Browsers refuse sound before the first tap, so then the first tap or key anywhere starts it.
+  useEffect(() => {
+    if (!t) return;
+    const kinds = ['pointerdown', 'keydown'] as const;
+    const off = () => kinds.forEach((k) => removeEventListener(k, start, true));
+    function start() { off(); void player.play(); }
+    let gone = false;
+    void player.play().then((ok) => { if (!ok && !gone) kinds.forEach((k) => addEventListener(k, start, true)); });
+    return () => { gone = true; off(); };
+  }, [t?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   // The page takes the colour of the tape's label; the usual grey comes back on leaving.
   useEffect(() => {
     if (!tape) return;
