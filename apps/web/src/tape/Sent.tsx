@@ -6,13 +6,12 @@ export function SentPage() {
   const id = new URLSearchParams(location.search).get('id');
   const tape = useTape(id);
   const t = useTrack(tape?.trackId ?? null);
-  const [copied, setCopied] = useState(false);
   const [sent, setSent] = useState(false);
   if (tape === undefined || (tape && t === undefined)) return <section className="wrap"><p className="lede">Loading…</p></section>;
   if (!tape) return <Missing what="That tape isn’t here" />;
 
   const link = `${location.origin}/t/${tape.id}`;
-  const copy = async () => { await navigator.clipboard.writeText(link).catch(() => {}); setCopied(true); setTimeout(() => setSent(true), 900); };
+  const copy = async () => { await navigator.clipboard.writeText(link).catch(() => {}); setTimeout(() => setSent(true), 900); };
 
   // Once the link is copied: a short "done" screen.
   if (sent) return (
@@ -34,7 +33,7 @@ export function SentPage() {
         <div className="share">
           <div className="linkbox">
             <input readOnly value={link} aria-label="Link to your tape" onFocus={(e) => e.currentTarget.select()} />
-            <button type="button" className="btn solid" onClick={copy}>{copied ? 'Copied' : 'Copy link'}</button>
+            <button type="button" className="btn solid" onClick={copy}>Copy link</button>
           </div>
           <p className="fine" role="status">{tape.played ? `${tape.toName} played it ✓` : `${tape.toName} hasn’t played it yet. Keep this page to check later.`}</p>
           <p className="fine">Opening the link plays the tape. <a href={link}>See what {tape.toName} will see</a> · <a href="/">Make another</a></p>
