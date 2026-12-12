@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Credits, lookOfTape, Missing, Preview, usePlayer, useTape, useTrack } from './common';
+import { Credits, lookOfTape, Missing, usePlayer, useTape, useTrack } from './common';
+import { TapePlayer } from './Player';
 
 const counted = new Set<string>(); // one "opened" and one "played" per page load
 const count = (id: string, type: 'opened' | 'played') => {
@@ -17,31 +18,21 @@ export function TapePage({ id }: { id: string }) {
   if (tape === undefined || (tape && t === undefined)) return <section className="wrap"><p className="lede">Loading your tape…</p></section>;
   if (!tape) return <Missing what="This tape isn’t here anymore" />;
   const back = `/?${new URLSearchParams({ reply: tape.id, to: tape.fromName, from: tape.toName })}`;
+  const letter = (
+    <div className="letter">
+      <div className="hand">Hi {tape.toName},</div>
+      <p>{tape.note}</p>
+      <div className="hand">— {tape.fromName}</div>
+    </div>
+  );
   return (
-    <section className="wrap gift">
+    <section className="wrap gift tape">
       <a className="home" href="/">← Back to the pile</a>
-      <div className="make-grid">
-        <div className="pv">
-          {t ? <Preview t={t} look={lookOfTape(tape)} spin={player.sounding} /> : <p className="lede">This song is no longer available.</p>}
-          {t && <>
-            <button type="button" className="btn ghost listen" onClick={player.toggle}>
-              {player.playing ? '❚❚ Pause' : player.ended ? '↺ Play again' : '▶ Tap to play'}
-            </button>
-            <progress className="prog" value={player.progress} max={1} aria-label="How far the song has played" />
-            <Credits t={t} />
-          </>}
-        </div>
-        <div className="done">
-          <h1 className="ttl">{tape.fromName} sent you a song</h1>
-          <div className="letter">
-            <div className="hand">Hi {tape.toName},</div>
-            <p>{tape.note}</p>
-            <div className="hand">— {tape.fromName}</div>
-          </div>
-          <div className="actions"><a className="btn solid" href={back}>Send one back to {tape.fromName}</a></div>
-          <Report id={tape.id} />
-        </div>
-      </div>
+      <h1 className="ttl">{tape.fromName} sent you a song</h1>
+      <TapePlayer look={lookOfTape(tape)} player={player} secs={t?.secs ?? 0} note={letter} off={!t} />
+      {t ? <Credits t={t} /> : <p className="lede">This song is no longer available.</p>}
+      <div className="actions"><a className="btn solid" href={back}>Send one back to {tape.fromName}</a></div>
+      <Report id={tape.id} />
     </section>
   );
 }

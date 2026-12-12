@@ -35,6 +35,8 @@ export function usePlayer(trackId?: string, onFirstPlay?: () => void) {
   const [sounding, setSounding] = useState(false);
   const [ended, setEnded] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [time, setTime] = useState(0);
+  const [dur, setDur] = useState(0);
   useEffect(() => {
     const a = (audio.current = new Audio());
     a.crossOrigin = 'anonymous'; // lets the reels hear when the music starts
@@ -42,7 +44,8 @@ export function usePlayer(trackId?: string, onFirstPlay?: () => void) {
     a.onplaying = () => { setEnded(false); if (!heard) { heard = true; first.current?.(); } };
     a.onended = () => { setPlaying(false); setEnded(true); };
     const unwatch = watchSound(a, setSounding);
-    a.ontimeupdate = () => setProgress(a.duration ? a.currentTime / a.duration : 0);
+    a.ontimeupdate = () => { setTime(a.currentTime); setProgress(a.duration ? a.currentTime / a.duration : 0); };
+    a.ondurationchange = () => setDur(Number.isFinite(a.duration) ? a.duration : 0);
     return () => { unwatch(); a.pause(); a.removeAttribute('src'); };
   }, []);
   const toggle = () => {
@@ -53,7 +56,15 @@ export function usePlayer(trackId?: string, onFirstPlay?: () => void) {
     setPlaying(true);
   };
   const stop = () => { audio.current?.pause(); setPlaying(false); };
-  return { playing, sounding, ended, progress, toggle, stop };
+  const play = () => { if (!playing) toggle(); };
+  /** Jump to a second in the song (clamped). Before the first play there is nothing loaded to jump in. */
+  const seek = (s: number) => {
+    const a = audio.current;
+    if (!a?.src || !a.duration) return;
+    a.currentTime = Math.min(Math.max(s, 0), a.duration - 0.1);
+    setTime(a.currentTime);
+  };
+  return { playing, sounding, ended, progress, time, dur, toggle, stop, play, seek };
 }
 
 export function Preview({ t, look, spin }: { t: Track; look: Look; spin?: boolean }) {
