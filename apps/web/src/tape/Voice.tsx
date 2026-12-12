@@ -109,7 +109,7 @@ export function VoiceRecorder({ take, onTake }: { take: VoiceTake | null; onTake
         </div>
       ) : take ? (
         <div className="rec-done">
-          <audio controls src={src} />
+          <ListenBack src={src} secs={take.secs} />
           <span className="hint">{mmss(take.secs)} · plays at the start of the tape, before the song</span>
           <div className="row-btns">
             <button type="button" className="btn ghost" onClick={() => { onTake(null); void start(); }}>● Record again</button>
@@ -142,3 +142,20 @@ export const toBase64 = (b: Blob) => new Promise<string>((ok, no) => {
   r.onerror = () => no(r.error);
   r.readAsDataURL(b);
 });
+
+/** Listen back to the take. Chrome saves recordings without their length, so its own player can't show progress: we know it from the recording. */
+function ListenBack({ src, secs }: { src: string; secs: number }) {
+  const a = useRef<HTMLAudioElement>(null);
+  const [on, setOn] = useState(false);
+  const [t, setT] = useState(0);
+  return (
+    <div className="listen">
+      <audio ref={a} src={src} onPlay={() => setOn(true)} onPause={() => setOn(false)}
+        onEnded={() => { setOn(false); setT(0); }} onTimeUpdate={(e) => setT(e.currentTarget.currentTime)} />
+      <button type="button" className="btn ghost" aria-label={on ? 'Pause' : 'Play'}
+        onClick={() => { const el = a.current!; if (el.paused) void el.play(); else el.pause(); }}>{on ? '❚❚' : '▶'}</button>
+      <span className="rec-bar"><i style={{ width: `${Math.min(100, (t / secs) * 100)}%` }} /></span>
+      <span className="rec-time">{mmss(t)} / {mmss(secs)}</span>
+    </div>
+  );
+}
