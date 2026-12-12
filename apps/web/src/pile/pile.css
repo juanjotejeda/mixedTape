@@ -87,6 +87,8 @@ h1{margin:8px 0;font-family:'JellyBelly',Inter,sans-serif;text-transform:upperca
 .info .sub a{color:#c9c5bc}
 .stage .info{position:absolute;left:0;right:0;top:calc(100% + 14px);margin:0 auto;pointer-events:auto}
 .stage:has(.info:not(.under)){margin-bottom:96px}
+/* Fast-forward mark on +15 s: two play triangles pulled together. */
+.ff{letter-spacing:-.25em;margin-right:.25em}
 /* Under the cassette: it spans x 181–381, y 66–190 in case units (scaled by --k). */
 .stage .info.under{left:calc(181px * var(--k));width:calc(200px * var(--k));top:calc(190px * var(--k) + 32px);gap:12px}
 .info.under .btn.solid{margin-left:0}

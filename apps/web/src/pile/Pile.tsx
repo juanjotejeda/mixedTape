@@ -285,7 +285,7 @@ function Opened({ t, playing, sounding, onToggle, onSkip, onShut, onChoose }: { 
       <div className={`info${+k >= 1.3 ? ' under' : ''}`}>
         <div className="ctl">
           <button ref={first} type="button" className="btn ghost" onClick={onToggle}>{playing ? '❚❚ Pause' : '▶ Play'}</button>
-          <button type="button" className="btn ghost" onClick={onSkip} aria-label="Skip ahead 15 seconds">+15 s</button>
+          <button type="button" className="btn ghost" onClick={onSkip} aria-label="Skip ahead 15 seconds"><span className="ff" aria-hidden="true">▶︎▶︎</span> +15 s</button>
           <button type="button" className="btn solid" onClick={onChoose}>Send this song to someone →</button>
         </div>
         <span className="sub">
