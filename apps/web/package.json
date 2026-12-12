@@ -13,7 +13,6 @@
     "vite": "^8.4.2"
   },
   "dependencies": {
-    "@fontsource/indie-flower": "^5.3.1",
     "@fontsource/inter": "^5.3.1",
     "@fontsource/permanent-marker": "^5.3.1",
     "@fontsource/ranchers": "^5.3.1",
