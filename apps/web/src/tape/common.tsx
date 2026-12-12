@@ -5,7 +5,7 @@ import { shellOf, type Look } from '../pile/looks';
 import { watchSound } from '../pile/sound';
 import type { DecorItem } from '@mixedtape/shared';
 
-export type SavedTape = { id: string; trackId: string; sleeve: string; shell: string; words: string; note: string; label?: string; decor?: DecorItem[]; fromName: string; toName: string; played?: boolean };
+export type SavedTape = { id: string; trackId: string; sleeve: string; shell: string; words: string; note: string; label?: string; decor?: DecorItem[]; fromName: string; toName: string; played?: boolean; voice?: number | null };
 
 /** The tape's name goes on the cassette label ("For Sam" until it has one); the case keeps the song title. */
 export const lookOfTape = (t: Pick<SavedTape, 'shell' | 'words' | 'toName' | 'decor' | 'label'>): Look =>
@@ -28,46 +28,76 @@ export function useTape(id: string | null) {
 }
 
 /** One audio element per page. The click on Play counts as the go-ahead, so the browser lets it play.
- *  `sounding` is true only while sound actually comes out (not while loading), for the turning reels. */
-export function usePlayer(trackId?: string, onFirstPlay?: () => void) {
+ *  `sounding` is true only while sound actually comes out (not while loading), for the turning reels.
+ *  With an `intro` (a voice message), the tape is the voice then the song, with one clock: the same
+ *  audio element switches from one to the other, so phones keep playing without another tap. */
+export function usePlayer(trackId?: string, onFirstPlay?: () => void, intro?: { url: string; secs: number }) {
   const audio = useRef<HTMLAudioElement | null>(null);
   const first = useRef(onFirstPlay);
   first.current = onFirstPlay;
+  const lead = intro?.secs ?? 0; // seconds of voice before the song
+  const live = useRef({ trackId, intro, lead, playing: false });
+  const part = useRef<'intro' | 'song'>(intro ? 'intro' : 'song');
+  const [inIntro, setInIntro] = useState(!!intro);
   const [playing, setPlaying] = useState(false);
   const [sounding, setSounding] = useState(false);
   const [ended, setEnded] = useState(false);
-  const [progress, setProgress] = useState(0);
   const [time, setTime] = useState(0);
-  const [dur, setDur] = useState(0);
+  const [songDur, setSongDur] = useState(0);
+  live.current = { trackId, intro, lead, playing };
+  const go = (p: 'intro' | 'song') => { part.current = p; setInIntro(p === 'intro'); };
+  const srcOf = (p: 'intro' | 'song') => (p === 'intro' ? live.current.intro!.url : streamUrl(live.current.trackId!));
+  // The voice arrives with the tape, after the page starts: a tape that hasn't started yet begins with it.
+  useEffect(() => {
+    const a = audio.current;
+    if (intro && a && !a.src) go('intro');
+  }, [intro?.url]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const a = (audio.current = new Audio());
     a.crossOrigin = 'anonymous'; // lets the reels hear when the music starts
     let heard = false;
-    a.onplaying = () => { setEnded(false); if (!heard) { heard = true; first.current?.(); } };
-    a.onended = () => { setPlaying(false); setEnded(true); };
+    a.onplaying = () => { setEnded(false); if (!heard && part.current === 'song') { heard = true; first.current?.(); } };
+    a.onended = () => {
+      if (part.current === 'intro' && live.current.trackId) { go('song'); a.src = srcOf('song'); void a.play().catch(() => setPlaying(false)); return; }
+      setPlaying(false); setEnded(true);
+    };
     const unwatch = watchSound(a, setSounding);
-    a.ontimeupdate = () => { setTime(a.currentTime); setProgress(a.duration ? a.currentTime / a.duration : 0); };
-    a.ondurationchange = () => setDur(Number.isFinite(a.duration) ? a.duration : 0);
+    a.ontimeupdate = () => setTime((part.current === 'song' ? live.current.lead : 0) + a.currentTime);
+    a.ondurationchange = () => { if (part.current === 'song') setSongDur(Number.isFinite(a.duration) ? a.duration : 0); };
     return () => { unwatch(); a.pause(); a.removeAttribute('src'); };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const toggle = () => {
     const a = audio.current!;
     if (playing || !trackId) { a.pause(); setPlaying(false); return Promise.resolve(false); }
-    if (!a.src) a.src = streamUrl(trackId);
+    if (!a.src) a.src = srcOf(part.current);
     setPlaying(true);
     return a.play().then(() => { setPlaying(true); return true; }, () => { setPlaying(false); return false; });
   };
   const stop = () => { audio.current?.pause(); setPlaying(false); };
   /** Resolves false when the browser refuses (no tap on the page yet). */
   const play = () => (playing ? Promise.resolve(true) : toggle());
-  /** Jump to a second in the song (clamped). Before the first play there is nothing loaded to jump in. */
+  /** Jump to a second on the whole tape (voice + song), clamped. Crossing the start of the song switches the sound. */
   const seek = (s: number) => {
     const a = audio.current;
-    if (!a?.src || !a.duration) return;
-    a.currentTime = Math.min(Math.max(s, 0), a.duration - 0.1);
-    setTime(a.currentTime);
+    const { trackId: id, intro: v, lead: l } = live.current;
+    const on = !!a && !a.paused; // FF/REW pause first, so this is what's really happening
+    if (!a || !id) return;
+    const total = l + (songDur || 0);
+    s = Math.max(0, total ? Math.min(s, total - 0.1) : s);
+    const p = v && s < l ? 'intro' : 'song';
+    const at = p === 'intro' ? s : s - l;
+    setTime(s);
+    if (p !== part.current || !a.src) {
+      go(p);
+      a.src = srcOf(p);
+      a.addEventListener('loadedmetadata', () => { a.currentTime = at; }, { once: true });
+      if (on) void a.play().catch(() => setPlaying(false));
+      return;
+    }
+    a.currentTime = at;
   };
-  return { playing, sounding, ended, progress, time, dur, toggle, stop, play, seek };
+  const dur = songDur ? lead + songDur : 0;
+  return { playing, sounding, ended, progress: dur ? time / dur : 0, time, dur, lead, inIntro, toggle, stop, play, seek };
 }
 
 export function Preview({ t, look, spin }: { t: Track; look: Look; spin?: boolean }) {

@@ -3,6 +3,7 @@ import { lookOf, shellOf, SHELLS } from '../pile/looks';
 import { LABELS, type DecorItem } from '@mixedtape/shared';
 import { Credits, lookOfTape, Missing, Preview, usePlayer, useTrack } from './common';
 import { Deck } from './Deck';
+import { toBase64, VoiceRecorder, voiceOn, type VoiceTake } from './Voice';
 
 export function MakePage() {
   const trackId = new URLSearchParams(location.search).get('track');
@@ -24,6 +25,7 @@ function MakeForm({ trackId }: { trackId: string }) {
   });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [voice, setVoice] = useState<VoiceTake | null>(null);
   const player = usePlayer(t.id);
   const set = (k: keyof typeof d) => (e: { target: { value: string; checked?: boolean; type?: string } }) =>
     setD({ ...d, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
@@ -31,7 +33,7 @@ function MakeForm({ trackId }: { trackId: string }) {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true); setErr('');
-    const r = await fetch('/api/tapes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ trackId: t.id, ...d, replyTo }) }).catch(() => null);
+    const r = await fetch('/api/tapes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ trackId: t.id, ...d, replyTo, voice: voice ? { data: await toBase64(voice.blob), secs: voice.secs } : undefined }) }).catch(() => null);
     const body = await r?.json().catch(() => null);
     if (r?.ok && body?.id) { player.stop(); location.assign(`/sent?id=${encodeURIComponent(body.id)}`); return; }
     setBusy(false);
@@ -60,7 +62,13 @@ function MakeForm({ trackId }: { trackId: string }) {
           <Credits t={t} />
         </div>
         <form onSubmit={submit} autoComplete="off">
-          <fieldset><legend>Customize your cassette and send a note</legend>
+          {voiceOn && (
+            <fieldset className="voice"><legend>Record a message</legend>
+              <span className="hint">Say something to your friend, up to 30 seconds. It plays at the start of the tape, before the song. You can skip this.</span>
+              <VoiceRecorder take={voice} onTake={setVoice} />
+            </fieldset>
+          )}
+          <fieldset className="cz"><legend>Customize your cassette and send a note</legend>
             <span className="f">Tape colour</span>{swatches}
             <span className="f">Label colour</span>
             <div className="sws">
@@ -88,7 +96,7 @@ function MakeForm({ trackId }: { trackId: string }) {
             </div>
           </fieldset>
           <label className="check"><input type="checkbox" required checked={d.ageConfirmed} onChange={set('ageConfirmed')} /> I’m 16 or older.</label>
-          <p className="fine">We keep the song, your cassette, your note and the two first names so the link works. No emails, no accounts. <a href="/privacy">Privacy</a></p>
+          <p className="fine">We keep the song, your cassette, your note{voice ? ', your voice message (for 90 days)' : ''} and the two first names so the link works. No emails, no accounts. <a href="/privacy">Privacy</a></p>
           {err && <p className="err" role="alert">{err}</p>}
           <div className="actions"><button type="submit" className="btn solid" disabled={busy}>{busy ? 'Wrapping…' : 'Finish tape'}</button></div>
         </form>

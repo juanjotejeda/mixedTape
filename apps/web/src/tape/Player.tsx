@@ -47,7 +47,7 @@ function whirr(ff: boolean) {
 export function TapePlayer({ look, player, secs, note, song, off }: { look: Look; player: Player; secs: number; note: ReactNode; song?: string; off?: boolean }) {
   const [body, tray, door, ink, well] = PAIRS[look.sh] ?? PAIRS.clear;
   const vars = { '--p1': body, '--p2': tray, '--p3': door, '--p4': ink, '--p5': well, '--txt': LIGHT.has(look.sh) ? ink : '#faedcd' } as React.CSSProperties;
-  const dur = player.dur || secs;
+  const dur = player.dur || player.lead + secs;
   const [wind, setWind] = useState<'' | ' ff' | ' rw'>('');
   const timer = useRef(0);
   const resume = useRef(false); // the music was on when FF / REW was pressed: carry on after the whirr
@@ -90,6 +90,7 @@ export function TapePlayer({ look, player, secs, note, song, off }: { look: Look
         <input type="range" min={0} max={Math.max(1, Math.floor(dur))} step={1} value={Math.floor(t)} disabled={off}
           style={{ '--f': `${dur ? (t / dur) * 100 : 0}%` } as React.CSSProperties}
           onChange={(e) => player.seek(+e.target.value)} aria-label="Where in the song" aria-valuetext={`${mmss(t)} of ${mmss(dur)}`} />
+        {player.lead > 0 && dur > 0 && <i className="mark" style={{ left: `${(player.lead / dur) * 100}%` }} title="The song starts here" />}
         <div className="times"><span>{mmss(t)}</span><span>{mmss(dur)}</span></div>
       </div>
     </div>

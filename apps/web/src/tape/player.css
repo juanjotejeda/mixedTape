@@ -46,3 +46,6 @@
 /* FF / REW: the reels race for a moment, backwards on rewind. */
 .deckp .reels.ff .cass .reel,.deckp .reels.rw .cass .reel{animation-duration:.25s;animation-play-state:running}
 .deckp .reels.rw .cass .reel{animation-direction:reverse}
+/* Where the voice message ends and the song starts. */
+.deckp .seek{position:relative}
+.deckp .seek .mark{position:absolute;top:4px;width:3px;height:18px;margin-left:-1.5px;border-radius:2px;background:var(--p3);pointer-events:none}

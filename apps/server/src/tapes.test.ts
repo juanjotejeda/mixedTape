@@ -112,3 +112,50 @@ describe('tapes', () => {
     expect(res.headers['cross-origin-resource-policy']).toBe('cross-origin');
   }, 20000);
 });
+
+describe('voice message', () => {
+  // A tiny fake WebM: the real magic bytes, then filler.
+  const webm = Buffer.concat([Buffer.from([0x1a, 0x45, 0xdf, 0xa3]), Buffer.alloc(2000, 7)]);
+  const voice = { data: webm.toString('base64'), secs: 12.4 };
+
+  it('keeps a recorded message with the tape and plays it back', async () => {
+    const app = buildApp({ db });
+    const { id } = (await make(app, { ...tape, voice })).json();
+    expect((await app.inject(`/api/tapes/${id}`)).json().voice).toBe(12.4);
+    const got = await app.inject(`/api/tapes/${id}/voice`);
+    expect(got.statusCode).toBe(200);
+    expect(got.headers['content-type']).toBe('audio/webm');
+    expect(got.rawPayload.equals(webm)).toBe(true);
+  });
+
+  it('answers byte ranges, which Safari needs to play audio', async () => {
+    const app = buildApp({ db });
+    const { id } = (await make(app, { ...tape, voice })).json();
+    const got = await app.inject({ url: `/api/tapes/${id}/voice`, headers: { range: 'bytes=0-3' } });
+    expect(got.statusCode).toBe(206);
+    expect(got.headers['content-range']).toBe(`bytes 0-3/${webm.length}`);
+    expect(got.rawPayload.equals(webm.subarray(0, 4))).toBe(true);
+  });
+
+  it('tapes without a message have none', async () => {
+    const app = buildApp({ db });
+    const { id } = (await make(app)).json();
+    expect((await app.inject(`/api/tapes/${id}`)).json().voice).toBeNull();
+    expect((await app.inject(`/api/tapes/${id}/voice`)).statusCode).toBe(404);
+  });
+
+  it('refuses anything that is not audio, or longer than 30 seconds', async () => {
+    const app = buildApp({ db });
+    const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.alloc(2000)]).toString('base64');
+    expect((await make(app, { ...tape, voice: { data: png, secs: 5 } })).statusCode).toBe(400);
+    expect((await make(app, { ...tape, voice: { ...voice, secs: 45 } })).statusCode).toBe(400);
+  });
+
+  it('is gone after 90 days', async () => {
+    const app = buildApp({ db });
+    const { id } = (await make(app, { ...tape, voice })).json();
+    await db.update(schema.voices).set({ createdAt: new Date(Date.now() - 91 * 864e5) }).where(eq(schema.voices.tapeId, id));
+    expect((await app.inject(`/api/tapes/${id}`)).json().voice).toBeNull();
+    expect((await app.inject(`/api/tapes/${id}/voice`)).statusCode).toBe(404);
+  });
+});

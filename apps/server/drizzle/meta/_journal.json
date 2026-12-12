@@ -29,6 +29,13 @@
       "when": 1796997132884,
       "tag": "0003_ordinary_otto_octavius",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797106302262,
+      "tag": "0004_last_meteorite",
+      "breakpoints": true
     }
   ]
 }
