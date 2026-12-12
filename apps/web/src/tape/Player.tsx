@@ -22,7 +22,7 @@ type Player = ReturnType<typeof usePlayer>;
 
 /** The cassette deck the friend plays the tape in: the tape in the well, REW / FF / STOP / PLAY,
  *  the note where the counter was, the progress bar with times under it. Stacks on phones. */
-export function TapePlayer({ look, player, secs, note, off }: { look: Look; player: Player; secs: number; note: ReactNode; off?: boolean }) {
+export function TapePlayer({ look, player, secs, note, song, off }: { look: Look; player: Player; secs: number; note: ReactNode; song?: string; off?: boolean }) {
   const [body, tray, door, ink, well] = PAIRS[look.sh] ?? PAIRS.clear;
   const vars = { '--p1': body, '--p2': tray, '--p3': door, '--p4': ink, '--p5': well, '--txt': LIGHT.has(look.sh) ? ink : '#faedcd' } as React.CSSProperties;
   const dur = player.dur || secs;
@@ -31,7 +31,7 @@ export function TapePlayer({ look, player, secs, note, off }: { look: Look; play
     <div className="deckp" style={vars}>
       {['tl', 'tr', 'bl', 'br'].map((c) => <i key={c} className={`screw ${c}`} />)}
       <div className="door">
-        <div className="bar"><i className="screw" /><i className="screw" /></div>
+        <div className="bar"><i className="screw" />{song && <span className="song" title={song}>{song}</span>}<i className="screw" /></div>
         <div className={`well reels${player.sounding ? ' on' : ''}`}>
           <Cassette shell={look.sh} words={look.tape} decor={look.decor} label={look.label} solo />
         </div>
