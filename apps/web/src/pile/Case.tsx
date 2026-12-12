@@ -60,8 +60,11 @@ export function Case({ t, look, out = false }: { t: Track; look?: Look; out?: bo
         <img ref={img} src={t.art} alt="" crossOrigin={look ? undefined : 'anonymous'}
           onLoad={look || colours ? undefined : (e) => setColours(readPalette(e.currentTarget, t.art))}
           loading={out ? 'eager' : 'lazy'} data-mirrors={t.mirrors.join(' ')} onError={nextMirror} />
-        <div className="lab"><span className="t">{l.words || t.title}</span><span className="a">by {t.artist}</span></div>
+        <div className="lab"><span className="t">{noWidow(l.words || t.title)}</span><span className="a">by {t.artist}</span></div>
       </div>
     </div>
   );
 }
+
+/** Keep the last two words of a title together, so no word sits alone on the last line. Word joiners stop a break after a dash too. */
+const noWidow = (s: string) => s.trim().replace(/\s+(\S+)$/, '\u2060\u00a0\u2060$1');
