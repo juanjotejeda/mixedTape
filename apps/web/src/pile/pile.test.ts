@@ -108,6 +108,14 @@ describe('xmas promo', () => {
     for (const [pi, p] of ps.entries()) for (const c of place(p, pi, spots)) for (const s of spots) expect(overlaps(c, s)).toBe(false);
     if (spots.length === 2) expect(Math.hypot(spots[0].x - spots[1].x, spots[0].y - spots[1].y)).toBeGreaterThan(1500);
   });
+  it('a big pile (see all) gets several promos at random spots, far apart, none under a tape', () => {
+    const L = newList(); new Store().shape(Array.from({ length: 600 }, (_, i) => ({ id: `y${i}`, title: `t${i}`, genre: ['Pop', 'Rock', 'Jazz', 'Folk', 'Lo-Fi', 'Soul'][i % 6] })), L);
+    const ps = layout(L.tracks), spots = promoSpots(ps);
+    expect(spots.length).toBeGreaterThanOrEqual(3);
+    for (const a of spots) for (const b of spots) if (a !== b) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(1500);
+    for (const [pi, p] of ps.entries()) for (const c of place(p, pi, spots)) for (const s of spots) expect(overlaps(c, s)).toBe(false);
+    expect(JSON.stringify(promoSpots(ps).slice(1))).not.toBe(JSON.stringify(spots.slice(1)));
+  });
   it('shows Dec 1 to Jan 6 only', () => {
     expect(inSeason(new Date(2026, 11, 1))).toBe(true);
     expect(inSeason(new Date(2027, 0, 6))).toBe(true);
