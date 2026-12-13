@@ -122,7 +122,7 @@ export function VoiceRecorder({ take, onTake, skip }: { take: VoiceTake | null; 
             <button type="button" className="btn ghost rec-start" disabled={!agree} onClick={start}>● Record</button>
             {skip && <><span className="or">or</span>{skip}</>}
           </div>
-          <span className="hint">When you press Record, your browser asks to use your microphone. Choose “Allow” so we can hear you.</span>
+          <span className="hint">When you press Record, your browser asks to use your microphone. Choose “Allow” to record.</span>
         </>
       )}
       {err === 'silent' ? (
