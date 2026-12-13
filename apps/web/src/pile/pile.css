@@ -52,7 +52,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 /* Case: References/case.svg, 166x262. Its outline (with the notch) masks the art and the grey; the art fills the white square on top. */
 .sleeve{position:relative;width:166px;height:262px;margin-right:50px}
 .box{position:absolute;inset:0;z-index:2;background:#d1d3d4;-webkit-mask:url(./case-mask.svg) 0 0/100% 100% no-repeat;mask:url(./case-mask.svg) 0 0/100% 100% no-repeat}
-.box img{position:absolute;left:0;top:0;width:100%;height:63.4%;object-fit:cover;background:#fff url(./no-cover.webp) center/cover}  /* our stand-in shows until the cover is in, never white */
+.box img{position:absolute;left:0;top:0;width:100%;height:63.4%;object-fit:cover;background:#d4d4d4}  /* plain grey (like the cassette before its colours) until the cover is in; no-cover.webp only when there is none */
 .box .lab{position:absolute;left:12px;right:18px;top:172px;bottom:8px;display:flex;flex-direction:column;justify-content:center;gap:5px;overflow:hidden}
 .box .t{font-weight:800;font-size:14px;line-height:1.08;letter-spacing:-.01em;color:#111;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .box .a{font-size:9.5px;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
