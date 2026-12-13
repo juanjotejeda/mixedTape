@@ -49,7 +49,7 @@ function MakeForm({ trackId }: { trackId: string }) {
     e.preventDefault();
     if (step < 4) { go(step + 1); return; } // Enter in an earlier step moves on, it doesn't send
     setBusy(true); setErr('');
-    const r = await fetch('/api/tapes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ trackId: t.id, ...d, label: label || 'cream', replyTo, voice: voice ? { data: await toBase64(voice.blob), secs: voice.secs } : undefined }) }).catch(() => null);
+    const r = await fetch('/api/tapes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ trackId: t.id, ...d, label: label || 'white', replyTo, voice: voice ? { data: await toBase64(voice.blob), secs: voice.secs } : undefined }) }).catch(() => null);
     const body = await r?.json().catch(() => null);
     if (r?.ok && body?.id) { player.stop(); location.assign(`/sent?id=${encodeURIComponent(body.id)}`); return; }
     setBusy(false);

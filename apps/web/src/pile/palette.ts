@@ -109,10 +109,15 @@ export function useCoverPalette(art?: string) {
 }
 
 /** A light label in the same colour family as the cover's cassette (body hue), so each tape has its own page colour. Grey covers: cream. */
-const LABEL_HUES = [['peach', 25], ['lemon', 52], ['mint', 145], ['sky', 205], ['lilac', 270], ['pink', 335]] as const;
+const LABEL_HUES = [['peach', 25], ['mint', 95], ['mint', 145], ['sky', 205], ['lilac', 270], ['pink', 335]] as const;
+const SOFT = ['sky', 'mint', 'lilac', 'pink', 'peach'];
+/** A light label in the cover's colour family. Lemon only for clear yellows; grey covers get a soft colour by lightness. */
 export function labelFor(c?: ShellColors): string {
-  const m = c?.[0].match(/hsl\(([\d.]+)\s+([\d.]+)%/);
-  if (!m || +m[2] < 15) return 'cream';
-  const d = (a: number) => Math.min(Math.abs(a - +m[1]), 360 - Math.abs(a - +m[1]));
+  const m = c?.[0].match(/hsl\(([\d.]+)\s+([\d.]+)%\s+([\d.]+)%/);
+  if (!m) return 'white'; // colours not in yet (or unreadable): white, like the plain grey shell
+  const [h, sat, l] = [+m[1], +m[2], +m[3]];
+  if (sat < 15) return SOFT[Math.round(l / 7) % SOFT.length];
+  if (h >= 46 && h <= 60) return 'lemon';
+  const d = (a: number) => Math.min(Math.abs(a - h), 360 - Math.abs(a - h));
   return LABEL_HUES.reduce((a, b) => (d(b[1]) < d(a[1]) ? b : a))[0];
 }
