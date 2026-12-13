@@ -165,5 +165,4 @@ fieldset.voice .voice-rec{margin-top:19px;gap:26px}
 .mic-tip{flex:1 1 0;min-width:240px;margin-left:8px;padding:15px 18px;background:#fff;border:1px dashed #bdb9b1;border-radius:8px;font-size:11px;line-height:1.25;color:#1c1b19}
 .voice-rec .row-btns .rec-start{align-self:center}
 /* Too narrow for the note beside the buttons: it goes underneath, flush with the column. */
-.voice-rec{container-type:inline-size}
-@container (max-width:496px){.mic-tip{margin-left:0;flex-basis:100%}}
+@media (max-width:640px){.mic-tip{margin-left:0;flex-basis:100%}} /* narrow: the note goes under the buttons, flush with the column */
