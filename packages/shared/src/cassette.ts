@@ -4,6 +4,7 @@
 /** Tape colour sets by SHELLS id: [name, body, edge, band, foot, window, hub]. Ids never change
  *  (saved tapes store them); 'clear' is shown as Grape. */
 export const SHELL_SETS = {
+  grey: ['Grey', '#9a9a9a', '#777777', '#c4c4c4', '#aaaaaa', '#e2e2e2', '#333333'], // until (or unless) the cover's colours are read
   smoke: ['Smoke', '#8e9099', '#6c6e77', '#e0a526', '#a6a8b0', '#dcdee3', '#2d2f36'],
   clear: ['Grape', '#b07bb5', '#89608d', '#c2185b', '#be93c2', '#e5c8ea', '#4a1d5a'],
   black: ['Black', '#2c2c31', '#18181b', '#e4572e', '#3c3c42', '#5a5a61', '#0e0e10'],
@@ -14,7 +15,7 @@ export const SHELL_SETS = {
 export type ShellId = keyof typeof SHELL_SETS;
 /** [body, edge, band, foot, window, hub] as CSS colours, e.g. picked from a cover. */
 export type ShellColors = readonly [string, string, string, string, string, string];
-export const shellSet = (id: string) => SHELL_SETS[(id in SHELL_SETS ? id : 'clear') as ShellId];
+export const shellSet = (id: string) => SHELL_SETS[(id in SHELL_SETS ? id : 'grey') as ShellId];
 
 /** Label colours people can pick for the cassette: id -> [name, colour]. Light, so the handwriting stays readable. */
 export const LABELS = {
