@@ -92,7 +92,9 @@ h1{margin:8px 0;font-family:'JellyBelly',Inter,sans-serif;text-transform:upperca
 .ffi{letter-spacing:-.25em;margin-right:.25em} /* the ▶▶ icon; not .ff, which marks fast-forwarding */
 /* Under the cassette: it spans x 181–381, y 66–190 in case units (scaled by --k). */
 /* Buttons just under the cassette, the Audius line on the case's bottom edge. */
-.stage .info.under{left:calc(181px * var(--k));width:calc(200px * var(--k));top:calc(190px * var(--k) + 14px);bottom:0;justify-content:space-between;gap:8px}
+.stage .info.under{left:calc(181px * var(--k));width:calc(200px * var(--k));top:auto;bottom:0;gap:8px} /* its last line sits on the case's bottom edge */
+/* The cassette rises so it ends 14px above the controls (they're 125px tall): cassette, buttons and text share the case's height. */
+.stage:has(.info.under) .out .cass{translate:165px calc(73px - 139px / var(--k))}
 .info.under .btn.solid{margin-left:0}
 /* Under the cassette: Play and +15 s share a row, the send button gets its own full row. */
 .info.under .ctl{display:grid;grid-template-columns:1fr 1fr;align-self:stretch;row-gap:18px}
