@@ -127,10 +127,10 @@ export function usePageColour(label?: string | null) {
   }, [label]);
 }
 
-/** Headlines take the cassette shell's colour (the cover's when the tape is 'cover'): sets --shell on the page. */
+/** Headlines take the colour of the cassette's face (round the reels) (the cover's when the tape is 'cover'): sets --shell on the page. */
 export function useShellColour(shell?: string, art?: string) {
   const cover = useCoverPalette(shell === 'cover' ? art : undefined);
-  const c = !shell ? undefined : shell === 'cover' ? cover?.[0] : shellOf(shell)[2];
+  const c = !shell ? undefined : shell === 'cover' ? cover?.[2] : shellOf(shell)[4]; // the face round the reels, like the send button
   useEffect(() => {
     if (!c) return;
     document.body.style.setProperty('--shell', c);
