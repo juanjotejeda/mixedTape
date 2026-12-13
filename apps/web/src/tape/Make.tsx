@@ -65,7 +65,7 @@ function MakeForm({ trackId }: { trackId: string }) {
           <Preview t={t} look={lookOfTape(d, t.title)} spin={player.sounding} />
           <button type="button" className="btn ghost listen" onClick={player.toggle}>{player.playing ? '■ Stop' : '▶ Listen'}</button>
           <Credits t={t} />
-          <a className="home" href="/">← Back to the pile</a>
+          <a className="back" href="/">← Back to the pile</a>
         </div>
         <form onSubmit={submit} autoComplete="off">
           {step === 2 && (
