@@ -36,7 +36,7 @@ export const PrivacyPage = () => (
     <h2>Voice messages</h2>
     <p>If you record a voice message for a tape, we store the recording with the tape so your friend can hear it. We only record after you agree and press Record,
       and only up to 30 seconds. Legal basis: your consent (Art. 6(1)(a) GDPR), which you can withdraw at any time by asking us to delete it.
-      We delete every voice message 90 days after it was recorded. Copies in our host’s database backups disappear when those backups expire.
+      We delete every voice message 60 days after it was recorded. Copies in our host’s database backups disappear when those backups expire.
       We don’t use the recording to identify you.</p>
 
     <h2>When a tape is opened</h2>

@@ -50,7 +50,7 @@ export const reports = pgTable('reports', {
   handled: boolean('handled').notNull().default(false),
 });
 
-// A voice message recorded on the start of the tape. Deleted 90 days after recording.
+// A voice message recorded on the start of the tape. Deleted 60 days after recording.
 export const voices = pgTable('voices', {
   tapeId: varchar('tape_id', { length: 32 }).primaryKey().references(() => tapes.id, { onDelete: 'cascade' }),
   audio: bytea('audio').notNull(),

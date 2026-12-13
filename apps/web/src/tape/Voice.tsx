@@ -89,10 +89,10 @@ export function VoiceRecorder({ take, onTake, skip }: { take: VoiceTake | null; 
     <div className="voice-rec">
       {!take && !rec && (
         <label className="check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-          I agree that my voice message is kept with the tape and deleted after 90 days.</label>
+          I agree that my voice message is kept with the tape and deleted after 60 days. Check the box to continue.</label>
       )}
       {!rec && mics.length > 1 && (
-        <label className="f mic-pick">Microphone
+        <label className="f mic-pick">Pick your microphone (don’t forget to accept if the pop-up comes up)
           <select value={mics.some((d) => d.deviceId === micId) ? micId : ''} onChange={(e) => pick(e.target.value)}>
             <option value="">Browser’s choice</option>
             {mics.map((d) => <option key={d.deviceId} value={d.deviceId}>{d.label}</option>)}
