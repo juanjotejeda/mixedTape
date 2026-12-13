@@ -13,14 +13,21 @@ import { lightness, paletteFor } from './palette';
 
 const lists: Record<string, List> = {};
 const MAX_K = 2;
-const HOME = 'genre:Rock'; // the pile you land on; "Clear filter" comes back here
+/** Any genre or mood as [kind, value], never `not` (a view key like 'genre:Rock'). */
+const anyPile = (not?: string) => {
+  const all = [...GENRES.map((v) => ['genre', v] as const), ...MOODS.map((v) => ['mood', v] as const)].filter(([k, v]) => not !== `${k}:${v}`);
+  return all[Math.floor(Math.random() * all.length)];
+};
 
 export function PilePage() {
+  // The pile you land on is a random genre or mood; "Clear filter" and Reset come back to it.
+  const [[hk, hv]] = useState(() => anyPile());
+  const HOME = `${hk}:${hv}`;
   const [view, setView] = useState(HOME);
   const [, bump] = useState(0); // re-render when a list finishes loading
   const [msg, setMsg] = useState('');
   const [menu, setMenu] = useState<'genre' | 'mood' | null>(null);
-  const [filter, setFilter] = useState<{ genre?: string; mood?: string }>({ genre: 'Rock' });
+  const [filter, setFilter] = useState<{ genre?: string; mood?: string }>({ [hk]: hv });
   const [open, setOpen] = useState<Track | null>(null);
   const [playing, setPlaying] = useState(false);
   const [sounding, setSounding] = useState(false); // audio actually coming out: drives the reels
@@ -52,16 +59,15 @@ export function PilePage() {
   }
   function choose(kind: 'genre' | 'mood', v: string) {
     const off = filter[kind] === v;
-    setFilter(off ? { genre: 'Rock' } : { [kind]: v });
+    setFilter(off ? { [hk]: hv } : { [kind]: v });
     pick(off ? HOME : `${kind}:${v}`);
   }
   /** A surprise: any genre or mood, never the one already showing. */
   function random() {
-    const all = [...GENRES.map((v) => ['genre', v] as const), ...MOODS.map((v) => ['mood', v] as const)].filter(([k, v]) => view !== `${k}:${v}`);
-    const [k, v] = all[Math.floor(Math.random() * all.length)];
+    const [k, v] = anyPile(view);
     setFilter({ [k]: v }); pick(`${k}:${v}`);
   }
-  const clearAll = () => { setFilter({ genre: 'Rock' }); pick(HOME); };
+  const clearAll = () => { setFilter({ [hk]: hv }); pick(HOME); };
 
   // ---- Camera: drag or scroll to move; pinch, ⌘/Ctrl + scroll or the buttons to zoom ----
   const cam = useRef({ x: 0, y: 0, k: 1, minK: 0.05 }).current;
