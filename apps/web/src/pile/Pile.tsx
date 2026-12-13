@@ -8,7 +8,8 @@ import { Steps } from '../tape/Steps';
 import { glide, releaseSpeed } from './fling';
 import xIcon from './x.svg';
 import { bounds, ITEM_H, layout, place } from './layout';
-import { lookOf, SHELLS, tilt } from './looks';
+import { lookOf, shellOf, SHELLS, tilt } from './looks';
+import { lightness, paletteFor } from './palette';
 
 const lists: Record<string, List> = {};
 const MAX_K = 2;
@@ -298,6 +299,7 @@ export function PilePage() {
 function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onChoose }: { t: Track; playing: boolean; sounding: boolean; wind: boolean; onToggle: () => void; onSkip: () => void; onShut: () => void; onChoose: () => void }) {
   const first = useRef<HTMLButtonElement>(null);
   useEffect(() => first.current?.focus(), []);
+  const face = paletteFor(t.art)?.[2] ?? shellOf(lookOf(t).sh)[4]; // the cassette's face (around the reels), as drawn in the case
   const m = t.secs ? `${Math.floor(t.secs / 60)}:${String(t.secs % 60).padStart(2, '0')}` : '';
   // As big as fits: room for the words and buttons below, and the case's full width on narrow phones.
   const k = Math.max(0.6, Math.min(1.6, (innerHeight - 300) / 262, (innerWidth - 32) / 381)).toFixed(2);
@@ -312,7 +314,7 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onChoose
         <div className="ctl">
           <button ref={first} type="button" className="btn ghost" onClick={onToggle}>{playing ? '❚❚ Pause' : '▶ Play'}</button>
           <button type="button" className="btn ghost" onClick={onSkip} aria-label="Skip ahead 15 seconds"><span className="ffi" aria-hidden="true">▶︎▶︎</span> +15 s</button>
-          <button type="button" className="btn solid" onClick={onChoose}>Send this song to someone →</button>
+          <button type="button" className="btn solid send" style={{ background: face, color: lightness(face) > 0.6 ? '#1c1b19' : '#fff' }} onClick={onChoose}>Send this song to…</button>
         </div>
         <span className="sub">
           <a href={t.url} target="_blank" rel="noopener">View on Audius</a> · {m} · {t.genre}

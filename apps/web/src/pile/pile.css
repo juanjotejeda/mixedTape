@@ -38,7 +38,7 @@ h1{margin:8px 0;font-family:'JellyBelly',Inter,sans-serif;text-transform:upperca
 .pile{animation:fade .9s ease both}
 .far .item{filter:none;animation:none}
 .far .blob{background:radial-gradient(circle,rgb(180 83 26/.38),rgb(180 83 26/.14) 45%,transparent 70%)}
-.plabel{position:absolute;z-index:200000;translate:-50% -100%;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:min(calc(17px / var(--k,1)),190px);line-height:1.1;width:1000px;text-align:center;text-wrap:balance;pointer-events:none;color:#1c1b19}
+.plabel{position:absolute;z-index:200000;translate:-50% -100%;font-weight:700;font-size:min(calc(17px / var(--k,1)),190px);line-height:1.1;width:1000px;text-align:center;text-wrap:balance;pointer-events:none;color:#1c1b19}
 .plabel span{font-weight:500;color:#77736b}
 .msg{position:fixed;left:0;right:0;top:50%;z-index:20;text-align:center;font-size:18px;color:#55524c;pointer-events:none}
 .zoom{display:flex;align-items:center;gap:4px}
@@ -103,6 +103,7 @@ h1{margin:8px 0;font-family:'JellyBelly',Inter,sans-serif;text-transform:upperca
 .info .btn.ghost{border-color:#f6f4ef;color:#f6f4ef}
 .info .btn.ghost:hover{background:rgb(255 255 255/.1)}
 .info .btn.solid{background:#f6f4ef;color:#1c1b19;margin-left:6px}
+.info .btn.send{height:52px;padding:0 24px;border-radius:26px;font-size:18px;font-weight:700} /* the big one, in the cassette's colour */
 @keyframes rise{from{opacity:0;translate:0 16px}}
 .btn{height:48px;padding:0 20px;border-radius:24px;font-size:15px;font-weight:600;cursor:pointer}
 .btn.ghost{border:1.5px solid #1c1b19;background:transparent;color:#1c1b19}

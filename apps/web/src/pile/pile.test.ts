@@ -73,3 +73,13 @@ describe('layout', () => {
     expect(items[0].z).toBeGreaterThan(items[items.length - 1].z);
   });
 });
+
+import { lightness } from './palette';
+describe('lightness', () => {
+  it('reads hex and hsl', () => {
+    expect(lightness('#ffffff')).toBeCloseTo(1); expect(lightness('#000000')).toBeCloseTo(0);
+    expect(lightness('hsl(0 0% 100%)')).toBeCloseTo(1);
+    expect(lightness('hsl(45 90% 45%)')).toBeGreaterThan(0.5); // mustard: light enough for dark text
+    expect(lightness('hsl(240 80% 30%)')).toBeLessThan(0.3);
+  });
+});
