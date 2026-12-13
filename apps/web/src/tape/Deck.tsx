@@ -8,7 +8,7 @@ const round = (n: number) => Math.round(n * 10) / 10;
 
 /** A big cassette to decorate: tap a sticker, then drag it anywhere. The selected one gets handles: turn (top), size (corner), remove (×).
  *  `children` come after the stickers. */
-export function Deck({ shell, art, label, labelColour, decor, onChange, children }: { shell: string; art?: string; label: string; labelColour?: string; decor: DecorItem[]; onChange: (d: DecorItem[]) => void; children?: React.ReactNode }) {
+export function Deck({ shell, art, name, onName, labelColour, decor, onChange, children }: { shell: string; art?: string; name: string; onName: (v: string) => void; labelColour?: string; decor: DecorItem[]; onChange: (d: DecorItem[]) => void; children?: React.ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [sel, setSel] = useState<number | null>(null);
   const full = decor.length >= 24;
@@ -62,8 +62,11 @@ export function Deck({ shell, art, label, labelColour, decor, onChange, children
     <div className="deck">
       <div ref={box} onPointerDown={(e) => { if (e.target === e.currentTarget || !(e.target as HTMLElement).closest('.piece')) setSel(null); }}>
         <div style={{ position: 'relative', maxWidth: 460 }}>
-          <Cassette shell={shell} art={art} words={label} label={labelColour} solo />
+          <Cassette shell={shell} art={art} label={labelColour} solo />
           <div style={{ position: 'absolute', inset: 0, zIndex: 2, containerType: 'inline-size' }}>
+            {/* The tape's name is typed straight onto the label. */}
+            <input className="label-in" name="words" type="text" maxLength={30} value={name} placeholder="Name your tape"
+              aria-label="Name your tape" autoComplete="off" onChange={(e) => onName(e.target.value)} />
             {decor.map((d, i) => (
               <Piece key={i} d={d} className={i === sel ? 'sel' : ''} tabIndex={0} role="button"
                 aria-label={`${d.k === 't' ? 'Words' : 'Sticker'} ${d.v}. Drag or use arrow keys to move, + and − to resize, [ and ] to turn, Delete to remove.`}
@@ -79,6 +82,7 @@ export function Deck({ shell, art, label, labelColour, decor, onChange, children
           </div>
         </div>
       </div>
+      <span className="hint">Tap the label to name your tape. Left empty, it’s the song’s name.</span>
       <span className="f">Add some stickers to your cassette</span>
       <div className="stk">
         {STICKERS.map((v) => <button key={v} type="button" aria-label={`Add sticker: ${STICKER_NAMES[v]}`} title={STICKER_NAMES[v]} disabled={full} onClick={() => add({ k: 's', v })}><img src={stickerSrc(v)} alt="" /></button>)}

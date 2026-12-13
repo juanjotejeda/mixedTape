@@ -92,7 +92,7 @@ function MakeForm({ trackId }: { trackId: string }) {
           )}
           {step === 3 && (
             <fieldset className="cz"><legend>Customize the look of your tape</legend>
-              <Deck shell={d.shell} art={t.art} label={lookOfTape(d, t.title).tape} labelColour={d.label} decor={d.decor} onChange={(decor) => setD({ ...d, decor })}>
+              <Deck shell={d.shell} art={t.art} name={d.words} onName={(words) => setD({ ...d, words })} labelColour={d.label} decor={d.decor} onChange={(decor) => setD({ ...d, decor })}>
                 {SHOW_COLOURS && <>
                 <span className="f">Tape colour</span>{swatches}
                 <span className="f">Label colour</span>
@@ -105,9 +105,6 @@ function MakeForm({ trackId }: { trackId: string }) {
                   ))}
                 </div>
                 </>}
-                <label className="f">Name your tape<input name="words" className="hand" type="text" maxLength={30} value={d.words} onChange={set('words')}
-                  placeholder={t.title} />
-                  <span className="hint">Goes on the cassette label. The song’s name until you change it.</span></label>
               </Deck>
               <div className="actions">
                 <button type="button" className="btn ghost" onClick={() => go(2)}>← Back</button>
