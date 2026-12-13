@@ -7,9 +7,9 @@ import type { DecorItem } from '@mixedtape/shared';
 
 export type SavedTape = { id: string; trackId: string; sleeve: string; shell: string; words: string; note: string; label?: string; decor?: DecorItem[]; fromName: string; toName: string; played?: boolean; voice?: number | null };
 
-/** The tape's name goes on the cassette label ("For Sam" until it has one); the case keeps the song title. */
-export const lookOfTape = (t: Pick<SavedTape, 'shell' | 'words' | 'toName' | 'decor' | 'label'>): Look =>
-  ({ sh: shellOf(t.shell)[0], words: '', tape: t.words || (t.toName ? `For ${t.toName}` : ''), decor: t.decor ?? [], label: t.label });
+/** The tape's name goes on the cassette label: the song's title until the sender names it. */
+export const lookOfTape = (t: Pick<SavedTape, 'shell' | 'words' | 'toName' | 'decor' | 'label'>, song?: string): Look =>
+  ({ sh: shellOf(t.shell)[0], words: '', tape: t.words || song || (t.toName ? `For ${t.toName}` : ''), decor: t.decor ?? [], label: t.label });
 
 /** undefined = loading, null = not found. The answer is kept with its id, so a new id reads as loading
  *  (the id arrives with the tape, after the first render), never as "not found". */
