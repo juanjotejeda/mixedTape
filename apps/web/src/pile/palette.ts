@@ -49,3 +49,18 @@ export function readPalette(img: HTMLImageElement, art: string): ShellColors | u
   memo.set(art, colours);
   return colours;
 }
+
+/** 0 (black) to 1 (white), for picking readable text on a colour: '#rrggbb' or 'hsl(h s% l%)'. */
+export function lightness(c: string) {
+  let rgb: number[];
+  const h = c.match(/hsl\(([\d.]+)\s+([\d.]+)%\s+([\d.]+)%/);
+  if (h) {
+    const [H, S, L] = [+h[1], +h[2] / 100, +h[3] / 100];
+    const f = (n: number) => { const k = (n + H / 30) % 12; return L - S * Math.min(L, 1 - L) * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+    rgb = [f(0), f(8), f(4)].map((v) => v * 255);
+  } else {
+    const n = parseInt(c.replace('#', '').slice(0, 6), 16);
+    rgb = [n >> 16, (n >> 8) & 255, n & 255];
+  }
+  return (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
+}
