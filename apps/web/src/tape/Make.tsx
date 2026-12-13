@@ -69,8 +69,8 @@ function MakeForm({ trackId }: { trackId: string }) {
         <form onSubmit={submit} autoComplete="off">
           <Steps now={step} />
           {step === 2 && (
-            <fieldset className="voice"><legend>Record a message</legend>
-              <span className="hint">Say something to your friend, up to 30 seconds. It plays at the start of the tape, before the song.</span>
+            <fieldset className="voice"><legend>Record a message on the tape</legend>
+              <span className="hint">Record a 30-second message that plays at the start of the tape, right before the song.</span>
               <VoiceRecorder take={voice} onTake={setVoice}
                 skip={<button type="button" className="btn solid" onClick={() => go(3)}>Skip →</button>} />
               {voice && (
@@ -104,13 +104,13 @@ function MakeForm({ trackId }: { trackId: string }) {
           )}
           {step === 4 && (
             <fieldset className="send"><legend>Write a note &amp; send</legend>
+              <div className="row">
+                <label className="f">From<input name="fromName" {...first} placeholder="Your first name" value={d.fromName} onChange={set('fromName')} /></label>
+                <label className="f">To<input name="toName" {...first} placeholder="Their first name" value={d.toName} onChange={set('toName')} /></label>
+              </div>
               <label className="f">Write something to your friend<textarea name="note" className="paper" maxLength={2000} required value={d.note} onChange={set('note')}
                 placeholder={`Hi ${d.toName || 'there'},`} />
                 <span className="hint">{2000 - d.note.length} characters left</span></label>
-              <div className="row">
-                <label className="f">Your first name<input name="fromName" {...first} value={d.fromName} onChange={set('fromName')} /></label>
-                <label className="f">Their first name<input name="toName" {...first} value={d.toName} onChange={set('toName')} /></label>
-              </div>
               <label className="check"><input type="checkbox" required checked={d.ageConfirmed} onChange={set('ageConfirmed')} /> I’m 16 or older.</label>
               <p className="fine">We keep the song, your cassette, your note{voice ? ', your voice message (for 90 days)' : ''} and the two first names so the link works. No emails, no accounts. <a href="/privacy">Privacy</a></p>
               {err && <p className="err" role="alert">{err}</p>}
