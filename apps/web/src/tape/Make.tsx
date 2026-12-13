@@ -60,6 +60,7 @@ function MakeForm({ trackId }: { trackId: string }) {
   return (
     <section className="wrap">
       <a className="home" href="/">← Back to the pile</a>
+      <div className="steps-top"><Steps now={step} /></div>
       <div className="make-grid">
         <div className="pv">
           <Preview t={t} look={lookOfTape(d, t.title)} spin={player.sounding} />
@@ -67,7 +68,6 @@ function MakeForm({ trackId }: { trackId: string }) {
           <Credits t={t} />
         </div>
         <form onSubmit={submit} autoComplete="off">
-          <Steps now={step} />
           {step === 2 && (
             <fieldset className="voice"><legend>Record a message on the tape</legend>
               <span className="hint">Record a 30-second message that plays at the start of the tape, right before the song.</span>
