@@ -29,7 +29,7 @@ export function SentPage() {
   return (
     <section className="wrap">
       <h1>Your tape for {tape.toName} is ready</h1>
-      <p className="lede">Send the link however you like. Anyone with it can play the tape.</p>
+      <p className="lede">Copy the link and share it anywhere. Anyone with it can play the tape.</p>
       <div className="make-grid">
         <div className="pv">{t && <Preview t={t} look={lookOfTape(tape, t?.title)} />}</div>
         <div className="share">
