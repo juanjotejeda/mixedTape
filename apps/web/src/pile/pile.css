@@ -149,3 +149,14 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .bar .or{font-family:'Indie Flower',cursive;font-size:22px;color:#8a857c;flex:none}
 .rnd{display:contents} /* on phones "or Random" keeps together on its own row */
 @media (max-width:600px){.rnd{display:flex;align-items:center;gap:8px;flex-basis:100%}.rnd .dd{flex:1}}
+
+/* Xmas promo (Dec 1 – Jan 6): sits in the pile, above every case. Size = PROMO_W × PROMO_H in layout.ts. */
+.promo{position:absolute;z-index:100000;width:600px;height:280px;display:flex;align-items:center;gap:28px;padding:0;border:0;background:none;cursor:pointer;text-align:left;animation:promo-in .6s .5s both}
+.promo img{width:240px;height:auto;flex:none;filter:drop-shadow(0 14px 22px rgb(0 0 0/.22))}
+.promo .words{display:flex;flex-direction:column;align-items:flex-start;gap:22px}
+.promo .h{font:400 38px/1.05 'JellyBelly',sans-serif;text-transform:uppercase;color:#006928} /* the globe's green */
+.promo .h>span{display:block;white-space:nowrap}
+.promo .h .red{color:#a61f2b}
+.promo .pill{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 28px;border:1.5px solid #a61f2b;border-radius:28px;color:#a61f2b;font:700 22px Inter,sans-serif}
+.promo:hover .pill,.promo:focus-visible .pill{background:#a61f2b;color:#fff}
+@keyframes promo-in{from{opacity:0;scale:.9}}

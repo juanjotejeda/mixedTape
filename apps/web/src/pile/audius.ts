@@ -29,6 +29,7 @@ const q = (o: Record<string, string | number>) =>
 
 export function urlFor(key: string, limit = 100) {
   const [kind, v] = key.split(/:(.*)/);
+  if (kind === 'xmas') return `${API}/tracks/search?${q({ query: 'christmas', sort_method: 'popular', limit })}`;
   return kind === 'genre'
     ? `${API}/tracks/trending?${q({ genre: v, time: 'allTime', limit })}`
     : `${API}/tracks/search?${q({ mood: v, sort_method: 'popular', limit })}`;
@@ -78,3 +79,8 @@ export async function getTrack(store: Store, id: string, f: Fetch = fetch): Prom
   store.shape([(await r.json()).data], L);
   return L.tracks[0] ?? null;
 }
+
+/** The Xmas promo shows Dec 1 to Jan 6. */
+export const inSeason = (d = new Date()) => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
+/** Audius search also matches "Christian" and the like: keep titles that are clearly Christmas. */
+export const isXmas = (title: string) => /christmas|xmas|x-mas|santa|jingle|navidad|no[eë]l|sleigh/i.test(title);
