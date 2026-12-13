@@ -19,8 +19,8 @@ export function SentPage() {
   if (sent) return (
     <section className="wrap success">
       <img className="success-logo" src={logo} alt="My Mix Tape .fun" />
-      <h1>Your tape is on its way to {tape.toName}</h1>
-      <p className="lede">{tape.played ? `${tape.toName} already played it ✓` : `Come back to this page to see when ${tape.toName} plays it.`}</p>
+      <h1>Paste the link on your favorite messaging app</h1>
+      <p className="lede">{tape.toName} is going to love it. 💌</p>
       <a className="btn solid" href="/">Send another one</a>
       <button type="button" className="link" onClick={() => setSent(false)}>Show the link again</button>
     </section>
@@ -37,7 +37,6 @@ export function SentPage() {
             <input readOnly value={link} aria-label="Link to your tape" onFocus={(e) => e.currentTarget.select()} />
             <button type="button" className="btn solid" onClick={copy}>Copy link</button>
           </div>
-          <p className="fine" role="status">{tape.played ? `${tape.toName} played it ✓` : `${tape.toName} hasn’t played it yet. Keep this page to check later.`}</p>
           <p className="fine">Opening the link plays the tape. <a href={link}>See what {tape.toName} will see</a> · <a href="/">Make another</a></p>
         </div>
       </div>
