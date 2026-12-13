@@ -39,7 +39,7 @@ export function TapePage({ id }: { id: string }) {
   return (
     <section className="wrap gift tape">
       <div className="tape-head">
-        <h1 className="ttl">{tape.fromName} sent you a song</h1>
+        <h1 className="ttl">{tape.fromName} sent you this song</h1>
         <a className="btn solid" href={back}>Send one back to {tape.fromName}</a>
       </div>
       <TapePlayer look={lookOfTape(tape, t?.title)} art={t?.art} player={player} secs={t?.secs ?? 0} note={letter} song={player.inIntro ? `A message from ${tape.fromName}` : t ? `${t.title} · ${t.artist}` : undefined} off={!t} />
