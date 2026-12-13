@@ -86,7 +86,7 @@ footer.legal-links{margin:0 0 32px}
 /* Listen sits right under the cassette (its centre is 83 case-px right of the middle, its bottom 189 case-px down) */
 .pv>.stage{translate:-10px 0}
 .pv .listen{position:absolute;left:calc(50% + 83px * var(--k) - 10px);top:calc(189px * var(--k) + 30px);translate:-50% 0;white-space:nowrap}
-.home{display:inline-flex;align-items:center;min-height:44px;margin-top:40px;color:#55524c;font-size:15px;text-decoration:none}
+.home{display:inline-flex;align-items:center;align-self:flex-start;min-height:44px;margin-top:12px;color:#55524c;font-size:15px;text-decoration:none}
 .home:hover{color:#1c1b19;text-decoration:underline}
 /* The make page's main heading */
 form>fieldset>legend,.ttl{font-family:'JellyBelly',Inter,sans-serif;text-transform:uppercase;font-weight:400;font-size:30px;letter-spacing:.01em;translate:0 -6px}
