@@ -88,20 +88,21 @@ function MakeForm({ trackId }: { trackId: string }) {
           )}
           {step === 3 && (
             <fieldset className="cz"><legend>Customize the look of your tape</legend>
-              <span className="f">Tape colour</span>{swatches}
-              <span className="f">Label colour</span>
-              <div className="sws">
-                {Object.entries(LABELS).map(([id, [name, colour]]) => (
-                  <label key={id} className="sw">
-                    <input type="radio" name="label" value={id} checked={d.label === id} onChange={set('label')} />
-                    <span style={{ background: colour }} />{name}
-                  </label>
-                ))}
-              </div>
-              <label className="f">Name your tape<input name="words" className="hand" type="text" maxLength={30} value={d.words} onChange={set('words')}
-                placeholder={t.title} />
-                <span className="hint">Goes on the cassette label. The song’s name until you change it.</span></label>
-              <Deck shell={d.shell} art={t.art} label={lookOfTape(d, t.title).tape} labelColour={d.label} decor={d.decor} onChange={(decor) => setD({ ...d, decor })} />
+              <Deck shell={d.shell} art={t.art} label={lookOfTape(d, t.title).tape} labelColour={d.label} decor={d.decor} onChange={(decor) => setD({ ...d, decor })}>
+                <span className="f">Tape colour</span>{swatches}
+                <span className="f">Label colour</span>
+                <div className="sws">
+                  {Object.entries(LABELS).map(([id, [name, colour]]) => (
+                    <label key={id} className="sw">
+                      <input type="radio" name="label" value={id} checked={d.label === id} onChange={set('label')} />
+                      <span style={{ background: colour }} />{name}
+                    </label>
+                  ))}
+                </div>
+                <label className="f">Name your tape<input name="words" className="hand" type="text" maxLength={30} value={d.words} onChange={set('words')}
+                  placeholder={t.title} />
+                  <span className="hint">Goes on the cassette label. The song’s name until you change it.</span></label>
+              </Deck>
               <div className="actions">
                 <button type="button" className="btn ghost" onClick={() => go(2)}>← Back</button>
                 <button type="button" className="btn solid" onClick={() => go(4)}>Next →</button>

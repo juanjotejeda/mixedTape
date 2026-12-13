@@ -141,3 +141,13 @@ fieldset .actions{margin-top:12px}
 .voice-rec .err ul{margin:6px 0 0;padding-left:20px}
 .mic-pick select{appearance:none;height:48px;padding:0 44px 0 16px;border-radius:8px;border:1.5px solid #d6d3cc;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231c1b19' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") right 16px center no-repeat;color:#1c1b19;font:inherit;font-size:16px;font-weight:600;cursor:pointer;max-width:420px} /* like the home page's Genre/Mood buttons */
 .row-btns .or{font-family:'Indie Flower',cursive;font-size:22px;color:#8a857c}
+
+/* Selected sticker: dashed frame with handles (turn on top, size bottom-right, remove top-left). Sized like the sticker (18cqw × scale). */
+.deck .frame{position:absolute;translate:-50% -50%;width:calc(18cqw * var(--s) + 14px);height:calc(18cqw * var(--s) + 14px);border:2px dashed #f0a24a;border-radius:8px;pointer-events:none;z-index:3}
+.deck .frame .h{position:absolute;width:22px;height:22px;padding:0;border:2.5px solid #1c1b19;background:#f7b25e;pointer-events:auto;touch-action:none;cursor:grab;scale:1}
+.deck .frame .h:active{scale:1;filter:none}
+.deck .frame .turn{left:50%;top:-38px;margin-left:-11px;border-radius:50%}
+.deck .frame .turn::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:16px;margin-left:-1px;background:#f0a24a}
+.deck .frame .size{right:-12px;bottom:-12px;border-radius:5px;cursor:nwse-resize}
+.deck .frame .del{left:-12px;top:-12px;border-radius:50%;background:#fff;font:700 14px/1 Inter,sans-serif;color:#1c1b19;cursor:pointer}
+.deck .piece.sel{outline:none}
