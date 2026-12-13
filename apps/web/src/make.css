@@ -127,7 +127,7 @@ form>fieldset.cz>.sws+*{margin-top:28px}
 .listen{display:flex;align-items:center;gap:12px;max-width:420px}
 .listen .rec-bar{flex:1}
 .listen .btn{flex:none;width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:16px;line-height:1}
-.row-btns{display:flex;gap:10px;flex-wrap:wrap}
+.row-btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 @keyframes recblink{50%{opacity:.25}}
 
 fieldset .actions{margin-top:12px}
@@ -139,3 +139,4 @@ fieldset .actions{margin-top:12px}
 .vu i:nth-child(n+13).lit{background:#e0245e}
 .voice-rec .err ul{margin:6px 0 0;padding-left:20px}
 .mic-pick select{font:inherit;font-weight:400;padding:8px 12px;border-radius:8px;border:1.5px solid #d6d3cc;background:#fff;max-width:420px}
+.row-btns .or{font-family:'Indie Flower',cursive;font-size:22px;color:#8a857c}

@@ -71,10 +71,13 @@ function MakeForm({ trackId }: { trackId: string }) {
           {step === 2 && (
             <fieldset className="voice"><legend>Record a message</legend>
               <span className="hint">Say something to your friend, up to 30 seconds. It plays at the start of the tape, before the song.</span>
-              <VoiceRecorder take={voice} onTake={setVoice} />
-              <div className="actions">
-                <button type="button" className="btn solid" onClick={() => go(3)}>{voice ? 'Next →' : 'Skip →'}</button>
-              </div>
+              <VoiceRecorder take={voice} onTake={setVoice}
+                skip={<button type="button" className="btn solid" onClick={() => go(3)}>Skip →</button>} />
+              {voice && (
+                <div className="actions">
+                  <button type="button" className="btn solid" onClick={() => go(3)}>Next →</button>
+                </div>
+              )}
             </fieldset>
           )}
           {step === 3 && (
