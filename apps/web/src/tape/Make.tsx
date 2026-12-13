@@ -59,13 +59,13 @@ function MakeForm({ trackId }: { trackId: string }) {
 
   return (
     <section className="wrap">
-      <a className="home" href="/">← Back to the pile</a>
       <div className="steps-top"><Steps now={step} /></div>
       <div className="make-grid">
         <div className="pv">
           <Preview t={t} look={lookOfTape(d, t.title)} spin={player.sounding} />
           <button type="button" className="btn ghost listen" onClick={player.toggle}>{player.playing ? '■ Stop' : '▶ Listen'}</button>
           <Credits t={t} />
+          <a className="home" href="/">← Back to the pile</a>
         </div>
         <form onSubmit={submit} autoComplete="off">
           {step === 2 && (
