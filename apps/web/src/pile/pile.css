@@ -94,7 +94,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 /* Buttons just under the cassette, the Audius line on the case's bottom edge. */
 .stage .info.under{left:calc(181px * var(--k));width:calc(200px * var(--k));top:auto;bottom:0;gap:8px} /* its last line sits on the case's bottom edge */
 /* The cassette rises so it ends 14px above the controls (they're 125px tall): cassette, buttons and text share the case's height. */
-.stage:has(.info.under) .out .cass{translate:165px calc(73px - 139px / var(--k))}
+.stage:has(.info.under) .out .cass{translate:165px calc(73px - (var(--ih, 125px) + 14px) / var(--k))}
 .info.under .btn.solid{margin-left:0}
 /* Under the cassette: Play and +15 s share a row, the send button gets its own full row. */
 .info.under .ctl{display:grid;grid-template-columns:1fr 1fr;align-self:stretch;row-gap:18px}
