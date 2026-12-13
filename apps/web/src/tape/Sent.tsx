@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Missing, Preview, lookOfTape, useTape, useTrack } from './common';
+import { Missing, Preview, lookOfTape, usePageColour, useTape, useTrack } from './common';
 import logo from '../pile/logo.svg';
 
 export function SentPage() {
@@ -7,6 +7,7 @@ export function SentPage() {
   const tape = useTape(id);
   const t = useTrack(tape?.trackId ?? null);
   const [sent, setSent] = useState(false);
+  usePageColour(tape ? tape.label ?? '' : undefined);
   if (tape === undefined || (tape && t === undefined)) return <section className="wrap"><p className="lede">Loading…</p></section>;
   if (!tape) return <Missing what="That tape isn’t here" />;
 

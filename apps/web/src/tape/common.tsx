@@ -3,7 +3,7 @@ import { getTrack, store, streamUrl, type Track } from '../pile/audius';
 import { Case } from '../pile/Case';
 import { shellOf, type Look } from '../pile/looks';
 import { watchSound } from '../pile/sound';
-import type { DecorItem } from '@mixedtape/shared';
+import { labelColour, type DecorItem } from '@mixedtape/shared';
 
 export type SavedTape = { id: string; trackId: string; sleeve: string; shell: string; words: string; note: string; label?: string; decor?: DecorItem[]; fromName: string; toName: string; played?: boolean; voice?: number | null };
 
@@ -116,3 +116,12 @@ export function Credits({ t }: { t: Track }) {
 export const Missing = ({ what }: { what: string }) => (
   <section className="wrap"><h1>{what}</h1><p className="lede"><a href="/">Go to the pile</a></p></section>
 );
+
+/** The page takes the colour of the tape's label (no label: the usual grey, which also comes back on leaving). */
+export function usePageColour(label?: string | null) {
+  useEffect(() => {
+    if (label === undefined || label === null) return;
+    document.body.style.background = labelColour(label);
+    return () => { document.body.style.background = ''; };
+  }, [label]);
+}

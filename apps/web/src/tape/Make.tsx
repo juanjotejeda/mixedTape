@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { lookOf, shellOf, SHELLS } from '../pile/looks';
 import { LABELS, type DecorItem } from '@mixedtape/shared';
-import { Credits, lookOfTape, Missing, Preview, usePlayer, useTrack } from './common';
+import { Credits, lookOfTape, Missing, Preview, usePageColour, usePlayer, useTrack } from './common';
 import { Deck } from './Deck';
 import { Steps } from './Steps';
 import { toBase64, VoiceRecorder, type VoiceTake } from './Voice';
@@ -29,6 +29,7 @@ function MakeForm({ trackId }: { trackId: string }) {
   const [voice, setVoice] = useState<VoiceTake | null>(null);
   // The steps from the board: 1 pick the song (the pile), 2 record, 3 customize, 4 note and send.
   const [step, setStep] = useState(2);
+  usePageColour(step >= 3 ? d.label : undefined); // from customizing on, the page wears the label's colour
   const go = (n: number) => { setStep(n); scrollTo({ top: 0, behavior: 'smooth' }); };
   const player = usePlayer(t.id);
   const set = (k: keyof typeof d) => (e: { target: { value: string; checked?: boolean; type?: string } }) =>
