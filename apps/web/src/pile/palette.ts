@@ -3,7 +3,16 @@ import type { ShellColors } from '@mixedtape/shared';
 
 // Cassette colours picked from a cover: its main colour for the body, a second distinct colour for
 // the stripe. Remembered per cover so the opened case matches the one in the pile.
-const memo = new Map<string, ShellColors>();
+// Kept for the session (sessionStorage) and keyed by the cover's path, not its node, so the make page
+// gets the pile's colours even when it can't read the cover itself, or reaches it through another node.
+const STORE = 'mt-palettes';
+const saved: Record<string, ShellColors> = (() => { try { return JSON.parse(sessionStorage.getItem(STORE) || '{}'); } catch { return {}; } })();
+const key = (art: string) => { try { return new URL(art).pathname; } catch { return art; } };
+const memo = {
+  has: (art: string) => key(art) in saved,
+  get: (art: string) => saved[key(art)] as ShellColors | undefined,
+  set: (art: string, c: ShellColors) => { saved[key(art)] = c; try { sessionStorage.setItem(STORE, JSON.stringify(saved)); } catch { /* full or blocked: memory only */ } },
+};
 export const paletteFor = (art: string) => memo.get(art);
 
 type HSL = [number, number, number];
