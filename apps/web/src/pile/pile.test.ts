@@ -94,3 +94,29 @@ describe('readable', () => {
     expect(readable('#2c2c31', '#faedcd')).toBe('#2c2c31');
   });
 });
+
+import { PROMO_H, PROMO_W, promoSpots } from './layout';
+import { inSeason, isXmas } from './audius';
+describe('xmas promo', () => {
+  const raw = (n: number): Raw[] => Array.from({ length: n }, (_, i) => ({ id: `x${i}`, title: `t${i}`, genre: i % 3 ? 'Pop' : 'Rock' }));
+  const overlaps = (a: { x: number; y: number }, s: { x: number; y: number }) =>
+    a.x < s.x + PROMO_W && a.x + ITEM_W * 1.3 > s.x && a.y < s.y + PROMO_H && a.y + ITEM_H > s.y;
+  it('no tape lies over a promo spot, and two spots are far apart', () => {
+    const L = newList(); new Store().shape(raw(120), L);
+    const ps = layout(L.tracks), spots = promoSpots(ps);
+    expect(spots.length).toBeGreaterThanOrEqual(1);
+    for (const [pi, p] of ps.entries()) for (const c of place(p, pi, spots)) for (const s of spots) expect(overlaps(c, s)).toBe(false);
+    if (spots.length === 2) expect(Math.hypot(spots[0].x - spots[1].x, spots[0].y - spots[1].y)).toBeGreaterThan(1500);
+  });
+  it('shows Dec 1 to Jan 6 only', () => {
+    expect(inSeason(new Date(2026, 11, 1))).toBe(true);
+    expect(inSeason(new Date(2027, 0, 6))).toBe(true);
+    expect(inSeason(new Date(2027, 0, 7))).toBe(false);
+    expect(inSeason(new Date(2026, 10, 30))).toBe(false);
+  });
+  it('keeps only Christmassy titles', () => {
+    expect(isXmas('Last Christmas (Remix)')).toBe(true);
+    expect(isXmas('"Journeying" by Christian JaLon')).toBe(false);
+    expect(urlFor('xmas:Xmas songs')).toContain('query=christmas');
+  });
+});

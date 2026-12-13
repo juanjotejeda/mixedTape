@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { EMOJI, GENRES, getJSON, labelOf, MOODS, newList, store, streamUrl, urlFor, type List, type Track } from './audius';
+import { EMOJI, GENRES, getJSON, inSeason, isXmas, labelOf, MOODS, newList, store, streamUrl, urlFor, type List, type Track } from './audius';
 import { Case, Cassette } from './Case';
 import logo from './logo.svg';
 import { watchSound } from './sound';
@@ -7,7 +7,8 @@ import { whirr } from '../tape/Player';
 import { Steps } from '../tape/Steps';
 import { glide, releaseSpeed } from './fling';
 import xIcon from './x.svg';
-import { bounds, ITEM_H, layout, place } from './layout';
+import { bounds, ITEM_H, layout, place, promoSpots } from './layout';
+import santa from './santa.svg';
 import { lookOf, shellOf, SHELLS, tilt } from './looks';
 import { lightness, paletteFor } from './palette';
 
@@ -40,6 +41,8 @@ export function PilePage() {
 
   const tracks = lists[view]?.tracks;
   const piles = useMemo(() => (tracks?.length ? layout(tracks) : []), [tracks, tracks?.length]);
+  // In season, the Xmas promo sits in the pile; cases make room for it.
+  const spots = useMemo(() => (inSeason() && !view.startsWith('xmas:') ? promoSpots(piles) : []), [piles, view]);
 
   // ---- Loading ----
   useEffect(() => { pick(HOME); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -47,7 +50,7 @@ export function PilePage() {
   async function loadList(key: string) {
     const L = (lists[key] = newList());
     const data = await getJSON(urlFor(key));
-    if (data === null) L.failed = true; else store.shape(data, L);
+    if (data === null) L.failed = true; else store.shape(key.startsWith('xmas:') ? data.filter((t) => isXmas(t.title)) : data, L);
     if (viewRef.current === key) setMsg(L.failed ? 'Audius didn’t answer. Pick it again to retry.' : L.tracks.length ? '' : 'Nothing here on Audius yet.');
     bump((n) => n + 1);
   }
@@ -67,6 +70,7 @@ export function PilePage() {
     const [k, v] = anyPile(view);
     setFilter({ [k]: v }); pick(`${k}:${v}`);
   }
+  const xmas = () => { setFilter({}); pick('xmas:Xmas songs'); };
   const clearAll = () => { setFilter({ [hk]: hv }); pick(HOME); };
 
   // ---- Camera: drag or scroll to move; pinch, ⌘/Ctrl + scroll or the buttons to zoom ----
@@ -254,7 +258,7 @@ export function PilePage() {
             <div key={`${view}:${p.name}`} className="pile" style={{ animationDelay: `${pi * 120}ms` }}>
               <div className="blob" style={{ left: p.cx, top: p.cy, width: Math.round(p.r * 2 + 500), height: Math.round(p.r * 2 + 500) }} />
               <div className="plabel" style={{ left: p.cx, top: Math.round(p.cy - p.r - ITEM_H / 2 - 30) }}>{p.name} <span>{p.ts.length}</span></div>
-              {place(p, pi).map(({ t, k, x, y, rot, scale, z, delay, dx, dy, spin }) => {
+              {place(p, pi, spots).map(({ t, k, x, y, rot, scale, z, delay, dx, dy, spin }) => {
                 const style = { left: x, top: y, rotate: `${rot}deg`, scale: String(scale), zIndex: z, animationDelay: `${delay}ms`, '--dx': `${dx}px`, '--dy': `${dy}px`, '--from': `${rot + spin}deg` } as React.CSSProperties;
                 return (
                   <button key={k} type="button" className="item case-btn" aria-label={`${t.title} by ${t.artist}. Open`} style={style} onClick={() => openCase(t)}>
@@ -263,6 +267,15 @@ export function PilePage() {
                 );
               })}
             </div>
+          ))}
+          {spots.map((s, i) => (
+            <button key={`xmas${i}`} type="button" className="promo" style={{ left: s.x, top: s.y }} onClick={xmas}>
+              <img src={santa} alt="" draggable={false} />
+              <span className="words">
+                <span className="h"><span>Looking for</span> <span>Xmas songs?</span> <span className="red">We got you.</span></span>
+                <span className="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>Xmas songs</span>
+              </span>
+            </button>
           ))}
         </div>
       </div>
