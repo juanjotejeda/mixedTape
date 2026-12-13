@@ -160,3 +160,9 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .promo .pill{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 28px;border:1.5px solid #a61f2b;border-radius:28px;color:#a61f2b;font:700 22px Inter,sans-serif}
 .promo:hover .pill,.promo:focus-visible .pill{background:#a61f2b;color:#fff}
 @keyframes promo-in{from{opacity:0;scale:.9}}
+
+/* Search: a white bar in the middle, over the same dark backdrop as an opened tape */
+.overlay .findbar{position:relative;display:flex;flex-direction:row;align-items:center;gap:12px;width:min(640px,100%);padding:10px 10px 10px 22px;background:#fff;border-radius:16px;box-shadow:0 20px 50px rgb(0 0 0/.35);color:#1c1b19;animation:fade .3s ease-out both}
+.findbar input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:20px;font-weight:600;color:inherit;padding:12px 0}
+.findbar input::-webkit-search-cancel-button{cursor:pointer}
+.findbar .btn{flex:none;height:52px;padding:0 22px}

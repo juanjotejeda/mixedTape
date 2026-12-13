@@ -24,6 +24,7 @@ describe('urlFor', () => {
   it('asks trending for a genre and popular search for a mood', () => {
     expect(urlFor('genre:R&B/Soul')).toContain('/tracks/trending?genre=R%26B%2FSoul&time=allTime&limit=100');
     expect(urlFor('mood:Cool')).toContain('/tracks/search?mood=Cool&sort_method=popular&limit=100');
+    expect(urlFor('q:daft punk')).toContain('/tracks/search?query=daft+punk&limit=100');
   });
 });
 

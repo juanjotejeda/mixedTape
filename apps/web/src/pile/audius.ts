@@ -30,6 +30,7 @@ const q = (o: Record<string, string | number>) =>
 
 export function urlFor(key: string, limit = 100) {
   const [kind, v] = key.split(/:(.*)/);
+  if (kind === 'q') return `${API}/tracks/search?${q({ query: v, limit })}`; // what you type, ranked by Audius as on its own search
   if (kind === 'xmas') return `${API}/tracks/search?${q({ query: 'christmas', sort_method: 'popular', limit })}`;
   return kind === 'genre'
     ? `${API}/tracks/trending?${q({ genre: v, time: 'allTime', limit })}`
