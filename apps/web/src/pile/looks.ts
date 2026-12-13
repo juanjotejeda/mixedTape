@@ -13,7 +13,7 @@ export const rnd = (i: number, k: number) => { const x = Math.sin(i * 12.9898 + 
 /** sh is a SHELLS id. */
 export type Look = { sh: string; words: string; tape: string; decor?: DecorItem[]; label?: string };
 export const lookOf = (t: Track): Look => ({
-  sh: SHELLS[Math.floor(rnd(t.i, 22) * SHELLS.length)][0],
+  sh: 'grey', // the cover's colours replace it once read
   words: t.title,
   tape: '',
 });
