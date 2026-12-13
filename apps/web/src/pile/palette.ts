@@ -51,8 +51,8 @@ export function readPalette(img: HTMLImageElement, art: string): ShellColors | u
   return colours;
 }
 
-/** 0 (black) to 1 (white), for picking readable text on a colour: '#rrggbb' or 'hsl(h s% l%)'. */
-export function lightness(c: string) {
+/** '#rrggbb' or 'hsl(h s% l%)' as [r, g, b] 0–255. */
+function toRgb(c: string) {
   let rgb: number[];
   const h = c.match(/hsl\(([\d.]+)\s+([\d.]+)%\s+([\d.]+)%/);
   if (h) {
@@ -63,7 +63,30 @@ export function lightness(c: string) {
     const n = parseInt(c.replace('#', '').slice(0, 6), 16);
     rgb = [n >> 16, (n >> 8) & 255, n & 255];
   }
+  return rgb;
+}
+
+/** 0 (black) to 1 (white), for picking readable text on a colour. */
+export function lightness(c: string) {
+  const rgb = toRgb(c);
   return (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
+}
+
+const lum = (rgb: number[]) => {
+  const [r, g, b] = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const ratio = (a: number[], b: number[]) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+/** WCAG contrast ratio of two colours. */
+export const contrast = (a: string, b: string) => ratio(toRgb(a), toRgb(b));
+
+/** The colour as is if it reads on bg (3:1, the bar for large text); else darkened, same hue, just enough. */
+export function readable(c: string, bg: string) {
+  const back = toRgb(bg);
+  let rgb = toRgb(c);
+  if (ratio(rgb, back) >= 3) return c;
+  for (let i = 0; i < 40 && ratio(rgb, back) < 3; i++) rgb = rgb.map((v) => v * 0.94);
+  return `rgb(${rgb.map(Math.round).join(' ')})`;
 }
 
 /** The cover's cassette colours, loading the cover if this page hasn't yet. Undefined until read (or if it can't be). */
