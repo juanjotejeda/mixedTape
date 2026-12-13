@@ -7,7 +7,7 @@ import { schema, type Db } from './db';
 import { renderPreview } from './preview';
 
 const { tapes, tapeEvents, reports, voices } = schema;
-const KEEP_VOICE = 90 * 864e5; // voice messages are deleted 90 days after recording
+const KEEP_VOICE = 60 * 864e5; // voice messages are deleted 60 days after recording
 const fresh = () => new Date(Date.now() - KEEP_VOICE);
 
 /** A recorded message from the make page, or null for none, or a reason it's refused. */
@@ -36,7 +36,7 @@ async function publicTape(db: Db, id: string) {
 }
 
 export async function tapeRoutes(app: FastifyInstance, { db, indexHtml }: { db: Db; indexHtml?: string }) {
-  // Old voice messages go once a day (and at start), so nothing outlives the 90 days.
+  // Old voice messages go once a day (and at start), so nothing outlives the 60 days.
   const sweep = () => db.delete(voices).where(lt(voices.createdAt, fresh())).catch((e) => app.log.error(e));
   void sweep();
   setInterval(sweep, 864e5).unref();

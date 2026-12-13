@@ -151,10 +151,12 @@ describe('voice message', () => {
     expect((await make(app, { ...tape, voice: { ...voice, secs: 45 } })).statusCode).toBe(400);
   });
 
-  it('is gone after 90 days', async () => {
+  it('is gone after 60 days, kept before', async () => {
     const app = buildApp({ db });
     const { id } = (await make(app, { ...tape, voice })).json();
-    await db.update(schema.voices).set({ createdAt: new Date(Date.now() - 91 * 864e5) }).where(eq(schema.voices.tapeId, id));
+    await db.update(schema.voices).set({ createdAt: new Date(Date.now() - 59 * 864e5) }).where(eq(schema.voices.tapeId, id));
+    expect((await app.inject(`/api/tapes/${id}`)).json().voice).not.toBeNull();
+    await db.update(schema.voices).set({ createdAt: new Date(Date.now() - 61 * 864e5) }).where(eq(schema.voices.tapeId, id));
     expect((await app.inject(`/api/tapes/${id}`)).json().voice).toBeNull();
     expect((await app.inject(`/api/tapes/${id}/voice`)).statusCode).toBe(404);
   });
