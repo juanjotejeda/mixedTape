@@ -299,6 +299,13 @@ export function PilePage() {
 function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onChoose }: { t: Track; playing: boolean; sounding: boolean; wind: boolean; onToggle: () => void; onSkip: () => void; onShut: () => void; onChoose: () => void }) {
   const first = useRef<HTMLButtonElement>(null);
   useEffect(() => first.current?.focus(), []);
+  // The cassette sits 14px above the controls, however tall they are (the info line can wrap): --ih is their height.
+  const info = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = info.current; if (!el) return;
+    const ro = new ResizeObserver(() => el.parentElement!.style.setProperty('--ih', `${el.offsetHeight}px`));
+    ro.observe(el); return () => ro.disconnect();
+  }, []);
   const face = paletteFor(t.art)?.[2] ?? shellOf(lookOf(t).sh)[4]; // the cassette's face (around the reels), as drawn in the case
   const m = t.secs ? `${Math.floor(t.secs / 60)}:${String(t.secs % 60).padStart(2, '0')}` : '';
   // As big as fits: room for the words and buttons below, and the case's full width on narrow phones.
@@ -310,7 +317,7 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onChoose
         <div className="lift"><Case t={t} out /></div>
         <button type="button" className="close" onClick={onShut} aria-label="Close"><img src={xIcon} alt="" /></button>
       {/* Wide enough: controls sit in the space under the slid-out cassette, beside the case. */}
-      <div className={`info${+k >= 1.3 ? ' under' : ''}`}>
+      <div ref={info} className={`info${+k >= 1.3 ? ' under' : ''}`}>
         <div className="ctl">
           <button ref={first} type="button" className="btn ghost" onClick={onToggle}>{playing ? '❚❚ Pause' : '▶ Play'}</button>
           <button type="button" className="btn ghost" onClick={onSkip} aria-label="Skip ahead 15 seconds"><span className="ffi" aria-hidden="true">▶︎▶︎</span> +15 s</button>
