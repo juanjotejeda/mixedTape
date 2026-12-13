@@ -37,6 +37,11 @@ button:active:not(:disabled):not(.backdrop):not(.piece),.btn:active:not([disable
 /* On the make page: the same wide tracklist as home, centred above both columns. */
 .steps-top{display:flex;justify-content:center;margin-top:-10px} /* 22px from the top, like .steps-home (.wrap has 32px padding) */
 .steps-top .steps{margin:0}
+/* Home icon (References/home_1.svg) just before the steps, with the steps' shadow. */
+.steps-top,.steps-home{align-items:center;gap:14px}
+.home-ic{display:block;flex:none;pointer-events:auto;rotate:-1.2deg;filter:drop-shadow(0 6px 9px rgb(0 0 0/.12))}
+.home-ic img{display:block;width:52px;height:auto}
+.home-ic:hover{scale:1.06}
 
 /* No widows: the browser keeps a lone word off the last line of paragraphs, and evens out short titles. */
 body{text-wrap:pretty}
