@@ -40,7 +40,11 @@ button:active:not(:disabled):not(.backdrop):not(.piece),.btn:active:not([disable
 /* Home icon (References/home_1.svg) just before the steps, with the steps' shadow. */
 .steps-top,.steps-home{align-items:center;gap:14px}
 .home-ic{display:block;flex:none;pointer-events:auto;rotate:-1.2deg;filter:drop-shadow(0 6px 9px rgb(0 0 0/.12))}
-.home-ic img{display:block;width:52px;height:auto}
+.home-ic svg{display:block;width:52px;height:auto}
+.home-ic .roof{fill:#f13b66} .home-ic .wall{fill:#9bea14}
+/* On a tape's pages the house takes the tape's colour: roof = the headline colour (already darkened to 3:1 on the page), walls a lighter tint of it. */
+body[style*="--shell"] .home-ic .roof{fill:var(--shell)}
+body[style*="--shell"] .home-ic .wall{fill:color-mix(in oklab,var(--shell) 70%,#fff)}
 .home-ic:hover{scale:1.06}
 
 /* No widows: the browser keeps a lone word off the last line of paragraphs, and evens out short titles. */
