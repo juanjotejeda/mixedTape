@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { SHELLS } from '../pile/looks';
 import { LABELS, type DecorItem } from '@mixedtape/shared';
-import { Credits, lookOfTape, Missing, Preview, usePageColour, usePlayer, useTrack } from './common';
+import { Credits, lookOfTape, Missing, Preview, usePageColour, usePlayer, useShellColour, useTrack } from './common';
 import { Deck } from './Deck';
 import { useCoverPalette } from '../pile/palette';
 import { Steps } from './Steps';
@@ -29,6 +29,7 @@ function MakeForm({ trackId }: { trackId: string }) {
   const [voice, setVoice] = useState<VoiceTake | null>(null);
   // The steps from the board: 1 pick the song (the pile), 2 record, 3 customize, 4 note and send.
   const [step, setStep] = useState(2);
+  useShellColour(d.shell, t.art);
   usePageColour(d.label); // every page after home wears the label's colour (cream until one is picked)
   const go = (n: number) => { setStep(n); scrollTo({ top: 0, behavior: 'smooth' }); };
   const player = usePlayer(t.id);

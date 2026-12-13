@@ -90,7 +90,7 @@ footer.legal-links{margin:0 0 32px}
 .back{display:inline-flex;align-items:center;align-self:flex-start;min-height:44px;margin-top:12px;color:#55524c;font-size:15px;text-decoration:none}
 .back:hover{color:#1c1b19;text-decoration:underline}
 /* The make page's main heading */
-form>fieldset>legend,.ttl{font-family:'JellyBelly',Inter,sans-serif;text-transform:uppercase;font-weight:400;font-size:30px;letter-spacing:.01em;translate:0 -6px}
+form>fieldset>legend,.ttl{color:var(--shell,inherit);font-family:'JellyBelly',Inter,sans-serif;text-transform:uppercase;font-weight:400;font-size:30px;letter-spacing:.01em;translate:0 -6px}
 /* Make page: more air between the heading, the colour rows and the name field */
 form>fieldset.cz{gap:14px}
 form>fieldset.cz>legend{margin-bottom:24px}

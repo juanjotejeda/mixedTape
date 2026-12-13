@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Credits, lookOfTape, Missing, usePageColour, usePlayer, useTape, useTrack } from './common';
+import { Credits, lookOfTape, Missing, usePageColour, useShellColour, usePlayer, useTape, useTrack } from './common';
 import { TapePlayer } from './Player';
 
 const counted = new Set<string>(); // one "opened" and one "played" per page load
@@ -27,6 +27,7 @@ export function TapePage({ id }: { id: string }) {
     return () => { gone = true; off(); };
   }, [t?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   usePageColour(tape ? tape.label ?? '' : undefined);
+  useShellColour(tape?.shell, t?.art);
   if (tape === undefined || (tape && t === undefined)) return <section className="wrap"><p className="lede">Loading your tape…</p></section>;
   if (!tape) return <Missing what="This tape isn’t here anymore" />;
   const back = `/?${new URLSearchParams({ reply: tape.id, to: tape.fromName, from: tape.toName })}`;
