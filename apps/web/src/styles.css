@@ -36,9 +36,9 @@ button:active:not(:disabled):not(.backdrop):not(.piece),.btn:active:not([disable
 .steps-home{position:fixed;top:22px;left:0;right:0;z-index:20;display:flex;justify-content:center;pointer-events:none}
 .steps-home .steps{margin:0;pointer-events:auto}
 @media (max-width:700px){.steps{gap:2px 14px;font-size:18px;padding:10px 16px 6px}.steps li:not(.st-now) .lbl{display:none}}
-/* On the make page: one track per line, like the inside of a J-card. */
-form>.steps{display:flex;flex-direction:column;align-items:flex-start;align-self:flex-start;gap:0;padding-right:34px}
-@media (max-width:700px){form>.steps{flex-direction:row;gap:2px 14px;padding-right:16px}}
+/* On the make page: the same wide tracklist as home, centred above both columns. */
+.steps-top{display:flex;justify-content:center;margin-top:24px}
+.steps-top .steps{margin:0}
 
 /* No widows: the browser keeps a lone word off the last line of paragraphs, and evens out short titles. */
 body{text-wrap:pretty}
