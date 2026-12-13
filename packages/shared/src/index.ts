@@ -3,7 +3,7 @@ import { LABELS, type LabelId } from './cassette';
 
 // Palettes from the prototype (docs/prd.md, I-0).
 export const SLEEVES = ['kraft', 'chalk', 'ink', 'rose', 'sky', 'moss'] as const;
-export const SHELLS = ['smoke', 'clear', 'black', 'cherry', 'ocean', 'lime'] as const;
+export const SHELLS = ['cover', 'smoke', 'clear', 'black', 'cherry', 'ocean', 'lime'] as const; // cover: colours read from the song's cover, as in the pile
 
 /** One word, no spaces: first names only. */
 export const firstName = z

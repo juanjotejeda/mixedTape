@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { NO_COVER, type Track } from './audius';
 import { cassetteSvg, type DecorItem, type ShellColors } from '@mixedtape/shared';
 import { stickerSrc } from '../stickers';
-import { paletteFor, readPalette } from './palette';
+import { paletteFor, readPalette, useCoverPalette } from './palette';
 import { lookOf, type Look } from './looks';
 
 /** Your cassette drawing in the chosen colour set (markup from @mixedtape/shared, no user input in it). */
@@ -13,7 +13,9 @@ export const Piece = ({ d, ...rest }: { d: DecorItem } & React.HTMLAttributes<HT
     {d.k === 's' && stickerSrc(d.v) ? <img src={stickerSrc(d.v)} alt="" draggable={false} /> : d.v}</span>
 );
 
-export function Cassette({ shell, colours, words = '', solo = false, decor = [], label }: { shell: string; colours?: ShellColors; words?: string; solo?: boolean; decor?: DecorItem[]; label?: string }) {
+export function Cassette({ shell, colours, art, words = '', solo = false, decor = [], label }: { shell: string; colours?: ShellColors; art?: string; words?: string; solo?: boolean; decor?: DecorItem[]; label?: string }) {
+  const fromCover = useCoverPalette(shell === 'cover' && !colours ? art : undefined);
+  colours ??= fromCover;
   return (
     <div className={`cass${solo ? ' solo' : ''}`}>
       <span className="art" dangerouslySetInnerHTML={{ __html: cassetteSvg(shell, colours, label) }} />
@@ -55,7 +57,7 @@ export function Case({ t, look, out = false }: { t: Track; look?: Look; out?: bo
   }, [t.art, out]);
   return (
     <div className={`sleeve${out ? ' out' : ''}`}>
-      <Cassette shell={l.sh} colours={colours} words={l.tape} decor={l.decor} label={l.label} />
+      <Cassette shell={l.sh} colours={colours} art={t.art} words={l.tape} decor={l.decor} label={l.label} />
       <div className="box">
         <img ref={img} src={t.art} alt="" crossOrigin={look ? undefined : 'anonymous'}
           onLoad={look || colours ? undefined : (e) => setColours(readPalette(e.currentTarget, t.art))}

@@ -9,7 +9,7 @@ export type SavedTape = { id: string; trackId: string; sleeve: string; shell: st
 
 /** The tape's name goes on the cassette label: the song's title until the sender names it. */
 export const lookOfTape = (t: Pick<SavedTape, 'shell' | 'words' | 'toName' | 'decor' | 'label'>, song?: string): Look =>
-  ({ sh: shellOf(t.shell)[0], words: '', tape: t.words || song || (t.toName ? `For ${t.toName}` : ''), decor: t.decor ?? [], label: t.label });
+  ({ sh: t.shell === 'cover' ? 'cover' : shellOf(t.shell)[0], words: '', tape: t.words || song || (t.toName ? `For ${t.toName}` : ''), decor: t.decor ?? [], label: t.label });
 
 /** undefined = loading, null = not found. The answer is kept with its id, so a new id reads as loading
  *  (the id arrives with the tape, after the first render), never as "not found". */

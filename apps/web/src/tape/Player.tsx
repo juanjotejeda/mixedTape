@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
+import { useCoverPalette } from '../pile/palette';
 import { Cassette } from '../pile/Case';
 import type { Look } from '../pile/looks';
 import type { usePlayer } from './common';
@@ -14,6 +15,11 @@ const PAIRS: Record<string, readonly [string, string, string, string, string]> =
   ocean: ['#f08a3c', '#c26a26', '#f5a96b', '#5a2a08', '#3a1b05'], // tangerine
   lime: ['#6a2c8c', '#4c1d66', '#8e55ad', '#2a0f3a', '#1a0826'], // plum
 };
+/** A cover-coloured tape: the player takes the opposite hue, like the fixed pairs above. */
+function opposite(body: string) {
+  const h = (Number(body.match(/hsl\(([\d.]+)/)?.[1] ?? 0) + 180) % 360;
+  return [`hsl(${h} 45% 42%)`, `hsl(${h} 45% 32%)`, `hsl(${h} 40% 56%)`, `hsl(${h} 50% 14%)`, `hsl(${h} 50% 9%)`] as const;
+}
 const LIGHT = new Set(['smoke', 'black', 'ocean']); // light bodies: dark times instead of cream
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -44,9 +50,10 @@ export function whirr(ff: boolean) {
 
 /** The cassette deck the friend plays the tape in: the tape in the well, REW / FF / STOP / PLAY,
  *  the note where the counter was, the progress bar with times under it. Stacks on phones. */
-export function TapePlayer({ look, player, secs, note, song, off }: { look: Look; player: Player; secs: number; note: ReactNode; song?: string; off?: boolean }) {
-  const [body, tray, door, ink, well] = PAIRS[look.sh] ?? PAIRS.clear;
-  const vars = { '--p1': body, '--p2': tray, '--p3': door, '--p4': ink, '--p5': well, '--txt': LIGHT.has(look.sh) ? ink : '#faedcd' } as React.CSSProperties;
+export function TapePlayer({ look, art, player, secs, note, song, off }: { look: Look; art?: string; player: Player; secs: number; note: ReactNode; song?: string; off?: boolean }) {
+  const cover = useCoverPalette(look.sh === 'cover' ? art : undefined);
+  const [body, tray, door, ink, well] = cover ? opposite(cover[0]) : PAIRS[look.sh] ?? PAIRS.clear;
+  const vars = { '--p1': body, '--p2': tray, '--p3': door, '--p4': ink, '--p5': well, '--txt': !cover && LIGHT.has(look.sh) ? ink : '#faedcd' } as React.CSSProperties;
   const dur = player.dur || player.lead + secs;
   const [wind, setWind] = useState<'' | ' ff' | ' rw'>('');
   const timer = useRef(0);
@@ -71,7 +78,7 @@ export function TapePlayer({ look, player, secs, note, song, off }: { look: Look
       <div className="door">
         <div className="bar"><i className="screw" />{song && <span className="song" title={song}>{song}</span>}<i className="screw" /></div>
         <div className={`well reels${player.sounding ? ' on' : ''}${wind}`}>
-          <Cassette shell={look.sh} words={look.tape} decor={look.decor} label={look.label} solo />
+          <Cassette shell={look.sh} art={art} words={look.tape} decor={look.decor} label={look.label} solo />
         </div>
         <div className="slots"><i /><i /><i /></div>
       </div>

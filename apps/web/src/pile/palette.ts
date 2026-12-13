@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type { ShellColors } from '@mixedtape/shared';
 
 // Cassette colours picked from a cover: its main colour for the body, a second distinct colour for
@@ -63,4 +64,17 @@ export function lightness(c: string) {
     rgb = [n >> 16, (n >> 8) & 255, n & 255];
   }
   return (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
+}
+
+/** The cover's cassette colours, loading the cover if this page hasn't yet. Undefined until read (or if it can't be). */
+export function useCoverPalette(art?: string) {
+  const [c, setC] = useState(() => (art ? memo.get(art) : undefined));
+  useEffect(() => {
+    if (!art) return setC(undefined);
+    if (memo.has(art)) return setC(memo.get(art));
+    const img = new Image(); img.crossOrigin = 'anonymous';
+    img.onload = () => setC(readPalette(img, art));
+    img.src = art;
+  }, [art]);
+  return c;
 }
