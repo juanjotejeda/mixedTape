@@ -120,3 +120,20 @@ describe('xmas promo', () => {
     expect(urlFor('xmas:Xmas songs')).toContain('query=christmas');
   });
 });
+
+import { labelFor } from './palette';
+describe('labelFor', () => {
+  const c = (body: string) => [body, body, body, body, body, body] as const;
+  it('picks a light label in the cover colour family', () => {
+    expect(labelFor(c('hsl(210 60% 45%)'))).toBe('sky');
+    expect(labelFor(c('hsl(140 50% 40%)'))).toBe('mint');
+    expect(labelFor(c('hsl(25 70% 50%)'))).toBe('peach');
+    expect(labelFor(c('hsl(52 70% 50%)'))).toBe('lemon');
+    expect(labelFor(c('hsl(335 60% 50%)'))).toBe('pink');
+    expect(labelFor(c('hsl(275 50% 50%)'))).toBe('lilac');
+  });
+  it('cream for grey covers or none', () => {
+    expect(labelFor(c('hsl(200 5% 50%)'))).toBe('cream');
+    expect(labelFor(undefined)).toBe('cream');
+  });
+});

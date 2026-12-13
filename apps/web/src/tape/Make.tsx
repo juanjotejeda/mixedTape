@@ -3,7 +3,7 @@ import { SHELLS } from '../pile/looks';
 import { LABELS, type DecorItem } from '@mixedtape/shared';
 import { Credits, lookOfTape, Missing, Preview, usePageColour, usePlayer, useShellColour, useTrack } from './common';
 import { Deck } from './Deck';
-import { useCoverPalette } from '../pile/palette';
+import { labelFor, useCoverPalette } from '../pile/palette';
 import { Steps } from './Steps';
 import { toBase64, VoiceRecorder, type VoiceTake } from './Voice';
 
@@ -25,15 +25,18 @@ function MakeForm({ trackId }: { trackId: string }) {
   const [d, setD] = useState({
     sleeve: 'kraft', // the case is always grey now; the field stays so the saved-tape format doesn't change
     shell: 'cover', // the colours the cassette had in the pile
-    words: '', note: '', decor: [] as DecorItem[], label: 'cream', fromName: q.get('from') ?? '', toName: q.get('to') ?? '', ageConfirmed: false,
+    words: '', note: '', decor: [] as DecorItem[], label: '', fromName: q.get('from') ?? '', toName: q.get('to') ?? '', ageConfirmed: false,
   });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [voice, setVoice] = useState<VoiceTake | null>(null);
   // The steps from the board: 1 pick the song (the pile), 2 record, 3 customize, 4 note and send.
   const [step, setStep] = useState(2);
-  useShellColour(d.shell, t.art, d.label);
-  usePageColour(d.label); // every page after home wears the label's colour (cream until one is picked)
+  // Until one is picked, the label takes a light colour in the cover's family (so is the page).
+  const auto = labelFor(useCoverPalette(t.art));
+  const label = d.label || auto;
+  useShellColour(d.shell, t.art, label);
+  usePageColour(label); // every page after home wears the label's colour (cream until one is picked)
   const go = (n: number) => { setStep(n); scrollTo({ top: 0, behavior: 'smooth' }); };
   const player = usePlayer(t.id);
   const set = (k: keyof typeof d) => (e: { target: { value: string; checked?: boolean; type?: string } }) =>
@@ -43,7 +46,7 @@ function MakeForm({ trackId }: { trackId: string }) {
     e.preventDefault();
     if (step < 4) { go(step + 1); return; } // Enter in an earlier step moves on, it doesn't send
     setBusy(true); setErr('');
-    const r = await fetch('/api/tapes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ trackId: t.id, ...d, replyTo, voice: voice ? { data: await toBase64(voice.blob), secs: voice.secs } : undefined }) }).catch(() => null);
+    const r = await fetch('/api/tapes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ trackId: t.id, ...d, label, replyTo, voice: voice ? { data: await toBase64(voice.blob), secs: voice.secs } : undefined }) }).catch(() => null);
     const body = await r?.json().catch(() => null);
     if (r?.ok && body?.id) { player.stop(); location.assign(`/sent?id=${encodeURIComponent(body.id)}`); return; }
     setBusy(false);
@@ -72,7 +75,7 @@ function MakeForm({ trackId }: { trackId: string }) {
       <div className="steps-top"><Steps now={step} /></div>
       <div className="make-grid">
         <div className="pv">
-          <Preview t={t} look={lookOfTape(d, t.title)} spin={player.sounding} />
+          <Preview t={t} look={lookOfTape({ ...d, label }, t.title)} spin={player.sounding} />
           <button type="button" className="btn ghost listen" onClick={player.toggle}>{player.playing ? '■ Stop' : '▶ Listen'}</button>
           <Credits t={t} />
           <a className="back" href="/">← Back to the pile</a>
@@ -92,14 +95,14 @@ function MakeForm({ trackId }: { trackId: string }) {
           )}
           {step === 3 && (
             <fieldset className="cz"><legend>Customize the look of your tape</legend>
-              <Deck shell={d.shell} art={t.art} name={d.words} onName={(words) => setD({ ...d, words })} labelColour={d.label} decor={d.decor} onChange={(decor) => setD({ ...d, decor })}>
+              <Deck shell={d.shell} art={t.art} name={d.words} onName={(words) => setD({ ...d, words })} labelColour={label} decor={d.decor} onChange={(decor) => setD({ ...d, decor })}>
                 {SHOW_COLOURS && <>
                 <span className="f">Tape colour</span>{swatches}
                 <span className="f">Label colour</span>
                 <div className="sws">
                   {Object.entries(LABELS).map(([id, [name, colour]]) => (
                     <label key={id} className="sw">
-                      <input type="radio" name="label" value={id} checked={d.label === id} onChange={set('label')} />
+                      <input type="radio" name="label" value={id} checked={label === id} onChange={set('label')} />
                       <span style={{ background: colour }} />{name}
                     </label>
                   ))}

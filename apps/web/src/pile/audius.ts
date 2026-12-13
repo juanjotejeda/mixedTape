@@ -1,4 +1,5 @@
 import noCover from './no-cover.webp';
+import { mirrorsOf } from './palette';
 /** Our own picture for songs with no cover (not Audius artwork). */
 export const NO_COVER: string = noCover;
 import { AUDIUS_KEY as KEY } from '@mixedtape/shared';
@@ -51,6 +52,7 @@ export class Store {
         x = { id: t.id, i: this.counter++, title: t.title, artist: t.user?.name || 'Unknown', genre: t.genre || 'Other', mood: t.mood,
           art, mirrors: t.artwork?.mirrors || [], url: 'https://audius.co' + (t.permalink || ''), secs: t.duration || 0 };
         this.byId.set(t.id, x);
+        if (x.mirrors.length) mirrorsOf.set(art, x.mirrors);
       }
       L.tracks.push(x);
     }
