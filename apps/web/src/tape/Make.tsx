@@ -81,7 +81,7 @@ function MakeForm({ trackId }: { trackId: string }) {
             </fieldset>
           )}
           {step === 3 && (
-            <fieldset className="cz"><legend>Decorate your tape</legend>
+            <fieldset className="cz"><legend>Customize the look of your tape</legend>
               <span className="f">Tape colour</span>{swatches}
               <span className="f">Label colour</span>
               <div className="sws">
