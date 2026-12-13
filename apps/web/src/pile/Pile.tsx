@@ -71,6 +71,8 @@ export function PilePage() {
     setFilter({ [k]: v }); pick(`${k}:${v}`);
   }
   const xmas = () => { setFilter({}); pick('xmas:Xmas songs'); };
+  const [finding, setFinding] = useState(false);
+  const search = (text: string) => { setFinding(false); const t = text.trim(); if (t) { setFilter({}); pick(`q:${t}`); } };
   const clearAll = () => { setFilter({ [hk]: hv }); pick(HOME); };
 
   // ---- Camera: drag or scroll to move; pinch, ⌘/Ctrl + scroll or the buttons to zoom ----
@@ -287,7 +289,9 @@ export function PilePage() {
           <span className="or">or</span>
           {dropdown('mood', 'Mood', MOODS)}
           <span className="rnd"><span className="or">or</span>
-            <button type="button" className="dd" onClick={random}>🎲 Random</button></span>
+            <button type="button" className="dd" onClick={random}>🎲 Random</button>
+            <span className="or">or</span>
+            <button type="button" className="dd" onClick={() => setFinding(true)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>Search</button></span>
           {view !== HOME && <button type="button" className="clear" onClick={clearAll}>Clear filter</button>}
           <span className="count"><span className="narrow">Pinch to zoom</span></span>
           <div className="zoom" role="group" aria-label="Zoom">
@@ -308,6 +312,17 @@ export function PilePage() {
         {msg.startsWith('Pulling') && <div className="loader" aria-hidden="true"><Cassette shell={SHELLS[0][0]} words="Loading…" solo /></div>}
         {msg}
       </div>
+      {finding && (
+        <div className="overlay" role="dialog" aria-modal="true" aria-label="Search Audius">
+          <button type="button" className="backdrop" aria-label="Close search" onClick={() => setFinding(false)} />
+          <form className="findbar" role="search" onSubmit={(e) => { e.preventDefault(); search(new FormData(e.currentTarget).get('q') as string); }}>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
+            <input name="q" type="search" autoFocus placeholder="Search songs or artists on Audius" aria-label="Search songs or artists on Audius"
+              defaultValue={view.startsWith('q:') ? view.slice(2) : ''} onKeyDown={(e) => { if (e.key === 'Escape') setFinding(false); }} />
+            <button type="submit" className="btn solid">Search</button>
+          </form>
+        </div>
+      )}
       {open && <Opened t={open} playing={playing} sounding={sounding} wind={wind} onToggle={() => toggle(open)} onSkip={skip} onShut={shut}
         onChoose={() => { stop(); const q = new URLSearchParams(location.search); q.set('track', open.id); const pal = paletteFor(open.art); if (pal) q.set('label', labelFor(pal)); location.assign(`/make?${q}`); }} />}
       <audio ref={audio} crossOrigin="anonymous" preload="none" onEnded={() => setPlaying(false)} />
