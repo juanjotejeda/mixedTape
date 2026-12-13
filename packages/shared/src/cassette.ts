@@ -34,7 +34,7 @@ const SPOKES = 'M0-23.7q-.93.03-1.85.14v5.98c0,1.03.83,1.85,1.85,1.85s1.84-.82,1
 
 /** The cassette as SVG markup in a colour set. Each reel is a `.reel` group (the site spins them). */
 export function cassetteSvg(id: string, colours?: ShellColors, label?: string): string {
-  const [body, edge, band, foot, win, hub] = colours ?? shellSet(id).slice(1);
+  const [body, edge, band, foot, , hub] = colours ?? shellSet(id).slice(1);
   const reel = (x: number) => `<g transform="translate(${x} 113.43)"><g class="reel"><circle r="23.7" fill="#141c23"/><circle r="22.14" fill="${hub}"/><circle r="19.03" fill="#faedcd"/><path d="${SPOKES}" fill="#141c23"/><g class="spool"><circle r="15.06" fill="${hub}"/><circle r="3.74" fill="#fff"/></g></g></g>`; // spool: the wound tape (References/cassette.svg)
   const screw = ([x, y]: number[]) => `<circle cx="${x}" cy="${y}" r="6.03" fill="#658198"/><rect fill="#3f515f" x="${x - 0.87}" y="${y - 5.97}" width="1.75" height="11.93"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${CASSETTE_VIEWBOX}" aria-hidden="true">`
@@ -43,7 +43,7 @@ export function cassetteSvg(id: string, colours?: ShellColors, label?: string): 
     + `<path fill="${band}" d="M43.37,16.22h319.82l24.09,24.09v146.93H19.29V40.31Z"/>`
     + [[21.07, 17.97], [384.72, 17.97], [21.07, 232.19], [384.72, 232.19]].map(screw).join('')
     + `<path fill="${foot}" d="M79.26,197.23c-2.93,0-5.6,2.05-6,4.61l-7.59,48.33h274.45l-7.58-48.33c-.41-2.56-3.08-4.61-6.01-4.61Z"/>`
-    + `<rect fill="${win}" x="82.63" y="78" width="240.53" height="70.86" rx="35.43"/>`
+    + `<rect fill="${body}" x="82.63" y="78" width="240.53" height="70.86" rx="35.43"/>`
     + reel(116.92) + reel(288.87)
     + `<g fill="${body}"><circle cx="94.13" cy="232.68" r="5.44"/><circle cx="315.16" cy="232.68" r="5.44"/><circle cx="202.9" cy="212.87" r="5.44"/><rect x="123.65" y="214.82" width="21.37" height="7.38" rx="3.69"/><rect x="263.88" y="214.82" width="21.37" height="7.38" rx="3.69"/></g>`
     + `<rect fill="#faedcd" x="155.12" y="86.24" width="91.67" height="52.83"/>`

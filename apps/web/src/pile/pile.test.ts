@@ -132,8 +132,22 @@ describe('labelFor', () => {
     expect(labelFor(c('hsl(335 60% 50%)'))).toBe('pink');
     expect(labelFor(c('hsl(275 50% 50%)'))).toBe('lilac');
   });
-  it('cream for grey covers or none', () => {
-    expect(labelFor(c('hsl(200 5% 50%)'))).toBe('cream');
-    expect(labelFor(undefined)).toBe('cream');
+  it('grey covers get a varied, non-yellow colour (same cover, same colour); none: white', () => {
+    const greys = ['hsl(200 5% 50%)', 'hsl(0 0% 20%)', 'hsl(30 8% 70%)', 'hsl(0 0% 85%)', 'hsl(220 10% 35%)', 'hsl(0 0% 50%)'].map((g) => labelFor(c(g)));
+    expect(greys.every((l) => !['cream', 'lemon', 'white'].includes(l))).toBe(true);
+    expect(new Set(greys).size).toBeGreaterThan(2);
+    expect(labelFor(c('hsl(0 0% 20%)'))).toBe(labelFor(c('hsl(0 0% 20%)')));
+    expect(labelFor(undefined)).toBe('white');
   });
+  it('only clear yellows get lemon; mustard and brown go peach', () => {
+    expect(labelFor(c('hsl(38 60% 45%)'))).toBe('peach');
+    expect(labelFor(c('hsl(70 50% 45%)'))).toBe('mint');
+  });
+});
+
+import { cassetteSvg } from '@mixedtape/shared';
+it('the reel window is the shell colour', () => {
+  const svg = cassetteSvg('cover', ['#a77fb0', '#7a5a80', '#b02f5a', '#b995c0', '#123456', '#4a2560']);
+  expect(svg).toContain('<rect fill="#a77fb0" x="82.63"');
+  expect(svg).not.toContain('#123456');
 });
