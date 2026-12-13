@@ -10,7 +10,7 @@ import xIcon from './x.svg';
 import { bounds, ITEM_H, layout, place, promoSpots } from './layout';
 import santa from './santa.svg';
 import { lookOf, shellOf, SHELLS, tilt } from './looks';
-import { lightness, paletteFor } from './palette';
+import { labelFor, lightness, paletteFor } from './palette';
 
 const lists: Record<string, List> = {};
 const MAX_K = 2;
@@ -309,7 +309,7 @@ export function PilePage() {
         {msg}
       </div>
       {open && <Opened t={open} playing={playing} sounding={sounding} wind={wind} onToggle={() => toggle(open)} onSkip={skip} onShut={shut}
-        onChoose={() => { stop(); const q = new URLSearchParams(location.search); q.set('track', open.id); location.assign(`/make?${q}`); }} />}
+        onChoose={() => { stop(); const q = new URLSearchParams(location.search); q.set('track', open.id); const pal = paletteFor(open.art); if (pal) q.set('label', labelFor(pal)); location.assign(`/make?${q}`); }} />}
       <audio ref={audio} crossOrigin="anonymous" preload="none" onEnded={() => setPlaying(false)} />
     </>
   );

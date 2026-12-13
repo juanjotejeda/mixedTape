@@ -33,10 +33,13 @@ function MakeForm({ trackId }: { trackId: string }) {
   // The steps from the board: 1 pick the song (the pile), 2 record, 3 customize, 4 note and send.
   const [step, setStep] = useState(2);
   // Until one is picked, the label takes a light colour in the cover's family (so is the page).
-  const auto = labelFor(useCoverPalette(t.art));
+  // The pile hands over the colour it already worked out (?label=); else it's read from the cover here.
+  // Until it's known, the page keeps the home grey, so it never flashes another colour first.
+  const pal = useCoverPalette(t.art), given = q.get('label');
+  const auto = given && given in LABELS ? given : pal ? labelFor(pal) : '';
   const label = d.label || auto;
   useShellColour(d.shell, t.art, label);
-  usePageColour(label); // every page after home wears the label's colour (cream until one is picked)
+  usePageColour(label || null);
   const go = (n: number) => { setStep(n); scrollTo({ top: 0, behavior: 'smooth' }); };
   const player = usePlayer(t.id);
   const set = (k: keyof typeof d) => (e: { target: { value: string; checked?: boolean; type?: string } }) =>
@@ -46,7 +49,7 @@ function MakeForm({ trackId }: { trackId: string }) {
     e.preventDefault();
     if (step < 4) { go(step + 1); return; } // Enter in an earlier step moves on, it doesn't send
     setBusy(true); setErr('');
-    const r = await fetch('/api/tapes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ trackId: t.id, ...d, label, replyTo, voice: voice ? { data: await toBase64(voice.blob), secs: voice.secs } : undefined }) }).catch(() => null);
+    const r = await fetch('/api/tapes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ trackId: t.id, ...d, label: label || 'cream', replyTo, voice: voice ? { data: await toBase64(voice.blob), secs: voice.secs } : undefined }) }).catch(() => null);
     const body = await r?.json().catch(() => null);
     if (r?.ok && body?.id) { player.stop(); location.assign(`/sent?id=${encodeURIComponent(body.id)}`); return; }
     setBusy(false);
