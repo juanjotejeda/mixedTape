@@ -70,6 +70,8 @@ h1{margin:8px 0;font-family:'JellyBelly',Inter,sans-serif;text-transform:upperca
 .out .cass{translate:150px 0;animation:slide .8s .35s cubic-bezier(.2,.8,.2,1) both}
 /* Opened case: the cassette comes out with a small gap from the case */
 .overlay .out .cass{translate:165px 0}
+/* Opened case only: a dark grey bar fills the notch the cassette slid out of (notch from case-mask.svg). */
+.overlay .out::before{content:"";position:absolute;left:91%;right:0;top:27%;bottom:27%;z-index:1;background:#4a4a4d}
 @keyframes slide{from{translate:0 0}}
 
 /* Opened case */
@@ -87,7 +89,7 @@ h1{margin:8px 0;font-family:'JellyBelly',Inter,sans-serif;text-transform:upperca
 .stage .info{position:absolute;left:0;right:0;top:calc(100% + 14px);margin:0 auto;pointer-events:auto}
 .stage:has(.info:not(.under)){margin-bottom:96px}
 /* Fast-forward mark on +15 s: two play triangles pulled together. */
-.ff{letter-spacing:-.25em;margin-right:.25em}
+.ffi{letter-spacing:-.25em;margin-right:.25em} /* the ▶▶ icon; not .ff, which marks fast-forwarding */
 /* Under the cassette: it spans x 181–381, y 66–190 in case units (scaled by --k). */
 /* Buttons just under the cassette, the Audius line on the case's bottom edge. */
 .stage .info.under{left:calc(181px * var(--k));width:calc(200px * var(--k));top:calc(190px * var(--k) + 14px);bottom:0;justify-content:space-between;gap:8px}

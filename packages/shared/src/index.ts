@@ -13,7 +13,7 @@ export const firstName = z
   .max(30)
   .regex(/^\S+$/, 'First name only, no last name');
 
-/** Drawn stickers offered on the cassette (apps/web/src/stickers/<id>.svg). Tapes sent earlier keep their old stickers, whose files stay. */
+/** Drawn stickers offered on the cassette (apps/web/src/stickers/<id>.svg). */
 export const STICKERS = ['star', 'love', 'fire', 'bolt', 'note', 'smile', 'tape', 'palm', 'skull', 'sun', 'rainbow', 'peace', 'flower', 'phones', 'vinyl'] as const;
 export const STICKER_NAMES: Record<(typeof STICKERS)[number], string> = {
   star: 'Star', love: 'Heart', fire: 'Fire', bolt: 'Lightning', note: 'Music note', smile: 'Smiley', tape: 'Cassette', palm: 'Palm tree',
