@@ -46,3 +46,4 @@ button:active:not(:disabled):not(.backdrop):not(.piece),.btn:active:not([disable
 /* No widows: the browser keeps a lone word off the last line of paragraphs, and evens out short titles. */
 body{text-wrap:pretty}
 h1,h2,h3,legend,.box .t{text-wrap:balance}
+.success .heart{width:1em;height:1em;vertical-align:-0.12em}

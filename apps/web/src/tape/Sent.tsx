@@ -20,7 +20,7 @@ export function SentPage() {
     <section className="wrap success">
       <img className="success-logo" src={logo} alt="My Mix Tape .fun" />
       <h1>Paste the link on your favorite messaging app</h1>
-      <p className="lede">{tape.toName} is going to love it. 💌</p>
+      <p className="lede">{tape.toName} is going to love it. <svg className="heart" viewBox="0 0 24 24" aria-hidden="true"><path fill="#e5484d" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 4.5 6.6 4.5c2.2 0 3.6 1.2 4.4 2.4.8-1.2 2.2-2.4 4.4-2.4 3.7 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg></p>
       <a className="btn solid" href="/">Send another one</a>
       <button type="button" className="link" onClick={() => setSent(false)}>Show the link again</button>
     </section>
