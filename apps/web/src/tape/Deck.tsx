@@ -7,7 +7,7 @@ const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n
 const round = (n: number) => Math.round(n * 10) / 10;
 
 /** A big cassette to decorate: tap a sticker, then drag it anywhere. The selected one gets handles: turn (top), size (corner), remove (×).
- *  `children` sit between the cassette and the stickers. */
+ *  `children` come after the stickers. */
 export function Deck({ shell, art, label, labelColour, decor, onChange, children }: { shell: string; art?: string; label: string; labelColour?: string; decor: DecorItem[]; onChange: (d: DecorItem[]) => void; children?: React.ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [sel, setSel] = useState<number | null>(null);
@@ -79,12 +79,12 @@ export function Deck({ shell, art, label, labelColour, decor, onChange, children
           </div>
         </div>
       </div>
-      {children}
       <span className="f">Add some stickers to your cassette</span>
       <div className="stk">
         {STICKERS.map((v) => <button key={v} type="button" aria-label={`Add sticker: ${STICKER_NAMES[v]}`} title={STICKER_NAMES[v]} disabled={full} onClick={() => add({ k: 's', v })}><img src={stickerSrc(v)} alt="" /></button>)}
       </div>
       <span className="hint">{full ? 'That’s the most a cassette can hold (24).' : 'Drag a sticker to move it. Use its handles to turn it, resize it or remove it.'}</span>
+      {children}
     </div>
   );
 }

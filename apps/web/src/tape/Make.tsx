@@ -7,6 +7,9 @@ import { useCoverPalette } from '../pile/palette';
 import { Steps } from './Steps';
 import { toBase64, VoiceRecorder, type VoiceTake } from './Voice';
 
+// ponytail: colour pickers hidden while the user looks at the page without them; true brings them back.
+const SHOW_COLOURS = false;
+
 export function MakePage() {
   const trackId = new URLSearchParams(location.search).get('track');
   const t = useTrack(trackId);
@@ -90,6 +93,7 @@ function MakeForm({ trackId }: { trackId: string }) {
           {step === 3 && (
             <fieldset className="cz"><legend>Customize the look of your tape</legend>
               <Deck shell={d.shell} art={t.art} label={lookOfTape(d, t.title).tape} labelColour={d.label} decor={d.decor} onChange={(decor) => setD({ ...d, decor })}>
+                {SHOW_COLOURS && <>
                 <span className="f">Tape colour</span>{swatches}
                 <span className="f">Label colour</span>
                 <div className="sws">
@@ -100,6 +104,7 @@ function MakeForm({ trackId }: { trackId: string }) {
                     </label>
                   ))}
                 </div>
+                </>}
                 <label className="f">Name your tape<input name="words" className="hand" type="text" maxLength={30} value={d.words} onChange={set('words')}
                   placeholder={t.title} />
                   <span className="hint">Goes on the cassette label. The song’s name until you change it.</span></label>
