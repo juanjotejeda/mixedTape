@@ -118,7 +118,7 @@ function MakeForm({ trackId }: { trackId: string }) {
                 <label className="f">From<input name="fromName" {...first} placeholder="Your first name" value={d.fromName} onChange={set('fromName')} /></label>
                 <label className="f">To<input name="toName" {...first} placeholder="Their first name" value={d.toName} onChange={set('toName')} /></label>
               </div>
-              <label className="f">Write something to your friend<textarea name="note" className="paper" maxLength={2000} required value={d.note} onChange={set('note')}
+              <label className="f">Write something to your friend (optional)<textarea name="note" className="paper" maxLength={2000} value={d.note} onChange={set('note')}
                 placeholder={`Hi ${d.toName || 'there'},`} />
                 <span className="hint">{2000 - d.note.length} characters left</span></label>
               <label className="check"><input type="checkbox" required checked={d.ageConfirmed} onChange={set('ageConfirmed')} /> I’m 16 or older.</label>

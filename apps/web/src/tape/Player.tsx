@@ -92,7 +92,7 @@ export function TapePlayer({ look, art, player, secs, note, song, off }: { look:
         <button type="button" aria-label="Play" aria-pressed={player.playing} disabled={off} onClick={player.play}>
           <svg viewBox="0 0 24 16"><path d="M7 0v16l13-8z" /></svg></button>
       </div>
-      <div className="note">{note}</div>
+      {note && <div className="note">{note}</div>}
       <div className="seek">
         <input type="range" min={0} max={Math.max(1, Math.floor(dur))} step={1} value={Math.floor(t)} disabled={off}
           style={{ '--f': `${dur ? (t / dur) * 100 : 0}%` } as React.CSSProperties}
