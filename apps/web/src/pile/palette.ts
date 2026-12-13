@@ -90,14 +90,29 @@ export function readable(c: string, bg: string) {
 }
 
 /** The cover's cassette colours, loading the cover if this page hasn't yet. Undefined until read (or if it can't be). */
+/** Cover URL -> the other nodes Audius lists for it (filled as tracks arrive). */
+export const mirrorsOf = new Map<string, string[]>();
+
 export function useCoverPalette(art?: string) {
   const [c, setC] = useState(() => (art ? memo.get(art) : undefined));
   useEffect(() => {
     if (!art) return setC(undefined);
     if (memo.has(art)) return setC(memo.get(art));
+    // A content node can be down: try the mirrors Audius lists for this cover, as the pile does.
+    const next = [...(mirrorsOf.get(art) ?? [])];
     const img = new Image(); img.crossOrigin = 'anonymous';
     img.onload = () => setC(readPalette(img, art));
+    img.onerror = () => { const m = next.shift(); if (m) img.src = m + new URL(art).pathname; };
     img.src = art;
   }, [art]);
   return c;
+}
+
+/** A light label in the same colour family as the cover's cassette (body hue), so each tape has its own page colour. Grey covers: cream. */
+const LABEL_HUES = [['peach', 25], ['lemon', 52], ['mint', 145], ['sky', 205], ['lilac', 270], ['pink', 335]] as const;
+export function labelFor(c?: ShellColors): string {
+  const m = c?.[0].match(/hsl\(([\d.]+)\s+([\d.]+)%/);
+  if (!m || +m[2] < 15) return 'cream';
+  const d = (a: number) => Math.min(Math.abs(a - +m[1]), 360 - Math.abs(a - +m[1]));
+  return LABEL_HUES.reduce((a, b) => (d(b[1]) < d(a[1]) ? b : a))[0];
 }

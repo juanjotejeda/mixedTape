@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { NO_COVER, type Track } from './audius';
 import { cassetteSvg, type DecorItem, type ShellColors } from '@mixedtape/shared';
 import { stickerSrc } from '../stickers';
-import { paletteFor, readPalette, useCoverPalette } from './palette';
+import { labelFor, paletteFor, readPalette, useCoverPalette } from './palette';
 import { lookOf, type Look } from './looks';
 
 /** Your cassette drawing in the chosen colour set (markup from @mixedtape/shared, no user input in it). */
@@ -57,7 +57,7 @@ export function Case({ t, look, out = false }: { t: Track; look?: Look; out?: bo
   }, [t.art, out]);
   return (
     <div className={`sleeve${out ? ' out' : ''}`}>
-      <Cassette shell={l.sh} colours={colours} art={t.art} words={l.tape} decor={l.decor} label={l.label} />
+      <Cassette shell={l.sh} colours={colours} art={t.art} words={l.tape} decor={l.decor} label={l.label ?? (look ? undefined : labelFor(colours))} />
       <div className="box">
         <img ref={img} src={t.art} alt="" crossOrigin={look ? undefined : 'anonymous'}
           onLoad={look || colours ? undefined : (e) => setColours(readPalette(e.currentTarget, t.art))}
