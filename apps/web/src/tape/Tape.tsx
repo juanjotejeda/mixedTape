@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Credits, lookOfTape, Missing, usePlayer, useTape, useTrack } from './common';
-import { labelColour } from '@mixedtape/shared';
+import { Credits, lookOfTape, Missing, usePageColour, usePlayer, useTape, useTrack } from './common';
 import { TapePlayer } from './Player';
 
 const counted = new Set<string>(); // one "opened" and one "played" per page load
@@ -27,12 +26,7 @@ export function TapePage({ id }: { id: string }) {
     void player.play().then((ok) => { if (!ok && !gone) kinds.forEach((k) => addEventListener(k, start, true)); });
     return () => { gone = true; off(); };
   }, [t?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  // The page takes the colour of the tape's label; the usual grey comes back on leaving.
-  useEffect(() => {
-    if (!tape) return;
-    document.body.style.background = labelColour(tape.label);
-    return () => { document.body.style.background = ''; };
-  }, [tape]);
+  usePageColour(tape ? tape.label ?? '' : undefined);
   if (tape === undefined || (tape && t === undefined)) return <section className="wrap"><p className="lede">Loading your tape…</p></section>;
   if (!tape) return <Missing what="This tape isn’t here anymore" />;
   const back = `/?${new URLSearchParams({ reply: tape.id, to: tape.fromName, from: tape.toName })}`;
