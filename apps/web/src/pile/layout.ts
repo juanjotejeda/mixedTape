@@ -65,7 +65,7 @@ const PAD = 50; // room for a case's tilt and size
 
 /** Push a case straight away from any promo it would cover. The cassette peeks out ~30% to the right of the case. */
 function clear(x: number, y: number, holes: Spot[]): [number, number] {
-  for (const h of holes) {
+  for (const h of [...holes, ...holes]) {
     const hx = h.x + PROMO_W / 2, hy = h.y + PROMO_H / 2;
     let dx = x + ITEM_W * 0.65 - hx, dy = y + ITEM_H / 2 - hy;
     const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
@@ -74,13 +74,20 @@ function clear(x: number, y: number, holes: Spot[]): [number, number] {
   return [x, y];
 }
 
-/** One promo where the view opens (the biggest pile's middle), and a second far away when there's room. */
+/** One promo where the view opens (the first pile's middle), then more at random spots among the tapes:
+ *  about one per 2500×2500 of pile, each at least 1500 from the others. */
 export function promoSpots(ps: Pile[]): Spot[] {
   if (!ps.length) return [];
   const at = (x: number, y: number) => ({ x: Math.round(x - PROMO_W / 2), y: Math.round(y - PROMO_H / 2) });
-  const [a] = ps, spots = [at(a.cx, a.cy)];
-  const far = ps.slice(1).sort((p, q) => Math.hypot(q.cx - a.cx, q.cy - a.cy) - Math.hypot(p.cx - a.cx, p.cy - a.cy))[0];
-  if (far && Math.hypot(far.cx - a.cx, far.cy - a.cy) > 1500) spots.push(at(far.cx, far.cy));
-  else if (a.r * 0.7 > 1500) { const t = Math.random() * Math.PI * 2; spots.push(at(a.cx + Math.cos(t) * a.r * 0.7, a.cy + Math.sin(t) * a.r * 0.7)); }
+  const spots = [at(ps[0].cx, ps[0].cy)];
+  const area = ps.reduce((s, p) => s + Math.PI * p.r * p.r, 0);
+  const want = Math.min(10, Math.max(2, Math.round(area / 2500 ** 2)));
+  for (let i = 0; i < 300 && spots.length < want; i++) {
+    let pick = Math.random() * area, p = ps[0];
+    for (p of ps) if ((pick -= Math.PI * p.r * p.r) <= 0) break; // bigger piles get more
+    const t = Math.random() * Math.PI * 2, d = p.r * 0.8 * Math.sqrt(Math.random());
+    const s = at(p.cx + Math.cos(t) * d, p.cy + Math.sin(t) * d);
+    if (spots.every((o) => Math.hypot(o.x - s.x, o.y - s.y) > 1500)) spots.push(s);
+  }
   return spots;
 }
