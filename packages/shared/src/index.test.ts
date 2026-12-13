@@ -41,8 +41,8 @@ describe('newTape', () => {
     expect(newTape.safeParse({ ...ok, decor: [{ ...one, s: 9 }] }).success).toBe(false);
     expect(newTape.safeParse({ ...ok, decor: Array(25).fill(one) }).success).toBe(false);
   });
-  it('offers the ten drawn stickers, in one list', () => {
-    expect(STICKERS).toEqual(['hi', 'eye', 'good', 'stars', 'funny', 'bomb', 'heart', 'cool', 'super', 'niceday']);
+  it('offers the fifteen drawn stickers, in one list', () => {
+    expect(STICKERS).toEqual(['star', 'love', 'fire', 'bolt', 'note', 'smile', 'tape', 'palm', 'skull', 'sun', 'rainbow', 'peace', 'flower', 'phones', 'vinyl']);
   });
   it('keeps a label colour, cream by default, known colours only', () => {
     expect(newTape.safeParse(ok).data?.label).toBe('cream');
