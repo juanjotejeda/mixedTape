@@ -101,7 +101,7 @@ export function VoiceRecorder({ take, onTake, skip }: { take: VoiceTake | null; 
       )}
       {rec ? (
         <div className="rec-on">
-          <button type="button" className="btn solid" onClick={() => rec.stop()}>■ Stop</button>
+          <button type="button" className="btn solid" onClick={() => rec.stop()}>OK, I am done</button>
           <span className="rec-time" aria-live="off"><i className="rec-dot" />{mmss(secs)} / {mmss(MAX)}</span>
           <span className="vu" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < Math.round(level * 14) ? 'lit' : ''} />)}</span>
           <span className="rec-bar"><i style={{ width: `${(secs / MAX) * 100}%` }} /></span>
