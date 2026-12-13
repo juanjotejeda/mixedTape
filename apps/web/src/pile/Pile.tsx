@@ -54,6 +54,12 @@ export function PilePage() {
     setFilter(off ? { genre: 'Rock' } : { [kind]: v });
     pick(off ? HOME : `${kind}:${v}`);
   }
+  /** A surprise: any genre or mood, never the one already showing. */
+  function random() {
+    const all = [...GENRES.map((v) => ['genre', v] as const), ...MOODS.map((v) => ['mood', v] as const)].filter(([k, v]) => view !== `${k}:${v}`);
+    const [k, v] = all[Math.floor(Math.random() * all.length)];
+    setFilter({ [k]: v }); pick(`${k}:${v}`);
+  }
   const clearAll = () => { setFilter({ genre: 'Rock' }); pick(HOME); };
 
   // ---- Camera: drag or scroll to move; pinch, ⌘/Ctrl + scroll or the buttons to zoom ----
@@ -258,7 +264,10 @@ export function PilePage() {
         <div className="bar" ref={bar}>
           <img className="logo" src={logo} alt="mymixtape.fun" />
           {dropdown('genre', 'Genre', GENRES)}
+          <span className="or">or</span>
           {dropdown('mood', 'Mood', MOODS)}
+          <span className="rnd"><span className="or">or</span>
+            <button type="button" className="dd" onClick={random}>🎲 Random</button></span>
           {view !== HOME && <button type="button" className="clear" onClick={clearAll}>Clear filter</button>}
           <span className="count">{count}{count && <span className="narrow"> · pinch to zoom</span>}</span>
           <div className="zoom" role="group" aria-label="Zoom">

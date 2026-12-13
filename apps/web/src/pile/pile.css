@@ -141,3 +141,6 @@ h1{margin:8px 0;font-family:'JellyBelly',Inter,sans-serif;text-transform:upperca
 .piece.sticker img{display:block;width:18cqw;height:18cqw;object-fit:contain}
 /* The cassettes lying in the pile keep plain reels; an opened one shows the tape on its spools. */
 .pile .cass .spool{display:none}
+.bar .or{font-family:'Indie Flower',cursive;font-size:22px;color:#8a857c;flex:none}
+.rnd{display:contents} /* on phones "or Random" keeps together on its own row */
+@media (max-width:600px){.rnd{display:flex;align-items:center;gap:8px;flex-basis:100%}.rnd .dd{flex:1}}
