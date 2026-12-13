@@ -219,8 +219,8 @@ export function PilePage() {
     return () => { removeEventListener('keydown', key); removeEventListener('click', outside); };
   });
 
-  const n = tracks?.length ?? 0;
-  const count = !n ? '' : `${n} ${labelOf(view)} tapes${piles.length > 1 ? ` in ${piles.length} piles` : ''}`;
+  /** Back to how the page opens: the home pile at its starting zoom. */
+  const reset = () => { if (view === HOME) frame(true); else clearAll(); };
   const dropdown = (id: 'genre' | 'mood', title: string, values: string[]) => (
     <div className="dd-wrap">
       <button type="button" className={`dd ${filter[id] ? 'on' : ''}`} aria-expanded={menu === id} onClick={() => setMenu(menu === id ? null : id)}>
@@ -269,12 +269,12 @@ export function PilePage() {
           <span className="rnd"><span className="or">or</span>
             <button type="button" className="dd" onClick={random}>🎲 Random</button></span>
           {view !== HOME && <button type="button" className="clear" onClick={clearAll}>Clear filter</button>}
-          <span className="count">{count}{count && <span className="narrow"> · pinch to zoom</span>}</span>
+          <span className="count"><span className="narrow">Pinch to zoom</span></span>
           <div className="zoom" role="group" aria-label="Zoom">
             <button type="button" aria-label="Zoom out" onClick={() => zoomBtn(1 / 1.4)}>−</button>
             <output ref={zl}>100%</output>
             <button type="button" aria-label="Zoom in" onClick={() => zoomBtn(1.4)}>+</button>
-            <button type="button" className="all" onClick={() => frame(false)}>Show all</button>
+            <button type="button" className="all" onClick={reset}>Reset</button>
           </div>
           <footer className="credit">
             <span className="wide">Pinch or ⌘ + scroll to zoom · </span>Tracks and artwork live from <a href="https://audius.co" target="_blank" rel="noopener">Audius</a><span className="wide"> · </span><br className="narrow" />
