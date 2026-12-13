@@ -32,7 +32,7 @@ function MakeForm({ trackId }: { trackId: string }) {
   const [voice, setVoice] = useState<VoiceTake | null>(null);
   // The steps from the board: 1 pick the song (the pile), 2 record, 3 customize, 4 note and send.
   const [step, setStep] = useState(2);
-  useShellColour(d.shell, t.art);
+  useShellColour(d.shell, t.art, d.label);
   usePageColour(d.label); // every page after home wears the label's colour (cream until one is picked)
   const go = (n: number) => { setStep(n); scrollTo({ top: 0, behavior: 'smooth' }); };
   const player = usePlayer(t.id);

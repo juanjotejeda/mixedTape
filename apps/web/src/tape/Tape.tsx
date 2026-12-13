@@ -27,7 +27,7 @@ export function TapePage({ id }: { id: string }) {
     return () => { gone = true; off(); };
   }, [t?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   usePageColour(tape ? tape.label ?? '' : undefined);
-  useShellColour(tape?.shell, t?.art);
+  useShellColour(tape?.shell, t?.art, tape?.label);
   if (tape === undefined || (tape && t === undefined)) return <section className="wrap"><p className="lede">Loading your tape…</p></section>;
   if (!tape) return <Missing what="This tape isn’t here anymore" />;
   const back = `/?${new URLSearchParams({ reply: tape.id, to: tape.fromName, from: tape.toName })}`;

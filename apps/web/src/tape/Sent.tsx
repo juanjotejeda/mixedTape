@@ -8,7 +8,7 @@ export function SentPage() {
   const t = useTrack(tape?.trackId ?? null);
   const [sent, setSent] = useState(false);
   usePageColour(tape ? tape.label ?? '' : undefined);
-  useShellColour(tape?.shell, t?.art);
+  useShellColour(tape?.shell, t?.art, tape?.label);
   if (tape === undefined || (tape && t === undefined)) return <section className="wrap"><p className="lede">Loading…</p></section>;
   if (!tape) return <Missing what="That tape isn’t here" />;
 

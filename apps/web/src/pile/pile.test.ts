@@ -83,3 +83,14 @@ describe('lightness', () => {
     expect(lightness('hsl(240 80% 30%)')).toBeLessThan(0.3);
   });
 });
+
+import { contrast, readable } from './palette';
+describe('readable', () => {
+  it('darkens a pale colour until it reads on cream (3:1, large text)', () => {
+    const c = readable('hsl(50 80% 75%)', '#faedcd');
+    expect(contrast(c, '#faedcd')).toBeGreaterThanOrEqual(3);
+  });
+  it('leaves a dark enough colour alone', () => {
+    expect(readable('#2c2c31', '#faedcd')).toBe('#2c2c31');
+  });
+});

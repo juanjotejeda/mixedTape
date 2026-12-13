@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { getTrack, store, streamUrl, type Track } from '../pile/audius';
 import { Case } from '../pile/Case';
 import { shellOf, type Look } from '../pile/looks';
-import { useCoverPalette } from '../pile/palette';
+import { readable, useCoverPalette } from '../pile/palette';
 import { watchSound } from '../pile/sound';
 import { labelColour, type DecorItem } from '@mixedtape/shared';
 
@@ -128,12 +128,12 @@ export function usePageColour(label?: string | null) {
 }
 
 /** Headlines take the colour of the cassette's face (round the reels) (the cover's when the tape is 'cover'): sets --shell on the page. */
-export function useShellColour(shell?: string, art?: string) {
+export function useShellColour(shell?: string, art?: string, label?: string) {
   const cover = useCoverPalette(shell === 'cover' ? art : undefined);
   const c = !shell ? undefined : shell === 'cover' ? cover?.[2] : shellOf(shell)[4]; // the face round the reels, like the send button
   useEffect(() => {
     if (!c) return;
-    document.body.style.setProperty('--shell', c);
+    document.body.style.setProperty('--shell', readable(c, labelColour(label))); // darkened if too pale for the page
     return () => { document.body.style.removeProperty('--shell'); };
-  }, [c]);
+  }, [c, label]);
 }
