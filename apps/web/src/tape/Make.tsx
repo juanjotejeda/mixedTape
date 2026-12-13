@@ -62,7 +62,7 @@ function MakeForm({ trackId }: { trackId: string }) {
       <a className="home" href="/">← Back to the pile</a>
       <div className="make-grid">
         <div className="pv">
-          <Preview t={t} look={lookOfTape(d)} spin={player.sounding} />
+          <Preview t={t} look={lookOfTape(d, t.title)} spin={player.sounding} />
           <button type="button" className="btn ghost listen" onClick={player.toggle}>{player.playing ? '■ Stop' : '▶ Listen'}</button>
           <Credits t={t} />
         </div>
@@ -93,9 +93,9 @@ function MakeForm({ trackId }: { trackId: string }) {
                 ))}
               </div>
               <label className="f">Name your tape<input name="words" className="hand" type="text" maxLength={30} value={d.words} onChange={set('words')}
-                placeholder={d.toName ? `For ${d.toName}` : 'For …'} />
-                <span className="hint">Goes on the cassette label. “For {d.toName || 'your friend'}” until you name it.</span></label>
-              <Deck shell={shellOf(d.shell)[0]} label={lookOfTape(d).tape} labelColour={d.label} decor={d.decor} onChange={(decor) => setD({ ...d, decor })} />
+                placeholder={t.title} />
+                <span className="hint">Goes on the cassette label. The song’s name until you change it.</span></label>
+              <Deck shell={shellOf(d.shell)[0]} label={lookOfTape(d, t.title).tape} labelColour={d.label} decor={d.decor} onChange={(decor) => setD({ ...d, decor })} />
               <div className="actions">
                 <button type="button" className="btn ghost" onClick={() => go(2)}>← Back</button>
                 <button type="button" className="btn solid" onClick={() => go(4)}>Next →</button>
