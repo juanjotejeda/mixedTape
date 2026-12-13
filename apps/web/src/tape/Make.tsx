@@ -126,7 +126,7 @@ function MakeForm({ trackId }: { trackId: string }) {
               {err && <p className="err" role="alert">{err}</p>}
               <div className="actions">
                 <button type="button" className="btn ghost" onClick={() => go(3)}>← Back</button>
-                <button type="submit" className="btn solid" disabled={busy}>{busy ? 'Wrapping…' : 'Send →'}</button>
+                <button type="submit" className="btn solid" disabled={busy}>{busy ? 'Wrapping…' : 'Go to copy the Link →'}</button>
               </div>
             </fieldset>
           )}
