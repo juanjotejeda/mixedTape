@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { lookOf, shellOf, SHELLS } from '../pile/looks';
+import { SHELLS } from '../pile/looks';
 import { LABELS, type DecorItem } from '@mixedtape/shared';
 import { Credits, lookOfTape, Missing, Preview, usePageColour, usePlayer, useTrack } from './common';
 import { Deck } from './Deck';
+import { useCoverPalette } from '../pile/palette';
 import { Steps } from './Steps';
 import { toBase64, VoiceRecorder, type VoiceTake } from './Voice';
 
@@ -16,12 +17,11 @@ export function MakePage() {
 
 function MakeForm({ trackId }: { trackId: string }) {
   const t = useTrack(trackId)!;
-  const start = lookOf(t);
   const q = new URLSearchParams(location.search); // "Send one back" arrives with the names swapped
   const replyTo = q.get('reply') ?? undefined;
   const [d, setD] = useState({
     sleeve: 'kraft', // the case is always grey now; the field stays so the saved-tape format doesn't change
-    shell: start.sh,
+    shell: 'cover', // the colours the cassette had in the pile
     words: '', note: '', decor: [] as DecorItem[], label: 'cream', fromName: q.get('from') ?? '', toName: q.get('to') ?? '', ageConfirmed: false,
   });
   const [err, setErr] = useState('');
@@ -46,8 +46,13 @@ function MakeForm({ trackId }: { trackId: string }) {
     setErr(r?.status === 429 ? 'You’ve made a lot of tapes. Try again in an hour.' : body?.error || 'Couldn’t save your tape. Check your connection and try again.');
   }
 
+  const cover = useCoverPalette(t.art);
   const swatches = (
     <div className="sws">
+      <label className="sw">
+        <input type="radio" name="shell" value="cover" checked={d.shell === 'cover'} onChange={set('shell')} />
+        <span style={{ background: cover ? `linear-gradient(${cover[0]} 0 55%, ${cover[2]} 55% 75%, ${cover[0]} 75%)` : '#ccc' }} />From the cover
+      </label>
       {SHELLS.map(([id, label, body, , band]) => (
         <label key={id} className="sw">
           <input type="radio" name="shell" value={id} checked={d.shell === id} onChange={set('shell')} />
@@ -96,7 +101,7 @@ function MakeForm({ trackId }: { trackId: string }) {
               <label className="f">Name your tape<input name="words" className="hand" type="text" maxLength={30} value={d.words} onChange={set('words')}
                 placeholder={t.title} />
                 <span className="hint">Goes on the cassette label. The song’s name until you change it.</span></label>
-              <Deck shell={shellOf(d.shell)[0]} label={lookOfTape(d, t.title).tape} labelColour={d.label} decor={d.decor} onChange={(decor) => setD({ ...d, decor })} />
+              <Deck shell={d.shell} art={t.art} label={lookOfTape(d, t.title).tape} labelColour={d.label} decor={d.decor} onChange={(decor) => setD({ ...d, decor })} />
               <div className="actions">
                 <button type="button" className="btn ghost" onClick={() => go(2)}>← Back</button>
                 <button type="button" className="btn solid" onClick={() => go(4)}>Next →</button>
