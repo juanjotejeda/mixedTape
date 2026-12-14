@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GENRES, getJSON, newList, NO_COVER, Store, urlFor, type Raw } from './audius';
+import { GENRES, MOODS, getJSON, newList, NO_COVER, Store, urlFor, type Raw } from './audius';
 import { bounds, ITEM_H, ITEM_W, layout, place } from './layout';
 
 const raw = (id: string, genre = 'Rock', extra: Partial<Raw> = {}): Raw =>
@@ -164,5 +164,12 @@ it('the reel window is the shell colour', () => {
 describe('GENRES', () => {
   it('is in alphabetical order for the dropdown', () => {
     expect(GENRES).toEqual([...GENRES].sort((a, b) => a.localeCompare(b, 'en')));
+  });
+});
+
+describe('MOODS', () => {
+  it('is in alphabetical order for the dropdown', () => {
+    expect(MOODS).toEqual([...MOODS].sort((a, b) => a.localeCompare(b, 'en')));
+    expect(MOODS[0]).toBe('Aggressive');
   });
 });
