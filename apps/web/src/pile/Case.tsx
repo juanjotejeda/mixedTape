@@ -4,7 +4,7 @@ import { cassetteSvg, type DecorItem, type ShellColors } from '@mixedtape/shared
 import { stickerSrc } from '../stickers';
 import { labelFor, paletteFor, readPalette, useCoverPalette } from './palette';
 import { lookOf, type Look } from './looks';
-import testCassette from './test-cassette.webp';
+import cassettePhoto from './cassette-photo.webp';
 
 /** Your cassette drawing in the chosen colour set (markup from @mixedtape/shared, no user input in it). */
 /** A sticker or typed words on the cassette, placed in % so it looks the same at any size. */
@@ -14,15 +14,14 @@ export const Piece = ({ d, ...rest }: { d: DecorItem } & React.HTMLAttributes<HT
     {d.k === 's' && stickerSrc(d.v) ? <img src={stickerSrc(d.v)} alt="" draggable={false} /> : d.v}</span>
 );
 
-export function Cassette({ shell, colours, art, words = '', solo = false, decor = [], label }: { shell: string; colours?: ShellColors; art?: string; words?: string; solo?: boolean; decor?: DecorItem[]; label?: string }) {
+export function Cassette({ shell, colours, art, words = '', solo = false, decor = [], label, photo = false }: { shell: string; colours?: ShellColors; art?: string; words?: string; solo?: boolean; decor?: DecorItem[]; label?: string; photo?: boolean }) {
   const fromCover = useCoverPalette(shell === 'cover' && !colours ? art : undefined);
   colours ??= fromCover;
-  // Test (?clearbox): the photo cassette, its colour turned by a hue picked from the cover.
-  const test = document.documentElement.classList.contains('clearbox');
+  // Home page: the photo cassette, its colour turned by a hue picked from the cover.
   const hue = [...(art ?? words)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
   return (
-    <div className={`cass${solo ? ' solo' : ''}${test ? ' photo' : ''}`}>
-      {test ? <img className="art" src={testCassette} alt="" draggable={false} style={{ filter: `hue-rotate(${hue}deg)` }} />
+    <div className={`cass${solo ? ' solo' : ''}${photo ? ' photo' : ''}`}>
+      {photo ? <img className="art" src={cassettePhoto} alt="" draggable={false} style={{ filter: `hue-rotate(${hue}deg)` }} />
         : <span className="art" dangerouslySetInnerHTML={{ __html: cassetteSvg(shell, colours, label) }} />}
       <span className="ct">{words}</span>
       {decor.map((d, i) => <Piece key={i} d={d} />)}
@@ -61,8 +60,8 @@ export function Case({ t, look, out = false }: { t: Track; look?: Look; out?: bo
     return () => clearInterval(id);
   }, [t.art, out]);
   return (
-    <div className={`sleeve${out ? ' out' : ''}`}>
-      <Cassette shell={l.sh} colours={colours} art={t.art} words={l.tape} decor={l.decor} label={l.label ?? (look ? undefined : labelFor(colours))} />
+    <div className={`sleeve${out ? ' out' : ''}${look ? '' : ' plastic'}`}>
+      <Cassette photo={!look} shell={l.sh} colours={colours} art={t.art} words={l.tape} decor={l.decor} label={l.label ?? (look ? undefined : labelFor(colours))} />
       <div className="box">
         <img ref={img} src={t.art} alt="" crossOrigin={look ? undefined : 'anonymous'}
           onLoad={look || colours ? undefined : (e) => setColours(readPalette(e.currentTarget, t.art))}
