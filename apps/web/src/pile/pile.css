@@ -166,3 +166,20 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .findbar input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:20px;font-weight:600;color:inherit;padding:12px 0}
 .findbar input::-webkit-search-cancel-button{cursor:pointer}
 .findbar .btn{flex:none;height:52px;padding:0 22px}
+/* Opened song on a phone (only rendered there): cover across the top, the cassette over its lower part, then the words and buttons. */
+.overlay.m-open{justify-content:flex-start;gap:0;padding:0;overflow-y:auto}
+.m-open .backdrop{position:fixed}
+.m-open>*:not(.backdrop){position:relative;flex:none}
+.m-open .hero{display:block;width:100%;aspect-ratio:100/65;object-fit:cover;background:#d4d4d4;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent);animation:fade .3s ease-out both}
+.m-cass{width:81%;margin-top:-24vw;filter:drop-shadow(0 14px 20px rgb(0 0 0/.45));animation:pop .5s cubic-bezier(.2,.85,.25,1.12) both}
+.m-cass .cass{width:100%}
+.info.m{align-self:stretch;max-width:none;gap:0;margin-top:18px;padding:0 26px}
+.m-title{margin:0;font-size:23px;font-weight:700;line-height:1.15;color:#fff}
+.m-artist{margin:4px 0 0;font-size:14px;color:#f6f4ef}
+.m-open .info .ctl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px;padding:0 6px}
+.m-open .info .btn{height:52px;border-radius:26px;font-size:19px;font-weight:700}
+.m-open .info .btn.send{grid-column:1/-1;margin:6px -6px 0}
+.m-open .info .sub{margin-top:15px;font-size:14px;color:#e9e6df}
+.m-open .info .sub a{color:#e9e6df}
+.close.m{top:auto;right:auto;width:44px;height:44px;margin:16px auto 24px}
+@media (prefers-reduced-motion: reduce){.m-open .hero,.m-cass{animation:none}}

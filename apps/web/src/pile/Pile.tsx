@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { EMOJI, GENRES, getJSON, inSeason, isXmas, labelOf, MOODS, newList, store, streamUrl, urlFor, type List, type Track } from './audius';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { EMOJI, GENRES, NO_COVER, getJSON, inSeason, isXmas, labelOf, MOODS, newList, store, streamUrl, urlFor, type List, type Track } from './audius';
 import { Case, Cassette } from './Case';
 import logo from './logo.svg';
 import { watchSound } from './sound';
@@ -10,7 +10,12 @@ import xIcon from './x.svg';
 import { bounds, ITEM_H, layout, place, promoSpots } from './layout';
 import santa from './santa.svg';
 import { lookOf, shellOf, SHELLS, tilt } from './looks';
-import { labelFor, lightness, paletteFor } from './palette';
+import { labelFor, lightness, paletteFor, useCoverPalette } from './palette';
+
+// Phones get their own opened-song layout: big cover on top, cassette over it, buttons below.
+const PHONE = '(max-width:600px)';
+const onPhoneChange = (cb: () => void) => { const m = matchMedia(PHONE); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); };
+const usePhone = () => useSyncExternalStore(onPhoneChange, () => matchMedia(PHONE).matches);
 
 const lists: Record<string, List> = {};
 const MAX_K = 2;
@@ -344,14 +349,8 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onChoose
   const m = t.secs ? `${Math.floor(t.secs / 60)}:${String(t.secs % 60).padStart(2, '0')}` : '';
   // As big as fits: room for the words and buttons below, and the case's full width on narrow phones.
   const k = Math.max(0.6, Math.min(1.6, (innerHeight - 300) / 262, (innerWidth - 32) / 381)).toFixed(2);
-  return (
-    <div className="overlay" role="dialog" aria-modal="true" aria-label={t.title}>
-      <button type="button" className="backdrop" aria-label="Put the tape back" onClick={onShut} />
-      <div className={`stage home reels${sounding ? ' on' : ''}${wind ? ' ff' : ''}`} style={{ '--r': `${tilt(t.i, false)}deg`, '--k': k } as React.CSSProperties}>
-        <div className="lift"><Case t={t} out /></div>
-        <button type="button" className="close" onClick={onShut} aria-label="Close"><img src={xIcon} alt="" /></button>
-      {/* Wide enough: controls sit in the space under the slid-out cassette, beside the case. */}
-      <div ref={info} className={`info${+k >= 1.3 ? ' under' : ''}`}>
+  const pal = useCoverPalette(t.art), l = lookOf(t), phone = usePhone();
+  const controls = (<>
         <div className="ctl">
           <button ref={first} type="button" className="btn ghost" onClick={onToggle}>{playing ? '❚❚ Pause' : '▶ Play'}</button>
           <button type="button" className="btn ghost" onClick={onSkip} aria-label="Skip ahead 15 seconds"><span className="ffi" aria-hidden="true">▶︎▶︎</span> +15 s</button>
@@ -361,6 +360,31 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onChoose
           <a href={t.url} target="_blank" rel="noopener">View on Audius</a> · {m} · {t.genre}
           {t.mood ? ` · ${EMOJI[t.mood] || ''} ${t.mood}` : ''}
         </span>
+  </>);
+  if (phone) return (
+    <div className="overlay m-open" role="dialog" aria-modal="true" aria-label={t.title}>
+      <button type="button" className="backdrop" aria-label="Put the tape back" onClick={onShut} />
+      <img className="hero" src={t.art} alt="" onError={(e) => { if (!e.currentTarget.src.endsWith(NO_COVER)) e.currentTarget.src = NO_COVER; }} />
+      <div className={`m-cass reels${sounding ? ' on' : ''}${wind ? ' ff' : ''}`}>
+        <Cassette shell={l.sh} colours={pal} art={t.art} words={l.tape} decor={l.decor} label={l.label ?? labelFor(pal)} solo />
+      </div>
+      <div ref={info} className="info m">
+        <h2 className="m-title">{t.title}</h2>
+        <p className="m-artist">{t.artist}</p>
+        {controls}
+      </div>
+      <button type="button" className="close m" onClick={onShut} aria-label="Close"><img src={xIcon} alt="" /></button>
+    </div>
+  );
+  return (
+    <div className="overlay" role="dialog" aria-modal="true" aria-label={t.title}>
+      <button type="button" className="backdrop" aria-label="Put the tape back" onClick={onShut} />
+      <div className={`stage home reels${sounding ? ' on' : ''}${wind ? ' ff' : ''}`} style={{ '--r': `${tilt(t.i, false)}deg`, '--k': k } as React.CSSProperties}>
+        <div className="lift"><Case t={t} out /></div>
+        <button type="button" className="close" onClick={onShut} aria-label="Close"><img src={xIcon} alt="" /></button>
+      {/* Wide enough: controls sit in the space under the slid-out cassette, beside the case. */}
+      <div ref={info} className={`info${+k >= 1.3 ? ' under' : ''}`}>
+        {controls}
       </div>
       </div>
     </div>
