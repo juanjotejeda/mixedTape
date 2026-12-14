@@ -366,7 +366,7 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onChoose
       <button type="button" className="backdrop" aria-label="Put the tape back" onClick={onShut} />
       <img className="hero" src={t.art} alt="" onError={(e) => { if (!e.currentTarget.src.endsWith(NO_COVER)) e.currentTarget.src = NO_COVER; }} />
       <div className={`m-cass reels${sounding ? ' on' : ''}${wind ? ' ff' : ''}`}>
-        <Cassette shell={l.sh} colours={pal} art={t.art} words={l.tape} decor={l.decor} label={l.label ?? labelFor(pal)} solo />
+        <Cassette shell={l.sh} colours={pal} art={t.art} words={l.tape} decor={l.decor} label={l.label ?? labelFor(pal)} solo photo />
       </div>
       <div ref={info} className="info m">
         <h2 className="m-title">{t.title}</h2>
