@@ -205,3 +205,5 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .cass.photo{aspect-ratio:1698/1037}
 .cass.photo .ct{left:52.5%;right:9%;top:13.5%;height:14%;font-size:5.5cqw}
 .clearbox .overlay .out::before{display:none}
+/* Test: real proportions — a cassette is about as wide as its case is tall (100 mm vs 110 mm). */
+.clearbox .sleeve .cass{width:215px;top:58px} /* a bit bigger than before (200); bottom stays at 189px so it still clears the buttons */
