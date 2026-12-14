@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getJSON, newList, NO_COVER, Store, urlFor, type Raw } from './audius';
+import { GENRES, getJSON, newList, NO_COVER, Store, urlFor, type Raw } from './audius';
 import { bounds, ITEM_H, ITEM_W, layout, place } from './layout';
 
 const raw = (id: string, genre = 'Rock', extra: Partial<Raw> = {}): Raw =>
@@ -159,4 +159,10 @@ it('the reel window is the shell colour', () => {
   const svg = cassetteSvg('cover', ['#a77fb0', '#7a5a80', '#b02f5a', '#b995c0', '#123456', '#4a2560']);
   expect(svg).toContain('<rect fill="#a77fb0" x="82.63"');
   expect(svg).not.toContain('#123456');
+});
+
+describe('GENRES', () => {
+  it('is in alphabetical order for the dropdown', () => {
+    expect(GENRES).toEqual([...GENRES].sort((a, b) => a.localeCompare(b, 'en')));
+  });
 });
