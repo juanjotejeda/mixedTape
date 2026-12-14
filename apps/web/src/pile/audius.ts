@@ -9,7 +9,7 @@ export const API = 'https://api.audius.co/v1';
 const APP = 'mixedtape';
 
 // Audius's own genre and mood lists (spoken-word and podcast genres left out: this is music).
-export const GENRES = ['Electronic','Rock','Metal','Alternative','Hip-Hop/Rap','Experimental','Punk','Folk','Pop','Ambient','Soundtrack','World','Jazz','Acoustic','Funk','R&B/Soul','Devotional','Classical','Reggae','Country','Blues','Latin','Lo-Fi','Hyperpop','Dancehall','Techno','Trap','House','Tech House','Deep House','Disco','Electro','Jungle','Progressive House','Hardstyle','Glitch Hop','Trance','Future Bass','Future House','Tropical House','Downtempo','Drum & Bass','Dubstep','Jersey Club','Vaporwave','Moombahton'];
+export const GENRES = ['Acoustic','Alternative','Ambient','Blues','Classical','Country','Dancehall','Deep House','Devotional','Disco','Downtempo','Drum & Bass','Dubstep','Electro','Electronic','Experimental','Folk','Funk','Future Bass','Future House','Glitch Hop','Hardstyle','Hip-Hop/Rap','House','Hyperpop','Jazz','Jersey Club','Jungle','Latin','Lo-Fi','Metal','Moombahton','Pop','Progressive House','Punk','R&B/Soul','Reggae','Rock','Soundtrack','Tech House','Techno','Trance','Trap','Tropical House','Vaporwave','World'];
 export const EMOJI: Record<string, string> = {Aggressive:'🤬',Brooding:'🤔',Cool:'😎',Defiant:'😈',Easygoing:'🙂',Empowering:'💪',Energizing:'🤩',Excited:'🎉',Fiery:'🔥',Gritty:'😤',Melancholy:'😢',Peaceful:'🕊️',Romantic:'💕',Rowdy:'🤘',Sentimental:'🥲',Serious:'😐',Sophisticated:'🍷',Stirring:'😮',Tender:'🥰',Upbeat:'😁',Yearning:'🥺',Sensual:'🌹'};
 export const MOODS = Object.keys(EMOJI); // Audius's moods, minus its catch-all "Other"
 
