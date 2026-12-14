@@ -207,3 +207,4 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .clearbox .overlay .out::before{display:none}
 /* Test: real proportions — a cassette is about as wide as its case is tall (100 mm vs 110 mm). */
 .clearbox .sleeve .cass{width:215px;top:58px} /* a bit bigger than before (200); bottom stays at 189px so it still clears the buttons */
+.clearbox .overlay .box{scale:.85;transform-origin:100% 100%} /* opened song: smaller case; its right and bottom edges stay put, so gaps and the bottom line hold */
