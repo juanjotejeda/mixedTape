@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import Fastify from 'fastify';
@@ -10,9 +11,24 @@ import { readIndex, tapeRoutes } from './tapes';
 
 const webDist = fileURLToPath(new URL('../../web/dist', import.meta.url));
 
-type Options = { logger?: boolean; db?: Db; adminPassword?: string; audiusUsage?: typeof audiusUsage };
-export function buildApp({ logger = false, db, adminPassword, audiusUsage: usage }: Options = {}) {
+type Options = { logger?: boolean; db?: Db; adminPassword?: string; sitePassword?: string; audiusUsage?: typeof audiusUsage };
+export function buildApp({ logger = false, db, adminPassword, sitePassword, audiusUsage: usage }: Options = {}) {
   const app = Fastify({ logger, trustProxy: true });
+
+  // Staging only (SITE_PASSWORD set): the whole site sits behind the browser's login box and stays out of search engines.
+  // Open: the health check, and admin calls (they carry their own Bearer password, which admin checks).
+  if (sitePassword) {
+    const sha = (s: string) => createHash('sha256').update(s).digest(), want = sha(sitePassword);
+    app.addHook('onRequest', async (req, reply) => {
+      reply.header('x-robots-tag', 'noindex');
+      const auth = req.headers.authorization ?? '', path = req.url.split('?')[0];
+      if (path === '/api/health' || (path.startsWith('/api/admin') && auth.startsWith('Bearer '))) return;
+      const basic = /^Basic (.+)$/.exec(auth)?.[1];
+      const pass = basic ? Buffer.from(basic, 'base64').toString().split(':').slice(1).join(':') : null;
+      if (pass === null || !timingSafeEqual(sha(pass), want))
+        return reply.status(401).header('www-authenticate', 'Basic realm="mymixtape.fun staging"').send('Login needed');
+    });
+  }
 
   app.register(helmet, {
     contentSecurityPolicy: {
