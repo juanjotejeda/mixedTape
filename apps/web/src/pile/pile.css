@@ -276,3 +276,6 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .deckview .send.under-case{position:absolute;left:calc(13.3px * var(--k));width:calc(152.7px * var(--k));bottom:0;height:52px;padding:0;border-radius:26px;font-size:clamp(14px,calc(11.5px * var(--k)),18px);font-weight:700;white-space:nowrap;pointer-events:auto;
   background:#de4c68;color:#fff;animation:rise .4s .15s ease-out both}
 .deckview .send.under-case:hover{background:#d03f5b}
+/* The drive spindles belong to the deck: hidden while the cassette travels, there once it lands (2.15 s, as the music waits for). */
+.overlay .deckview .plastic.out .cass .spindle{animation:fade .15s 2.15s both}
+@media (prefers-reduced-motion: reduce){.overlay .deckview .plastic.out .cass .spindle{animation:none}}
