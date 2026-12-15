@@ -207,7 +207,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .overlay .plastic.out::before{display:none}
 .sleeve.plastic .cass{width:215px;top:58px} /* a bit bigger than before (200); bottom stays at 189px so it still clears the buttons */
 .overlay .plastic .box{scale:.92;transform-origin:100% 100%} /* opened song: smaller case; its right and bottom edges stay put, so gaps and the bottom line hold */
-/* Photo cassette: each hub is a 250px circle of the photo (1698x1037) round its centre (491,469 / 1195,469), turned by the .reels rules. */
-.cass.photo .hub{position:absolute;width:14.72%;aspect-ratio:1;top:33.16%;border-radius:50%;background-size:679.2% auto}
-.cass.photo .hub.l{left:21.56%;background-position:25.28% 43.71%}
-.cass.photo .hub.r{left:62.99%;background-position:73.9% 43.71%}
+/* Photo cassette: a flat hub (no shadows, so turning looks clean) drawn over each of the photo's (1698x1037, 250px round 491,469 / 1195,469), turned by the .reels rules. */
+.cass.photo .hub{position:absolute;width:14.72%;aspect-ratio:1;top:33.16%;border-radius:50%;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-125 -125 250 250'><circle r='125' fill='%23ebe4d8'/><circle r='88' fill='%23171311'/><g fill='%23ebe4d8'><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(0)'/><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(60)'/><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(120)'/><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(180)'/><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(240)'/><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(300)'/></g></svg>") center/100%}
+.cass.photo .hub.l{left:21.56%}
+.cass.photo .hub.r{left:62.99%}
