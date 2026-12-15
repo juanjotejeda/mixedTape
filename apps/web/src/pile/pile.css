@@ -296,5 +296,6 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .m-steps::before{content:'';position:absolute;top:17px;left:12.5%;right:12.5%;height:6px;background:#fff}
 .m-steps li{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 2px}
 .m-steps b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff;color:#000;font-size:17px;font-weight:700}
+.m-steps li:not([aria-current]){color:#8e8e93} /* the steps still to come: grey words */
 .m-steps [aria-current] b{background:#de4c68;color:#fff}
 .m-foot .close.mx{position:static;width:44px;height:44px;padding:8px}
