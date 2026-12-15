@@ -235,3 +235,5 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 @media (prefers-reduced-motion: reduce){.overlay .plastic.out .box{animation:none}}
 @property --shade{syntax:'<color>';inherits:true;initial-value:rgb(0 0 0/0)}
 .overlay .plastic.out .box::after{background:linear-gradient(transparent 35%,var(--shade)),var(--strips)}
+/* Home page: the controls under the opened song are as wide as the (215px) cassette, so they're centred on it and share its edges. */
+.stage:has(.plastic) .info.under{width:calc(215px * var(--k))}
