@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { EMOJI, GENRES, NO_COVER, getJSON, inSeason, isXmas, labelOf, MOODS, newList, store, streamUrl, urlFor, type List, type Track } from './audius';
+import { EMOJI, GENRES, getJSON, inSeason, isXmas, labelOf, MOODS, newList, store, streamUrl, urlFor, type List, type Track } from './audius';
 import { Case, Cassette } from './Case';
 import logo from './logo.svg';
 import { watchSound } from './sound';
@@ -383,6 +383,8 @@ function insertAfter(ms: number, done: () => void): () => void {
   return () => { off = true; try { src?.stop(); } catch { /* not started */ } };
 }
 
+const M_STEPS = ['Pick a song you like', 'Record a message', 'Customize your tape', 'Write a note & send'];
+
 /** The cassette deck (References/tapePlayer.psd, 988 x 1029): the song on its display, PLAY / STOP / FF work, REW and REC are only the picture.
  *  `children` go over the deck's window (the phone's cassette). */
 const icon = (d: string, w: number, h: number) => <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true"><path d={d} /></svg>;
@@ -413,17 +415,22 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onChoose
       {t.mood ? ` · ${EMOJI[t.mood] || ''} ${t.mood}` : ''}
     </span>
   );
-  // Phone: the cover across the top, the deck edge to edge (the cassette comes up into it from the bottom), the send button on a black strip.
+  // Phone: the deck edge to edge at the top (the cassette comes up into it from the bottom), then on black: the four steps, send, close.
   if (phone) return (
     <div className="overlay m-open m-deck" role="dialog" aria-modal="true" aria-label={t.title}>
       <button type="button" className="backdrop" aria-label="Put the tape back" onClick={onShut} />
-      <img className="hero" src={t.art} alt="" onError={(e) => { if (!e.currentTarget.src.endsWith(NO_COVER)) e.currentTarget.src = NO_COVER; }} />
       <TapeDeck {...deck} className={reels}>
         <div className="slot"><Cassette shell={l.sh} colours={pal} art={t.art} words={l.tape} decor={l.decor} label={l.label ?? labelFor(pal)} solo photo /></div>
         <span className="dshade" aria-hidden="true" />
       </TapeDeck>
-      <div className="m-foot">{send}{sub}</div>
-      <button type="button" className="close m" onClick={onShut} aria-label="Close"><img src={xIcon} alt="" /></button>
+      <div className="m-foot">
+        <ol className="m-steps" aria-label="Making a tape">
+          {M_STEPS.map((name, i) => <li key={name} aria-current={i === 0 ? 'step' : undefined}><b>{i + 1}</b>{name}</li>)}
+        </ol>
+        {send}
+        <button type="button" className="close mx" onClick={onShut} aria-label="Close"><img src={xIcon} alt="" /></button>
+        {sub}
+      </div>
     </div>
   );
   // Desktop: the case beside the deck; the cassette leaves the case for the deck's window.
