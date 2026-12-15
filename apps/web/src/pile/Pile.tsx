@@ -216,18 +216,18 @@ export function PilePage() {
     else if (a.getAttribute('src')) a.play().then(() => setPlaying(true), () => setPlaying(false));
     else play(t);
   }
-  // +15 s works like FF on a deck: the music stops, the tape whirrs and the reels race, then the music carries on.
-  const [wind, setWind] = useState(false);
+  // FF / REW skip 15 s like a deck: the music stops, the tape whirrs and the reels race, then the music carries on.
+  const [wind, setWind] = useState<Wind>(null);
   const windTimer = useRef(0);
   const resume = useRef(false);
-  function skip() {
+  function skip(dir: 'ff' | 'rw') {
     const a = audio.current!;
     if (!a.paused) { resume.current = true; a.pause(); }
-    a.currentTime = Math.min(a.currentTime + 15, a.duration || a.currentTime + 15);
-    try { whirr(true); } catch { /* no Web Audio: skip silently */ }
-    setWind(true); clearTimeout(windTimer.current);
+    a.currentTime = dir === 'ff' ? Math.min(a.currentTime + 15, a.duration || a.currentTime + 15) : Math.max(0, a.currentTime - 15);
+    try { whirr(dir === 'ff'); } catch { /* no Web Audio: skip silently */ }
+    setWind(dir); clearTimeout(windTimer.current);
     windTimer.current = window.setTimeout(() => {
-      setWind(false);
+      setWind(null);
       if (resume.current && a.getAttribute('src')) { resume.current = false; void a.play().catch(() => setPlaying(false)); }
     }, 700);
   }
@@ -383,30 +383,32 @@ function insertAfter(ms: number, done: () => void): () => void {
   return () => { off = true; try { src?.stop(); } catch { /* not started */ } };
 }
 
+type Wind = 'ff' | 'rw' | null; // which way the tape is winding
 const M_STEPS = ['Pick a song you like', 'Record a message', 'Customize your tape', 'Write a note & send'];
 
 /** The cassette deck (References/tapePlayer.psd, 988 x 1029): the song on its display, PLAY / STOP / FF work, REW and REC are only the picture.
  *  `children` go over the deck's window (the phone's cassette). */
 const icon = (d: string, w: number, h: number) => <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true"><path d={d} /></svg>;
-function TapeDeck({ t, playing, wind, onToggle, onSkip, first, className = '', children }: { t: Track; playing: boolean; wind: boolean; onToggle: () => void; onSkip: () => void; first: React.Ref<HTMLButtonElement>; className?: string; children?: React.ReactNode }) {
+function TapeDeck({ t, playing, wind, onToggle, onSkip, first, className = '', children }: { t: Track; playing: boolean; wind: Wind; onToggle: () => void; onSkip: (dir: 'ff' | 'rw') => void; first: React.Ref<HTMLButtonElement>; className?: string; children?: React.ReactNode }) {
   return (
     <div className={`deck ${className}`}>
       <img className="body" src={deckImg} alt="" draggable={false} />
       {children}
       <p className="lcd"><span>{t.title} – {t.artist}</span></p>
-      <button type="button" className="key ff" aria-label="Skip ahead 15 seconds" aria-pressed={wind} onClick={onSkip}>{icon('M1.5 1.5 27 14.5 1.5 27.5ZM27 1.5 52.5 14.5 27 27.5Z', 54, 29)}</button>
+      <button type="button" className="key rw" aria-label="Back 15 seconds" aria-pressed={wind === 'rw'} onClick={() => onSkip('rw')}>{icon('M52.5 1.5 27 14.5 52.5 27.5ZM27 1.5 1.5 14.5 27 27.5Z', 54, 29)}</button>
+      <button type="button" className="key ff" aria-label="Skip ahead 15 seconds" aria-pressed={wind === 'ff'} onClick={() => onSkip('ff')}>{icon('M1.5 1.5 27 14.5 1.5 27.5ZM27 1.5 52.5 14.5 27 27.5Z', 54, 29)}</button>
       <button type="button" className="key stop" aria-label="Stop" onClick={() => playing && onToggle()}>{icon('M1.5 1.5h33v25h-33Z', 36, 28)}</button>
       <button ref={first} type="button" className="key play" aria-label="Play" aria-pressed={playing} onClick={() => !playing && onToggle()}>{icon('M1.5 1.5 39.5 15 1.5 28.5Z', 41, 30)}</button>
     </div>
   );
 }
 
-function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onChoose }: { t: Track; playing: boolean; sounding: boolean; wind: boolean; onToggle: () => void; onSkip: () => void; onShut: () => void; onChoose: () => void }) {
+function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onChoose }: { t: Track; playing: boolean; sounding: boolean; wind: Wind; onToggle: () => void; onSkip: (dir: 'ff' | 'rw') => void; onShut: () => void; onChoose: () => void }) {
   const first = useRef<HTMLButtonElement>(null);
   useEffect(() => first.current?.focus(), []);
   const m = t.secs ? `${Math.floor(t.secs / 60)}:${String(t.secs % 60).padStart(2, '0')}` : '';
   const pal = useCoverPalette(t.art), l = lookOf(t), phone = usePhone();
-  const reels = `reels${sounding ? ' on' : ''}${wind ? ' ff' : ''}`;
+  const reels = `reels${sounding ? ' on' : ''}${wind ? ` ${wind}` : ''}`;
   const deck = { t, playing, wind, onToggle, onSkip, first };
   const send = <button type="button" className="btn solid send under-case" onClick={onChoose}>Send this song to…</button>;
   const sub = (

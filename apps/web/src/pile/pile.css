@@ -248,11 +248,14 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
   font:700 3.3cqw/1 'Doto',monospace;color:#f2a91d;text-shadow:0 0 .8cqw rgb(242 169 29/.55);white-space:nowrap;overflow:hidden}
 .deck .lcd span{overflow:hidden;text-overflow:ellipsis}
 .deck .key{position:absolute;top:79.49%;height:15.45%;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto}
+.deck .key.rw{left:8.4%;width:14.78%}
 .deck .key.ff{left:24.49%;width:14.37%}
 .deck .key.stop{left:43.12%;width:16.09%}
 .deck .key.play{left:60.53%;width:14.57%}
 .deck .key svg{position:absolute;top:69.8%;fill:none;stroke:#141414;stroke-width:2.6;stroke-linejoin:round;overflow:visible}
 .deck .key.ff svg{left:35.2%;width:37.3%}
+.deck .key.rw svg{left:29.5%;width:34.9%;visibility:hidden} /* the picture keeps its own REW arrows; ours show only on the pressed key */
+.deck .key.rw[aria-pressed=true] svg,.deck .key.rw:active svg{visibility:visible}
 .deck .key.stop svg{left:39%;width:22.6%}
 .deck .key.play svg{left:38.2%;width:28.5%}
 .deck .key[aria-pressed=true],.deck .key:active{background:url(./key-down.webp) 0 0/100% 100%}
