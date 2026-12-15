@@ -207,3 +207,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .overlay .plastic.out::before{display:none}
 .sleeve.plastic .cass{width:215px;top:58px} /* a bit bigger than before (200); bottom stays at 189px so it still clears the buttons */
 .overlay .plastic .box{scale:.92;transform-origin:100% 100%} /* opened song: smaller case; its right and bottom edges stay put, so gaps and the bottom line hold */
+/* Photo cassette: each hub is a 250px circle of the photo (1698x1037) round its centre (491,469 / 1195,469), turned by the .reels rules. */
+.cass.photo .hub{position:absolute;width:14.72%;aspect-ratio:1;top:33.16%;border-radius:50%;background-size:679.2% auto}
+.cass.photo .hub.l{left:21.56%;background-position:25.28% 43.71%}
+.cass.photo .hub.r{left:62.99%;background-position:73.9% 43.71%}
