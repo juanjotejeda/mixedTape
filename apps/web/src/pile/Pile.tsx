@@ -4,13 +4,14 @@ import { Case, Cassette } from './Case';
 import logo from './logo.svg';
 import { watchSound } from './sound';
 import { whirr } from '../tape/Player';
+import deckImg from './deck.webp';
 import caseSound from './case-open.m4a?url'; // Stormwave Audio, 'Closing Plastic Cassette Box 2'
 import { Steps } from '../tape/Steps';
 import { glide, releaseSpeed } from './fling';
 import xIcon from './x.svg';
 import { bounds, ITEM_H, layout, place, promoSpots } from './layout';
 import santa from './santa.svg';
-import { lookOf, shellOf, SHELLS, tilt } from './looks';
+import { lookOf, shellOf, SHELLS } from './looks';
 import { labelFor, lightness, paletteFor, useCoverPalette } from './palette';
 
 // Phones get their own opened-song layout: big cover on top, cassette over it, buttons below.
@@ -343,17 +344,8 @@ export function PilePage() {
 function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onChoose }: { t: Track; playing: boolean; sounding: boolean; wind: boolean; onToggle: () => void; onSkip: () => void; onShut: () => void; onChoose: () => void }) {
   const first = useRef<HTMLButtonElement>(null);
   useEffect(() => first.current?.focus(), []);
-  // The cassette sits 14px above the controls, however tall they are (the info line can wrap): --ih is their height.
-  const info = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const el = info.current; if (!el) return;
-    const ro = new ResizeObserver(() => el.parentElement!.style.setProperty('--ih', `${el.offsetHeight}px`));
-    ro.observe(el); return () => ro.disconnect();
-  }, []);
   const face = paletteFor(t.art)?.[2] ?? shellOf(lookOf(t).sh)[4]; // the cassette's face (around the reels), as drawn in the case
   const m = t.secs ? `${Math.floor(t.secs / 60)}:${String(t.secs % 60).padStart(2, '0')}` : '';
-  // As big as fits: room for the words and buttons below, and the case's full width on narrow phones.
-  const k = Math.max(0.6, Math.min(1.6, (innerHeight - 300) / 262, (innerWidth - 32) / 381)).toFixed(2);
   const pal = useCoverPalette(t.art), l = lookOf(t), phone = usePhone();
   const controls = (<>
         <div className="ctl">
@@ -373,7 +365,7 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onChoose
       <div className={`m-cass reels${sounding ? ' on' : ''}${wind ? ' ff' : ''}`}>
         <Cassette shell={l.sh} colours={pal} art={t.art} words={l.tape} decor={l.decor} label={l.label ?? labelFor(pal)} solo photo />
       </div>
-      <div ref={info} className="info m">
+      <div className="info m">
         <h2 className="m-title">{t.title}</h2>
         <p className="m-artist">{t.artist}</p>
         {controls}
@@ -381,16 +373,34 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onChoose
       <button type="button" className="close m" onClick={onShut} aria-label="Close"><img src={xIcon} alt="" /></button>
     </div>
   );
+  // Desktop: the case beside the cassette deck (References/tapePlayer.psd); the cassette leaves the case for the deck's window.
+  // Sizes in deck units: case 166 wide, 34 gap, deck 326 x 340. As big as fits, with room for the send button below.
+  const k = Math.max(0.6, Math.min(1.6, (innerHeight - 230) / 340, (innerWidth - 64) / 526)).toFixed(2);
+  const icon = (d: string, w: number, h: number) => <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true"><path d={d} /></svg>;
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-label={t.title}>
       <button type="button" className="backdrop" aria-label="Put the tape back" onClick={onShut} />
-      <div className={`stage home reels${sounding ? ' on' : ''}${wind ? ' ff' : ''}`} style={{ '--r': `${tilt(t.i, false)}deg`, '--k': k } as React.CSSProperties}>
-        <div className="lift"><Case t={t} out /></div>
+      <div className={`stage deckview reels${sounding ? ' on' : ''}${wind ? ' ff' : ''}`} style={{ '--k': k } as React.CSSProperties}>
+        <div className="lift">
+          <div className="deck">
+            <img className="body" src={deckImg} alt="" draggable={false} />
+            <p className="lcd"><span>{t.title} – {t.artist}</span></p>
+            {/* REW and REC are part of the picture and do nothing (yet). */}
+            <button type="button" className="key ff" aria-label="Skip ahead 15 seconds" aria-pressed={wind} onClick={onSkip}>{icon('M1.5 1.5 27 14.5 1.5 27.5ZM27 1.5 52.5 14.5 27 27.5Z', 54, 29)}</button>
+            <button type="button" className="key stop" aria-label="Stop" onClick={() => playing && onToggle()}>{icon('M1.5 1.5h33v25h-33Z', 36, 28)}</button>
+            <button ref={first} type="button" className="key play" aria-label="Play" aria-pressed={playing} onClick={() => !playing && onToggle()}>{icon('M1.5 1.5 39.5 15 1.5 28.5Z', 41, 30)}</button>
+          </div>
+          <Case t={t} out />
+          <span className="dshade" aria-hidden="true" />
+        </div>
         <button type="button" className="close" onClick={onShut} aria-label="Close"><img src={xIcon} alt="" /></button>
-      {/* Wide enough: controls sit in the space under the slid-out cassette, beside the case. */}
-      <div ref={info} className={`info${+k >= 1.3 ? ' under' : ''}`}>
-        {controls}
-      </div>
+        <div className="info">
+          <button type="button" className="btn solid send" style={{ background: face, color: lightness(face) > 0.6 ? '#1c1b19' : '#fff' }} onClick={onChoose}>Send this song to…</button>
+          <span className="sub">
+            <a href={t.url} target="_blank" rel="noopener">View on Audius</a> · {m} · {t.genre}
+            {t.mood ? ` · ${EMOJI[t.mood] || ''} ${t.mood}` : ''}
+          </span>
+        </div>
       </div>
     </div>
   );
