@@ -22,22 +22,10 @@ button:active:not(:disabled):not(.backdrop):not(.piece),.btn:active:not([disable
 .deckp .keys button:active{scale:none;filter:none}
 @media (prefers-reduced-motion:reduce){button,.btn{transition:none}}
 /* The steps, as a handwritten tracklist on a scrap of J-card with a bit of tape holding it on. */
-.steps{position:relative;display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;margin:0 0 30px;padding:12px 22px 8px;list-style:none;background:#fffdf8;border-radius:3px;box-shadow:0 6px 18px rgb(0 0 0/.12);rotate:-1.2deg;font:400 21px/1.3 'Indie Flower',cursive;color:#9b968c}
-.steps::before{content:'';position:absolute;top:-11px;left:50%;width:74px;height:22px;margin-left:-37px;background:rgb(255 226 120/.75);rotate:4deg;box-shadow:0 1px 2px rgb(0 0 0/.08)}
-.steps li{white-space:nowrap}
-.steps b{font-weight:700}
-.steps a{color:inherit;text-decoration:none}
-.steps .st-now{color:#1a1a1a;background:linear-gradient(transparent 52%,#ffc9dd 52% 88%,transparent 88%);padding:0 4px;margin:0 -4px}
-.steps .st-now b::before{content:'▶ ';font-size:.7em;color:#e0245e}
-.steps .st-done{color:#6d695f;text-decoration:line-through 2px #e0245e}
-.steps .st-done b{color:#2e9e5b}
-.steps-home{position:fixed;top:22px;left:0;right:0;z-index:20;display:flex;justify-content:center;pointer-events:none}
-.steps-home .steps{margin:0;pointer-events:auto}
-@media (max-width:700px){.steps{gap:2px 14px;font-size:18px;padding:10px 16px 6px}.steps li:not(.st-now) .lbl{display:none}}
+.steps-home{position:fixed;top:22px;left:22px;z-index:20;display:flex;pointer-events:none}
 /* On the make page: the same wide tracklist as home, centred above both columns. */
-.steps-top{display:flex;justify-content:center;margin-top:-10px} /* 22px from the top, like .steps-home (.wrap has 32px padding) */
-.steps-top .steps{margin:0}
-/* Home icon (References/home_1.svg) just before the steps, with the steps' shadow. */
+.steps-top{display:flex;margin-top:-10px} /* 22px from the top, like .steps-home (.wrap has 32px padding) */
+/* Home icon (References/home_1.svg), top-left. */
 .steps-top,.steps-home{align-items:center;gap:14px}
 .home-ic{display:block;flex:none;pointer-events:auto;rotate:-1.2deg;filter:drop-shadow(0 6px 9px rgb(0 0 0/.12))}
 .home-ic svg{display:block;width:52px;height:auto}

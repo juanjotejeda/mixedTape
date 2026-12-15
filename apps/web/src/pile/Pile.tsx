@@ -316,7 +316,7 @@ export function PilePage() {
           ))}
         </div>
       </div>
-      <div className="steps-home"><Steps now={1} /></div>
+      <div className="steps-home"><Steps /></div>
       <div className="dock">
         <div className="bar" ref={bar}>
           <img className="logo" src={logo} alt="mymixtape.fun" />

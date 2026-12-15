@@ -75,7 +75,7 @@ function MakeForm({ trackId }: { trackId: string }) {
 
   return (
     <section className="wrap">
-      <div className="steps-top"><Steps now={step} /></div>
+      <div className="steps-top"><Steps /></div>
       <div className="make-grid">
         <div className="pv">
           <Preview t={t} look={lookOfTape({ ...d, label }, t.title)} spin={player.sounding} />
