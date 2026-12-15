@@ -23,7 +23,9 @@ export function Cassette({ shell, colours, art, words = '', solo = false, decor 
     <div className={`cass${solo ? ' solo' : ''}${photo ? ' photo' : ''}`}>
       {photo ? <><img className="art" src={cassettePhoto} alt="" draggable={false} style={{ filter: `hue-rotate(${hue}deg)` }} />
         {/* the two hubs, drawn flat over the photo's (its baked-in shadows would turn with them), so they can turn like the drawn reels */}
-        {['l', 'r'].map(s => <span key={s} className={`reel hub ${s}`} style={{ filter: `hue-rotate(${hue}deg)` }} />)}</>
+        {['l', 'r'].map(s => <span key={s} className={`reel hub ${s}`} style={{ filter: `hue-rotate(${hue}deg)` }} />)}
+        {/* the deck's drive spindles in the hub holes: they stay still while the reels turn round them */}
+        {['l', 'r'].map(s => <span key={s} className={`spindle ${s}`} />)}</>
         : <span className="art" dangerouslySetInnerHTML={{ __html: cassetteSvg(shell, colours, label) }} />}
       <span className="ct">{words}</span>
       {decor.map((d, i) => <Piece key={i} d={d} />)}
