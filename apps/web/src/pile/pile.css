@@ -271,10 +271,10 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .deckview .info{left:calc(200px * var(--k))}
 .deckview .close{right:-56px}
 @media (prefers-reduced-motion: reduce){.overlay .deckview .plastic.out .cass,.dshade{animation:none}}
-/* Under the case, as wide as the (.92-scaled) case, its bottom on the deck's bottom edge; always this pink, whatever the tape's colour. */
+/* Under the case, as wide as the (.92-scaled) case, its bottom on the deck's bottom edge; always this yellow (the mockup), whatever the tape's colour. */
 .deckview .send.under-case{position:absolute;left:calc(13.3px * var(--k));width:calc(152.7px * var(--k));bottom:0;height:52px;padding:0;border-radius:26px;font-size:clamp(14px,calc(11.5px * var(--k)),18px);font-weight:700;white-space:nowrap;pointer-events:auto;
-  background:#de4c68;color:#fff;animation:rise .4s .15s ease-out both}
-.deckview .send.under-case:hover{background:#d03f5b}
+  background:#ffc301;color:#000;animation:rise .4s .15s ease-out both}
+.deckview .send.under-case:hover{background:#f0b400}
 /* The drive spindles belong to the deck: hidden while the cassette travels, there once it lands (2.15 s, as the music waits for). */
 .overlay .deckview .plastic.out .cass .spindle{animation:fade .15s 2.15s both}
 @media (prefers-reduced-motion: reduce){.overlay .deckview .plastic.out .cass .spindle{animation:none}}
@@ -287,15 +287,15 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .m-deck .deck .dshade{left:12.75%;top:12.44%;width:76.92%;animation-delay:1.15s}
 .m-deck .cass .spindle{animation:fade .15s 1.15s both}
 .m-foot{align-self:stretch;flex:1 0 auto;z-index:2;display:flex;flex-direction:column;align-items:center;gap:20px;padding:28px 24px calc(16px + env(safe-area-inset-bottom));background:#000}
-.m-foot .send.under-case{width:100%;height:56px;border-radius:28px;font-size:19px;font-weight:700;background:#de4c68;color:#fff;border:0}
+.m-foot .send.under-case{width:100%;height:56px;border-radius:28px;font-size:19px;font-weight:700;background:#ffc301;color:#000;border:0}
 .m-foot .sub{font-size:13px;color:#c9c5bc;text-align:center}
 .m-foot .sub a{color:#c9c5bc}
 @media (prefers-reduced-motion: reduce){.m-deck .deck .slot,.m-deck .cass .spindle{animation:none}}
-/* Phone: the four steps as a line of numbered dots, step 1 lit (in the send button's pink). */
+/* Phone: the four steps as a line of numbered dots, step 1 lit (in the send button's yellow). */
 .m-steps{position:relative;align-self:stretch;display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:0;list-style:none;color:#fff;font:400 13px/1.2 Inter,sans-serif;text-align:center}
 .m-steps::before{content:'';position:absolute;top:17px;left:12.5%;right:12.5%;height:6px;background:#fff}
 .m-steps li{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 2px}
 .m-steps b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff;color:#000;font-size:17px;font-weight:700}
 .m-steps li:not([aria-current]){color:#8e8e93} /* the steps still to come: grey words */
-.m-steps [aria-current] b{background:#de4c68;color:#fff}
+.m-steps [aria-current] b{background:#ffc301;color:#000}
 .m-foot .close.mx{position:static;width:44px;height:44px;padding:8px}
