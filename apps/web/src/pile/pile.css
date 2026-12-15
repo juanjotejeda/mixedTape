@@ -252,6 +252,12 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .deck .key.ff{left:24.49%;width:14.37%}
 .deck .key.stop{left:43.12%;width:16.09%}
 .deck .key.play{left:60.53%;width:14.57%}
+.deck .key.rec{left:79.86%;width:14.17%;cursor:default}
+.deck .key.rec:active{background:none}
+/* Tooltip above the REC key: its right edge on the key's right edge (5.97% from the deck's), its arrow on the key's centre. */
+.deck .rec-tip{position:absolute;right:5.97%;bottom:calc(20.51% + 10px);z-index:5;padding:8px 12px;border-radius:8px;background:#fff;color:#1c1b19;
+  font:600 13px/1.25 Inter,sans-serif;white-space:nowrap;box-shadow:0 6px 18px rgb(0 0 0/.35);animation:fade .15s ease-out both;pointer-events:none}
+.deck .rec-tip::after{content:'';position:absolute;top:100%;right:calc(7.085cqw - 6px);border:6px solid transparent;border-top-color:#fff}
 .deck .key svg{position:absolute;top:69.8%;fill:none;stroke:#141414;stroke-width:2.6;stroke-linejoin:round;overflow:visible}
 .deck .key.ff svg{left:35.2%;width:37.3%}
 .deck .key.rw svg{left:29.5%;width:34.9%;visibility:hidden} /* the picture keeps its own REW arrows; ours show only on the pressed key */

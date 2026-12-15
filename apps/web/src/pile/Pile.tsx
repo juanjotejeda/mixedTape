@@ -390,6 +390,11 @@ const M_STEPS = ['Pick a song you like', 'Record a message', 'Customize your tap
  *  `children` go over the deck's window (the phone's cassette). */
 const icon = (d: string, w: number, h: number) => <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true"><path d={d} /></svg>;
 function TapeDeck({ t, playing, wind, onToggle, onSkip, first, className = '', children }: { t: Track; playing: boolean; wind: Wind; onToggle: () => void; onSkip: (dir: 'ff' | 'rw') => void; first: React.Ref<HTMLButtonElement>; className?: string; children?: React.ReactNode }) {
+  // REC comes later in the flow: a tap only says so (and no longer falls through to the backdrop, which closed the song).
+  const [rec, setRec] = useState(false);
+  const recTimer = useRef(0);
+  useEffect(() => () => clearTimeout(recTimer.current), []);
+  const sayRec = () => { setRec(true); clearTimeout(recTimer.current); recTimer.current = window.setTimeout(() => setRec(false), 2500); };
   return (
     <div className={`deck ${className}`}>
       <img className="body" src={deckImg} alt="" draggable={false} />
@@ -399,6 +404,8 @@ function TapeDeck({ t, playing, wind, onToggle, onSkip, first, className = '', c
       <button type="button" className="key ff" aria-label="Skip ahead 15 seconds" aria-pressed={wind === 'ff'} onClick={() => onSkip('ff')}>{icon('M1.5 1.5 27 14.5 1.5 27.5ZM27 1.5 52.5 14.5 27 27.5Z', 54, 29)}</button>
       <button type="button" className="key stop" aria-label="Stop" onClick={() => playing && onToggle()}>{icon('M1.5 1.5h33v25h-33Z', 36, 28)}</button>
       <button ref={first} type="button" className="key play" aria-label="Play" aria-pressed={playing} onClick={() => !playing && onToggle()}>{icon('M1.5 1.5 39.5 15 1.5 28.5Z', 41, 30)}</button>
+      <button type="button" className="key rec" aria-label="Record" aria-disabled="true" aria-describedby={rec ? 'rec-tip' : undefined} onClick={sayRec} />
+      {rec && <span id="rec-tip" className="rec-tip" role="status">Record your message on the next step</span>}
     </div>
   );
 }
