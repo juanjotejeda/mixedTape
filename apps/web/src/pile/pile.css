@@ -190,7 +190,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 /* Depth: --bevel (light catches the top/right of the rim, dark underneath), --rim (the clear plastic edge), --edge (the case's thickness, seen down and to the left). */
 .plastic .box{-webkit-mask:none;mask:none;border-radius:4px;background:linear-gradient(#f5f6f7,#e2e4e6);
   --bevel:inset -1px 1px 0 rgb(255 255 255/.95),inset 1px -1px 0 rgb(0 0 0/.22);--rim:inset 0 0 0 1px #a7abb0,inset 0 0 0 2px #fcfcfd,inset 0 0 0 3.5px #d3d6d9;
-  --edge:-1px 1px 0 #c4c7cb,-2px 2px 0 #b5b9bd,-3px 3px 0 #a6aaaf,-4px 4px 0 #989ca1,-4px 4px 2px rgb(0 0 0/.3);
+  --edge:-1px 1px 0 #c2c5c9,-2px 2px 0 #b9bdc1,-3px 3px 0 #b0b4b8,-4px 4px 0 #a7abb0,-4px 4px 2px rgb(0 0 0/.3);
   box-shadow:var(--bevel),var(--rim),var(--edge)}
 .plastic .box::before{content:"";position:absolute;inset:9px 4px 8px;background:#d1d3d4;box-shadow:0 0 0 .5px rgb(0 0 0/.18)} /* the insert */
 .plastic .box img{left:4px;top:9px;width:calc(100% - 8px);height:61.5%}
@@ -244,3 +244,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .overlay .plastic.out .box::after{background:linear-gradient(transparent 35%,var(--shade)),var(--strips)}
 /* Home page: the controls under the opened song are as wide as the (215px) cassette, so they're centred on it and share its edges. */
 .stage:has(.plastic) .info.under{width:calc(215px * var(--k))}
+/* The case's bottom side, darker than its left side (light comes from the top right): a 4px slanted strip under the box, over the --edge shadow. */
+.sleeve.plastic::after{content:"";position:absolute;left:-4px;width:calc(100% + 4px);top:100%;height:4px;z-index:2;pointer-events:none;
+  clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);background:linear-gradient(#8c9095,#6e7277)}
+.overlay .sleeve.plastic::after{scale:.92;transform-origin:100% 0} /* follows the opened case's .92 scale (its bottom-right corner stays put) */
