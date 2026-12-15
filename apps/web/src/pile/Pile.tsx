@@ -210,7 +210,7 @@ export function PilePage() {
   function stop() { resume.current = false; const a = audio.current!; a.pause(); a.removeAttribute('src'); setPlaying(false); }
   // Play/pause keeps the place in the song; +15 s skips ahead (to the end at most).
   function toggle(t: Track) {
-    if (hold() && !audio.current!.paused) return setPlaying(true); // PLAY before the cassette landed: the music is already going, now heard
+    hold();
     const a = audio.current!;
     if (playing) { resume.current = false; a.pause(); setPlaying(false); }
     else if (a.getAttribute('src')) a.play().then(() => setPlaying(true), () => setPlaying(false));
@@ -232,12 +232,12 @@ export function PilePage() {
     }, 700);
   }
   // The music waits until the cassette is in the deck. `wait` holds that pending start, so closing or pressing PLAY ends it.
-  // iPhones only let sound start inside the tap, so both sounds start in the tap, muted, and are unmuted when it is their turn.
-  const wait = useRef<{ timer: number; s: HTMLAudioElement } | null>(null);
+  // iPhones only let sound start inside the tap, and only one <audio> at a time: the song is started and paused in the tap,
+  // which lets it start later; the insert sound goes through Web Audio, timed from the tap.
+  const wait = useRef<(() => void) | null>(null);
   function hold() {
     if (!wait.current) return false;
-    clearTimeout(wait.current.timer); wait.current.s.pause(); wait.current.s.onended = null; wait.current = null;
-    const a = audio.current!; a.muted = false; a.currentTime = 0;
+    wait.current(); wait.current = null;
     return true;
   }
   const openCase = (t: Track) => {
@@ -246,18 +246,17 @@ export function PilePage() {
     // Desktop: the plastic case clicks as its lid opens (0.1 s in) and the cassette comes out.
     if (!phone) setTimeout(() => { const s = new Audio(caseSound); s.volume = 0.7; void s.play().catch(() => { /* blocked: no sound */ }); }, 100);
     const a = audio.current!;
-    a.src = streamUrl(t.id); a.muted = true; void a.play().catch(() => {});
-    const s = new Audio(insertSound); s.muted = true; s.loop = true; void s.play().catch(() => {});
+    a.src = streamUrl(t.id); void a.play().catch(() => {}); a.pause(); // started inside the tap (iPhones then allow the later start), held until the cassette lands
     // The cassette lands in the deck (pile.css: desktop todeck 1.6s after .55s, phone deck-up .9s after .25s; at once with reduced motion): the insert sound, then the music.
     const landed = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : phone ? 1150 : 2150;
     const go = () => {
-      wait.current = null; s.pause(); a.currentTime = 0; a.muted = false;
-      if (a.paused) a.play().then(() => setPlaying(true), () => setPlaying(false)); else setPlaying(true);
+      if (!wait.current) return;
+      wait.current(); wait.current = null;
+      a.play().then(() => setPlaying(true), () => setPlaying(false));
     };
-    wait.current = { s, timer: window.setTimeout(() => {
-      s.loop = false; s.currentTime = 0; s.muted = false; s.onended = go;
-      if (s.paused) void s.play().catch(go);
-    }, landed) };
+    const fx = insertAfter(landed, go);
+    const backup = window.setTimeout(go, landed + 2500); // the insert sound never ended (no Web Audio): start the music anyway
+    wait.current = () => { fx(); clearTimeout(backup); };
   };
   const shut = () => { hold(); stop(); setOpen(null); };
 
@@ -364,6 +363,24 @@ export function PilePage() {
       <audio ref={audio} crossOrigin="anonymous" preload="none" onEnded={() => setPlaying(false)} />
     </>
   );
+}
+
+/** Plays the insert sound `ms` after now and calls `done` when it ends; returns a cancel. Call it inside the tap, so iPhones let the audio start. */
+let fx: AudioContext | undefined, insertBuf: Promise<AudioBuffer> | undefined;
+function insertAfter(ms: number, done: () => void): () => void {
+  let src: AudioBufferSourceNode | undefined, off = false;
+  try {
+    fx ??= new AudioContext(); void fx.resume();
+    const c = fx, at = c.currentTime + ms / 1000;
+    insertBuf ??= fetch(insertSound).then((r) => r.arrayBuffer()).then((b) => c.decodeAudioData(b));
+    insertBuf.then((buf) => {
+      if (off) return;
+      src = c.createBufferSource(); src.buffer = buf; src.connect(c.destination);
+      src.onended = () => { if (!off) done(); };
+      src.start(Math.max(at, c.currentTime));
+    }, () => { insertBuf = undefined; if (!off) setTimeout(done, ms); });
+  } catch { setTimeout(() => { if (!off) done(); }, ms); }
+  return () => { off = true; try { src?.stop(); } catch { /* not started */ } };
 }
 
 /** The cassette deck (References/tapePlayer.psd, 988 x 1029): the song on its display, PLAY / STOP / FF work, REW and REC are only the picture.
