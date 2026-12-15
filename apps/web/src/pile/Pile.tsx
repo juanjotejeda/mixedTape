@@ -408,8 +408,8 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onChoose
           <span className="dshade" aria-hidden="true" />
         </div>
         <button type="button" className="close" onClick={onShut} aria-label="Close"><img src={xIcon} alt="" /></button>
+        <button type="button" className="btn solid send under-case" onClick={onChoose}>Send this song to…</button>
         <div className="info">
-          <button type="button" className="btn solid send" style={{ background: face, color: lightness(face) > 0.6 ? '#1c1b19' : '#fff' }} onClick={onChoose}>Send this song to…</button>
           <span className="sub">
             <a href={t.url} target="_blank" rel="noopener">View on Audius</a> · {m} · {t.genre}
             {t.mood ? ` · ${EMOJI[t.mood] || ''} ${t.mood}` : ''}
