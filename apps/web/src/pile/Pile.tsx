@@ -5,6 +5,7 @@ import logo from './logo.svg';
 import { watchSound } from './sound';
 import { whirr } from '../tape/Player';
 import deckImg from './deck.webp';
+import insertSound from './cassette-in.m4a?url'; // the user's 'Vhs Player Inserting Cassette Starting2'
 import caseSound from './case-open.m4a?url'; // Stormwave Audio, 'Closing Plastic Cassette Box 2'
 import { Steps } from '../tape/Steps';
 import { glide, releaseSpeed } from './fling';
@@ -209,6 +210,7 @@ export function PilePage() {
   function stop() { resume.current = false; const a = audio.current!; a.pause(); a.removeAttribute('src'); setPlaying(false); }
   // Play/pause keeps the place in the song; +15 s skips ahead (to the end at most).
   function toggle(t: Track) {
+    hold();
     const a = audio.current!;
     if (playing) { resume.current = false; a.pause(); setPlaying(false); }
     else if (a.getAttribute('src')) a.play().then(() => setPlaying(true), () => setPlaying(false));
@@ -229,12 +231,24 @@ export function PilePage() {
       if (resume.current && a.getAttribute('src')) { resume.current = false; void a.play().catch(() => setPlaying(false)); }
     }, 700);
   }
+  // Desktop: the music waits until the cassette is in the deck. `wait` holds that pending start, so closing or pressing a key cancels it.
+  const wait = useRef<{ timer: number; s: HTMLAudioElement } | null>(null);
+  function hold() { if (!wait.current) return; clearTimeout(wait.current.timer); wait.current.s.pause(); wait.current.s.onended = null; wait.current = null; }
   const openCase = (t: Track) => {
-    setOpen(t); play(t);
-    // Desktop: the plastic case clicks as its lid opens (0.1 s in) and the cassette comes out.
-    if (!matchMedia(PHONE).matches) setTimeout(() => { const s = new Audio(caseSound); s.volume = 0.7; void s.play().catch(() => { /* blocked: no sound */ }); }, 100);
+    hold(); setOpen(t);
+    if (matchMedia(PHONE).matches) return play(t);
+    // The plastic case clicks as its lid opens (0.1 s in) and the cassette comes out.
+    setTimeout(() => { const s = new Audio(caseSound); s.volume = 0.7; void s.play().catch(() => { /* blocked: no sound */ }); }, 100);
+    // The song starts loading now, and this click lets the browser play it later (Safari wants a start inside the click: start, then pause at once).
+    const a = audio.current!;
+    a.src = streamUrl(t.id); void a.play().catch(() => {}); a.pause();
+    // The cassette lands in the deck 2.15 s in (pile.css: todeck 1.6s after .55s; at once with reduced motion): the insert sound, then the music.
+    const s = new Audio(insertSound); s.load();
+    const landed = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 2150;
+    const go = () => { wait.current = null; a.play().then(() => setPlaying(true), () => setPlaying(false)); };
+    wait.current = { s, timer: window.setTimeout(() => { s.onended = go; void s.play().catch(go); }, landed) };
   };
-  const shut = () => { stop(); setOpen(null); };
+  const shut = () => { hold(); stop(); setOpen(null); };
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; if (menu) setMenu(null); else if (open) shut(); };
