@@ -217,10 +217,10 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .cass.photo .spindle{position:absolute;top:33.9%;width:13.71%;height:17.91%;background:url(./spindle.png) 0 0/100% 100% no-repeat}
 .cass.photo .spindle.l{left:22.13%}
 .cass.photo .spindle.r{left:63.59%}
-/* Opened song: the cassette, upright (90°) inside the case, slides straight down out of it; once half of it shows below the case it turns flat into its place.
-   It stays under the case but above everything else (the buttons and words). Upright it is centred on the case: inside at y+8px, half out at y+139px (case 262px tall). */
+/* Opened song: the cassette, upright (90°) inside the case, slides straight out of its right side; once half of it shows beside the case it turns flat into its place.
+   It stays under the case but above everything else (the buttons and words). Upright it is centred on the case: inside at x-40px, half out at x+43px (case 166px wide). */
 .overlay .plastic.out .cass{animation:pull 1.4s .35s both}
 .overlay .lift:has(.plastic){z-index:5}
 @keyframes pull{
   from{translate:-40px 8px;rotate:90deg;animation-timing-function:cubic-bezier(.4,0,.6,1)}
-  45%{translate:-40px 139px;rotate:90deg;animation-timing-function:cubic-bezier(.4,0,.2,1)}}
+  45%{translate:43px 8px;rotate:90deg;animation-timing-function:cubic-bezier(.4,0,.2,1)}}
