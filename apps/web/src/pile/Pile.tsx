@@ -12,8 +12,8 @@ import { glide, releaseSpeed } from './fling';
 import xIcon from './x.svg';
 import { bounds, ITEM_H, layout, place, promoSpots } from './layout';
 import santa from './santa.svg';
-import { lookOf, shellOf, SHELLS } from './looks';
-import { labelFor, lightness, paletteFor, useCoverPalette } from './palette';
+import { lookOf, SHELLS } from './looks';
+import { labelFor, paletteFor, useCoverPalette } from './palette';
 
 // Phones get their own opened-song layout: big cover on top, cassette over it, buttons below.
 const PHONE = '(max-width:600px)';
@@ -236,15 +236,15 @@ export function PilePage() {
   function hold() { if (!wait.current) return; clearTimeout(wait.current.timer); wait.current.s.pause(); wait.current.s.onended = null; wait.current = null; }
   const openCase = (t: Track) => {
     hold(); setOpen(t);
-    if (matchMedia(PHONE).matches) return play(t);
-    // The plastic case clicks as its lid opens (0.1 s in) and the cassette comes out.
-    setTimeout(() => { const s = new Audio(caseSound); s.volume = 0.7; void s.play().catch(() => { /* blocked: no sound */ }); }, 100);
+    const phone = matchMedia(PHONE).matches;
+    // Desktop: the plastic case clicks as its lid opens (0.1 s in) and the cassette comes out.
+    if (!phone) setTimeout(() => { const s = new Audio(caseSound); s.volume = 0.7; void s.play().catch(() => { /* blocked: no sound */ }); }, 100);
     // The song starts loading now, and this click lets the browser play it later (Safari wants a start inside the click: start, then pause at once).
     const a = audio.current!;
     a.src = streamUrl(t.id); void a.play().catch(() => {}); a.pause();
-    // The cassette lands in the deck 2.15 s in (pile.css: todeck 1.6s after .55s; at once with reduced motion): the insert sound, then the music.
+    // The cassette lands in the deck (pile.css: desktop todeck 1.6s after .55s, phone deck-up .9s after .25s; at once with reduced motion): the insert sound, then the music.
     const s = new Audio(insertSound); s.load();
-    const landed = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 2150;
+    const landed = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : phone ? 1150 : 2150;
     const go = () => { wait.current = null; a.play().then(() => setPlaying(true), () => setPlaying(false)); };
     wait.current = { s, timer: window.setTimeout(() => { s.onended = go; void s.play().catch(go); }, landed) };
   };
@@ -355,66 +355,64 @@ export function PilePage() {
   );
 }
 
+/** The cassette deck (References/tapePlayer.psd, 988 x 1029): the song on its display, PLAY / STOP / FF work, REW and REC are only the picture.
+ *  `children` go over the deck's window (the phone's cassette). */
+const icon = (d: string, w: number, h: number) => <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true"><path d={d} /></svg>;
+function TapeDeck({ t, playing, wind, onToggle, onSkip, first, className = '', children }: { t: Track; playing: boolean; wind: boolean; onToggle: () => void; onSkip: () => void; first: React.Ref<HTMLButtonElement>; className?: string; children?: React.ReactNode }) {
+  return (
+    <div className={`deck ${className}`}>
+      <img className="body" src={deckImg} alt="" draggable={false} />
+      {children}
+      <p className="lcd"><span>{t.title} – {t.artist}</span></p>
+      <button type="button" className="key ff" aria-label="Skip ahead 15 seconds" aria-pressed={wind} onClick={onSkip}>{icon('M1.5 1.5 27 14.5 1.5 27.5ZM27 1.5 52.5 14.5 27 27.5Z', 54, 29)}</button>
+      <button type="button" className="key stop" aria-label="Stop" onClick={() => playing && onToggle()}>{icon('M1.5 1.5h33v25h-33Z', 36, 28)}</button>
+      <button ref={first} type="button" className="key play" aria-label="Play" aria-pressed={playing} onClick={() => !playing && onToggle()}>{icon('M1.5 1.5 39.5 15 1.5 28.5Z', 41, 30)}</button>
+    </div>
+  );
+}
+
 function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onChoose }: { t: Track; playing: boolean; sounding: boolean; wind: boolean; onToggle: () => void; onSkip: () => void; onShut: () => void; onChoose: () => void }) {
   const first = useRef<HTMLButtonElement>(null);
   useEffect(() => first.current?.focus(), []);
-  const face = paletteFor(t.art)?.[2] ?? shellOf(lookOf(t).sh)[4]; // the cassette's face (around the reels), as drawn in the case
   const m = t.secs ? `${Math.floor(t.secs / 60)}:${String(t.secs % 60).padStart(2, '0')}` : '';
   const pal = useCoverPalette(t.art), l = lookOf(t), phone = usePhone();
-  const controls = (<>
-        <div className="ctl">
-          <button ref={first} type="button" className="btn ghost" onClick={onToggle}>{playing ? '❚❚ Pause' : '▶ Play'}</button>
-          <button type="button" className="btn ghost" onClick={onSkip} aria-label="Skip ahead 15 seconds"><span className="ffi" aria-hidden="true">▶︎▶︎</span> +15 s</button>
-          <button type="button" className="btn solid send" style={{ background: face, color: lightness(face) > 0.6 ? '#1c1b19' : '#fff' }} onClick={onChoose}>Send this song to…</button>
-        </div>
-        <span className="sub">
-          <a href={t.url} target="_blank" rel="noopener">View on Audius</a> · {m} · {t.genre}
-          {t.mood ? ` · ${EMOJI[t.mood] || ''} ${t.mood}` : ''}
-        </span>
-  </>);
+  const reels = `reels${sounding ? ' on' : ''}${wind ? ' ff' : ''}`;
+  const deck = { t, playing, wind, onToggle, onSkip, first };
+  const send = <button type="button" className="btn solid send under-case" onClick={onChoose}>Send this song to…</button>;
+  const sub = (
+    <span className="sub">
+      <a href={t.url} target="_blank" rel="noopener">View on Audius</a> · {m} · {t.genre}
+      {t.mood ? ` · ${EMOJI[t.mood] || ''} ${t.mood}` : ''}
+    </span>
+  );
+  // Phone: the cover across the top, the deck edge to edge (the cassette comes up into it from the bottom), the send button on a black strip.
   if (phone) return (
-    <div className="overlay m-open" role="dialog" aria-modal="true" aria-label={t.title}>
+    <div className="overlay m-open m-deck" role="dialog" aria-modal="true" aria-label={t.title}>
       <button type="button" className="backdrop" aria-label="Put the tape back" onClick={onShut} />
       <img className="hero" src={t.art} alt="" onError={(e) => { if (!e.currentTarget.src.endsWith(NO_COVER)) e.currentTarget.src = NO_COVER; }} />
-      <div className={`m-cass reels${sounding ? ' on' : ''}${wind ? ' ff' : ''}`}>
-        <Cassette shell={l.sh} colours={pal} art={t.art} words={l.tape} decor={l.decor} label={l.label ?? labelFor(pal)} solo photo />
-      </div>
-      <div className="info m">
-        <h2 className="m-title">{t.title}</h2>
-        <p className="m-artist">{t.artist}</p>
-        {controls}
-      </div>
+      <TapeDeck {...deck} className={reels}>
+        <div className="slot"><Cassette shell={l.sh} colours={pal} art={t.art} words={l.tape} decor={l.decor} label={l.label ?? labelFor(pal)} solo photo /></div>
+        <span className="dshade" aria-hidden="true" />
+      </TapeDeck>
+      <div className="m-foot">{send}{sub}</div>
       <button type="button" className="close m" onClick={onShut} aria-label="Close"><img src={xIcon} alt="" /></button>
     </div>
   );
-  // Desktop: the case beside the cassette deck (References/tapePlayer.psd); the cassette leaves the case for the deck's window.
+  // Desktop: the case beside the deck; the cassette leaves the case for the deck's window.
   // Sizes in deck units: case 166 wide, 34 gap, deck 326 x 340. As big as fits, with room for the send button below.
   const k = Math.max(0.6, Math.min(1.6, (innerHeight - 230) / 340, (innerWidth - 64) / 526)).toFixed(2);
-  const icon = (d: string, w: number, h: number) => <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true"><path d={d} /></svg>;
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-label={t.title}>
       <button type="button" className="backdrop" aria-label="Put the tape back" onClick={onShut} />
-      <div className={`stage deckview reels${sounding ? ' on' : ''}${wind ? ' ff' : ''}`} style={{ '--k': k } as React.CSSProperties}>
+      <div className={`stage deckview ${reels}`} style={{ '--k': k } as React.CSSProperties}>
         <div className="lift">
-          <div className="deck">
-            <img className="body" src={deckImg} alt="" draggable={false} />
-            <p className="lcd"><span>{t.title} – {t.artist}</span></p>
-            {/* REW and REC are part of the picture and do nothing (yet). */}
-            <button type="button" className="key ff" aria-label="Skip ahead 15 seconds" aria-pressed={wind} onClick={onSkip}>{icon('M1.5 1.5 27 14.5 1.5 27.5ZM27 1.5 52.5 14.5 27 27.5Z', 54, 29)}</button>
-            <button type="button" className="key stop" aria-label="Stop" onClick={() => playing && onToggle()}>{icon('M1.5 1.5h33v25h-33Z', 36, 28)}</button>
-            <button ref={first} type="button" className="key play" aria-label="Play" aria-pressed={playing} onClick={() => !playing && onToggle()}>{icon('M1.5 1.5 39.5 15 1.5 28.5Z', 41, 30)}</button>
-          </div>
+          <TapeDeck {...deck} />
           <Case t={t} out />
           <span className="dshade" aria-hidden="true" />
         </div>
         <button type="button" className="close" onClick={onShut} aria-label="Close"><img src={xIcon} alt="" /></button>
-        <button type="button" className="btn solid send under-case" onClick={onChoose}>Send this song to…</button>
-        <div className="info">
-          <span className="sub">
-            <a href={t.url} target="_blank" rel="noopener">View on Audius</a> · {m} · {t.genre}
-            {t.mood ? ` · ${EMOJI[t.mood] || ''} ${t.mood}` : ''}
-          </span>
-        </div>
+        {send}
+        <div className="info">{sub}</div>
       </div>
     </div>
   );
