@@ -19,3 +19,31 @@ describe('server', () => {
     expect(res.statusCode).toBe(501);
   });
 });
+
+describe('staging login', () => {
+  const app = () => buildApp({ sitePassword: 'pw' });
+  const basic = (s: string) => ({ authorization: `Basic ${Buffer.from(s).toString('base64')}` });
+  it('asks for a login when SITE_PASSWORD is set', async () => {
+    const res = await app().inject('/');
+    expect(res.statusCode).toBe(401);
+    expect(res.headers['www-authenticate']).toContain('Basic');
+  });
+  it('turns the wrong password away', async () => {
+    expect((await app().inject({ url: '/', headers: basic('any:nope') })).statusCode).toBe(401);
+  });
+  it('lets the right password in, with any user name', async () => {
+    expect((await app().inject({ url: '/api/health', headers: basic('me:pw') })).statusCode).toBe(200);
+  });
+  it('leaves the health check and admin calls open (admin checks its own password)', async () => {
+    expect((await app().inject('/api/health')).statusCode).toBe(200);
+    expect((await app().inject({ url: '/api/admin/x', headers: { authorization: 'Bearer t' } })).statusCode).not.toBe(401);
+  });
+  it('keeps staging out of search engines', async () => {
+    expect((await app().inject({ url: '/api/health', headers: basic('me:pw') })).headers['x-robots-tag']).toBe('noindex');
+  });
+  it('is off in production (no SITE_PASSWORD)', async () => {
+    const res = await buildApp().inject('/api/health');
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['x-robots-tag']).toBeUndefined();
+  });
+});
