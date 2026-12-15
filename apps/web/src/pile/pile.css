@@ -217,3 +217,6 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .cass.photo .spindle{position:absolute;top:33.9%;width:13.71%;height:17.91%;background:url(./spindle.png) 0 0/100% 100% no-repeat}
 .cass.photo .spindle.l{left:22.13%}
 .cass.photo .spindle.r{left:63.59%}
+/* Opened song: the cassette starts upright inside the case (turned 90°, centred on it), then comes out turning flat into its place. */
+.overlay .plastic.out .cass{animation:pull 1s .35s cubic-bezier(.3,.7,.2,1) both}
+@keyframes pull{from{translate:-40px 8px;rotate:90deg}}
