@@ -21,7 +21,9 @@ export function Cassette({ shell, colours, art, words = '', solo = false, decor 
   const hue = [...(art ?? words)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
   return (
     <div className={`cass${solo ? ' solo' : ''}${photo ? ' photo' : ''}`}>
-      {photo ? <img className="art" src={cassettePhoto} alt="" draggable={false} style={{ filter: `hue-rotate(${hue}deg)` }} />
+      {photo ? <><img className="art" src={cassettePhoto} alt="" draggable={false} style={{ filter: `hue-rotate(${hue}deg)` }} />
+        {/* the two hubs, cut from the same photo, so they can turn like the drawn reels */}
+        {['l', 'r'].map(s => <span key={s} className={`reel hub ${s}`} style={{ backgroundImage: `url(${cassettePhoto})`, filter: `hue-rotate(${hue}deg)` }} />)}</>
         : <span className="art" dangerouslySetInnerHTML={{ __html: cassetteSvg(shell, colours, label) }} />}
       <span className="ct">{words}</span>
       {decor.map((d, i) => <Piece key={i} d={d} />)}
