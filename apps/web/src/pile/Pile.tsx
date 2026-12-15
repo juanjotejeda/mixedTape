@@ -418,6 +418,11 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onChoose
   const reels = `reels${sounding ? ' on' : ''}${wind ? ` ${wind}` : ''}`;
   const deck = { t, playing, wind, onToggle, onSkip, first };
   const send = <button type="button" className="btn solid send under-case" onClick={onChoose}>Send this song to…</button>;
+  const steps = (
+    <ol className="m-steps" aria-label="Making a tape">
+      {M_STEPS.map((name, i) => <li key={name} aria-current={i === 0 ? 'step' : undefined}><b>{i + 1}</b>{name}</li>)}
+    </ol>
+  );
   const sub = (
     <span className="sub">
       <a href={t.url} target="_blank" rel="noopener">View on Audius</a> · {m} · {t.genre}
@@ -433,9 +438,7 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onChoose
         <span className="dshade" aria-hidden="true" />
       </TapeDeck>
       <div className="m-foot">
-        <ol className="m-steps" aria-label="Making a tape">
-          {M_STEPS.map((name, i) => <li key={name} aria-current={i === 0 ? 'step' : undefined}><b>{i + 1}</b>{name}</li>)}
-        </ol>
+        {steps}
         {send}
         <button type="button" className="close mx" onClick={onShut} aria-label="Close"><img src={xIcon} alt="" /></button>
         {sub}
@@ -443,8 +446,9 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onChoose
     </div>
   );
   // Desktop: the case beside the deck; the cassette leaves the case for the deck's window.
-  // Sizes in deck units: case 166 wide, 34 gap, deck 326 x 340. As big as fits, with room for the send button below.
-  const k = Math.max(0.6, Math.min(1.6, (innerHeight - 230) / 340, (innerWidth - 64) / 526)).toFixed(2);
+  // Sizes in deck units: case 166 wide, 34 gap, deck 326 x 340, then the steps and the Audius line under the deck (66 units + 42 px, pile.css).
+  // As big as fits.
+  const k = Math.max(0.6, Math.min(1.6, (innerHeight - 176) / 406, (innerWidth - 64) / 526)).toFixed(2);
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-label={t.title}>
       <button type="button" className="backdrop" aria-label="Put the tape back" onClick={onShut} />
@@ -456,7 +460,7 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onChoose
         </div>
         <button type="button" className="close" onClick={onShut} aria-label="Close"><img src={xIcon} alt="" /></button>
         {send}
-        <div className="info">{sub}</div>
+        <div className="info">{steps}{sub}</div>
       </div>
     </div>
   );

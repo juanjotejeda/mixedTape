@@ -308,3 +308,11 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .m-steps li:not([aria-current]){color:#8e8e93} /* the steps still to come: grey words */
 .m-steps [aria-current] b{background:#ffc301;color:#000}
 .m-foot .close.mx{position:static;width:44px;height:44px;padding:8px}
+/* Desktop: the same four steps under the deck, as wide as the deck and scaled with it (--k), then the Audius line.
+   The stage keeps room for both below it (the steps are 66 units tall with their gap; 42 px for the Audius line). */
+.overlay .stage.deckview:has(.info){margin-bottom:calc(42px + 66px * var(--k))}
+.deckview .info{gap:calc(12px * var(--k))}
+.deckview .m-steps{font-size:calc(10.5px * var(--k))}
+.deckview .m-steps::before{top:calc(12.5px * var(--k));height:calc(5px * var(--k))}
+.deckview .m-steps li{gap:calc(6px * var(--k))}
+.deckview .m-steps b{width:calc(30px * var(--k));height:calc(30px * var(--k));font-size:calc(13px * var(--k))}
