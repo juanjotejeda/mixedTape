@@ -4,6 +4,7 @@ import { Case, Cassette } from './Case';
 import logo from './logo.svg';
 import { watchSound } from './sound';
 import { whirr } from '../tape/Player';
+import caseSound from './case-open.m4a?url'; // Stormwave Audio, 'Closing Plastic Cassette Box 2'
 import { Steps } from '../tape/Steps';
 import { glide, releaseSpeed } from './fling';
 import xIcon from './x.svg';
@@ -227,7 +228,11 @@ export function PilePage() {
       if (resume.current && a.getAttribute('src')) { resume.current = false; void a.play().catch(() => setPlaying(false)); }
     }, 700);
   }
-  const openCase = (t: Track) => { setOpen(t); play(t); };
+  const openCase = (t: Track) => {
+    setOpen(t); play(t);
+    // Desktop: the plastic case clicks as its lid opens (0.1 s in) and the cassette comes out.
+    if (!matchMedia(PHONE).matches) setTimeout(() => { const s = new Audio(caseSound); s.volume = 0.7; void s.play().catch(() => { /* blocked: no sound */ }); }, 100);
+  };
   const shut = () => { stop(); setOpen(null); };
 
   useEffect(() => {
