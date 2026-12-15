@@ -210,7 +210,7 @@ export function PilePage() {
   function stop() { resume.current = false; const a = audio.current!; a.pause(); a.removeAttribute('src'); setPlaying(false); }
   // Play/pause keeps the place in the song; +15 s skips ahead (to the end at most).
   function toggle(t: Track) {
-    hold();
+    if (hold() && !audio.current!.paused) return setPlaying(true); // PLAY before the cassette landed: the music is already going, now heard
     const a = audio.current!;
     if (playing) { resume.current = false; a.pause(); setPlaying(false); }
     else if (a.getAttribute('src')) a.play().then(() => setPlaying(true), () => setPlaying(false));
@@ -231,22 +231,33 @@ export function PilePage() {
       if (resume.current && a.getAttribute('src')) { resume.current = false; void a.play().catch(() => setPlaying(false)); }
     }, 700);
   }
-  // Desktop: the music waits until the cassette is in the deck. `wait` holds that pending start, so closing or pressing a key cancels it.
+  // The music waits until the cassette is in the deck. `wait` holds that pending start, so closing or pressing PLAY ends it.
+  // iPhones only let sound start inside the tap, so both sounds start in the tap, muted, and are unmuted when it is their turn.
   const wait = useRef<{ timer: number; s: HTMLAudioElement } | null>(null);
-  function hold() { if (!wait.current) return; clearTimeout(wait.current.timer); wait.current.s.pause(); wait.current.s.onended = null; wait.current = null; }
+  function hold() {
+    if (!wait.current) return false;
+    clearTimeout(wait.current.timer); wait.current.s.pause(); wait.current.s.onended = null; wait.current = null;
+    const a = audio.current!; a.muted = false; a.currentTime = 0;
+    return true;
+  }
   const openCase = (t: Track) => {
     hold(); setOpen(t);
     const phone = matchMedia(PHONE).matches;
     // Desktop: the plastic case clicks as its lid opens (0.1 s in) and the cassette comes out.
     if (!phone) setTimeout(() => { const s = new Audio(caseSound); s.volume = 0.7; void s.play().catch(() => { /* blocked: no sound */ }); }, 100);
-    // The song starts loading now, and this click lets the browser play it later (Safari wants a start inside the click: start, then pause at once).
     const a = audio.current!;
-    a.src = streamUrl(t.id); void a.play().catch(() => {}); a.pause();
+    a.src = streamUrl(t.id); a.muted = true; void a.play().catch(() => {});
+    const s = new Audio(insertSound); s.muted = true; s.loop = true; void s.play().catch(() => {});
     // The cassette lands in the deck (pile.css: desktop todeck 1.6s after .55s, phone deck-up .9s after .25s; at once with reduced motion): the insert sound, then the music.
-    const s = new Audio(insertSound); s.load();
     const landed = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : phone ? 1150 : 2150;
-    const go = () => { wait.current = null; a.play().then(() => setPlaying(true), () => setPlaying(false)); };
-    wait.current = { s, timer: window.setTimeout(() => { s.onended = go; void s.play().catch(go); }, landed) };
+    const go = () => {
+      wait.current = null; s.pause(); a.currentTime = 0; a.muted = false;
+      if (a.paused) a.play().then(() => setPlaying(true), () => setPlaying(false)); else setPlaying(true);
+    };
+    wait.current = { s, timer: window.setTimeout(() => {
+      s.loop = false; s.currentTime = 0; s.muted = false; s.onended = go;
+      if (s.paused) void s.play().catch(go);
+    }, landed) };
   };
   const shut = () => { hold(); stop(); setOpen(null); };
 
