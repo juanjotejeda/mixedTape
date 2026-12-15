@@ -229,7 +229,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .overlay .plastic.out::before{display:block;content:"";position:absolute;inset:0;left:0;right:0;top:0;bottom:0;z-index:0;border-radius:4px;scale:.92;transform-origin:100% 100%;
   background:linear-gradient(#dfe2e5,#cbd0d4);box-shadow:inset 0 0 0 1px #a7abb0,inset 0 0 0 3px #f2f3f4,inset 0 0 14px rgb(0 0 0/.14)}
 .overlay .plastic.out .box{animation:lid 2.2s .1s both}
-@keyframes lid{
-  0%,100%{transform:translateX(-166px) perspective(1000px) rotateY(0deg) translateX(166px);animation-timing-function:cubic-bezier(.3,0,.2,1)}
-  20%,76%{transform:translateX(-166px) perspective(1000px) rotateY(-58deg) translateX(166px);animation-timing-function:cubic-bezier(.5,0,.4,1)}}
+@keyframes lid{ /* open: turned 25° with strong perspective, a little darker, its open edge showing (4px) and its shadow on the tray */
+  0%,100%{transform:translateX(-166px) perspective(420px) rotateY(0deg) translateX(166px);filter:brightness(1);box-shadow:inset 0 0 0 1px #a7abb0,inset 0 0 0 2px #fcfcfd,inset 0 0 0 3.5px #d3d6d9,0 0 0 #9a9ea3,0 0 0 rgb(0 0 0/0);animation-timing-function:cubic-bezier(.3,0,.2,1)}
+  20%,76%{transform:translateX(-166px) perspective(420px) rotateY(-25deg) translateX(166px);filter:brightness(.9);box-shadow:inset 0 0 0 1px #a7abb0,inset 0 0 0 2px #fcfcfd,inset 0 0 0 3.5px #d3d6d9,4px 0 0 #9a9ea3,12px 4px 14px rgb(0 0 0/.35);animation-timing-function:cubic-bezier(.5,0,.4,1)}}
 @media (prefers-reduced-motion: reduce){.overlay .plastic.out .box{animation:none}}
