@@ -449,6 +449,28 @@ const icon = (d: string, w: number, h: number) => <svg viewBox={`0 0 ${w} ${h}`}
 /** Step 2: the deck records. REC records, STOP stops, PLAY plays the message back; the display says what's happening. */
 type Rec2 = { phase: 'ready' | 'rec' | 'done'; secs: number; level: number; take: number; heard: number; listening: boolean; onRec: () => void; onStop: () => void; onPlay: () => void };
 const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+/** The display's line. Text too long for it runs past like a ticker: a short hold, then it scrolls left and comes round again. */
+function Ticker({ text }: { text: string }) {
+  const box = useRef<HTMLSpanElement>(null);
+  const [secs, setSecs] = useState(0); // 0: it fits, no scrolling
+  useLayoutEffect(() => {
+    const el = box.current!;
+    const fit = () => {
+      const one = el.querySelector<HTMLElement>('.track > span')!, cs = getComputedStyle(one);
+      const w = one.scrollWidth - (parseFloat(cs.paddingRight) || 0), fs = parseFloat(cs.fontSize) || 10;
+      setSecs(w > el.clientWidth + 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches ? Math.max(4, (w + fs * 2) / (fs * 3.2)) : 0);
+    };
+    fit();
+    const ro = new ResizeObserver(fit); ro.observe(el);
+    void document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
+  }, [text]);
+  return (
+    <span ref={box} className={`tick${secs ? ' on' : ''}`} style={secs ? ({ '--secs': `${secs}s` } as React.CSSProperties) : undefined}>
+      <span className="track"><span>{text}</span>{secs > 0 && <span aria-hidden="true">{text}</span>}</span>
+    </span>
+  );
+}
 function lcd2(r: Rec2) {
   if (r.phase === 'rec') return <><span className="r"><span className="blink">●</span> REC</span><span>{clock(r.secs)}</span>
     <span className="vu">{'▮'.repeat(Math.round(r.level * 10))}<i>{'▮'.repeat(10 - Math.round(r.level * 10))}</i></span><span className="end">/ {clock(MAX)}</span></>;
@@ -467,7 +489,7 @@ export function TapeDeck({ t, playing, wind, onToggle, onSkip, first, rec2, say,
     <div className={`deck ${className}`}>
       <img className="body" src={deckImg} alt="" draggable={false} />
       {children}
-      <p className={`lcd${rec2 ? ' two' : ''}`} aria-live={rec2 ? 'off' : undefined}>{rec2 ? lcd2(rec2) : <span>{say ?? `${t.title} – ${t.artist}`}</span>}</p>
+      <p className={`lcd${rec2 ? ' two' : ''}`} aria-live={rec2 ? 'off' : undefined}>{rec2 ? lcd2(rec2) : <Ticker text={say ?? `${t.title} – ${t.artist}`} />}</p>
       {rec2 ? (<>
         <button type="button" className="key rw" aria-label="Back 15 seconds" aria-disabled="true">{icon('M52.5 1.5 27 14.5 52.5 27.5ZM27 1.5 1.5 14.5 27 27.5Z', 54, 29)}</button>
         <button type="button" className="key ff" aria-label="Skip ahead 15 seconds" aria-disabled="true">{icon('M1.5 1.5 27 14.5 1.5 27.5ZM27 1.5 52.5 14.5 27 27.5Z', 54, 29)}</button>

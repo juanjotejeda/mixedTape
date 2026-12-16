@@ -512,3 +512,15 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .intro .m-steps li{padding:0 4.3cqw} /* "Write a note / & send", "Customize / your tape" */
 .intro .big-logo{margin-bottom:6.7cqw}
 .intro .go{margin-top:5.05cqw}
+/* The display's ticker: text that doesn't fit holds for a moment, then scrolls left and loops (two copies, moved by half). */
+.deck .lcd .tick{flex:1;min-width:0;overflow:hidden}
+.deck .lcd .tick .track{display:flex;min-width:0}
+.deck .lcd .tick .track span{overflow:hidden;text-overflow:ellipsis}
+.deck .lcd .tick.on .track{width:max-content;animation:tick var(--secs) linear infinite}
+.deck .lcd .tick.on .track span{overflow:visible;padding-right:2em}
+@keyframes tick{0%,15%{translate:0}100%{translate:-50%}}
+@media (prefers-reduced-motion: reduce){.deck .lcd .tick.on .track{animation:none}}
+@media (min-width:601px){
+  .views button[aria-pressed=true]{outline:3px solid #e0405a;outline-offset:2px}
+  .fbtn{font-size:21px;font-weight:400}
+}
