@@ -109,10 +109,7 @@ export function Deck({ shell, art, name, onName, labelColour, decor, onChange, c
         </div>
       </div>
       <span className="hint">Tap the label to name your tape. Left empty, it’s the song’s name.</span>
-      {onHue && <>
-        <span className="f">Change the color of the tape</span>
-        <input type="range" className="hue" min={0} max={359} value={hue ?? 0} aria-label="Colour of the tape" onChange={(e) => onHue(+e.target.value)} />
-      </>}
+      {onHue && <input type="range" className="hue" min={0} max={359} value={hue ?? 0} aria-label="Colour of the tape" onChange={(e) => onHue(+e.target.value)} />}
       <span className="f">Add some stickers to your cassette</span>
       <div className="stk">
         {STICKERS.map((v) => <button key={v} type="button" aria-label={`Add sticker: ${STICKER_NAMES[v]}`} title={STICKER_NAMES[v]} disabled={full} onPointerDown={pick(v)} onClick={() => { if (dragged.current) dragged.current = false; else add({ k: 's', v }); }}><img src={stickerSrc(v)} alt="" draggable={false} /></button>)}

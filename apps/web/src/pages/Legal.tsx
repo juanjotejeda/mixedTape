@@ -23,7 +23,7 @@ export const ImprintPage = () => (
 
 export const PrivacyPage = () => (
   <Page title="Privacy policy">
-    <p className="lede">mymixtape.fun keeps as little as it can: no accounts, no cookies, no ads, no tracking.</p>
+    <p className="lede">mymixtape.fun keeps as little as it can: no accounts and no ads. Analytics cookies only if you allow them.</p>
 
     <h2>Who is responsible</h2>
     <p>{OWNER.name} ({OWNER.business}), {OWNER.address.join(', ')}. Email: <Mail />.</p>
@@ -58,8 +58,14 @@ export const PrivacyPage = () => (
       <a href="https://audius.co/legal/privacy-policy" target="_blank" rel="noopener">Audius Privacy Policy</a> and{' '}
       <a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">Audius API Terms</a>.</p>
 
-    <h2>No cookies, no tracking</h2>
-    <p>We use no cookies, no analytics and no ads. Fonts are served from our own server.</p>
+    <h2>Analytics (only with your consent)</h2>
+    <p>If you click Accept in the cookie banner, we load Google Tag Manager and Google Analytics (Google Ireland Limited, Gordon House,
+      Barrow Street, Dublin 4, Ireland). They set cookies and send Google how you use the site (pages viewed, clicks, device and
+      browser details, a shortened IP address). Google may process this data in the USA; Google is certified under the EU-US Data
+      Privacy Framework. Legal basis: your consent (Art. 6(1)(a) GDPR, § 25(1) TDDDG). If you click Decline, nothing is loaded.
+      You can change your mind at any time with “Cookie settings” at the bottom of every page. See the{' '}
+      <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.</p>
+    <p>We use no ads. Fonts are served from our own server.</p>
 
     <h2>Age</h2>
     <p>You must be 16 or older to make a tape.</p>

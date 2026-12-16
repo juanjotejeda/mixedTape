@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { Consent } from './Consent';
 import './styles.css';
 import './pile/pile.css';
 import './make.css';
@@ -13,5 +14,6 @@ if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIn
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
+    <Consent />
   </StrictMode>,
 );

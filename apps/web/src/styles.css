@@ -50,3 +50,13 @@ footer.credit.page-foot .dot{display:inline}
 /* Every page: the footer stays pinned to the bottom of the screen while the page scrolls, as on the home page. */
 #root > footer.credit.page-foot{position:fixed;left:0;right:0;bottom:0;z-index:50}
 #root:has(> footer.page-foot){padding-bottom:60px}
+/* Cookie banner: a dark card above the footer; Accept is the main yellow button. */
+.consent{position:fixed;left:50%;bottom:76px;translate:-50% 0;z-index:60;display:flex;align-items:center;gap:16px;width:min(680px,calc(100vw - 32px));box-sizing:border-box;padding:14px 16px;border-radius:14px;background:#1c1b19;color:#fff;font:400 14px/1.4 Inter,sans-serif;box-shadow:0 8px 24px rgb(0 0 0/.35)}
+.consent p{margin:0;flex:1}
+.consent a{color:#fff}
+.consent-btns{display:flex;gap:8px}
+.consent button{padding:10px 18px;border:0;border-radius:999px;font:600 14px Inter,sans-serif;cursor:pointer}
+.consent .yes{background:#ffc301;color:#000}
+.consent .no{background:#3d3b37;color:#fff}
+@media (max-width:600px){.consent{flex-direction:column;align-items:stretch;bottom:68px}.consent-btns>button{flex:1}}
+footer.credit .cookie-link{padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
