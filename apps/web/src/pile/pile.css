@@ -405,3 +405,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .m-steps .back-to:focus-visible{outline:2px solid #ffc301;outline-offset:4px;border-radius:8px}
 /* Long names on the photo label: start at the left edge and end in …, not cut at both sides. */
 .cass.photo .ct{display:block;align-content:center;text-align:center}
+/* Handwriting on the cassette label (test): the tape's name and the message note. */
+.cass.photo .ct,.editor .on-photo .label-in,.msg-label{font-family:'Homemade Apple',cursive;font-weight:400}
+.cass.photo .ct,.editor .on-photo .label-in{font-size:3.6cqw;translate:0 2.21cqw} /* small enough for a long name (30 letters); written just above the label's line */
+.cass.photo .ct{translate:0 1.64cqw} /* drawn a little lower than the typing field, so less shift */
