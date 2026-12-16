@@ -479,3 +479,36 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
   .intro .in{width:min(650px,46vw,calc((100vh - 290px) * 1.05))}
 }
 @media (max-width:600px){.credit .dot{display:none}}
+/* Exact numbers from the mockup (2000 x 1000): controls 58 tall, 87 under the yellow button and 29 over the 60-tall footer strip;
+   gaps 18 / 21 / 26; the welcome sits on the controls, so its logo starts 130 from the top on a 1000-tall screen. */
+.intro{place-items:end center;padding:24px 24px 234px;background:rgb(30 29 27/.87)}
+.intro .in{width:min(650px,46vw,calc((100vh - 258px) / .98))}
+@media (min-width:601px){
+  .dock{bottom:89px}
+  .dock .bar,.dock.welcome .bar{gap:0}
+  .views{gap:18px}
+  .views button{width:58px;height:58px}
+  .views button:first-child svg{width:36px;height:36px}
+  .views button:last-child svg{width:26px;height:26px}
+  .views button[aria-pressed=true]{outline:5px solid #e0405a;outline-offset:5px}
+  .views + .dd-wrap{margin-left:21px}
+  .fbtn{height:58px;padding:0 30px 0 34px;font-size:26px;font-weight:500}
+  .fbtn svg{width:28px;height:28px}
+  .showing{height:58px;margin-left:26px}
+  .zoom{height:58px;margin-left:26px;padding:0 18px}
+  .zoom button{min-width:62px;height:52px;font-size:40px;font-weight:300}
+  .zoom output{min-width:82px;font-size:22px}
+  .credit{font-size:16px;color:#5f5c56}
+}
+/* Mockup: the steps run wider than the button (739 of 650), and the controls row starts at the yellow button's left edge. */
+.intro .m-steps{margin:0 -6.85cqw;margin-top:.5cqw}
+@media (min-width:601px){
+  .dock .bar,.dock.welcome .bar{justify-content:flex-start;padding-left:calc(50% - .373 * min(650px,46vw,calc((100vh - 258px) / .98)) + 2px)}
+  .fbtn{padding:0 32px 0 37px}
+  .zoom{padding:0 14px}
+}
+.intro .m-steps{translate:-2.15cqw 0}
+.intro .m-steps li{padding:0 4.6cqw} /* labels break as in the mockup: "Customize / your tape" */
+.intro .m-steps li{padding:0 4.3cqw} /* "Write a note / & send", "Customize / your tape" */
+.intro .big-logo{margin-bottom:6.7cqw}
+.intro .go{margin-top:5.05cqw}
