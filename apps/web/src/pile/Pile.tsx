@@ -453,7 +453,7 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onQuiet 
   const pal = useCoverPalette(t.art), l = lookOf(t), phone = usePhone();
   // Steps 3 and 4 and the link take the deck's place; past step 2 a stray click outside doesn't throw the tape away (the X still does).
   const later = step > 2;
-  const fin = useFinish(t, l.label ?? labelFor(pal), take, step, setStep, onShut);
+  const fin = useFinish(t, l.label ?? labelFor(pal), pal, take, step, setStep, onShut);
   const shut = later ? undefined : onShut;
   const reels = rec2 ? `reels${r.recording || listening ? ' on' : ''}` : `reels${sounding ? ' on' : ''}${wind ? ` ${wind}` : ''}`;
   const deck = { t, playing, wind, onToggle, onSkip, first, rec2 };
@@ -474,10 +474,14 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onQuiet 
     </div>
   );
   const note = rec2?.phase === 'done' && <p className="msg-label" aria-hidden="true">+ a message for you</p>;
+  // A done step can be clicked to go back to it (not once the tape is saved: the link is final).
+  const back = (n: number) => { if (r.recording) r.stop(); ear.current?.pause(); setStep(n); };
   const now = step - 1; // the steps done get a tick, the line is yellow up to this one (5, the link: all four done)
   const steps = (
     <ol className="m-steps" aria-label="Making a tape" style={{ '--at': now } as React.CSSProperties}>
-      {M_STEPS.map((name, i) => <li key={name} className={i < now ? 'done' : undefined} aria-current={i === now ? 'step' : undefined}><b>{i < now ? '✓' : i + 1}</b>{name}</li>)}
+      {M_STEPS.map((name, i) => <li key={name} className={i < now ? 'done' : undefined} aria-current={i === now ? 'step' : undefined}>
+        {i < now && step < 5 ? <button type="button" className="back-to" onClick={() => back(i + 1)} aria-label={`Back to: ${name}`}><b>✓</b>{name}</button> : <><b>{i < now ? '✓' : i + 1}</b>{name}</>}
+      </li>)}
     </ol>
   );
   const sub = (

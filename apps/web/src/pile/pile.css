@@ -386,3 +386,22 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .overlay:has(.deckview.later)>.backdrop{background:rgb(20 19 18/.88)}
 .fin .row>*{min-width:0}
 .fin .f input,.fin .f textarea{width:100%;min-width:0;box-sizing:border-box}
+/* The link with its copy and share icons, same overall width as the link was. */
+.link-row{display:flex;gap:8px;width:100%}
+.link-row .link-in{flex:1;min-width:0;width:auto}
+.ico{flex:none;width:46px;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:#fff;color:#1c1b19;cursor:pointer}
+.ico:hover{background:#ffc301}
+.ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Dragging a sticker from the tray: the copy under the pointer. */
+.editor .stk button{touch-action:none}
+.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;filter:drop-shadow(0 4px 8px rgb(0 0 0/.35))}
+/* The tape's name on the photo cassette's label. */
+.editor .on-photo .label-in{left:52.5%;right:9%;width:auto;top:13.5%;height:14%;font-size:3.6cqw;padding:0 1%}
+/* The deck's button: a little smaller type, so "Stop recording · 0:12" keeps clear of the edges. */
+.deckview .send.under-case{font-size:clamp(13px,calc(10.3px * var(--k)),16px);padding:0 12px}
+/* Earlier steps can be clicked to go back. */
+.m-steps .back-to{display:flex;flex-direction:column;align-items:center;gap:inherit;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer;pointer-events:auto}
+.m-steps .back-to:hover b{background:#ffc301}
+.m-steps .back-to:focus-visible{outline:2px solid #ffc301;outline-offset:4px;border-radius:8px}
+/* Long names on the photo label: start at the left edge and end in …, not cut at both sides. */
+.cass.photo .ct{display:block;align-content:center;text-align:center}
