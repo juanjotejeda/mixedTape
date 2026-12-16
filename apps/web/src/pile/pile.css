@@ -394,7 +394,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* Dragging a sticker from the tray: the copy under the pointer. */
 .editor .stk button{touch-action:none}
-.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;filter:drop-shadow(0 4px 8px rgb(0 0 0/.35))}
+img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;filter:drop-shadow(0 4px 8px rgb(0 0 0/.35))}
 /* The tape's name on the photo cassette's label. */
 .editor .on-photo .label-in{left:11.6%;right:11.5%;width:auto;top:13%;height:10.8%;font-size:6cqw;padding:0 1%}
 /* The deck's button: a little smaller type, so "Stop recording · 0:12" keeps clear of the edges. */
