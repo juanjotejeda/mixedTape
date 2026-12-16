@@ -27,11 +27,13 @@ export function TapePage({ id }: { id: string }) {
   const [waiting, setWaiting] = useState(false);
   useEffect(() => {
     if (!t) return;
-    const kinds = ['pointerdown', 'keydown'] as const;
+    // A finished tap ('click') or a key: iPhones don't count a finger landing ('pointerdown') as leave to play sound.
+    const kinds = ['click', 'keydown'] as const;
+    const on = () => kinds.forEach((k) => addEventListener(k, start, true));
     const off = () => kinds.forEach((k) => removeEventListener(k, start, true));
-    function start() { off(); setWaiting(false); void player.play(); }
+    function start() { off(); setWaiting(false); void player.play().then((ok) => { if (!ok && !gone) { on(); setWaiting(true); } }); }
     let gone = false;
-    kinds.forEach((k) => addEventListener(k, start, true));
+    on();
     void player.play().then((ok) => { if (gone) return; if (ok) off(); else setWaiting(true); });
     return () => { gone = true; off(); };
   }, [t?.id]); // eslint-disable-line react-hooks/exhaustive-deps
