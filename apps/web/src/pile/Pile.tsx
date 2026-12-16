@@ -333,7 +333,7 @@ export function PilePage() {
           ))}
         </div>
       </div>
-      {!intro && <div className="steps-home"><Steps /></div>}
+      {!intro && phone && <div className="steps-home"><Steps /></div>}
       {intro && (
         <div className="intro" onClick={() => setIntro(false)}>
           <div className="in">
