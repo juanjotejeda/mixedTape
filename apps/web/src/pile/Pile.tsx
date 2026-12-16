@@ -4,6 +4,7 @@ import { Case, Cassette } from './Case';
 import logo from './logo.svg';
 import { watchSound } from './sound';
 import { whirr } from '../tape/Player';
+import { handOver, MAX, useRecorder, type VoiceTake } from '../tape/Voice';
 import deckImg from './deck.webp';
 import insertSound from './cassette-in.m4a?url'; // the user's 'Vhs Player Inserting Cassette Starting2'
 import caseSound from './case-open.m4a?url'; // Stormwave Audio, 'Closing Plastic Cassette Box 2'
@@ -358,8 +359,8 @@ export function PilePage() {
           </form>
         </div>
       )}
-      {open && <Opened t={open} playing={playing} sounding={sounding} wind={wind} onToggle={() => toggle(open)} onSkip={skip} onShut={shut}
-        onChoose={() => { stop(); const q = new URLSearchParams(location.search); q.set('track', open.id); const pal = paletteFor(open.art); if (pal) q.set('label', labelFor(pal)); location.assign(`/make?${q}`); }} />}
+      {open && <Opened t={open} playing={playing} sounding={sounding} wind={wind} onToggle={() => toggle(open)} onSkip={skip} onShut={shut} onQuiet={stop}
+        onChoose={async (take) => { stop(); const q = new URLSearchParams(location.search); q.set('track', open.id); q.set('step', '3'); const pal = paletteFor(open.art); if (pal) q.set('label', labelFor(pal)); await handOver(take); location.assign(`/make?${q}`); }} />}
       <audio ref={audio} crossOrigin="anonymous" preload="none" onEnded={() => setPlaying(false)} />
     </>
   );
@@ -389,7 +390,17 @@ const M_STEPS = ['Pick a song you like', 'Record a message', 'Customize your tap
 /** The cassette deck (References/tapePlayer.psd, 988 x 1029): the song on its display, PLAY / STOP / FF work, REW and REC are only the picture.
  *  `children` go over the deck's window (the phone's cassette). */
 const icon = (d: string, w: number, h: number) => <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true"><path d={d} /></svg>;
-function TapeDeck({ t, playing, wind, onToggle, onSkip, first, className = '', children }: { t: Track; playing: boolean; wind: Wind; onToggle: () => void; onSkip: (dir: 'ff' | 'rw') => void; first: React.Ref<HTMLButtonElement>; className?: string; children?: React.ReactNode }) {
+/** Step 2: the deck records. REC records, STOP stops, PLAY plays the message back; the display says what's happening. */
+type Rec2 = { phase: 'ready' | 'rec' | 'done'; secs: number; level: number; take: number; heard: number; listening: boolean; onRec: () => void; onStop: () => void; onPlay: () => void };
+const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function lcd2(r: Rec2) {
+  if (r.phase === 'rec') return <><span className="r"><span className="blink">●</span> REC</span><span>{clock(r.secs)}</span>
+    <span className="vu">{'▮'.repeat(Math.round(r.level * 10))}<i>{'▮'.repeat(10 - Math.round(r.level * 10))}</i></span><span className="end">/ {clock(MAX)}</span></>;
+  if (r.phase === 'done') return r.listening ? <><span>▶ MESSAGE {clock(r.heard)}</span><span className="end">/ {clock(r.take)}</span></>
+    : <><span>MESSAGE {clock(r.take)}</span><span className="end">PRESS PLAY TO LISTEN</span></>;
+  return <><span>● READY</span><span>PRESS REC &amp; SAY HI</span><span className="end">MAX {clock(MAX).slice(1)}</span></>;
+}
+function TapeDeck({ t, playing, wind, onToggle, onSkip, first, rec2, className = '', children }: { t: Track; playing: boolean; wind: Wind; onToggle: () => void; onSkip: (dir: 'ff' | 'rw') => void; first: React.Ref<HTMLButtonElement>; rec2?: Rec2; className?: string; children?: React.ReactNode }) {
   // REC comes later in the flow: a tap only says so (and no longer falls through to the backdrop, which closed the song).
   const [rec, setRec] = useState(false);
   const recTimer = useRef(0);
@@ -399,28 +410,70 @@ function TapeDeck({ t, playing, wind, onToggle, onSkip, first, className = '', c
     <div className={`deck ${className}`}>
       <img className="body" src={deckImg} alt="" draggable={false} />
       {children}
-      <p className="lcd"><span>{t.title} – {t.artist}</span></p>
+      <p className={`lcd${rec2 ? ' two' : ''}`} aria-live={rec2 ? 'off' : undefined}>{rec2 ? lcd2(rec2) : <span>{t.title} – {t.artist}</span>}</p>
+      {rec2 ? (<>
+        <button type="button" className="key rw" aria-label="Back 15 seconds" aria-disabled="true">{icon('M52.5 1.5 27 14.5 52.5 27.5ZM27 1.5 1.5 14.5 27 27.5Z', 54, 29)}</button>
+        <button type="button" className="key ff" aria-label="Skip ahead 15 seconds" aria-disabled="true">{icon('M1.5 1.5 27 14.5 1.5 27.5ZM27 1.5 52.5 14.5 27 27.5Z', 54, 29)}</button>
+        <button type="button" className="key stop" aria-label="Stop" onClick={rec2.onStop}>{icon('M1.5 1.5h33v25h-33Z', 36, 28)}</button>
+        <button type="button" className="key play" aria-label="Play your message" aria-pressed={rec2.listening} aria-disabled={rec2.phase !== 'done'} onClick={rec2.onPlay}>{icon('M1.5 1.5 39.5 15 1.5 28.5Z', 41, 30)}</button>
+        <button ref={first} type="button" className="key rec on" aria-label="Record your message" aria-pressed={rec2.phase === 'rec'} onClick={rec2.onRec}>
+          <span className={`dot${rec2.phase === 'ready' ? ' glow' : ''}`} hidden={rec2.phase === 'done'} /></button>
+        {rec2.phase === 'ready' && <span className="rec-tip">Press REC and say hi</span>}
+      </>) : (<>
       <button type="button" className="key rw" aria-label="Back 15 seconds" aria-pressed={wind === 'rw'} onClick={() => onSkip('rw')}>{icon('M52.5 1.5 27 14.5 52.5 27.5ZM27 1.5 1.5 14.5 27 27.5Z', 54, 29)}</button>
       <button type="button" className="key ff" aria-label="Skip ahead 15 seconds" aria-pressed={wind === 'ff'} onClick={() => onSkip('ff')}>{icon('M1.5 1.5 27 14.5 1.5 27.5ZM27 1.5 52.5 14.5 27 27.5Z', 54, 29)}</button>
       <button type="button" className="key stop" aria-label="Stop" onClick={() => playing && onToggle()}>{icon('M1.5 1.5h33v25h-33Z', 36, 28)}</button>
       <button ref={first} type="button" className="key play" aria-label="Play" aria-pressed={playing} onClick={() => !playing && onToggle()}>{icon('M1.5 1.5 39.5 15 1.5 28.5Z', 41, 30)}</button>
       <button type="button" className="key rec" aria-label="Record" aria-disabled="true" aria-describedby={rec ? 'rec-tip' : undefined} onClick={sayRec} />
       {rec && <span id="rec-tip" className="rec-tip" role="status">Record your message on the next step</span>}
+      </>)}
     </div>
   );
 }
 
-function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onChoose }: { t: Track; playing: boolean; sounding: boolean; wind: Wind; onToggle: () => void; onSkip: (dir: 'ff' | 'rw') => void; onShut: () => void; onChoose: () => void }) {
+function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onQuiet, onChoose }: { t: Track; playing: boolean; sounding: boolean; wind: Wind; onToggle: () => void; onSkip: (dir: 'ff' | 'rw') => void; onShut: () => void; onQuiet: () => void; onChoose: (take: VoiceTake | null) => void }) {
   const first = useRef<HTMLButtonElement>(null);
-  useEffect(() => first.current?.focus(), []);
+  // Step 1 listens to the song; step 2 records a message on the deck (the song stops, so the microphone doesn't hear it).
+  const [step, setStep] = useState(1);
+  const [take, setTake] = useState<VoiceTake | null>(null);
+  const r = useRecorder(setTake);
+  const ear = useRef<HTMLAudioElement>(null);
+  const [listening, setListening] = useState(false);
+  const [heard, setHeard] = useState(0);
+  const src = useMemo(() => (take ? URL.createObjectURL(take.blob) : ''), [take]);
+  useEffect(() => () => { if (src) URL.revokeObjectURL(src); }, [src]);
+  useEffect(() => first.current?.focus(), [step]);
+  const record = () => { if (r.recording) return; ear.current?.pause(); setTake(null); void r.start(); };
+  const listen = () => { const a = ear.current; if (!a || !take) return; if (a.paused) void a.play(); else a.pause(); };
+  const rec2: Rec2 | undefined = step === 2 ? {
+    phase: r.recording ? 'rec' : take ? 'done' : 'ready', secs: r.secs, level: r.level, take: take?.secs ?? 0, heard, listening,
+    onRec: record, onStop: () => (r.recording ? r.stop() : ear.current?.pause()), onPlay: () => { if (take && !listening) listen(); },
+  } : undefined;
   const m = t.secs ? `${Math.floor(t.secs / 60)}:${String(t.secs % 60).padStart(2, '0')}` : '';
   const pal = useCoverPalette(t.art), l = lookOf(t), phone = usePhone();
-  const reels = `reels${sounding ? ' on' : ''}${wind ? ` ${wind}` : ''}`;
-  const deck = { t, playing, wind, onToggle, onSkip, first };
-  const send = <button type="button" className="btn solid send under-case" onClick={onChoose}>Send this song to…</button>;
+  const reels = rec2 ? `reels${r.recording || listening ? ' on' : ''}` : `reels${sounding ? ' on' : ''}${wind ? ` ${wind}` : ''}`;
+  const deck = { t, playing, wind, onToggle, onSkip, first, rec2 };
+  const send = !rec2 ? <button type="button" className="btn solid send under-case" onClick={() => { onQuiet(); setStep(2); }}>Send this song to…</button>
+    : rec2.phase === 'rec' ? <button type="button" className="btn solid send under-case stop" onClick={r.stop}><i className="sq" aria-hidden="true" />Stop recording · {clock(r.secs).slice(1)}</button>
+    : rec2.phase === 'done' ? <button type="button" className="btn solid send under-case" onClick={() => onChoose(take)}>Customize your tape →</button>
+    : <button type="button" className="btn solid send under-case" onClick={record}><i className="rd" aria-hidden="true" />Record a message</button>;
+  const links = rec2 && (
+    <div className="rec-links">
+      {rec2.phase === 'ready' && <>
+        <button type="button" className="lnk" onClick={() => onChoose(null)}>Skip, no message</button>
+        <small>By pressing REC you agree your message is kept with the tape for 60 days. We’ll ask to use your microphone. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></small>
+      </>}
+      {rec2.phase === 'rec' && <span className="dim">Stops by itself at {clock(MAX).slice(1)}</span>}
+      {rec2.phase === 'done' && <><button type="button" className="lnk" onClick={listen}>{listening ? '❚❚ Pause' : '▶ Listen back'}</button> · <button type="button" className="lnk" onClick={record}>↺ Record again</button></>}
+      {r.err && <span className="err" role="alert">{r.err === 'silent' ? 'We didn’t hear anything. Check your microphone isn’t muted, then press REC again.' : r.err}</span>}
+      {src && <audio ref={ear} src={src} onPlay={() => setListening(true)} onPause={() => setListening(false)} onEnded={() => { setListening(false); setHeard(0); }} onTimeUpdate={(e) => setHeard(e.currentTarget.currentTime)} />}
+    </div>
+  );
+  const note = rec2?.phase === 'done' && <p className="msg-label" aria-hidden="true">+ a message for you</p>;
+  const now = step - 1; // the steps done get a tick, the line is yellow up to this one
   const steps = (
-    <ol className="m-steps" aria-label="Making a tape">
-      {M_STEPS.map((name, i) => <li key={name} aria-current={i === 0 ? 'step' : undefined}><b>{i + 1}</b>{name}</li>)}
+    <ol className="m-steps" aria-label="Making a tape" style={{ '--at': now } as React.CSSProperties}>
+      {M_STEPS.map((name, i) => <li key={name} className={i < now ? 'done' : undefined} aria-current={i === now ? 'step' : undefined}><b>{i < now ? '✓' : i + 1}</b>{name}</li>)}
     </ol>
   );
   const sub = (
@@ -434,12 +487,13 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onChoose
     <div className="overlay m-open m-deck" role="dialog" aria-modal="true" aria-label={t.title}>
       <button type="button" className="backdrop" aria-label="Put the tape back" onClick={onShut} />
       <TapeDeck {...deck} className={reels}>
-        <div className="slot"><Cassette shell={l.sh} colours={pal} art={t.art} words={l.tape} decor={l.decor} label={l.label ?? labelFor(pal)} solo photo /></div>
+        <div className="slot"><Cassette shell={l.sh} colours={pal} art={t.art} words={l.tape} decor={l.decor} label={l.label ?? labelFor(pal)} solo photo />{note}</div>
         <span className="dshade" aria-hidden="true" />
       </TapeDeck>
       <div className="m-foot">
         {steps}
         {send}
+        {links}
         <button type="button" className="close mx" onClick={onShut} aria-label="Close"><img src={xIcon} alt="" /></button>
         {sub}
       </div>
@@ -457,9 +511,11 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onChoose
           <TapeDeck {...deck} />
           <Case t={t} out />
           <span className="dshade" aria-hidden="true" />
+          {note}
         </div>
         <button type="button" className="close" onClick={onShut} aria-label="Close"><img src={xIcon} alt="" /></button>
         {send}
+        {links}
         <div className="info">{steps}{sub}</div>
       </div>
     </div>

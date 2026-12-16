@@ -316,3 +316,41 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .deckview .m-steps::before{top:calc(12.5px * var(--k));height:calc(5px * var(--k))}
 .deckview .m-steps li{gap:calc(6px * var(--k))}
 .deckview .m-steps b{width:calc(30px * var(--k));height:calc(30px * var(--k));font-size:calc(13px * var(--k))}
+/* Step 2, record a message: the deck records. The display in red while recording, a level meter; REC lit and pulsing until you press it. */
+.deck .lcd.two{gap:2.2cqw}
+.deck .lcd .r{color:#ff4a3d;text-shadow:0 0 .9cqw rgb(255 74 61/.7)}
+.deck .lcd .blink{animation:blink 1s steps(1) infinite}
+.deck .lcd .vu{letter-spacing:-.2cqw}
+.deck .lcd .vu i{font-style:normal;opacity:.25}
+.deck .lcd .end{margin-left:auto}
+@keyframes blink{50%{opacity:0}}
+.deck .key.rec.on{cursor:pointer}
+.deck .key.rec.on[aria-pressed=true]{background:url(./key-down.webp) 0 0/100% 100%}
+.deck .key[aria-disabled=true]{cursor:default}
+.deck .key[aria-disabled=true]:active{background:none}
+.deck .key.rec .dot{position:absolute;left:38.5%;top:68.5%;width:23%;aspect-ratio:1;border-radius:50%;background:#e5352b;box-shadow:0 0 0 .25cqw #141414}
+.deck .key.rec .dot.glow{animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 .25cqw #141414,0 0 0 2.2cqw rgb(229 53 43/0)}0%,100%{box-shadow:0 0 0 .25cqw #141414,0 0 0 0 rgb(229 53 43/.6)}}
+.send.under-case .rd{width:14px;height:14px;border-radius:50%;background:#e5352b;margin-right:10px}
+.send.under-case .sq{width:13px;height:13px;border-radius:2px;background:#fff;margin-right:10px}
+.send.under-case .rd,.send.under-case .sq{display:inline-block;vertical-align:-1px}
+.deckview .send.under-case.stop,.m-foot .send.under-case.stop{background:#e5352b;color:#fff}
+.deckview .send.under-case.stop:hover{background:#cf2c23}
+.rec-links{font:400 14px/1.4 Inter,sans-serif;color:#c9c5bc;text-align:center}
+.rec-links .lnk{padding:0;border:0;background:none;font:inherit;color:#fff;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.rec-links small{display:block;margin-top:8px;font-size:12.5px;color:#8e8e93}
+.rec-links small a{color:inherit}
+.rec-links .dim{color:#8e8e93}
+.rec-links .err{display:block;margin-top:8px;color:#ff8a80}
+.deckview .rec-links{position:absolute;left:0;width:calc(166px * var(--k));top:calc(100% + 14px);pointer-events:auto;animation:fade .3s ease-out both}
+.m-foot .rec-links{margin-top:-4px}
+/* Recorded: the cassette's label says so, by hand. Desktop: over the cassette in the deck (lift units); phone: on the cassette in its slot. */
+.msg-label{position:absolute;z-index:4;margin:0;font:400 10.5px/1 'Indie Flower',cursive;color:#1c1b19;white-space:nowrap;rotate:-2deg;pointer-events:none;animation:fade .4s ease-out both}
+.deckview .msg-label{left:374px;top:66px}
+.m-deck .slot .msg-label{left:52.5%;top:15%;font-size:2.9cqw}
+/* Steps done get a tick; the line is yellow up to the step you're on. */
+.m-steps::after{content:'';position:absolute;top:17px;left:12.5%;width:calc(25% * var(--at,0));height:6px;background:#ffc301}
+.deckview .m-steps::after{top:calc(12.5px * var(--k));height:calc(5px * var(--k))}
+.m-steps li{z-index:1}
+.m-steps li.done{color:#fff}
+@media (prefers-reduced-motion: reduce){.deck .key.rec .dot.glow,.deck .lcd .blink{animation:none}}
