@@ -12,10 +12,10 @@ describe('newTape', () => {
     expect(r.success).toBe(false);
     expect(r.error?.issues[0].message).toBe('First name only, no last name');
   });
-  it('limits words to 40 and note to 2000 characters', () => {
+  it('limits words to 40 and note to 300 characters (what fits on the sticky note)', () => {
     expect(newTape.safeParse({ ...ok, words: 'x'.repeat(41) }).success).toBe(false);
-    expect(newTape.safeParse({ ...ok, note: 'x'.repeat(2001) }).success).toBe(false);
-    expect(newTape.safeParse({ ...ok, note: 'x'.repeat(2000) }).success).toBe(true);
+    expect(newTape.safeParse({ ...ok, note: 'x'.repeat(301) }).success).toBe(false);
+    expect(newTape.safeParse({ ...ok, note: 'x'.repeat(300) }).success).toBe(true);
   });
   it('refuses unknown colours and bad emails', () => {
     expect(newTape.safeParse({ ...ok, sleeve: 'gold' }).success).toBe(false);
