@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent }
 import type { Track } from '../pile/audius';
 import { Cassette } from '../pile/Case';
 import { labelFor, useCoverPalette } from '../pile/palette';
-import { TapeDeck, usePhone, type Wind, insertAfter } from '../pile/Pile';
+import { TapeDeck, usePhone, type Wind, insertAfter, primeSounds } from '../pile/Pile';
 import cork from './cork.webp';
 import { Credits, lookOfTape, Missing, usePlayer, useTape, useTrack } from './common';
 import { whirr } from './Player';
@@ -21,6 +21,7 @@ export function TapePage({ id }: { id: string }) {
   const intro = useMemo(() => (tape?.voice ? { url: `/api/tapes/${encodeURIComponent(tape.id)}/voice`, secs: tape.voice } : undefined), [tape?.id, tape?.voice]);
   const player = usePlayer(t?.id, () => count(id, 'played'), intro);
   useEffect(() => { if (tape) count(tape.id, 'opened'); }, [tape]);
+  useEffect(() => primeSounds(), []); // the insert sound is ready before the first tap
   // Play as soon as the page opens. Browsers (iPhones always) refuse sound before the first tap: then the display asks for
   // one, and the first tap or key anywhere starts the tape. That tap is listened for from the start, so a song that is slow
   // to load (its start still pending) also starts on it.
