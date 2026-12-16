@@ -46,8 +46,20 @@ export function usePlayer(trackId?: string, onFirstPlay?: () => void, intro?: { 
   const [time, setTime] = useState(0);
   const [songDur, setSongDur] = useState(0);
   live.current = { trackId, intro, lead, playing };
+  const [buffering, setBuffering] = useState(false);
+  // A newer load (a reload, a skip) cancels the play before it: that's not a failure, the tape keeps playing.
+  const failed = (e?: { name?: string }) => { if (e?.name !== 'AbortError') setPlaying(false); };
   const go = (p: 'intro' | 'song') => { part.current = p; setInIntro(p === 'intro'); };
-  const srcOf = (p: 'intro' | 'song') => (p === 'intro' ? live.current.intro!.url : streamUrl(live.current.trackId!));
+  // The voice message is small (about 360 KB a minute), so it downloads whole as soon as the page opens: phones fetch
+  // nothing before the tap, and on a weak signal a message streamed in pieces can stall. Until it's here, stream it.
+  const voice = useRef<string | null>(null);
+  useEffect(() => {
+    if (!intro?.url) return;
+    let url: string | null = null, gone = false;
+    fetch(intro.url).then((r) => (r.ok ? r.blob() : null)).then((b) => { if (b && !gone) voice.current = url = URL.createObjectURL(b); }, () => {});
+    return () => { gone = true; voice.current = null; if (url) URL.revokeObjectURL(url); };
+  }, [intro?.url]);
+  const srcOf = (p: 'intro' | 'song') => (p === 'intro' ? voice.current ?? live.current.intro!.url : streamUrl(live.current.trackId!));
   // The voice arrives with the tape, after the page starts: a tape that hasn't started yet begins with it.
   useEffect(() => {
     const a = audio.current;
@@ -57,26 +69,67 @@ export function usePlayer(trackId?: string, onFirstPlay?: () => void, intro?: { 
     const a = (audio.current = new Audio());
     a.crossOrigin = 'anonymous'; // lets the reels hear when the music starts
     let heard = false;
-    a.onplaying = () => { setEnded(false); if (!heard && part.current === 'song') { heard = true; first.current?.(); } };
+    // Weak signal: a tape that should be playing but hasn't moved for 2 s says LOADING; after 10 s, or 1.5 s after a
+    // failed download, it loads again from the same second (up to 3 times; a voice message that still won't come
+    // skips to the song). Checked by the clock, since browsers don't always say when they're stuck on a first load.
+    let tries = 0, retry = 0, last = -1, still = 0;
+    const calm = () => { clearTimeout(retry); still = 0; setBuffering(false); };
+    const reload = () => {
+      calm();
+      if (!live.current.playing) return;
+      if (++tries > 3) {
+        tries = 0;
+        if (part.current === 'intro' && live.current.trackId) { go('song'); a.src = srcOf('song'); void a.play().catch(failed); }
+        else setPlaying(false);
+        return;
+      }
+      const at = a.currentTime;
+      setBuffering(true);
+      a.src = srcOf(part.current);
+      if (at) a.addEventListener('loadedmetadata', () => { a.currentTime = at; }, { once: true });
+      void a.play().catch(() => {});
+    };
+    const clock = window.setInterval(() => {
+      if (!live.current.playing || a.currentTime !== last) { last = a.currentTime; still = 0; setBuffering(false); return; }
+      if (++still >= 2) setBuffering(true);
+      if (still >= 10) reload();
+    }, 1000);
+    a.onerror = () => { if (a.getAttribute('src')) { clearTimeout(retry); retry = window.setTimeout(reload, 1500); } };
+    // While the voice plays, open the way to the song (Audius's redirect and connection), so the switch is quicker.
+    // ponytail: only the first response is waited for, then dropped; the browser keeps the warm connection, not the bytes.
+    let warmed = false;
+    const warm = () => {
+      const id = live.current.trackId;
+      if (warmed || !id) return;
+      warmed = true;
+      const c = new AbortController();
+      fetch(streamUrl(id), { signal: c.signal }).then(() => c.abort(), () => {});
+    };
+    a.onplaying = () => {
+      calm(); tries = 0;
+      setEnded(false);
+      if (part.current === 'intro') warm();
+      if (!heard && part.current === 'song') { heard = true; first.current?.(); }
+    };
     a.onended = () => {
-      if (part.current === 'intro' && live.current.trackId) { go('song'); a.src = srcOf('song'); void a.play().catch(() => setPlaying(false)); return; }
+      if (part.current === 'intro' && live.current.trackId) { go('song'); a.src = srcOf('song'); void a.play().catch(failed); return; }
       setPlaying(false); setEnded(true);
     };
     const unwatch = watchSound(a, setSounding);
     a.ontimeupdate = () => setTime((part.current === 'song' ? live.current.lead : 0) + a.currentTime);
     a.ondurationchange = () => { if (part.current === 'song') setSongDur(Number.isFinite(a.duration) ? a.duration : 0); };
-    return () => { unwatch(); a.pause(); a.removeAttribute('src'); };
+    return () => { clearTimeout(retry); clearInterval(clock); unwatch(); a.pause(); a.removeAttribute('src'); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const toggle = () => {
     const a = audio.current!;
     if (playing || !trackId) { a.pause(); setPlaying(false); return Promise.resolve(false); }
     if (!a.src) a.src = srcOf(part.current);
     setPlaying(true);
-    return a.play().then(() => { setPlaying(true); return true; }, () => { setPlaying(false); return false; });
+    return a.play().then(() => { setPlaying(true); return true; }, (e) => { failed(e); return e?.name === 'AbortError'; });
   };
   const stop = () => { audio.current?.pause(); setPlaying(false); };
   /** Resolves false when the browser refuses (no tap on the page yet). */
-  const play = () => (playing ? Promise.resolve(true) : toggle());
+  const play = () => (live.current.playing ? Promise.resolve(true) : toggle()); // live: callers may hold an older render's play
   /** Jump to a second on the whole tape (voice + song), clamped. Crossing the start of the song switches the sound. */
   const seek = (s: number) => {
     const a = audio.current;
@@ -92,13 +145,13 @@ export function usePlayer(trackId?: string, onFirstPlay?: () => void, intro?: { 
       go(p);
       a.src = srcOf(p);
       a.addEventListener('loadedmetadata', () => { a.currentTime = at; }, { once: true });
-      if (on) void a.play().catch(() => setPlaying(false));
+      if (on) void a.play().catch(failed);
       return;
     }
     a.currentTime = at;
   };
   const dur = songDur ? lead + songDur : 0;
-  return { playing, sounding, ended, progress: dur ? time / dur : 0, time, dur, lead, inIntro, toggle, stop, play, seek };
+  return { playing, sounding, buffering, ended, progress: dur ? time / dur : 0, time, dur, lead, inIntro, toggle, stop, play, seek };
 }
 
 export function Preview({ t, look, spin }: { t: Track; look: Look; spin?: boolean }) {
