@@ -47,3 +47,6 @@ footer.credit.page-foot .dot{display:inline}
 #root > footer.credit.page-foot{margin-top:auto}
 #root > footer.credit.page-foot:not(:first-child){border-top:0}
 #root:has(> footer.page-foot) > :nth-last-child(2){margin-bottom:48px}
+/* Every page: the footer stays pinned to the bottom of the screen while the page scrolls, as on the home page. */
+#root > footer.credit.page-foot{position:fixed;left:0;right:0;bottom:0;z-index:50}
+#root:has(> footer.page-foot){padding-bottom:60px}
