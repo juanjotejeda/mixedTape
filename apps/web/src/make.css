@@ -57,6 +57,7 @@ footer a{color:#55524c}
 .adm .acts button{font:inherit;font-size:13px;padding:4px 10px;border-radius:6px;border:1px solid #c9c5bc;background:#fff;cursor:pointer}
 .adm-login{max-width:360px;display:flex;flex-direction:column;gap:16px}
 .legal{max-width:720px}
+.legal h1 + *{margin-top:32px} /* the same gap under the page title on every legal page, as on Terms */
 .legal h2{margin:32px 0 8px;font-weight:700;font-size:20px}
 .legal p{line-height:1.6}
 footer.legal-links{margin:0 0 32px}
