@@ -36,7 +36,7 @@ function meter(a: HTMLAudioElement): () => number | null {
     if (state !== 'pending') return;
     if (typeof AudioContext === 'undefined' || a.crossOrigin !== 'anonymous') { state = 'off'; return; }
     try {
-      const ctx = new AudioContext();
+      const ctx = new AudioContext(); (window as any).__meterCtx = ctx; // DEBUG
       await ctx.resume();
       if (ctx.state !== 'running') { ctx.close(); state = 'off'; return; }
       const node = ctx.createAnalyser(); node.fftSize = 1024;

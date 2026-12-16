@@ -40,7 +40,7 @@ export function useRecorder(onTake: (t: VoiceTake) => void) {
     setMic(stream.getAudioTracks()[0]?.label ?? '');
     void listMics(); // names are only readable once the browser allowed the microphone
     // Listen along while recording: the meter moves with your voice, and a take with no sound at all is caught.
-    const ac = new AudioContext();
+    const ac = new AudioContext(); (window as any).__recCtx = ac; // DEBUG
     const an = ac.createAnalyser(); an.fftSize = 1024;
     ac.createMediaStreamSource(stream).connect(an);
     const buf = new Float32Array(an.fftSize);
