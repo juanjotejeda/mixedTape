@@ -362,21 +362,11 @@ export function PilePage() {
       )}
       {open && <Opened t={open} playing={playing} sounding={sounding} wind={wind} onToggle={() => toggle(open)} onSkip={skip} onShut={shut} onQuiet={stop} />}
       <audio ref={audio} crossOrigin="anonymous" preload="none" onEnded={() => setPlaying(false)} />
-      {location.search.includes('debug') && <Dbg />}
     </>
   );
 }
 
 /** Plays the insert sound `ms` after now and calls `done` when it ends; returns a cancel. Call it inside the tap, so iPhones let the audio start. */
-// DEBUG start
-export function Dbg() {
-  const [t, setT] = useState('');
-  useEffect(() => { const id = setInterval(() => { const w = window as any; const as = [...document.querySelectorAll('audio')].map((a, i) => `${i}:${a.paused ? 'P' : 'PLAY'} t${a.currentTime.toFixed(1)} rs${a.readyState} ns${a.networkState} m${a.muted ? 1 : 0} e${a.error?.code ?? '-'} ${(a.currentSrc || '').slice(0, 20)}`); setT([`meter:${w.__meterCtx?.state ?? 'none'} fx:${fx?.state ?? 'none'} rec:${w.__recCtx?.state ?? 'none'}`, ...as, ...(w.__log ?? []).slice(-6)].join('\n')); }, 300); return () => clearInterval(id); }, []);
-  return <pre style={{ position: 'fixed', left: 0, top: 0, zIndex: 9999, margin: 0, padding: 4, font: '10px/1.2 monospace', background: '#ff0c', color: '#000', pointerEvents: 'none', whiteSpace: 'pre-wrap', maxWidth: '100vw' }}>{t}</pre>;
-}
-(window as any).__log = []; const L = (m: string) => (window as any).__log.push(`${(performance.now() / 1000).toFixed(1)} ${m}`);
-for (const ev of ['play', 'playing', 'pause', 'error', 'stalled', 'waiting', 'ended']) document.addEventListener(ev, (e) => L(`${ev} ${(e.target as HTMLAudioElement).currentSrc?.slice(0, 12)}`), true);
-// DEBUG end
 let fx: AudioContext | undefined, insertBuf: Promise<AudioBuffer> | undefined;
 function insertAfter(ms: number, done: () => void): () => void {
   let src: AudioBufferSourceNode | undefined, off = false;

@@ -38,7 +38,7 @@ function meter(a: HTMLAudioElement): () => number | null {
     // microphone, or a trip to another app), leaving the song silent with PLAY still lit. The reels go by position.
     if (typeof AudioContext === 'undefined' || a.crossOrigin !== 'anonymous' || matchMedia('(pointer: coarse)').matches) { state = 'off'; return; }
     try {
-      const ctx = new AudioContext(); (window as any).__meterCtx = ctx; // DEBUG
+      const ctx = new AudioContext();
       await ctx.resume();
       if (ctx.state !== 'running') { ctx.close(); state = 'off'; return; }
       const node = ctx.createAnalyser(); node.fftSize = 1024;
