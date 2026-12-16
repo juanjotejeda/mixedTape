@@ -38,7 +38,7 @@ export function PilePage() {
   const [view, setView] = useState(HOME);
   const [, bump] = useState(0); // re-render when a list finishes loading
   const [msg, setMsg] = useState('');
-  const [menu, setMenu] = useState<'genre' | 'mood' | null>(null);
+  const [menu, setMenu] = useState<'genre' | 'mood' | 'filter' | null>(null);
   const [filter, setFilter] = useState<{ genre?: string; mood?: string }>({ [hk]: hv });
   const [open, setOpen] = useState<Track | null>(null);
   const [intro, setIntro] = useState(true); // the welcome (logo, steps, button) over the dimmed pile; any click puts it away
@@ -85,6 +85,8 @@ export function PilePage() {
     setFilter({ [k]: v }); pick(`${k}:${v}`);
   }
   const xmas = () => { setFilter({}); pick('xmas:Xmas songs'); };
+  const trending = () => { setFilter({}); pick('trend:Trending'); };
+  const phone = usePhone();
   const [finding, setFinding] = useState(false);
   const search = (text: string) => { setFinding(false); const t = text.trim(); if (t) { setFilter({}); pick(`q:${t}`); } };
   const clearAll = () => { setFilter({ [hk]: hv }); pick(HOME); };
@@ -353,6 +355,38 @@ export function PilePage() {
               <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{[3, 10, 17].flatMap((y) => [3, 10, 17].map((x) => <rect key={`${x}${y}`} x={x} y={y} width="5" height="5" rx="1.2" />))}</svg>
             </button>
           </div>
+          {!phone && (
+            <div className="dd-wrap">
+              <button type="button" className="fbtn" aria-expanded={menu === 'filter'} onClick={() => setMenu(menu === 'filter' ? null : 'filter')}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5Z" /></svg>Filter
+              </button>
+              {menu === 'filter' && (
+                <div className="fpanel" role="dialog" aria-label="Filter the tapes">
+                  <form className="fsearch" role="search" onSubmit={(e) => { e.preventDefault(); const t = String(new FormData(e.currentTarget).get('q') ?? '').trim(); if (t) { setMenu(null); search(t); } }}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
+                    <input name="q" type="search" autoFocus placeholder="Search songs or artists" aria-label="Search songs or artists on Audius" defaultValue={view.startsWith('q:') ? view.slice(2) : ''} />
+                  </form>
+                  <p className="flabel">Quick picks</p>
+                  <div className="chips">
+                    <button type="button" className={`chip big ${view === 'trend:Trending' ? 'sel' : ''}`} onClick={trending}>🔥 Trending</button>
+                    {inSeason() && <button type="button" className={`chip big ${view.startsWith('xmas:') ? 'sel' : ''}`} onClick={xmas}>🎄 Christmas</button>}
+                    <button type="button" className="chip big" onClick={random}>🎲 Random</button>
+                  </div>
+                  <p className="flabel">Genre</p>
+                  <div className="chips">{GENRES.map((v) => <button key={v} type="button" className={`chip ${view === `genre:${v}` ? 'sel' : ''}`} aria-pressed={view === `genre:${v}`} onClick={() => { setFilter({ genre: v }); pick(`genre:${v}`); }}>{v}</button>)}</div>
+                  <p className="flabel">Mood</p>
+                  <div className="chips">{MOODS.map((v) => <button key={v} type="button" className={`chip ${view === `mood:${v}` ? 'sel' : ''}`} aria-pressed={view === `mood:${v}`} onClick={() => { setFilter({ mood: v }); pick(`mood:${v}`); }}>{EMOJI[v]} {v}</button>)}</div>
+                </div>
+              )}
+            </div>
+          )}
+          {!phone && (
+            <span className="showing">
+              {view.startsWith('mood:') ? `${EMOJI[labelOf(view)] ?? ''} ` : ''}{view.startsWith('q:') ? `“${labelOf(view)}”` : view.startsWith('xmas:') ? '🎄 Christmas' : view.startsWith('trend:') ? '🔥 Trending' : labelOf(view)}
+              {view !== HOME && <button type="button" aria-label="Clear filter" onClick={clearAll}>×</button>}
+            </span>
+          )}
+          {phone && <>
           {dropdown('genre', 'Genre', GENRES)}
           <span className="or">or</span>
           {dropdown('mood', 'Mood', MOODS)}
@@ -361,6 +395,7 @@ export function PilePage() {
             <span className="or">or</span>
             <button type="button" className="dd" onClick={() => setFinding(true)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>Search</button></span>
           {view !== HOME && <button type="button" className="clear" onClick={clearAll}>Clear filter</button>}
+          </>}
           <span className="count"><span className="narrow">Pinch to zoom</span></span>
           <div className="zoom" role="group" aria-label="Zoom">
             <button type="button" aria-label="Zoom out" onClick={() => zoomBtn(1 / 1.4)}>−</button>
