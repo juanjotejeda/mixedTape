@@ -34,7 +34,7 @@ export function buildApp({ logger = false, db, adminPassword, sitePassword, audi
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", 'https://www.googletagmanager.com'], // Google Tag Manager, loaded only after cookie consent
+        scriptSrc: ["'self'", 'https://www.googletagmanager.com', 'https://umami-production-ea6561a4.up.railway.app'], // Google Tag Manager (only after cookie consent); Umami (cookie-free)
         // Audius artwork and streams come from many content nodes. ponytail: tighten to a host list once known.
         imgSrc: ["'self'", 'data:', 'https:'],
         mediaSrc: ["'self'", 'https:', 'blob:'], // blob: the sender listens back to their voice message

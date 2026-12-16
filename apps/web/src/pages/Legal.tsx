@@ -65,6 +65,11 @@ export const PrivacyPage = () => (
       Privacy Framework. Legal basis: your consent (Art. 6(1)(a) GDPR, § 25(1) TDDDG). If you click Decline, nothing is loaded.
       You can change your mind at any time with “Cookie settings” at the bottom of every page. See the{' '}
       <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.</p>
+    <h2>Visit counts without cookies</h2>
+    <p>We count visits with Umami, which we run ourselves on our host Railway in its EU region. It sets no cookies and stores
+      no IP address or device id: it records the page, the referring site, the browser, the device type and the country, and
+      cannot recognise you on a later visit. Legal basis: our legitimate interest in knowing how mymixtape.fun is used
+      (Art. 6(1)(f) GDPR).</p>
     <p>We use no ads. Fonts are served from our own server.</p>
 
     <h2>Age</h2>
