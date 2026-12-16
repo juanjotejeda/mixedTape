@@ -68,3 +68,15 @@ body:has(.rcv) footer.legal-links,body:has(.rcv) footer.legal-links a{color:#8f8
 .rcv .credits a{color:inherit}
 .rcv .report{color:#c9c5bc;font-size:14px}
 .rcv .report summary{cursor:pointer;text-align:center}
+/* Phone: the cork sits under the deck, which shades its top edge (not as far as the pin, 10cqw down). */
+.rcv:not(.desk) .cork::before{content:'';position:absolute;left:0;right:0;top:0;z-index:1;height:7cqw;pointer-events:none;background:linear-gradient(rgb(0 0 0/.6),rgb(0 0 0/.25) 45%,transparent)}
+/* Desktop: the deck beside the cork, the same height (452 x 470 and 541 x 470); the button and report under the cork. */
+.rcv.desk{align-items:center;justify-content:center}
+.rcv.desk .row{display:grid;grid-template-columns:minmax(0,452px) minmax(0,541px);gap:40px;align-items:start;padding:40px 32px}
+.rcv.desk .dcol .deck{position:relative;left:auto;width:100%}
+.rcv.desk .side{display:flex;flex-direction:column;align-items:center;gap:20px}
+.rcv.desk .side .send{width:100%;height:56px;border-radius:28px;font-size:19px;font-weight:700;background:#ffc301;color:#000;border:0}
+.rcv.desk .side .send:hover{background:#f0b400}
+.rcv.desk .hand{font-size:5cqw}
+.rcv.desk .side .send{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.rcv.desk .cork{align-self:stretch} /* container-type gives it no width of its own: fill the column */
