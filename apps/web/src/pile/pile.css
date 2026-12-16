@@ -524,3 +524,4 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
   .views button[aria-pressed=true]{outline:3px solid #e0405a;outline-offset:2px}
   .fbtn{font-size:21px;font-weight:400}
 }
+@media (min-width:601px){.dock .bar,.dock.welcome .bar{justify-content:center;padding-left:0;padding-right:0}}
