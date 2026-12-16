@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 export type VoiceTake = { blob: Blob; secs: number };
-const MAX = 30;
+export const MAX = 60;
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-/** Record up to 30 seconds from the microphone, listen back, record again or remove. */
-export function VoiceRecorder({ take, onTake, skip }: { take: VoiceTake | null; onTake: (t: VoiceTake | null) => void; skip?: ReactNode }) {
-  const [agree, setAgree] = useState(false);
+/** The microphone side of recording, shared by the deck (step 2) and the make page: start, level, time, the take or what went wrong. */
+export function useRecorder(onTake: (t: VoiceTake) => void) {
   const [secs, setSecs] = useState(0);
   const [rec, setRec] = useState<MediaRecorder | null>(null);
   const [err, setErr] = useState('');
@@ -19,15 +18,7 @@ export function VoiceRecorder({ take, onTake, skip }: { take: VoiceTake | null; 
   const listMics = () => navigator.mediaDevices?.enumerateDevices().then((all) => setMics(all.filter((d) => d.kind === 'audioinput' && d.label && d.deviceId !== 'default' && d.deviceId !== 'communications')), () => {});
   useEffect(() => { void listMics(); }, []);
   const pick = (id: string) => { setMicId(id); localStorage.setItem('mic', id); };
-  const url = useRef('');
-  const [src, setSrc] = useState('');
-  useEffect(() => {
-    if (url.current) URL.revokeObjectURL(url.current);
-    url.current = take ? URL.createObjectURL(take.blob) : '';
-    setSrc(url.current);
-  }, [take]);
   useEffect(() => () => { rec?.stream.getTracks().forEach((t) => t.stop()); }, [rec]);
-
   async function start() {
     setErr('');
     let stream: MediaStream;
@@ -66,7 +57,7 @@ export function VoiceRecorder({ take, onTake, skip }: { take: VoiceTake | null; 
       const rms = Math.sqrt(sum / buf.length);
       loudest = Math.max(loudest, rms);
       setLevel(Math.min(1, rms * 8));
-      if (s >= MAX) r.stop(); // the timer ends the take at 0:30
+      if (s >= MAX) r.stop(); // the timer ends the take at 1:00
     }, 100);
     r.ondataavailable = (e) => chunks.push(e.data);
     r.onstop = () => {
@@ -85,6 +76,21 @@ export function VoiceRecorder({ take, onTake, skip }: { take: VoiceTake | null; 
     setRec(r);
   }
 
+  return { start, stop: () => rec?.stop(), recording: !!rec, secs, level, err, setErr, mic, mics, micId, pick };
+}
+
+/** Record up to a minute from the microphone, listen back, record again or remove. */
+export function VoiceRecorder({ take, onTake, skip }: { take: VoiceTake | null; onTake: (t: VoiceTake | null) => void; skip?: ReactNode }) {
+  const [agree, setAgree] = useState(false);
+  const { start, stop, recording: rec, secs, level, err, mic, mics, micId, pick } = useRecorder(onTake);
+  const url = useRef('');
+  const [src, setSrc] = useState('');
+  useEffect(() => {
+    if (url.current) URL.revokeObjectURL(url.current);
+    url.current = take ? URL.createObjectURL(take.blob) : '';
+    setSrc(url.current);
+  }, [take]);
+
   return (
     <div className="voice-rec">
       {!take && !rec && (
@@ -101,7 +107,7 @@ export function VoiceRecorder({ take, onTake, skip }: { take: VoiceTake | null; 
       )}
       {rec ? (
         <div className="rec-on">
-          <button type="button" className="btn solid" onClick={() => rec.stop()}>OK, I am done</button>
+          <button type="button" className="btn solid" onClick={stop}>OK, I am done</button>
           <span className="rec-time" aria-live="off"><i className="rec-dot" />{mmss(secs)} / {mmss(MAX)}</span>
           <span className="vu" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < Math.round(level * 14) ? 'lit' : ''} />)}</span>
           <span className="rec-bar"><i style={{ width: `${(secs / MAX) * 100}%` }} /></span>
@@ -162,3 +168,4 @@ function ListenBack({ src, secs }: { src: string; secs: number }) {
     </div>
   );
 }
+

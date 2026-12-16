@@ -14,7 +14,7 @@ const fresh = () => new Date(Date.now() - KEEP_VOICE);
 function readVoice(v: unknown): { audio: Buffer; type: string; secs: number } | null | string {
   if (v == null) return null;
   const { data, secs } = v as { data?: unknown; secs?: unknown };
-  if (typeof data !== 'string' || data.length > 700_000 || typeof secs !== 'number' || !(secs > 0.5 && secs <= 31)) return 'Voice message must be 30 seconds or shorter';
+  if (typeof data !== 'string' || data.length > 1_400_000 || typeof secs !== 'number' || !(secs > 0.5 && secs <= 61)) return 'Voice message must be a minute or shorter';
   const audio = Buffer.from(data, 'base64');
   // Trust the bytes, not a label: only the formats browsers record in.
   const type = audio.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3])) ? 'audio/webm'
@@ -41,7 +41,7 @@ export async function tapeRoutes(app: FastifyInstance, { db, indexHtml }: { db: 
   void sweep();
   setInterval(sweep, 864e5).unref();
 
-  app.post('/api/tapes', { bodyLimit: 800_000, config: { rateLimit: { max: 20, timeWindow: '1 hour' } } }, async (req, reply) => {
+  app.post('/api/tapes', { bodyLimit: 1_500_000, config: { rateLimit: { max: 20, timeWindow: '1 hour' } } }, async (req, reply) => {
     const parsed = newTape.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.issues[0].message, field: parsed.error.issues[0].path.join('.') });
     const v = parsed.data;

@@ -1,5 +1,5 @@
 button:focus-visible,a:focus-visible{outline:3px solid #e8742c;outline-offset:3px}
-h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-serif;text-transform:uppercase;font-weight:400;letter-spacing:.01em;font-size:44px;line-height:1.05}
+h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-weight:700;letter-spacing:.01em;font-size:44px;line-height:1.05}
 .lede{margin:0 0 32px;font-size:17px;color:#55524c}
 
 /* Heading stays at the top and fades while cassettes pass behind it; the bar (filters, zoom, credits) sits 5% up from the bottom */
@@ -32,7 +32,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 /* Cases are thrown in like cards on a table: fast off the hand, sliding and turning, friction easing them to a stop. */
 @keyframes drop{0%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--from)}12%{opacity:1}}
 .case-btn{padding:0;border:0;background:none;cursor:zoom-in;transition:translate .2s ease,scale .2s ease,filter .2s ease}
-.case-btn:hover,.case-btn:focus-visible{translate:0 -12px;scale:1.08 !important;z-index:100000 !important;filter:drop-shadow(-16px 14px 24px rgb(0 0 0/.36)) drop-shadow(-2px 2px 4px rgb(0 0 0/.22))}
+.case-btn:hover,.case-btn:focus-visible{translate:0 -12px;scale:1.08;z-index:100000;filter:drop-shadow(-16px 14px 24px rgb(0 0 0/.36)) drop-shadow(-2px 2px 4px rgb(0 0 0/.22))}
 /* Under every pile, a soft shadow sized by how many tapes it holds: zoomed out, it shows where they're thickest */
 .blob{position:absolute;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgb(70 45 20/.16),rgb(70 45 20/.07) 45%,transparent 70%);pointer-events:none;transition:opacity .3s}
 .pile{animation:fade .9s ease both}
@@ -59,13 +59,13 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 /* Cassette: References/cassette.svg, 200x123, colours from the chosen SHELLS set. */
 .cass{position:absolute;left:16px;top:66px;z-index:1;width:200px;container-type:inline-size;aspect-ratio:405.79/250.17;transition:translate .35s ease}
 .cass .art,.cass svg{display:block;width:100%;height:100%}
-.cass .ct{position:absolute;left:14%;right:14%;top:10.3%;height:17.1%;display:flex;align-items:center;justify-content:center;font-family:'Indie Flower',cursive;font-size:7cqw;font-weight:700;color:#2a2a2a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cass .ct{position:absolute;left:14%;right:14%;top:10.3%;height:17.1%;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif;font-size:7cqw;font-weight:700;color:#2a2a2a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cass .reel{transform-box:fill-box;transform-origin:center}
 .cass.solo{position:relative;left:auto;top:auto}
 /* Stickers and words on the cassette: sized against the cassette (cqw) so a small preview matches the big editor */
 .piece{position:absolute;translate:-50% -50%;scale:var(--s);white-space:nowrap;line-height:1;pointer-events:none;user-select:none}
 .piece.sticker{font-size:13cqw;filter:drop-shadow(0 1px 1px rgb(0 0 0/.35))}
-.piece.words{font-family:'Indie Flower',cursive;font-size:8cqw;font-weight:700;color:#1c1b19;text-shadow:0 0 2px #fff,0 0 2px #fff}
+.piece.words{font-family:Inter,sans-serif;font-size:8cqw;font-weight:700;color:#1c1b19;text-shadow:0 0 2px #fff,0 0 2px #fff}
 .case-btn:hover .cass{translate:26px 0}
 .out .cass{translate:150px 0;animation:slide .8s .35s cubic-bezier(.2,.8,.2,1) both}
 /* Opened case: the cassette comes out with a small gap from the case */
@@ -87,18 +87,9 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .info .sub{font-size:13px;color:#c9c5bc}
 .info .sub a{color:#c9c5bc}
 .stage .info{position:absolute;left:0;right:0;top:calc(100% + 14px);margin:0 auto;pointer-events:auto}
-.stage:has(.info:not(.under)){margin-bottom:96px}
+.stage:has(.info){margin-bottom:96px}
 /* Fast-forward mark on +15 s: two play triangles pulled together. */
 .ffi{letter-spacing:-.25em;margin-right:.25em} /* the ▶▶ icon; not .ff, which marks fast-forwarding */
-/* Under the cassette: it spans x 181–381, y 66–190 in case units (scaled by --k). */
-/* Buttons just under the cassette, the Audius line on the case's bottom edge. */
-.stage .info.under{left:calc(181px * var(--k));width:calc(200px * var(--k));top:auto;bottom:0;gap:8px} /* its last line sits on the case's bottom edge */
-/* The cassette rises so it ends 14px above the controls (they're 125px tall): cassette, buttons and text share the case's height. */
-.stage:has(.info.under) .out .cass{translate:165px calc(73px - (var(--ih, 125px) + 14px) / var(--k))}
-.info.under .btn.solid{margin-left:0}
-/* Under the cassette: Play and +15 s share a row, the send button gets its own full row. */
-.info.under .ctl{display:grid;grid-template-columns:1fr 1fr;align-self:stretch;row-gap:18px}
-.info.under .btn.solid{grid-column:1/-1}
 .info .ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .info .btn{height:30px;padding:0 12px;border-radius:15px;font-size:12px;font-weight:500}
 .info .btn.ghost{border-width:1px}
@@ -146,7 +137,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .piece.sticker img{display:block;width:18cqw;height:18cqw;object-fit:contain}
 /* The cassettes lying in the pile keep plain reels; an opened one shows the tape on its spools. */
 .pile .cass .spool{display:none}
-.bar .or{font-family:'Indie Flower',cursive;font-size:22px;color:#8a857c;flex:none}
+.bar .or{font-family:Inter,sans-serif;font-size:22px;color:#8a857c;flex:none}
 .rnd{display:contents} /* on phones "or Random" keeps together on its own row */
 @media (max-width:600px){.rnd{display:flex;align-items:center;gap:8px;flex-basis:100%}.rnd .dd{flex:1}}
 
@@ -154,7 +145,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .promo{position:absolute;z-index:100000;width:600px;height:280px;display:flex;align-items:center;gap:28px;padding:0;border:0;background:none;cursor:pointer;text-align:left;animation:promo-in .6s .5s both}
 .promo img{width:240px;height:auto;flex:none;filter:drop-shadow(0 14px 22px rgb(0 0 0/.22))}
 .promo .words{display:flex;flex-direction:column;align-items:flex-start;gap:22px}
-.promo .h{font:400 38px/1.05 'JellyBelly',sans-serif;text-transform:uppercase;color:#006928} /* the globe's green */
+.promo .h{font:700 38px/1.05 Inter,sans-serif;color:#006928} /* the globe's green */
 .promo .h>span{display:block;white-space:nowrap}
 .promo .h .red{color:#a61f2b}
 .promo .pill{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 28px;border:1.5px solid #a61f2b;border-radius:28px;color:#a61f2b;font:700 22px Inter,sans-serif}
@@ -182,7 +173,6 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .m-open .info .btn.send{grid-column:1/-1;margin:6px -6px 0}
 .m-open .info .sub{margin-top:15px;font-size:14px;color:#e9e6df}
 .m-open .info .sub a{color:#e9e6df}
-.close.m{position:fixed;top:12px;right:12px;z-index:2;width:44px;height:44px;filter:drop-shadow(0 1px 4px rgb(0 0 0/.6))} /* always in view, over the cover */
 @media (prefers-reduced-motion: reduce){.m-open .hero,.m-cass{animation:none}}
 
 /* Home page (sleeve.plastic): clear plastic box with the insert behind it, no tape showing. Cover and words keep their places. */
@@ -211,19 +201,19 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
     linear-gradient(115deg,transparent 14%,rgb(255 255 255/.34) 21%,rgb(255 255 255/.1) 30%,transparent 42%,transparent 70%,rgb(255 255 255/.16) 78%,transparent 86%),
     linear-gradient(115deg,rgb(255 255 255/.14),transparent 50%);background:var(--strips)}
 /* Photo cassette (home page); the handwritten words go on its cream label (top right). */
-.cass.photo{aspect-ratio:1698/1037}
-.cass.photo .ct{left:52.5%;right:9%;top:13.5%;height:14%;font-size:5.5cqw}
+.cass.photo{aspect-ratio:1590/976}
+.cass.photo .ct{left:11.6%;right:11.5%;top:13%;height:10.8%;font-size:6cqw} /* the big label, above its line */
 .overlay .plastic.out::before{display:none}
 .sleeve.plastic .cass{width:215px;top:58px} /* a bit bigger than before (200); bottom stays at 189px so it still clears the buttons */
 .overlay .plastic .box{scale:.92;transform-origin:100% 100%} /* opened song: smaller case; its right and bottom edges stay put, so gaps and the bottom line hold */
-/* Photo cassette: a flat hub (no shadows, so turning looks clean) drawn over each of the photo's (1698x1037, 250px round 491,469 / 1195,469), turned by the .reels rules. */
-.cass.photo .hub{position:absolute;width:14.72%;aspect-ratio:1;top:33.16%;border-radius:50%;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-125 -125 250 250'><circle r='125' fill='%23ebe4d8'/><circle r='88' fill='%23171311'/><g fill='%23ebe4d8'><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(0)'/><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(60)'/><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(120)'/><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(180)'/><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(240)'/><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(300)'/></g></svg>") center/100%}
-.cass.photo .hub.l{left:21.56%}
-.cass.photo .hub.r{left:62.99%}
-/* The spindles (still): the spindle picture with its shadow; its disc (57px, centre 49,50 of 99x79) is set 134 photo px across on each hub centre. */
-.cass.photo .spindle{position:absolute;top:33.9%;width:13.71%;height:17.91%;background:url(./spindle.png) 0 0/100% 100% no-repeat}
-.cass.photo .spindle.l{left:22.13%}
-.cass.photo .spindle.r{left:63.59%}
+/* Photo cassette: a flat hub (no shadows, so turning looks clean) drawn over each of the photo's (1590x976, 232px round 459,439 / 1112,439), turned by the .reels rules. */
+.cass.photo .hub{position:absolute;width:14.59%;aspect-ratio:1;top:33.09%;border-radius:50%;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-125 -125 250 250'><circle r='125' fill='%23ebe4d8'/><circle r='88' fill='%23171311'/><g fill='%23ebe4d8'><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(0)'/><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(60)'/><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(120)'/><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(180)'/><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(240)'/><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(300)'/></g></svg>") center/100%}
+.cass.photo .hub.l{left:21.57%}
+.cass.photo .hub.r{left:62.64%}
+/* The spindles (still): the spindle picture with its shadow; its disc (57px, centre 49,50 of 99x79) is set 124 photo px across on each hub centre. */
+.cass.photo .spindle{position:absolute;top:33.82%;width:13.57%;height:17.64%;background:url(./spindle.png) 0 0/100% 100% no-repeat}
+.cass.photo .spindle.l{left:22.15%}
+.cass.photo .spindle.r{left:63.22%}
 /* Opened song: the cassette, upright (90°) inside the case, slides straight out of its right side; once half of it shows beside the case it turns flat into its place.
    It stays under the case but above everything else (the buttons and words). Upright it is centred on the case: inside at x-40px, half out at x+43px (case 166px wide). */
 .overlay .plastic.out .cass{animation:pull 1.4s .55s both}
@@ -242,9 +232,180 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 @media (prefers-reduced-motion: reduce){.overlay .plastic.out .box{animation:none}}
 @property --shade{syntax:'<color>';inherits:true;initial-value:rgb(0 0 0/0)}
 .overlay .plastic.out .box::after{background:linear-gradient(transparent 35%,var(--shade)),var(--strips)}
-/* Home page: the controls under the opened song are as wide as the (215px) cassette, so they're centred on it and share its edges. */
-.stage:has(.plastic) .info.under{width:calc(215px * var(--k))}
 /* The case's bottom side, darker than its left side (light comes from the top right): a 4px slanted strip under the box, over the --edge shadow. */
 .sleeve.plastic::after{content:"";position:absolute;left:-4px;width:calc(100% + 4px);top:100%;height:4px;z-index:2;pointer-events:none;
   clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);background:linear-gradient(#8c9095,#6e7277)}
 .overlay .sleeve.plastic::after{scale:.92;transform-origin:100% 0} /* follows the opened case's .92 scale (its bottom-right corner stays put) */
+
+/* Desktop opened song: the case beside the cassette deck (References/tapePlayer.psd, 988 x 1029). In deck units: case 166 wide at x 0, deck 326 x 340 at x 200.
+   The deck's parts are placed in % of that picture. The cassette leaves the case into the deck's window (x 126, y 128, 760 wide in the picture). */
+@font-face{font-family:'Doto';src:url(../fonts/doto-latin.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Doto';src:url(../fonts/doto-latin-ext.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+.overlay .stage.deckview{width:calc(526px * var(--k));height:calc(340px * var(--k))}
+.deck{position:absolute;left:200px;top:0;z-index:0;width:326px;aspect-ratio:988/1029;container-type:inline-size}
+.deck .body{display:block;width:100%;height:100%}
+.deck .lcd{position:absolute;left:11.94%;right:10.73%;top:4.28%;height:4.57%;margin:0;padding:0 2cqw;display:flex;align-items:center;
+  font:700 3.3cqw/1 'Doto',monospace;color:#f2a91d;text-shadow:0 0 .8cqw rgb(242 169 29/.55);white-space:nowrap;overflow:hidden}
+.deck .lcd span{overflow:hidden;text-overflow:ellipsis}
+.deck .key{position:absolute;top:79.49%;height:15.45%;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto}
+.deck .key.rw{left:8.4%;width:14.78%}
+.deck .key.ff{left:24.49%;width:14.37%}
+.deck .key.stop{left:43.12%;width:16.09%}
+.deck .key.play{left:60.53%;width:14.57%}
+.deck .key.rec{left:79.86%;width:14.17%;cursor:default}
+.deck .key.rec:active{background:none}
+/* Tooltip above the REC key: its right edge on the key's right edge (5.97% from the deck's), its arrow on the key's centre. */
+.deck .rec-tip{position:absolute;right:5.97%;bottom:calc(20.51% + 10px);z-index:5;padding:8px 12px;border-radius:8px;background:#fff;color:#1c1b19;
+  font:600 13px/1.25 Inter,sans-serif;white-space:nowrap;box-shadow:0 6px 18px rgb(0 0 0/.35);animation:fade .15s ease-out both;pointer-events:none}
+.deck .rec-tip::after{content:'';position:absolute;top:100%;right:calc(7.085cqw - 6px);border:6px solid transparent;border-top-color:#fff}
+.deck .key svg{position:absolute;top:69.8%;fill:none;stroke:#141414;stroke-width:2.6;stroke-linejoin:round;overflow:visible}
+.deck .key.ff svg{left:35.2%;width:37.3%}
+.deck .key.rw svg{left:29.5%;width:34.9%;visibility:hidden} /* the picture keeps its own REW arrows; ours show only on the pressed key */
+.deck .key.rw[aria-pressed=true] svg,.deck .key.rw:active svg{visibility:visible}
+.deck .key.stop svg{left:39%;width:22.6%}
+.deck .key.play svg{left:38.2%;width:28.5%}
+.deck .key[aria-pressed=true],.deck .key:active{background:url(./key-down.webp) 0 0/100% 100%}
+.deck .key[aria-pressed=true] svg,.deck .key:active svg{stroke:#e2e2e2}
+.deck .key:focus-visible{outline:2px solid #f2a91d;outline-offset:-2px}
+/* Out of the case (as before), then on into the deck's window, a little bigger (251 wide). */
+.overlay .deckview .plastic.out .cass{translate:243.6px -4.8px;scale:1.1674;animation:todeck 1.6s .55s both}
+@keyframes todeck{
+  from{translate:-40px 8px;rotate:90deg;scale:1;animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  40%{translate:43px 8px;rotate:90deg;scale:1;animation-timing-function:cubic-bezier(.4,0,.2,1)}}
+/* In place, the deck's top lip shades the cassette's top (and a little its left side), as in the mockup; it fades in once the cassette has landed. */
+.dshade{position:absolute;left:241.6px;top:42.2px;z-index:3;width:251px;aspect-ratio:1590/976;pointer-events:none;
+  -webkit-mask:url(./cassette-photo.webp) 0 0/100% 100%;mask:url(./cassette-photo.webp) 0 0/100% 100%;
+  background:linear-gradient(rgb(0 0 0/.75),rgb(0 0 0/.35) 8.6%,rgb(0 0 0/.2) 13%,rgb(0 0 0/.05) 17%,transparent 22%),
+    linear-gradient(90deg,rgb(0 0 0/.3),rgb(0 0 0/.2) 5%,transparent 11%);animation:fade .4s 2.1s both}
+.deckview .info{left:calc(200px * var(--k))}
+.deckview .close{right:-56px}
+@media (prefers-reduced-motion: reduce){.overlay .deckview .plastic.out .cass,.dshade{animation:none}}
+/* Under the case, as wide as the (.92-scaled) case, its bottom on the deck's bottom edge; always this yellow (the mockup), whatever the tape's colour. */
+.deckview .send.under-case{position:absolute;left:calc(13.3px * var(--k));width:calc(152.7px * var(--k));bottom:0;height:52px;padding:0;border-radius:26px;font-size:clamp(14px,calc(11.5px * var(--k)),18px);font-weight:700;white-space:nowrap;pointer-events:auto;
+  background:#ffc301;color:#000;animation:rise .4s .15s ease-out both}
+.deckview .send.under-case:hover{background:#f0b400}
+/* The drive spindles belong to the deck: hidden while the cassette travels, there once it lands (2.15 s, as the music waits for). */
+.overlay .deckview .plastic.out .cass .spindle{animation:fade .15s 2.15s both}
+@media (prefers-reduced-motion: reduce){.overlay .deckview .plastic.out .cass .spindle{animation:none}}
+/* Phone opened song: the cover fills what the deck and the send strip leave; the deck edge to edge; the cassette comes up from the bottom into its window. */
+.m-deck .backdrop{background:#000}
+.m-deck>.deck{position:relative;left:auto;width:100%;z-index:1}
+.m-deck .deck .slot{position:absolute;left:12.75%;top:12.44%;width:76.92%;z-index:1;animation:deck-up .9s .25s cubic-bezier(.2,.8,.2,1) both}
+.m-deck .deck .slot .cass{width:100%}
+@keyframes deck-up{from{translate:0 100vh}}
+.m-deck .deck .dshade{left:12.75%;top:12.44%;width:76.92%;animation-delay:1.15s}
+.m-deck .cass .spindle{animation:fade .15s 1.15s both}
+.m-foot{align-self:stretch;flex:1 0 auto;z-index:2;display:flex;flex-direction:column;align-items:center;gap:20px;padding:28px 24px calc(16px + env(safe-area-inset-bottom));background:#000}
+.m-foot .send.under-case{width:100%;height:56px;border-radius:28px;font-size:19px;font-weight:700;background:#ffc301;color:#000;border:0}
+.m-foot .sub{font-size:13px;color:#c9c5bc;text-align:center}
+.m-foot .sub a{color:#c9c5bc}
+@media (prefers-reduced-motion: reduce){.m-deck .deck .slot,.m-deck .cass .spindle{animation:none}}
+/* Phone: the four steps as a line of numbered dots, step 1 lit (in the send button's yellow). */
+.m-steps{position:relative;align-self:stretch;display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:0;list-style:none;color:#fff;font:400 13px/1.2 Inter,sans-serif;text-align:center}
+.m-steps::before{content:'';position:absolute;top:17px;left:12.5%;right:12.5%;height:6px;background:#fff}
+.m-steps li{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 2px}
+.m-steps b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff;color:#000;font-size:17px;font-weight:700}
+.m-steps li:not([aria-current]){color:#8e8e93} /* the steps still to come: grey words */
+.m-steps [aria-current] b{background:#ffc301;color:#000}
+.m-foot .close.mx{position:static;width:44px;height:44px;padding:8px}
+/* Desktop: the same four steps under the deck, as wide as the deck and scaled with it (--k), then the Audius line.
+   The stage keeps room for both below it (the steps are 66 units tall with their gap; 42 px for the Audius line). */
+.overlay .stage.deckview:has(.info){margin-bottom:calc(42px + 66px * var(--k))}
+.deckview .info{gap:calc(12px * var(--k))}
+.deckview .m-steps{font-size:calc(10.5px * var(--k))}
+.deckview .m-steps::before{top:calc(12.5px * var(--k));height:calc(5px * var(--k))}
+.deckview .m-steps li{gap:calc(6px * var(--k))}
+.deckview .m-steps b{width:calc(30px * var(--k));height:calc(30px * var(--k));font-size:calc(13px * var(--k))}
+/* Step 2, record a message: the deck records. The display in red while recording, a level meter; REC lit and pulsing until you press it. */
+.deck .lcd.two{gap:2.2cqw}
+.deck .lcd .r{color:#ff4a3d;text-shadow:0 0 .9cqw rgb(255 74 61/.7)}
+.deck .lcd .blink{animation:blink 1s steps(1) infinite}
+.deck .lcd .vu{letter-spacing:-.2cqw}
+.deck .lcd .vu i{font-style:normal;opacity:.25}
+.deck .lcd .end{margin-left:auto}
+@keyframes blink{50%{opacity:0}}
+.deck .key.rec.on{cursor:pointer}
+.deck .key.rec.on[aria-pressed=true]{background:url(./key-down.webp) 0 0/100% 100%}
+.deck .key[aria-disabled=true]{cursor:default}
+.deck .key[aria-disabled=true]:active{background:none}
+.deck .key.rec .dot{position:absolute;left:38.5%;top:68.5%;width:23%;aspect-ratio:1;border-radius:50%;background:#e5352b;box-shadow:0 0 0 .25cqw #141414}
+.deck .key.rec .dot.glow{animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 .25cqw #141414,0 0 0 2.2cqw rgb(229 53 43/0)}0%,100%{box-shadow:0 0 0 .25cqw #141414,0 0 0 0 rgb(229 53 43/.6)}}
+.send.under-case .rd{width:14px;height:14px;border-radius:50%;background:#e5352b;margin-right:10px}
+.send.under-case .sq{width:13px;height:13px;border-radius:2px;background:#fff;margin-right:10px}
+.send.under-case .rd,.send.under-case .sq{display:inline-block;vertical-align:-1px}
+.deckview .send.under-case.stop,.m-foot .send.under-case.stop{background:#e5352b;color:#fff}
+.deckview .send.under-case.stop:hover{background:#cf2c23}
+.rec-links{font:400 14px/1.4 Inter,sans-serif;color:#c9c5bc;text-align:center}
+.rec-links .lnk{padding:0;border:0;background:none;font:inherit;color:#fff;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.rec-links small{display:block;margin-top:8px;font-size:12.5px;color:#8e8e93}
+.rec-links small a{color:inherit}
+.rec-links .dim{color:#8e8e93}
+.rec-links .err{display:block;margin-top:8px;color:#ff8a80}
+.deckview .rec-links{position:absolute;left:0;width:calc(166px * var(--k));top:calc(100% + 14px);pointer-events:auto;animation:fade .3s ease-out both}
+.m-foot .rec-links{margin-top:-4px}
+/* Recorded: the cassette's label says so, by hand. Desktop: over the cassette in the deck (lift units); phone: on the cassette in its slot. */
+.msg-label{position:absolute;z-index:4;margin:0;translate:-50% -50%;font:400 10.5px/1 Inter,sans-serif;color:#1c1b19;white-space:nowrap;rotate:-2deg;pointer-events:none;animation:fade .4s ease-out both}
+.deckview .msg-label{left:367.1px;top:70.6px} /* the label's middle, above its line (cassette at 241.6, 42.2, 251 wide) */
+.m-deck .slot .msg-label{left:50%;top:18.4%;font-size:2.9cqw}
+/* Steps done get a tick; the line is yellow up to the step you're on. */
+.m-steps::after{content:'';position:absolute;top:17px;left:12.5%;width:calc(25% * var(--at,0));height:6px;background:#ffc301}
+.deckview .m-steps::after{top:calc(12.5px * var(--k));height:calc(5px * var(--k))}
+.m-steps li{z-index:1}
+.m-steps li.done{color:#fff}
+@media (prefers-reduced-motion: reduce){.deck .key.rec .dot.glow,.deck .lcd .blink{animation:none}}
+/* Steps 3, 4 and the link: a panel takes the deck's place (desktop: the deck's box; phone: the top, on black). Text light on the dark. */
+.deckview.later .plastic.out .cass{display:none} /* the cassette is out being decorated, not in a deck */
+.deckview .fin{position:absolute;left:calc(200px * var(--k));top:0;width:calc(326px * var(--k));height:calc(340px * var(--k));display:flex;flex-direction:column;justify-content:center;pointer-events:auto;animation:fade .3s ease-out both}
+.fin{color:#fff}
+.fin .hint{color:#c9c5bc}
+.fin .f{color:#fff}
+.fin .editor>div>div{max-width:none!important}
+.fin .editor .cass{max-width:none}
+.fin .stk{max-width:none}
+.fin .stk button{border-color:#3a3936}
+.fin .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note-form{display:flex;flex-direction:column;gap:16px}
+.note-form textarea{min-height:0;resize:none}
+.fin .check{color:#fff}
+.fin .fine{margin:0;padding:0;border:0;background:none;font-size:12.5px;color:#8e8e93}
+.fin .fine a{color:inherit}
+.fin .err{color:#ff8a80}
+.ready{display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center}
+.ready h2{margin:0;font:700 26px/1.2 Inter,sans-serif}
+.ready .done-cass{width:78%}
+.ready .done-cass .cass{width:100%}
+.link-in{width:100%;font:400 16px Inter,sans-serif;padding:12px 14px;border-radius:8px;border:0;background:#fff;color:#1c1b19;text-align:center}
+.m-steps::after{width:calc(25% * min(var(--at,0),3))}
+.btn.send.under-case[disabled]{opacity:.6}
+/* Phone, past step 2: the panel on black at the top, the steps, button and links under it; the page scrolls if it needs to. */
+.m-deck.later>.fin{position:relative;z-index:2;align-self:stretch;padding:24px 20px 0;background:#000}
+.m-deck.later .m-foot{padding-top:24px}
+.m-deck.later .row{grid-template-columns:1fr 1fr}
+@media (max-width:360px){.m-deck.later .row{grid-template-columns:1fr}}
+.overlay:has(.deckview.later)>.backdrop{background:rgb(20 19 18/.88)}
+.fin .row>*{min-width:0}
+.fin .f input,.fin .f textarea{width:100%;min-width:0;box-sizing:border-box}
+/* The link with its copy and share icons, same overall width as the link was. */
+.link-row{display:flex;gap:8px;width:100%}
+.link-row .link-in{flex:1;min-width:0;width:auto}
+.ico{flex:none;width:46px;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:#fff;color:#1c1b19;cursor:pointer}
+.ico:hover{background:#ffc301}
+.ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Dragging a sticker from the tray: the copy under the pointer. */
+.editor .stk button{touch-action:none}
+.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;filter:drop-shadow(0 4px 8px rgb(0 0 0/.35))}
+/* The tape's name on the photo cassette's label. */
+.editor .on-photo .label-in{left:11.6%;right:11.5%;width:auto;top:13%;height:10.8%;font-size:6cqw;padding:0 1%}
+/* The deck's button: a little smaller type, so "Stop recording · 0:12" keeps clear of the edges. */
+.deckview .send.under-case{font-size:clamp(13px,calc(10.3px * var(--k)),16px);padding:0 12px}
+/* Earlier steps can be clicked to go back. */
+.m-steps .back-to{display:flex;flex-direction:column;align-items:center;gap:inherit;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer;pointer-events:auto}
+.m-steps .back-to:hover b{background:#ffc301}
+.m-steps .back-to:focus-visible{outline:2px solid #ffc301;outline-offset:4px;border-radius:8px}
+/* Long names on the photo label: start at the left edge and end in …, not cut at both sides. */
+.cass.photo .ct{display:block;align-content:center;text-align:center}
+/* Handwriting on the cassette label (test): the tape's name and the message note. */
+.cass.photo .ct,.editor .on-photo .label-in,.msg-label{font-family:'Homemade Apple',cursive;font-weight:400}
+.cass.photo .ct,.editor .on-photo .label-in{font-size:3.6cqw;translate:0 2.21cqw} /* small enough for a long name (30 letters); written just above the label's line */
+.cass.photo .ct{translate:0 1.64cqw} /* drawn a little lower than the typing field, so less shift */

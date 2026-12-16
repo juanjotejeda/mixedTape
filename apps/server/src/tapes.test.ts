@@ -144,11 +144,16 @@ describe('voice message', () => {
     expect((await app.inject(`/api/tapes/${id}/voice`)).statusCode).toBe(404);
   });
 
-  it('refuses anything that is not audio, or longer than 30 seconds', async () => {
+  it('takes a message of up to a minute', async () => {
+    const app = buildApp({ db });
+    expect((await make(app, { ...tape, voice: { ...voice, secs: 45 } })).statusCode).toBe(201);
+  });
+
+  it('refuses anything that is not audio, or longer than a minute', async () => {
     const app = buildApp({ db });
     const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.alloc(2000)]).toString('base64');
     expect((await make(app, { ...tape, voice: { data: png, secs: 5 } })).statusCode).toBe(400);
-    expect((await make(app, { ...tape, voice: { ...voice, secs: 45 } })).statusCode).toBe(400);
+    expect((await make(app, { ...tape, voice: { ...voice, secs: 75 } })).statusCode).toBe(400);
   });
 
   it('is gone after 60 days, kept before', async () => {
