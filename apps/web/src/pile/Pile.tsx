@@ -380,12 +380,6 @@ export function PilePage() {
               )}
             </div>
           )}
-          {!phone && (
-            <span className="showing">
-              {view.startsWith('mood:') ? `${EMOJI[labelOf(view)] ?? ''} ` : ''}{view.startsWith('q:') ? `“${labelOf(view)}”` : view.startsWith('xmas:') ? '🎄 Christmas' : view.startsWith('trend:') ? '🔥 Trending' : labelOf(view)}
-              {view !== HOME && <button type="button" aria-label="Clear filter" onClick={clearAll}>×</button>}
-            </span>
-          )}
           {phone && <>
           {dropdown('genre', 'Genre', GENRES)}
           <span className="or">or</span>
