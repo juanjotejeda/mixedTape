@@ -91,7 +91,7 @@ body:has(.rcv) footer.legal-links,body:has(.rcv) footer.legal-links a{color:#8f8
 .rcv .report .err{color:#ff8a7a;margin:0}
 /* Desktop: a wooden frame round the cork, and the cork trimmed (a little above the pin, more below the note) so
    cork 394 + gap 20 + button 56 = the deck's 470. Picture: 1179 wide; shown from y 40 to 886; writing y 276-814. */
-.rcv.desk .cork{box-sizing:border-box;aspect-ratio:541/394;overflow:hidden;border:10px solid #7a5230;border-color:#9a6b3d #6e4828 #573820 #6e4828;border-radius:4px;box-shadow:0 6px 18px rgb(0 0 0/.5)}
+.rcv.desk .cork{box-sizing:border-box;aspect-ratio:541/394;overflow:hidden;border:10px solid #3d2716;border-color:#4e331d #36220f #2a1a0b #36220f;border-radius:4px;box-shadow:0 6px 18px rgb(0 0 0/.5)}
 .rcv.desk .cork img{margin-top:-3.39cqw}
 .rcv.desk .cork::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 3px 8px rgb(0 0 0/.55),inset 0 0 0 1px rgb(0 0 0/.4)}
 .rcv.desk .paper{top:20.02cqw;bottom:6.1cqw}
