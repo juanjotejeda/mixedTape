@@ -23,7 +23,7 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
       body: JSON.stringify({ trackId: t.id, sleeve: 'kraft', shell: 'cover', ...d, label: label || 'white', voice: take ? { data: await toBase64(take.blob), secs: take.secs } : undefined }) }).catch(() => null);
     const body = await r?.json().catch(() => null);
     setBusy(false);
-    if (r?.ok && body?.id) { setId(body.id); go(5); return; }
+    if (r?.ok && body?.id) { setId(body.id); setCopied(false); go(5); return; }
     setErr(r?.status === 429 ? 'You’ve made a lot of tapes. Try again in an hour.' : body?.error || 'Couldn’t save your tape. Check your connection and try again.');
   }
   const copy = async () => { await navigator.clipboard.writeText(link).catch(() => {}); setCopied(true); };
