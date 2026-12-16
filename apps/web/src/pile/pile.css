@@ -520,3 +520,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .deck .lcd .tick.on .track span{overflow:visible;padding-right:2em}
 @keyframes tick{0%,15%{translate:0}100%{translate:-50%}}
 @media (prefers-reduced-motion: reduce){.deck .lcd .tick.on .track{animation:none}}
+@media (min-width:601px){
+  .views button[aria-pressed=true]{outline:3px solid #e0405a;outline-offset:2px}
+  .fbtn{font-size:21px;font-weight:400}
+}
