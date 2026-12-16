@@ -317,6 +317,7 @@ export function PilePage() {
     <>
       <div className="vp" ref={vp}>
         <div className="world" ref={world}>
+          {rows && rows.heads.map((h) => <div key={`gh:${h.name}`} className="plabel left" style={{ left: h.x, top: h.y, width: h.w }}>{h.name} <span>{h.n}</span></div>)}
           {rows && rows.items.map(({ t, k, x, y }, i) => (
             <button key={`g:${k}`} type="button" className="item case-btn" aria-label={`${t.title} by ${t.artist}. Open`}
               style={{ left: x, top: y, zIndex: rows.items.length - i, animationDelay: `${Math.min(i, 40) * 20}ms`, '--dx': '0px', '--dy': '40px', '--from': '0deg' } as React.CSSProperties} onClick={() => openCase(t)}>

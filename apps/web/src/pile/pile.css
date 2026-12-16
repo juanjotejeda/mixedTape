@@ -539,3 +539,5 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 .promo .pill{margin-top:24px}
 .promo .h{font-size:33px}
 .promo .b{margin-top:8px;font-size:27px}
+/* Grid view: each genre's name and count over its rows, flush with the first tape. */
+.plabel.left{translate:0 -100%;text-align:left}

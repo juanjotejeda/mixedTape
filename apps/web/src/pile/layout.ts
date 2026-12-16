@@ -95,9 +95,19 @@ export function promoSpots(ps: Pile[]): Spot[] {
 /** Desktop grid view: every tape upright in rows, pile after pile, about 1.6 times as wide as tall. */
 const CELL_W = ITEM_W + 70, CELL_H = ITEM_H + 60; // room for the shadow and the lift on hover
 export function grid(piles: Pile[]) {
-  const all = piles.flatMap((p) => p.entries);
-  const cols = Math.max(1, Math.ceil(Math.sqrt(all.length * 1.6 * (CELL_H / CELL_W))));
-  const items = all.map(({ t, k }, i) => ({ t, k, x: Math.round((i % cols) * CELL_W), y: Math.round(Math.floor(i / cols) * CELL_H) }));
-  const rowsN = Math.ceil(all.length / cols);
-  return { items, box: { l: -40, t: -110, r: cols * CELL_W, b: rowsN * CELL_H } };
+  const total = piles.reduce((n, p) => n + p.entries.length, 0);
+  // Each genre is a tidy block of rows (a heading over it), and the blocks sit side by side in shelves, like the piles.
+  // Blocks are at least 3 tapes wide, so a heading has room to be read when zoomed out.
+  const GX = 320, HEAD = 420; // between blocks; above each shelf for the headings (they grow as you zoom out)
+  const width = Math.sqrt(total * CELL_W * CELL_H * 5); // about as wide as a desktop screen is wide
+  const items: { t: Track; k: Entry['k']; x: number; y: number }[] = [], heads: { name: string; n: number; x: number; y: number; w: number }[] = [];
+  let x = 0, y = 0, shelf = 0, right = 0;
+  for (const p of piles) {
+    const n = p.entries.length, c = Math.max(3, Math.ceil(Math.sqrt(n * 1.3))), w = c * CELL_W, h = Math.ceil(n / c) * CELL_H;
+    if (x > 0 && x + w > width) { x = 0; y += shelf + HEAD; shelf = 0; }
+    heads.push({ name: p.name, n, x, y, w: w + GX - 40 });
+    p.entries.forEach(({ t, k }, i) => items.push({ t, k, x: Math.round(x + (i % c) * CELL_W), y: Math.round(y + 30 + Math.floor(i / c) * CELL_H) }));
+    shelf = Math.max(shelf, h); right = Math.max(right, x + w); x += w + GX;
+  }
+  return { items, heads, box: { l: -40, t: -HEAD, r: right, b: y + shelf } };
 }
