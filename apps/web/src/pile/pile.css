@@ -453,3 +453,29 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .showing:not(:has(button)){padding-right:14px}
 .showing button{display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;font-size:18px;cursor:pointer}
 .showing button:hover{background:rgb(90 67 0/.12)}
+/* Desktop bar as in the mockup: no bar box, the controls float as white pills in one centred row
+   (views, Filter, what's showing, zoom), the legal line a white strip along the bottom. */
+@media (min-width:601px){
+  .dock{bottom:90px}
+  .dock .bar,.dock.welcome .bar{justify-content:center;gap:22px;padding:0;background:none;border:0;box-shadow:none}
+  .dock .logo,.dock .count,.dock .wide,.zoom .all{display:none}
+  .views{gap:14px;margin:0}
+  .views button{width:56px;height:56px;border:0;box-shadow:0 4px 14px rgb(0 0 0/.14)}
+  .views button svg{width:26px;height:26px}
+  .views button[aria-pressed=true]{outline:4px solid #e8435a;outline-offset:5px}
+  .fbtn{height:56px;padding:0 34px 0 28px;border:0;font-size:22px;gap:10px;box-shadow:0 4px 14px rgb(0 0 0/.14)}
+  .fbtn svg{width:24px;height:24px}
+  .fbtn[aria-expanded=true]{background:#fff;color:#1c1b19;outline:3px solid #1c1b19}
+  .showing{height:56px;padding:0 10px 0 22px;font-size:18px;box-shadow:0 4px 14px rgb(0 0 0/.14)}
+  .showing:not(:has(button)){padding-right:22px}
+  .showing button{width:36px;height:36px;font-size:22px}
+  .dock.welcome .showing{display:none}
+  .zoom{height:56px;gap:0;padding:0 12px;border-radius:999px;background:#fff;box-shadow:0 4px 14px rgb(0 0 0/.14)}
+  .zoom button{min-width:48px;height:48px;border-radius:50%;font-size:30px;line-height:1}
+  .zoom output{min-width:86px;font-size:21px;color:#1c1b19}
+  .credit{position:fixed;left:0;right:0;bottom:0;z-index:30;height:60px;display:flex;align-items:center;justify-content:center;gap:0 4px;flex-wrap:wrap;padding:0 16px;border:0;background:#fff;font-size:16px;color:#55524c;text-align:center}
+  .credit a{color:#3d3b37}
+  .intro{padding-bottom:250px}
+  .intro .in{width:min(650px,46vw,calc((100vh - 290px) * 1.05))}
+}
+@media (max-width:600px){.credit .dot{display:none}}
