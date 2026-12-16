@@ -15,7 +15,7 @@ import { Footer } from '../Footer';
 import { glide, releaseSpeed } from './fling';
 import xIcon from './x.svg';
 import { bounds, grid as gridOf, ITEM_H, layout, place, promoSpots } from './layout';
-import santa from './santa.svg';
+import snowglobe from './snowglobe.webp';
 import { lookOf, SHELLS } from './looks';
 import { labelFor, paletteFor, useCoverPalette } from './palette';
 
@@ -324,9 +324,10 @@ export function PilePage() {
           ))}
           {spots.map((s, i) => (
             <button key={`xmas${i}`} type="button" className="promo" style={{ left: s.x, top: s.y }} onClick={xmas}>
-              <img src={santa} alt="" draggable={false} />
+              <img src={snowglobe} alt="" draggable={false} />
               <span className="words">
-                <span className="h"><span>Looking for</span> <span>Xmas songs?</span> <span className="red">We got you.</span></span>
+                <span className="h"><span>Send a Xmas song</span> <span>that special someone.</span></span>
+                <span className="b">Include a recorded message and make it an unforgettable memory.</span>
                 <span className="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>Xmas songs</span>
               </span>
             </button>

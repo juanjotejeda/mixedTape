@@ -530,3 +530,12 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
   .views,.fbtn,.zoom{zoom:.8}
   .views + .dd-wrap{margin-left:17px}
 }
+/* The snowglobe promo, as in the mockup (2000 x 1000 at 100%): globe 355 wide, words 25 to its right. */
+.promo{width:740px;height:410px;gap:25px}
+.promo img{width:355px;filter:none}
+.promo .words{width:360px;gap:0}
+.promo .h{font:700 32px/39px Inter,sans-serif;color:#a61f2b}
+.promo .b{margin-top:11px;font:400 26px/33px Inter,sans-serif;color:#111}
+.promo .pill{margin-top:24px}
+.promo .h{font-size:33px}
+.promo .b{margin-top:8px;font-size:27px}

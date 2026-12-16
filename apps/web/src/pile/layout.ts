@@ -59,7 +59,7 @@ export function bounds(piles: Pile[]) {
 }
 
 /** The Xmas promo's size in the world, and where it sits (top-left). */
-export const PROMO_W = 600, PROMO_H = 280;
+export const PROMO_W = 740, PROMO_H = 410;
 export type Spot = { x: number; y: number };
 const PAD = 50; // room for a case's tilt and size
 
