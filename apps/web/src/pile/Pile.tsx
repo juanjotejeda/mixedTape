@@ -20,7 +20,7 @@ import { labelFor, paletteFor, useCoverPalette } from './palette';
 // Phones get their own opened-song layout: big cover on top, cassette over it, buttons below.
 const PHONE = '(max-width:600px)';
 const onPhoneChange = (cb: () => void) => { const m = matchMedia(PHONE); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); };
-const usePhone = () => useSyncExternalStore(onPhoneChange, () => matchMedia(PHONE).matches);
+export const usePhone = () => useSyncExternalStore(onPhoneChange, () => matchMedia(PHONE).matches);
 
 const lists: Record<string, List> = {};
 const MAX_K = 2;
@@ -384,7 +384,7 @@ function insertAfter(ms: number, done: () => void): () => void {
   return () => { off = true; try { src?.stop(); } catch { /* not started */ } };
 }
 
-type Wind = 'ff' | 'rw' | null; // which way the tape is winding
+export type Wind = 'ff' | 'rw' | null; // which way the tape is winding
 const M_STEPS = ['Pick a song you like', 'Record a message', 'Customize your tape', 'Write a note & send'];
 
 /** The cassette deck (References/tapePlayer.psd, 988 x 1029): the song on its display, PLAY / STOP / FF work, REW and REC are only the picture.
@@ -400,7 +400,8 @@ function lcd2(r: Rec2) {
     : <><span>MESSAGE {clock(r.take)}</span><span className="end">PRESS PLAY TO LISTEN</span></>;
   return <><span>● READY</span><span>PRESS REC &amp; SAY HI</span><span className="end">MAX {clock(MAX).slice(1)}</span></>;
 }
-function TapeDeck({ t, playing, wind, onToggle, onSkip, first, rec2, className = '', children }: { t: Track; playing: boolean; wind: Wind; onToggle: () => void; onSkip: (dir: 'ff' | 'rw') => void; first: React.Ref<HTMLButtonElement>; rec2?: Rec2; className?: string; children?: React.ReactNode }) {
+/** The deck. `say` replaces the song on the display; `recTip` is what a tap on the (idle) REC key says. */
+export function TapeDeck({ t, playing, wind, onToggle, onSkip, first, rec2, say, recTip = 'Record your message on the next step', className = '', children }: { t: Track; playing: boolean; wind: Wind; onToggle: () => void; onSkip: (dir: 'ff' | 'rw') => void; first: React.Ref<HTMLButtonElement>; rec2?: Rec2; say?: string; recTip?: string; className?: string; children?: React.ReactNode }) {
   // REC comes later in the flow: a tap only says so (and no longer falls through to the backdrop, which closed the song).
   const [rec, setRec] = useState(false);
   const recTimer = useRef(0);
@@ -410,7 +411,7 @@ function TapeDeck({ t, playing, wind, onToggle, onSkip, first, rec2, className =
     <div className={`deck ${className}`}>
       <img className="body" src={deckImg} alt="" draggable={false} />
       {children}
-      <p className={`lcd${rec2 ? ' two' : ''}`} aria-live={rec2 ? 'off' : undefined}>{rec2 ? lcd2(rec2) : <span>{t.title} – {t.artist}</span>}</p>
+      <p className={`lcd${rec2 ? ' two' : ''}`} aria-live={rec2 ? 'off' : undefined}>{rec2 ? lcd2(rec2) : <span>{say ?? `${t.title} – ${t.artist}`}</span>}</p>
       {rec2 ? (<>
         <button type="button" className="key rw" aria-label="Back 15 seconds" aria-disabled="true">{icon('M52.5 1.5 27 14.5 52.5 27.5ZM27 1.5 1.5 14.5 27 27.5Z', 54, 29)}</button>
         <button type="button" className="key ff" aria-label="Skip ahead 15 seconds" aria-disabled="true">{icon('M1.5 1.5 27 14.5 1.5 27.5ZM27 1.5 52.5 14.5 27 27.5Z', 54, 29)}</button>
@@ -425,7 +426,7 @@ function TapeDeck({ t, playing, wind, onToggle, onSkip, first, rec2, className =
       <button type="button" className="key stop" aria-label="Stop" onClick={() => playing && onToggle()}>{icon('M1.5 1.5h33v25h-33Z', 36, 28)}</button>
       <button ref={first} type="button" className="key play" aria-label="Play" aria-pressed={playing} onClick={() => !playing && onToggle()}>{icon('M1.5 1.5 39.5 15 1.5 28.5Z', 41, 30)}</button>
       <button type="button" className="key rec" aria-label="Record" aria-disabled="true" aria-describedby={rec ? 'rec-tip' : undefined} onClick={sayRec} />
-      {rec && <span id="rec-tip" className="rec-tip" role="status">Record your message on the next step</span>}
+      {rec && <span id="rec-tip" className="rec-tip" role="status">{recTip}</span>}
       </>)}
     </div>
   );
