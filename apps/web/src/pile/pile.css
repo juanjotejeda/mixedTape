@@ -410,3 +410,28 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .cass.photo .ct,.editor .on-photo .label-in{font-size:3.6cqw;translate:0 2.21cqw} /* small enough for a long name (30 letters); written just above the label's line */
 .cass.photo .ct{translate:0 1.64cqw} /* drawn a little lower than the typing field, so less shift */
 .fin .f .count{align-self:flex-end;font-size:12px;font-weight:400;color:#8f8a80}
+/* Welcome: the pile dimmed, the big logo, the four steps and the yellow button, sized together off the steps' width (650 units).
+   The bar stays lit in front; a click anywhere puts it all away. */
+.intro{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:24px 24px 230px;background:rgb(30 29 27/.84);cursor:pointer;animation:fade .3s ease both}
+.intro .in{width:min(650px,46vw,calc((100vh - 270px) * 1.05));container-type:inline-size;display:flex;flex-direction:column;align-items:center}
+.intro .big-logo{display:block;width:69cqw;height:auto;margin-bottom:7cqw;filter:drop-shadow(0 10px 24px rgb(0 0 0/.35))}
+.intro .m-steps{align-self:stretch;font-size:max(12px,3.4cqw);color:#fff}
+.intro .m-steps li{gap:2.6cqw}
+.intro .m-steps li:not([aria-current]){color:#b5b3ae}
+.intro .m-steps::before{top:5.15cqw;height:2.3cqw}
+.intro .m-steps b{width:12.6cqw;height:12.6cqw;font-size:5cqw}
+.intro .go{margin-top:5.5cqw;width:74.6cqw;height:13.8cqw;border:0;border-radius:999px;background:#ffc301;color:#000;font:700 5cqw/1 Inter,sans-serif;cursor:pointer;transition:scale .15s ease}
+.intro .go:hover{scale:1.03}
+.dock.welcome .logo{display:none}
+.dock.welcome .bar{padding-left:16px}
+/* Desktop: scattered or grid, two round buttons at the start of the bar; the one showing has a red ring. */
+.views{display:flex;gap:12px;margin-right:6px}
+.views button{display:grid;place-items:center;width:48px;height:48px;padding:0;border:1.5px solid #d6d3cc;border-radius:50%;background:#fff;color:#1c1b19;cursor:pointer}
+.views button[aria-pressed=true]{border-color:#fff;outline:3px solid #e8435a;outline-offset:2px}
+@media (max-width:600px){
+  .views{display:none}
+  .intro{padding:16px 16px 250px}
+  .intro .in{width:min(92vw,calc((100vh - 280px) * 1.05))}
+  .dock.welcome .bar{padding-left:10px}
+}
+@media (prefers-reduced-motion:reduce){.intro{animation:none}}
