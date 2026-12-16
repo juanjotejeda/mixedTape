@@ -6,7 +6,7 @@ import { readable, useCoverPalette } from '../pile/palette';
 import { watchSound, whenReady } from '../pile/sound';
 import { labelColour, type DecorItem } from '@mixedtape/shared';
 
-export type SavedTape = { id: string; trackId: string; sleeve: string; shell: string; words: string; note: string; label?: string; decor?: DecorItem[]; fromName: string; toName: string; played?: boolean; voice?: number | null };
+export type SavedTape = { id: string; trackId: string; sleeve: string; shell: string; words: string; note: string; label?: string; hue?: number | null; decor?: DecorItem[]; fromName: string; toName: string; played?: boolean; voice?: number | null };
 
 /** The tape's name goes on the cassette label: the song's title until the sender names it. */
 export const lookOfTape = (t: Pick<SavedTape, 'shell' | 'words' | 'toName' | 'decor' | 'label'>, song?: string): Look =>
