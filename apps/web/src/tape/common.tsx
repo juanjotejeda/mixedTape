@@ -3,7 +3,7 @@ import { getTrack, store, streamUrl, type Track } from '../pile/audius';
 import { Case } from '../pile/Case';
 import { shellOf, type Look } from '../pile/looks';
 import { readable, useCoverPalette } from '../pile/palette';
-import { watchSound } from '../pile/sound';
+import { watchSound, whenReady } from '../pile/sound';
 import { labelColour, type DecorItem } from '@mixedtape/shared';
 
 export type SavedTape = { id: string; trackId: string; sleeve: string; shell: string; words: string; note: string; label?: string; decor?: DecorItem[]; fromName: string; toName: string; played?: boolean; voice?: number | null };
@@ -128,6 +128,16 @@ export function usePlayer(trackId?: string, onFirstPlay?: () => void, intro?: { 
     return a.play().then(() => { setPlaying(true); return true; }, (e) => { failed(e); return e?.name === 'AbortError'; });
   };
   const stop = () => { audio.current?.pause(); setPlaying(false); };
+  /** Asks the browser whether sound may start, without a note of it playing (resolves false: needs a tap first). Then loads the music. */
+  const probe = () => {
+    const a = audio.current!;
+    if (!trackId) return Promise.resolve(false);
+    if (!a.src) a.src = srcOf(part.current);
+    const p = a.play(); a.pause();
+    return p.then(() => true, (e) => e?.name !== 'NotAllowedError').then((ok) => { if (ok) void whenReady(a, 0); return ok; });
+  };
+  /** Starts once enough has loaded to play through (at most `ms` of waiting). */
+  const playReady = (ms?: number) => whenReady(audio.current!, ms).then(play);
   /** Resolves false when the browser refuses (no tap on the page yet). */
   const play = () => (live.current.playing ? Promise.resolve(true) : toggle()); // live: callers may hold an older render's play
   /** Jump to a second on the whole tape (voice + song), clamped. Crossing the start of the song switches the sound. */
@@ -151,7 +161,7 @@ export function usePlayer(trackId?: string, onFirstPlay?: () => void, intro?: { 
     a.currentTime = at;
   };
   const dur = songDur ? lead + songDur : 0;
-  return { playing, sounding, buffering, ended, progress: dur ? time / dur : 0, time, dur, lead, inIntro, toggle, stop, play, seek };
+  return { playing, sounding, buffering, ended, progress: dur ? time / dur : 0, time, dur, lead, inIntro, toggle, stop, play, seek, probe, playReady };
 }
 
 export function Preview({ t, look, spin }: { t: Track; look: Look; spin?: boolean }) {
