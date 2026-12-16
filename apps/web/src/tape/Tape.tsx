@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent }
 import type { Track } from '../pile/audius';
 import { Cassette } from '../pile/Case';
 import { labelFor, useCoverPalette } from '../pile/palette';
-import { TapeDeck, usePhone, type Wind } from '../pile/Pile';
+import { TapeDeck, usePhone, type Wind, insertAfter } from '../pile/Pile';
 import cork from './cork.webp';
 import { Credits, lookOfTape, Missing, usePlayer, useTape, useTrack } from './common';
 import { whirr } from './Player';
@@ -31,10 +31,24 @@ export function TapePage({ id }: { id: string }) {
     const kinds = ['click', 'keydown'] as const;
     const on = () => kinds.forEach((k) => addEventListener(k, start, true));
     const off = () => kinds.forEach((k) => removeEventListener(k, start, true));
-    function start() { off(); setWaiting(false); void player.play().then((ok) => { if (!ok && !gone) { on(); setWaiting(true); } }); }
+    // Like the deck at home: the cassette goes in with its clunk, then the tape plays. The sound is started (and held) inside
+    // the tap, so iPhones let it carry on after the clunk.
+    function begin() {
+      return player.play().then((ok) => {
+        if (ok && !gone) {
+          player.stop();
+          let done = false;
+          const go = () => { if (!done && !gone) { done = true; clearTimeout(backup); void player.play(); } };
+          const backup = window.setTimeout(go, 2500); // the clunk never ended (no Web Audio): play anyway
+          insertAfter(0, go);
+        }
+        return ok;
+      });
+    }
+    function start() { off(); setWaiting(false); void begin().then((ok) => { if (!ok && !gone) { on(); setWaiting(true); } }); }
     let gone = false;
     on();
-    void player.play().then((ok) => { if (gone) return; if (ok) off(); else setWaiting(true); });
+    void begin().then((ok) => { if (gone) return; if (ok) off(); else setWaiting(true); });
     return () => { gone = true; off(); };
   }, [t?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const phone = usePhone();

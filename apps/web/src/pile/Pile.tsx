@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, use
 import { EMOJI, GENRES, getJSON, inSeason, isXmas, labelOf, MOODS, newList, store, streamUrl, urlFor, type List, type Track } from './audius';
 import { Case, Cassette } from './Case';
 import logo from './logo.svg';
+import retro from './logo-retro.webp';
 import { watchSound } from './sound';
 import { whirr } from '../tape/Player';
 import { MAX, useRecorder, type VoiceTake } from '../tape/Voice';
@@ -12,7 +13,7 @@ import caseSound from './case-open.m4a?url'; // Stormwave Audio, 'Closing Plasti
 import { Steps } from '../tape/Steps';
 import { glide, releaseSpeed } from './fling';
 import xIcon from './x.svg';
-import { bounds, ITEM_H, layout, place, promoSpots } from './layout';
+import { bounds, grid as gridOf, ITEM_H, layout, place, promoSpots } from './layout';
 import santa from './santa.svg';
 import { lookOf, SHELLS } from './looks';
 import { labelFor, paletteFor, useCoverPalette } from './palette';
@@ -40,6 +41,8 @@ export function PilePage() {
   const [menu, setMenu] = useState<'genre' | 'mood' | null>(null);
   const [filter, setFilter] = useState<{ genre?: string; mood?: string }>({ [hk]: hv });
   const [open, setOpen] = useState<Track | null>(null);
+  const [intro, setIntro] = useState(true); // the welcome (logo, steps, button) over the dimmed pile; any click puts it away
+  const [gridView, setGridView] = useState(false); // desktop: the tapes in tidy rows instead of piles
   const [playing, setPlaying] = useState(false);
   const [sounding, setSounding] = useState(false); // audio actually coming out: drives the reels
   useEffect(() => watchSound(audio.current!, setSounding), []);
@@ -52,7 +55,8 @@ export function PilePage() {
   const tracks = lists[view]?.tracks;
   const piles = useMemo(() => (tracks?.length ? layout(tracks) : []), [tracks, tracks?.length]);
   // In season, the Xmas promo sits in the pile; cases make room for it.
-  const spots = useMemo(() => (inSeason() && !view.startsWith('xmas:') ? promoSpots(piles) : []), [piles, view]);
+  const spots = useMemo(() => (inSeason() && !view.startsWith('xmas:') && !gridView ? promoSpots(piles) : []), [piles, view, gridView]);
+  const rows = useMemo(() => (gridView && tracks?.length ? gridOf(piles) : null), [gridView, piles, tracks]);
 
   // ---- Loading ----
   useEffect(() => { pick(HOME); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -88,6 +92,7 @@ export function PilePage() {
   // ---- Camera: drag or scroll to move; pinch, ⌘/Ctrl + scroll or the buttons to zoom ----
   const cam = useRef({ x: 0, y: 0, k: 1, minK: 0.05 }).current;
   const pilesRef = useRef(piles); pilesRef.current = piles;
+  const rowsRef = useRef(rows); rowsRef.current = rows;
   // Piles are framed between the top of the screen and the bar near the bottom.
   const topEdge = () => 16;
   const bottomEdge = () => (bar.current?.getBoundingClientRect().top ?? innerHeight) - 16;
@@ -102,13 +107,14 @@ export function PilePage() {
 
   // Fit every pile below the bar. On a fresh pile, start a bit closer so there's somewhere to zoom out to.
   const frame = useCallback((fresh: boolean) => {
-    const ps = pilesRef.current; if (!ps.length) return;
-    const b = bounds(ps), top = topEdge(), h = bottomEdge() - top;
+    const ps = pilesRef.current, g = rowsRef.current; if (!ps.length) return;
+    const b = g?.box ?? bounds(ps), top = topEdge(), h = bottomEdge() - top;
     const fit = Math.min(innerWidth / (b.r - b.l), h / (b.b - b.t), MAX_K);
     cam.minK = Math.min(fit * 0.6, 0.5);
     const k = fresh ? (innerWidth < 600 ? 0.6 : 1) : fit; // a fresh pile opens at 100%; phones start further out
     const near = fresh && k > fit;
-    const fx = near ? ps[0].cx : (b.l + b.r) / 2, fy = near ? ps[0].cy : (b.t + b.b) / 2;
+    // Up close, a pile opens on its first heap; the grid on its top rows, centred across.
+    const fx = near && !g ? ps[0].cx : (b.l + b.r) / 2, fy = !near ? (b.t + b.b) / 2 : g ? b.t + h / 2 / k : ps[0].cy;
     cam.k = k; cam.x = innerWidth / 2 - fx * k; cam.y = top + h / 2 - fy * k;
     apply();
   }, [apply, cam]);
@@ -119,7 +125,7 @@ export function PilePage() {
     apply();
   }, [apply, cam]);
 
-  useLayoutEffect(() => frame(true), [piles, frame]);
+  useLayoutEffect(() => frame(true), [piles, rows, frame]);
 
   useEffect(() => {
     const el = vp.current!;
@@ -263,7 +269,7 @@ export function PilePage() {
   const shut = () => { hold(); stop(); setOpen(null); };
 
   useEffect(() => {
-    const key = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; if (menu) setMenu(null); else if (open) shut(); };
+    const key = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; if (intro) setIntro(false); else if (menu) setMenu(null); else if (open) shut(); };
     const outside = (e: MouseEvent) => { if (menu && !(e.target as Element).closest('.dd-wrap')) setMenu(null); };
     addEventListener('keydown', key); addEventListener('click', outside);
     return () => { removeEventListener('keydown', key); removeEventListener('click', outside); };
@@ -293,7 +299,13 @@ export function PilePage() {
     <>
       <div className="vp" ref={vp}>
         <div className="world" ref={world}>
-          {piles.map((p, pi) => (
+          {rows && rows.items.map(({ t, k, x, y }, i) => (
+            <button key={`g:${k}`} type="button" className="item case-btn" aria-label={`${t.title} by ${t.artist}. Open`}
+              style={{ left: x, top: y, zIndex: rows.items.length - i, animationDelay: `${Math.min(i, 40) * 20}ms`, '--dx': '0px', '--dy': '40px', '--from': '0deg' } as React.CSSProperties} onClick={() => openCase(t)}>
+              <Case t={t} />
+            </button>
+          ))}
+          {!rows && piles.map((p, pi) => (
             <div key={`${view}:${p.name}`} className="pile" style={{ animationDelay: `${pi * 120}ms` }}>
               <div className="blob" style={{ left: p.cx, top: p.cy, width: Math.round(p.r * 2 + 500), height: Math.round(p.r * 2 + 500) }} />
               <div className="plabel" style={{ left: p.cx, top: Math.round(p.cy - p.r - ITEM_H / 2 - 30) }}>{p.name} <span>{p.ts.length}</span></div>
@@ -318,10 +330,29 @@ export function PilePage() {
           ))}
         </div>
       </div>
-      <div className="steps-home"><Steps /></div>
-      <div className="dock">
+      {!intro && <div className="steps-home"><Steps /></div>}
+      {intro && (
+        <div className="intro" onClick={() => setIntro(false)}>
+          <div className="in">
+            <img className="big-logo" src={retro} alt="mymixtape.fun" />
+            <ol className="m-steps" aria-label="Making a tape">
+              {M_STEPS.map((name, i) => <li key={name} aria-current={i === 0 ? 'step' : undefined}><b>{i + 1}</b>{name}</li>)}
+            </ol>
+            <button type="button" className="go" autoFocus onClick={() => setIntro(false)}>Send this song to…</button>
+          </div>
+        </div>
+      )}
+      <div className={`dock${intro ? ' welcome' : ''}`}>
         <div className="bar" ref={bar}>
           <img className="logo" src={logo} alt="mymixtape.fun" />
+          <div className="views" role="group" aria-label="Show the tapes">
+            <button type="button" aria-label="Scattered" aria-pressed={!gridView} onClick={() => setGridView(false)}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="4" width="4" height="4" rx="1" transform="rotate(-12 5 6)" /><rect x="11" y="3" width="4" height="4" rx="1" transform="rotate(10 13 5)" /><rect x="17" y="8" width="4" height="4" rx="1" transform="rotate(-8 19 10)" /><rect x="6" y="11" width="4" height="4" rx="1" transform="rotate(14 8 13)" /><rect x="13" y="13" width="4" height="4" rx="1" transform="rotate(-16 15 15)" /><rect x="4" y="18" width="4" height="4" rx="1" transform="rotate(8 6 20)" /><rect x="15" y="19" width="3.5" height="3.5" rx="1" transform="rotate(-10 17 21)" /></svg>
+            </button>
+            <button type="button" aria-label="Grid" aria-pressed={gridView} onClick={() => setGridView(true)}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{[3, 10, 17].flatMap((y) => [3, 10, 17].map((x) => <rect key={`${x}${y}`} x={x} y={y} width="5" height="5" rx="1.2" />))}</svg>
+            </button>
+          </div>
           {dropdown('genre', 'Genre', GENRES)}
           <span className="or">or</span>
           {dropdown('mood', 'Mood', MOODS)}
@@ -368,7 +399,7 @@ export function PilePage() {
 
 /** Plays the insert sound `ms` after now and calls `done` when it ends; returns a cancel. Call it inside the tap, so iPhones let the audio start. */
 let fx: AudioContext | undefined, insertBuf: Promise<AudioBuffer> | undefined;
-function insertAfter(ms: number, done: () => void): () => void {
+export function insertAfter(ms: number, done: () => void): () => void {
   let src: AudioBufferSourceNode | undefined, off = false;
   try {
     fx ??= new AudioContext(); void fx.resume();

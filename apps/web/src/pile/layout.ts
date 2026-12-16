@@ -91,3 +91,13 @@ export function promoSpots(ps: Pile[]): Spot[] {
   }
   return spots;
 }
+
+/** Desktop grid view: every tape upright in rows, pile after pile, about 1.6 times as wide as tall. */
+const CELL_W = ITEM_W + 70, CELL_H = ITEM_H + 60; // room for the shadow and the lift on hover
+export function grid(piles: Pile[]) {
+  const all = piles.flatMap((p) => p.entries);
+  const cols = Math.max(1, Math.ceil(Math.sqrt(all.length * 1.6 * (CELL_H / CELL_W))));
+  const items = all.map(({ t, k }, i) => ({ t, k, x: Math.round((i % cols) * CELL_W), y: Math.round(Math.floor(i / cols) * CELL_H) }));
+  const rowsN = Math.ceil(all.length / cols);
+  return { items, box: { l: -40, t: -110, r: cols * CELL_W, b: rowsN * CELL_H } };
+}
