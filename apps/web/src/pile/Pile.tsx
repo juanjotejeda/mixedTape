@@ -442,7 +442,8 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onQuiet 
   const [heard, setHeard] = useState(0);
   const src = useMemo(() => (take ? URL.createObjectURL(take.blob) : ''), [take]);
   useEffect(() => () => { if (src) URL.revokeObjectURL(src); }, [src]);
-  useEffect(() => first.current?.focus(), [step]);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { box.current?.scrollTo(0, 0); first.current?.focus(); }, [step]); // phones: every step starts at its top
   const record = () => { if (r.recording) return; ear.current?.pause(); setTake(null); void r.start(); };
   const listen = () => { const a = ear.current; if (!a || !take) return; if (a.paused) void a.play(); else a.pause(); };
   const rec2: Rec2 | undefined = step === 2 ? {
@@ -492,7 +493,7 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onQuiet 
   );
   // Phone: the deck edge to edge at the top (the cassette comes up into it from the bottom), then on black: the four steps, send, close.
   if (phone) return (
-    <div className={`overlay m-open m-deck${later ? ' later' : ''}`} role="dialog" aria-modal="true" aria-label={t.title}>
+    <div ref={box} className={`overlay m-open m-deck${later ? ' later' : ''}`} role="dialog" aria-modal="true" aria-label={t.title}>
       <button type="button" className="backdrop" aria-label="Put the tape back" onClick={shut} tabIndex={later ? -1 : undefined} />
       {later ? <div className="fin">{fin.panel}</div> : (
       <TapeDeck {...deck} className={reels}>
