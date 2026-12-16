@@ -59,7 +59,7 @@ export function Deck({ shell, art, name, onName, labelColour, decor, onChange, c
   };
 
   return (
-    <div className="deck">
+    <div className="editor">
       <div ref={box} onPointerDown={(e) => { if (e.target === e.currentTarget || !(e.target as HTMLElement).closest('.piece')) setSel(null); }}>
         <div style={{ position: 'relative', maxWidth: 460 }}>
           <Cassette shell={shell} art={art} label={labelColour} solo />

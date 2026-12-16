@@ -1,5 +1,5 @@
 button:focus-visible,a:focus-visible{outline:3px solid #e8742c;outline-offset:3px}
-h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-serif;text-transform:uppercase;font-weight:400;letter-spacing:.01em;font-size:44px;line-height:1.05}
+h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-weight:700;letter-spacing:.01em;font-size:44px;line-height:1.05}
 .lede{margin:0 0 32px;font-size:17px;color:#55524c}
 
 /* Heading stays at the top and fades while cassettes pass behind it; the bar (filters, zoom, credits) sits 5% up from the bottom */
@@ -59,13 +59,13 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 /* Cassette: References/cassette.svg, 200x123, colours from the chosen SHELLS set. */
 .cass{position:absolute;left:16px;top:66px;z-index:1;width:200px;container-type:inline-size;aspect-ratio:405.79/250.17;transition:translate .35s ease}
 .cass .art,.cass svg{display:block;width:100%;height:100%}
-.cass .ct{position:absolute;left:14%;right:14%;top:10.3%;height:17.1%;display:flex;align-items:center;justify-content:center;font-family:'Indie Flower',cursive;font-size:7cqw;font-weight:700;color:#2a2a2a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cass .ct{position:absolute;left:14%;right:14%;top:10.3%;height:17.1%;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif;font-size:7cqw;font-weight:700;color:#2a2a2a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cass .reel{transform-box:fill-box;transform-origin:center}
 .cass.solo{position:relative;left:auto;top:auto}
 /* Stickers and words on the cassette: sized against the cassette (cqw) so a small preview matches the big editor */
 .piece{position:absolute;translate:-50% -50%;scale:var(--s);white-space:nowrap;line-height:1;pointer-events:none;user-select:none}
 .piece.sticker{font-size:13cqw;filter:drop-shadow(0 1px 1px rgb(0 0 0/.35))}
-.piece.words{font-family:'Indie Flower',cursive;font-size:8cqw;font-weight:700;color:#1c1b19;text-shadow:0 0 2px #fff,0 0 2px #fff}
+.piece.words{font-family:Inter,sans-serif;font-size:8cqw;font-weight:700;color:#1c1b19;text-shadow:0 0 2px #fff,0 0 2px #fff}
 .case-btn:hover .cass{translate:26px 0}
 .out .cass{translate:150px 0;animation:slide .8s .35s cubic-bezier(.2,.8,.2,1) both}
 /* Opened case: the cassette comes out with a small gap from the case */
@@ -137,7 +137,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .piece.sticker img{display:block;width:18cqw;height:18cqw;object-fit:contain}
 /* The cassettes lying in the pile keep plain reels; an opened one shows the tape on its spools. */
 .pile .cass .spool{display:none}
-.bar .or{font-family:'Indie Flower',cursive;font-size:22px;color:#8a857c;flex:none}
+.bar .or{font-family:Inter,sans-serif;font-size:22px;color:#8a857c;flex:none}
 .rnd{display:contents} /* on phones "or Random" keeps together on its own row */
 @media (max-width:600px){.rnd{display:flex;align-items:center;gap:8px;flex-basis:100%}.rnd .dd{flex:1}}
 
@@ -145,7 +145,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .promo{position:absolute;z-index:100000;width:600px;height:280px;display:flex;align-items:center;gap:28px;padding:0;border:0;background:none;cursor:pointer;text-align:left;animation:promo-in .6s .5s both}
 .promo img{width:240px;height:auto;flex:none;filter:drop-shadow(0 14px 22px rgb(0 0 0/.22))}
 .promo .words{display:flex;flex-direction:column;align-items:flex-start;gap:22px}
-.promo .h{font:400 38px/1.05 'JellyBelly',sans-serif;text-transform:uppercase;color:#006928} /* the globe's green */
+.promo .h{font:700 38px/1.05 Inter,sans-serif;color:#006928} /* the globe's green */
 .promo .h>span{display:block;white-space:nowrap}
 .promo .h .red{color:#a61f2b}
 .promo .pill{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 28px;border:1.5px solid #a61f2b;border-radius:28px;color:#a61f2b;font:700 22px Inter,sans-serif}
@@ -345,7 +345,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .deckview .rec-links{position:absolute;left:0;width:calc(166px * var(--k));top:calc(100% + 14px);pointer-events:auto;animation:fade .3s ease-out both}
 .m-foot .rec-links{margin-top:-4px}
 /* Recorded: the cassette's label says so, by hand. Desktop: over the cassette in the deck (lift units); phone: on the cassette in its slot. */
-.msg-label{position:absolute;z-index:4;margin:0;font:400 10.5px/1 'Indie Flower',cursive;color:#1c1b19;white-space:nowrap;rotate:-2deg;pointer-events:none;animation:fade .4s ease-out both}
+.msg-label{position:absolute;z-index:4;margin:0;font:400 10.5px/1 Inter,sans-serif;color:#1c1b19;white-space:nowrap;rotate:-2deg;pointer-events:none;animation:fade .4s ease-out both}
 .deckview .msg-label{left:374px;top:66px}
 .m-deck .slot .msg-label{left:52.5%;top:15%;font-size:2.9cqw}
 /* Steps done get a tick; the line is yellow up to the step you're on. */
@@ -354,3 +354,35 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:'JellyBelly',Inter,sans-s
 .m-steps li{z-index:1}
 .m-steps li.done{color:#fff}
 @media (prefers-reduced-motion: reduce){.deck .key.rec .dot.glow,.deck .lcd .blink{animation:none}}
+/* Steps 3, 4 and the link: a panel takes the deck's place (desktop: the deck's box; phone: the top, on black). Text light on the dark. */
+.deckview.later .plastic.out .cass{display:none} /* the cassette is out being decorated, not in a deck */
+.deckview .fin{position:absolute;left:calc(200px * var(--k));top:0;width:calc(326px * var(--k));height:calc(340px * var(--k));display:flex;flex-direction:column;justify-content:center;pointer-events:auto;animation:fade .3s ease-out both}
+.fin{color:#fff}
+.fin .hint{color:#c9c5bc}
+.fin .f{color:#fff}
+.fin .editor>div>div{max-width:none!important}
+.fin .editor .cass{max-width:none}
+.fin .stk{max-width:none}
+.fin .stk button{border-color:#3a3936}
+.fin .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note-form{display:flex;flex-direction:column;gap:16px}
+.note-form textarea{min-height:0;resize:none}
+.fin .check{color:#fff}
+.fin .fine{margin:0;padding:0;border:0;background:none;font-size:12.5px;color:#8e8e93}
+.fin .fine a{color:inherit}
+.fin .err{color:#ff8a80}
+.ready{display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center}
+.ready h2{margin:0;font:700 26px/1.2 Inter,sans-serif}
+.ready .done-cass{width:78%}
+.ready .done-cass .cass{width:100%}
+.link-in{width:100%;font:400 16px Inter,sans-serif;padding:12px 14px;border-radius:8px;border:0;background:#fff;color:#1c1b19;text-align:center}
+.m-steps::after{width:calc(25% * min(var(--at,0),3))}
+.btn.send.under-case[disabled]{opacity:.6}
+/* Phone, past step 2: the panel on black at the top, the steps, button and links under it; the page scrolls if it needs to. */
+.m-deck.later>.fin{position:relative;z-index:2;align-self:stretch;padding:24px 20px 0;background:#000}
+.m-deck.later .m-foot{padding-top:24px}
+.m-deck.later .row{grid-template-columns:1fr 1fr}
+@media (max-width:360px){.m-deck.later .row{grid-template-columns:1fr}}
+.overlay:has(.deckview.later)>.backdrop{background:rgb(20 19 18/.88)}
+.fin .row>*{min-width:0}
+.fin .f input,.fin .f textarea{width:100%;min-width:0;box-sizing:border-box}

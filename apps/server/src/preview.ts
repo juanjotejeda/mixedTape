@@ -11,7 +11,6 @@ const font = (pkg: string, file: string) => readFileSync(require.resolve(`@fonts
 const fonts = [
   { name: 'Inter', data: font('inter', 'inter-latin-500-normal.woff'), weight: 500 as const },
   { name: 'Inter', data: font('inter', 'inter-latin-800-normal.woff'), weight: 800 as const },
-  { name: 'Marker', data: font('permanent-marker', 'permanent-marker-latin-400-normal.woff'), weight: 400 as const },
 ];
 
 type El = { type: string; props: { style?: Record<string, unknown>; children?: unknown } };
@@ -30,10 +29,10 @@ export async function renderPreview(t: PreviewTape): Promise<Buffer> {
   // The tape's own cassette, big, with its name on the label; who it's for on the right.
   const S = 1.45, CW = Math.round(400 * S), CH = Math.round(247 * S), CX = 60, CY = Math.round((630 - CH) / 2);
   const label = t.words || `For ${t.toName}`;
-  const fs = Math.round(Math.min(34, 34 * 20 / label.length)); // long names shrink to stay on one line
+  const fs = Math.round(Math.min(30, 30 * 20 / label.length)); // long names shrink to stay on one line
   const cassette = div({ position: 'absolute', left: CX, top: CY, width: CW, height: CH }, [
     img(0, 0, CW, CH, cassetteSvg(t.shell, undefined, t.label)),
-    abs(56 * S, 25 * S, 288 * S, 42 * S, { fontFamily: 'Marker', fontSize: fs, whiteSpace: 'nowrap', color: '#2a2a2a', justifyContent: 'center', alignItems: 'center' }, label),
+    abs(56 * S, 25 * S, 288 * S, 42 * S, { fontFamily: 'Inter', fontWeight: 800, fontSize: fs, whiteSpace: 'nowrap', color: '#2a2a2a', justifyContent: 'center', alignItems: 'center' }, label),
   ]);
   const text = abs(CX + CW + 50, 0, 1200 - (CX + CW + 50) - 50, 630, { flexDirection: 'column', justifyContent: 'center', fontFamily: 'Inter', color: '#1c1b19' }, [
     div({ fontSize: 58, fontWeight: 800, lineHeight: 1.05 }, `A tape for ${t.toName}`),

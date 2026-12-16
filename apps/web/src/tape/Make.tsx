@@ -5,7 +5,7 @@ import { Credits, lookOfTape, Missing, Preview, usePageColour, usePlayer, useShe
 import { Deck } from './Deck';
 import { labelFor, useCoverPalette } from '../pile/palette';
 import { Steps } from './Steps';
-import { takeOver, toBase64, VoiceRecorder, type VoiceTake } from './Voice';
+import { toBase64, VoiceRecorder, type VoiceTake } from './Voice';
 
 // ponytail: colour pickers hidden while the user looks at the page without them; true brings them back.
 const SHOW_COLOURS = false;
@@ -29,9 +29,9 @@ function MakeForm({ trackId }: { trackId: string }) {
   });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  const [voice, setVoice] = useState<VoiceTake | null>(takeOver); // recorded on the deck (step 2), if it was
+  const [voice, setVoice] = useState<VoiceTake | null>(null);
   // The steps from the board: 1 pick the song (the pile), 2 record, 3 customize, 4 note and send.
-  const [step, setStep] = useState(q.get('step') === '3' ? 3 : 2); // the deck did step 2: start at 3
+  const [step, setStep] = useState(2);
   // Until one is picked, the label takes a light colour in the cover's family (so is the page).
   // The pile hands over the colour it already worked out (?label=); else it's read from the cover here.
   // Until it's known, the page keeps the home grey, so it never flashes another colour first.

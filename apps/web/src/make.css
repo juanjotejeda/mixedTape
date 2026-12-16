@@ -20,7 +20,7 @@ legend{padding:0;margin-bottom:12px;font-weight:700;font-size:20px}
 .sw input:checked+span{outline:3px solid #1c1b19;outline-offset:3px}
 .sw input:focus-visible+span{outline:3px solid #e8742c;outline-offset:3px}
 .fine{margin:0;padding:12px 14px;border-radius:8px;background:#fff;border:1px dashed #c9c5bc;font-size:14px;color:#55524c}
-.letter{padding:28px 30px;border-radius:4px;background:#fffdf8;box-shadow:0 10px 30px rgb(0 0 0/.1);font-family:'Indie Flower',cursive;font-size:22px;line-height:1.5}
+.letter{padding:28px 30px;border-radius:4px;background:#fffdf8;box-shadow:0 10px 30px rgb(0 0 0/.1);font-family:Inter,sans-serif;font-size:22px;line-height:1.5}
 .letter .hand{font-size:26px;font-weight:700}
 .letter p{margin:12px 0;white-space:pre-wrap}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
@@ -63,22 +63,22 @@ footer.legal-links{margin:0 0 32px}
 .linkbox input{min-width:0}
 
 /* The cassette editor: drag stickers and words anywhere on it */
-.deck{display:flex;flex-direction:column;gap:12px}
-.deck .cass{width:100%;max-width:460px}
-.deck .piece{pointer-events:auto;cursor:grab;padding:2px;touch-action:none}
-.deck .piece:active{cursor:grabbing}
-.deck .piece.sel{outline:2px dashed #a970ff;outline-offset:2px;border-radius:4px}
-.deck .piece:focus-visible{outline:3px solid #e8742c}
+.editor{display:flex;flex-direction:column;gap:12px}
+.editor .cass{width:100%;max-width:460px}
+.editor .piece{pointer-events:auto;cursor:grab;padding:2px;touch-action:none}
+.editor .piece:active{cursor:grabbing}
+.editor .piece.sel{outline:2px dashed #a970ff;outline-offset:2px;border-radius:4px}
+.editor .piece:focus-visible{outline:3px solid #e8742c}
 .stk{display:flex;flex-wrap:wrap;gap:6px}
 .stk button{width:44px;height:44px;border:1.5px solid #d6d3cc;border-radius:10px;background:#fff;font-size:22px;cursor:pointer}
 .stk button:hover{border-color:#a970ff}
 .addw{display:flex;gap:8px}
-.addw input{flex:1;min-width:0;font:400 20px 'Indie Flower',cursive;padding:8px 12px;border-radius:8px;border:1.5px solid #d6d3cc}
+.addw input{flex:1;min-width:0;font:400 20px Inter,sans-serif;padding:8px 12px;border-radius:8px;border:1.5px solid #d6d3cc}
 .tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:#55524c}
 .tools button{min-width:44px;height:40px;padding:0 10px;border:1.5px solid #d6d3cc;border-radius:8px;background:#fff;font-size:16px;cursor:pointer}
 /* The note: lined paper in handwriting */
-.f textarea.paper{font-family:'Indie Flower',cursive;font-size:22px;line-height:32px;min-height:224px;padding:6px 16px;background:#fffdf8 repeating-linear-gradient(transparent 0 31px,#e4dfd3 31px 32px);background-attachment:local}
-.f input.hand{font-family:'Indie Flower',cursive;font-size:22px;padding:6px 14px}
+.f textarea.paper{font-family:Inter,sans-serif;font-size:22px;line-height:32px;min-height:224px;padding:6px 16px;background:#fffdf8 repeating-linear-gradient(transparent 0 31px,#e4dfd3 31px 32px);background-attachment:local}
+.f input.hand{font-family:Inter,sans-serif;font-size:22px;padding:6px 14px}
 .success{display:flex;flex-direction:column;align-items:center;text-align:center;gap:20px;padding-top:64px}
 .success-logo{height:220px;width:auto;filter:drop-shadow(0 8px 14px rgb(0 0 0/.18))}
 .success h1{margin:0}
@@ -90,7 +90,7 @@ footer.legal-links{margin:0 0 32px}
 .back{display:inline-flex;align-items:center;align-self:flex-start;min-height:44px;margin-top:12px;color:#55524c;font-size:15px;text-decoration:none}
 .back:hover{color:#1c1b19;text-decoration:underline}
 /* The make page's main heading */
-form>fieldset>legend,.ttl{color:var(--shell,inherit);font-family:'JellyBelly',Inter,sans-serif;text-transform:uppercase;font-weight:400;font-size:30px;letter-spacing:.01em;translate:0 -6px}
+form>fieldset>legend,.ttl{color:var(--shell,inherit);font-family:Inter,sans-serif;font-weight:700;font-size:30px;letter-spacing:.01em;translate:0 -6px}
 /* Make page: more air between the heading, the colour rows and the name field */
 form>fieldset.cz{gap:14px}
 form>fieldset.cz>legend{margin-bottom:24px}
@@ -140,23 +140,23 @@ fieldset .actions{margin-top:12px}
 .vu i:nth-child(n+13).lit{background:#e0245e}
 .voice-rec .err ul{margin:6px 0 0;padding-left:20px}
 .mic-pick select{appearance:none;height:48px;padding:0 44px 0 16px;border-radius:8px;border:1.5px solid #d6d3cc;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231c1b19' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") right 16px center no-repeat;color:#1c1b19;font:inherit;font-size:16px;font-weight:600;cursor:pointer;max-width:420px} /* like the home page's Genre/Mood buttons */
-.row-btns .or{font-family:'Indie Flower',cursive;font-size:22px;color:#8a857c}
+.row-btns .or{font-family:Inter,sans-serif;font-size:22px;color:#8a857c}
 
 /* Selected sticker: dashed frame with handles (turn on top, size bottom-right, remove top-left). Sized like the sticker (18cqw × scale). */
-.deck .frame{position:absolute;translate:-50% -50%;width:calc(18cqw * var(--s) + 14px);height:calc(18cqw * var(--s) + 14px);border:2px dashed #f0a24a;border-radius:8px;pointer-events:none;z-index:3}
-.deck .frame .h{position:absolute;width:22px;height:22px;padding:0;border:2.5px solid #1c1b19;background:#f7b25e;pointer-events:auto;touch-action:none;cursor:grab;scale:1}
-.deck .frame .h:active{scale:1;filter:none}
-.deck .frame .turn{left:50%;top:-38px;margin-left:-11px;border-radius:50%}
-.deck .frame .turn::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:16px;margin-left:-1px;background:#f0a24a}
-.deck .frame .size{right:-12px;bottom:-12px;border-radius:5px;cursor:nwse-resize}
-.deck .frame .del{left:-12px;top:-12px;border-radius:50%;background:#fff;font:700 14px/1 Inter,sans-serif;color:#1c1b19;cursor:pointer}
-.deck .piece.sel{outline:none}
+.editor .frame{position:absolute;translate:-50% -50%;width:calc(18cqw * var(--s) + 14px);height:calc(18cqw * var(--s) + 14px);border:2px dashed #f0a24a;border-radius:8px;pointer-events:none;z-index:3}
+.editor .frame .h{position:absolute;width:22px;height:22px;padding:0;border:2.5px solid #1c1b19;background:#f7b25e;pointer-events:auto;touch-action:none;cursor:grab;scale:1}
+.editor .frame .h:active{scale:1;filter:none}
+.editor .frame .turn{left:50%;top:-38px;margin-left:-11px;border-radius:50%}
+.editor .frame .turn::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:16px;margin-left:-1px;background:#f0a24a}
+.editor .frame .size{right:-12px;bottom:-12px;border-radius:5px;cursor:nwse-resize}
+.editor .frame .del{left:-12px;top:-12px;border-radius:50%;background:#fff;font:700 14px/1 Inter,sans-serif;color:#1c1b19;cursor:pointer}
+.editor .piece.sel{outline:none}
 
 /* The tape's name, typed on the cassette label (same box and handwriting as .cass .ct). */
-.deck .label-in{position:absolute;left:14%;right:14%;top:10.3%;height:17.1%;width:72%;box-sizing:border-box;padding:0 2%;border:0;border-radius:6px;background:transparent;
-  font-family:'Indie Flower',cursive;font-size:7cqw;font-weight:700;color:#2a2a2a;text-align:center;outline:none;cursor:text}
-.deck .label-in::placeholder{color:#2a2a2a;opacity:.4}
-.deck .label-in:hover,.deck .label-in:focus{box-shadow:inset 0 0 0 2px #f0a24a}
+.editor .label-in{position:absolute;left:14%;right:14%;top:10.3%;height:17.1%;width:72%;box-sizing:border-box;padding:0 2%;border:0;border-radius:6px;background:transparent;
+  font-family:Inter,sans-serif;font-size:7cqw;font-weight:700;color:#2a2a2a;text-align:center;outline:none;cursor:text}
+.editor .label-in::placeholder{color:#2a2a2a;opacity:.4}
+.editor .label-in:hover,.editor .label-in:focus{box-shadow:inset 0 0 0 2px #f0a24a}
 
 /* Step 2 (mockup): subtitle tight under the headline, more air below it; the mic tip in a dashed note beside the buttons. */
 fieldset.voice>.hint{margin-top:-15px}

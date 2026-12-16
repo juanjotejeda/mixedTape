@@ -4,7 +4,8 @@ import { Case, Cassette } from './Case';
 import logo from './logo.svg';
 import { watchSound } from './sound';
 import { whirr } from '../tape/Player';
-import { handOver, MAX, useRecorder, type VoiceTake } from '../tape/Voice';
+import { MAX, useRecorder, type VoiceTake } from '../tape/Voice';
+import { useFinish } from './Finish';
 import deckImg from './deck.webp';
 import insertSound from './cassette-in.m4a?url'; // the user's 'Vhs Player Inserting Cassette Starting2'
 import caseSound from './case-open.m4a?url'; // Stormwave Audio, 'Closing Plastic Cassette Box 2'
@@ -359,8 +360,7 @@ export function PilePage() {
           </form>
         </div>
       )}
-      {open && <Opened t={open} playing={playing} sounding={sounding} wind={wind} onToggle={() => toggle(open)} onSkip={skip} onShut={shut} onQuiet={stop}
-        onChoose={async (take) => { stop(); const q = new URLSearchParams(location.search); q.set('track', open.id); q.set('step', '3'); const pal = paletteFor(open.art); if (pal) q.set('label', labelFor(pal)); await handOver(take); location.assign(`/make?${q}`); }} />}
+      {open && <Opened t={open} playing={playing} sounding={sounding} wind={wind} onToggle={() => toggle(open)} onSkip={skip} onShut={shut} onQuiet={stop} />}
       <audio ref={audio} crossOrigin="anonymous" preload="none" onEnded={() => setPlaying(false)} />
     </>
   );
@@ -431,7 +431,7 @@ function TapeDeck({ t, playing, wind, onToggle, onSkip, first, rec2, className =
   );
 }
 
-function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onQuiet, onChoose }: { t: Track; playing: boolean; sounding: boolean; wind: Wind; onToggle: () => void; onSkip: (dir: 'ff' | 'rw') => void; onShut: () => void; onQuiet: () => void; onChoose: (take: VoiceTake | null) => void }) {
+function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onQuiet }: { t: Track; playing: boolean; sounding: boolean; wind: Wind; onToggle: () => void; onSkip: (dir: 'ff' | 'rw') => void; onShut: () => void; onQuiet: () => void }) {
   const first = useRef<HTMLButtonElement>(null);
   // Step 1 listens to the song; step 2 records a message on the deck (the song stops, so the microphone doesn't hear it).
   const [step, setStep] = useState(1);
@@ -451,16 +451,20 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onQuiet,
   } : undefined;
   const m = t.secs ? `${Math.floor(t.secs / 60)}:${String(t.secs % 60).padStart(2, '0')}` : '';
   const pal = useCoverPalette(t.art), l = lookOf(t), phone = usePhone();
+  // Steps 3 and 4 and the link take the deck's place; past step 2 a stray click outside doesn't throw the tape away (the X still does).
+  const later = step > 2;
+  const fin = useFinish(t, l.label ?? labelFor(pal), take, step, setStep, onShut);
+  const shut = later ? undefined : onShut;
   const reels = rec2 ? `reels${r.recording || listening ? ' on' : ''}` : `reels${sounding ? ' on' : ''}${wind ? ` ${wind}` : ''}`;
   const deck = { t, playing, wind, onToggle, onSkip, first, rec2 };
-  const send = !rec2 ? <button type="button" className="btn solid send under-case" onClick={() => { onQuiet(); setStep(2); }}>Send this song to…</button>
+  const send = later ? fin.button : !rec2 ? <button type="button" className="btn solid send under-case" onClick={() => { onQuiet(); setStep(2); }}>Send this song to…</button>
     : rec2.phase === 'rec' ? <button type="button" className="btn solid send under-case stop" onClick={r.stop}><i className="sq" aria-hidden="true" />Stop recording · {clock(r.secs).slice(1)}</button>
-    : rec2.phase === 'done' ? <button type="button" className="btn solid send under-case" onClick={() => onChoose(take)}>Customize your tape →</button>
+    : rec2.phase === 'done' ? <button type="button" className="btn solid send under-case" onClick={() => setStep(3)}>Customize your tape →</button>
     : <button type="button" className="btn solid send under-case" onClick={record}><i className="rd" aria-hidden="true" />Record a message</button>;
-  const links = rec2 && (
+  const links = later ? fin.links : rec2 && (
     <div className="rec-links">
       {rec2.phase === 'ready' && <>
-        <button type="button" className="lnk" onClick={() => onChoose(null)}>Skip, no message</button>
+        <button type="button" className="lnk" onClick={() => { setTake(null); setStep(3); }}>Skip, no message</button>
         <small>By pressing REC you agree your message is kept with the tape for 60 days. We’ll ask to use your microphone. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></small>
       </>}
       {rec2.phase === 'rec' && <span className="dim">Stops by itself at {clock(MAX).slice(1)}</span>}
@@ -470,7 +474,7 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onQuiet,
     </div>
   );
   const note = rec2?.phase === 'done' && <p className="msg-label" aria-hidden="true">+ a message for you</p>;
-  const now = step - 1; // the steps done get a tick, the line is yellow up to this one
+  const now = step - 1; // the steps done get a tick, the line is yellow up to this one (5, the link: all four done)
   const steps = (
     <ol className="m-steps" aria-label="Making a tape" style={{ '--at': now } as React.CSSProperties}>
       {M_STEPS.map((name, i) => <li key={name} className={i < now ? 'done' : undefined} aria-current={i === now ? 'step' : undefined}><b>{i < now ? '✓' : i + 1}</b>{name}</li>)}
@@ -484,12 +488,13 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onQuiet,
   );
   // Phone: the deck edge to edge at the top (the cassette comes up into it from the bottom), then on black: the four steps, send, close.
   if (phone) return (
-    <div className="overlay m-open m-deck" role="dialog" aria-modal="true" aria-label={t.title}>
-      <button type="button" className="backdrop" aria-label="Put the tape back" onClick={onShut} />
+    <div className={`overlay m-open m-deck${later ? ' later' : ''}`} role="dialog" aria-modal="true" aria-label={t.title}>
+      <button type="button" className="backdrop" aria-label="Put the tape back" onClick={shut} tabIndex={later ? -1 : undefined} />
+      {later ? <div className="fin">{fin.panel}</div> : (
       <TapeDeck {...deck} className={reels}>
         <div className="slot"><Cassette shell={l.sh} colours={pal} art={t.art} words={l.tape} decor={l.decor} label={l.label ?? labelFor(pal)} solo photo />{note}</div>
         <span className="dshade" aria-hidden="true" />
-      </TapeDeck>
+      </TapeDeck>)}
       <div className="m-foot">
         {steps}
         {send}
@@ -505,14 +510,15 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onQuiet,
   const k = Math.max(0.6, Math.min(1.6, (innerHeight - 176) / 406, (innerWidth - 64) / 526)).toFixed(2);
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-label={t.title}>
-      <button type="button" className="backdrop" aria-label="Put the tape back" onClick={onShut} />
-      <div className={`stage deckview ${reels}`} style={{ '--k': k } as React.CSSProperties}>
+      <button type="button" className="backdrop" aria-label="Put the tape back" onClick={shut} tabIndex={later ? -1 : undefined} />
+      <div className={`stage deckview ${reels}${later ? ' later' : ''}`} style={{ '--k': k } as React.CSSProperties}>
         <div className="lift">
-          <TapeDeck {...deck} />
+          {!later && <TapeDeck {...deck} />}
           <Case t={t} out />
-          <span className="dshade" aria-hidden="true" />
+          {!later && <span className="dshade" aria-hidden="true" />}
           {note}
         </div>
+        {later && <div className="fin">{fin.panel}</div>}
         <button type="button" className="close" onClick={onShut} aria-label="Close"><img src={xIcon} alt="" /></button>
         {send}
         {links}

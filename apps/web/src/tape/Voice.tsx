@@ -169,19 +169,3 @@ function ListenBack({ src, secs }: { src: string; secs: number }) {
   );
 }
 
-/** The deck (step 2) hands its take to the make page: kept in this tab only, read once. */
-export async function handOver(take: VoiceTake | null) {
-  if (take) sessionStorage.setItem('voice', JSON.stringify({ data: await toBase64(take.blob), type: take.blob.type, secs: take.secs }));
-  else sessionStorage.removeItem('voice');
-}
-let handed: VoiceTake | null | undefined; // read once per page load (React may ask twice)
-export function takeOver(): VoiceTake | null {
-  if (handed !== undefined) return handed;
-  const raw = sessionStorage.getItem('voice');
-  sessionStorage.removeItem('voice');
-  try {
-    const { data, type, secs } = JSON.parse(raw ?? '');
-    handed = { blob: new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], { type }), secs };
-  } catch { handed = null; }
-  return handed;
-}
