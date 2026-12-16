@@ -59,9 +59,6 @@ export function PilePage() {
     }, 1500);
     return () => clearTimeout(id);
   }, []);
-  // Resting the pointer on a tape opens the way to its song (Audius's redirect and connection), so it starts sooner when clicked.
-  const hover = useRef(0);
-  const near = (t: Track) => ({ onPointerEnter: () => { clearTimeout(hover.current); hover.current = window.setTimeout(() => warmSong(t.id), 150); }, onPointerLeave: () => clearTimeout(hover.current) });
 
   const vp = useRef<HTMLDivElement>(null), world = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null), zl = useRef<HTMLOutputElement>(null);
@@ -331,7 +328,7 @@ export function PilePage() {
               {place(p, pi, spots).map(({ t, k, x, y, rot, scale, z, delay, dx, dy, spin }) => {
                 const style = { left: x, top: y, rotate: `${rot}deg`, scale: String(scale), zIndex: z, animationDelay: `${delay}ms`, '--dx': `${dx}px`, '--dy': `${dy}px`, '--from': `${rot + spin}deg` } as React.CSSProperties;
                 return (
-                  <button key={k} type="button" className="item case-btn" aria-label={`${t.title} by ${t.artist}. Open`} style={style} onClick={() => openCase(t)} {...near(t)}>
+                  <button key={k} type="button" className="item case-btn" aria-label={`${t.title} by ${t.artist}. Open`} style={style} onClick={() => openCase(t)}>
                     <Case t={t} />
                   </button>
                 );
@@ -448,14 +445,6 @@ export function primeSounds() {
     insertBuf.catch(() => { insertBuf = undefined; });
   } catch { /* no Web Audio */ }
   void fetch(caseSound).catch(() => {});
-}
-const warmed = new Set<string>();
-/** Opens the connection to a song's stream (redirect and first bytes, then dropped), once per song. */
-export function warmSong(id: string) {
-  if (warmed.has(id) || warmed.size > 40) return;
-  warmed.add(id);
-  const c = new AbortController();
-  fetch(streamUrl(id), { signal: c.signal }).then(() => c.abort(), () => {});
 }
 
 /** Plays the insert sound `ms` after now and calls `done` when it ends; returns a cancel. Call it inside the tap, so iPhones let the audio start. */
