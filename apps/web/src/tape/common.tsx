@@ -95,20 +95,9 @@ export function usePlayer(trackId?: string, onFirstPlay?: () => void, intro?: { 
       if (still >= 10) reload();
     }, 1000);
     a.onerror = () => { if (a.getAttribute('src')) { clearTimeout(retry); retry = window.setTimeout(reload, 1500); } };
-    // While the voice plays, open the way to the song (Audius's redirect and connection), so the switch is quicker.
-    // ponytail: only the first response is waited for, then dropped; the browser keeps the warm connection, not the bytes.
-    let warmed = false;
-    const warm = () => {
-      const id = live.current.trackId;
-      if (warmed || !id) return;
-      warmed = true;
-      const c = new AbortController();
-      fetch(streamUrl(id), { signal: c.signal }).then(() => c.abort(), () => {});
-    };
     a.onplaying = () => {
       calm(); tries = 0;
       setEnded(false);
-      if (part.current === 'intro') warm();
       if (!heard && part.current === 'song') { heard = true; first.current?.(); }
     };
     a.onended = () => {
