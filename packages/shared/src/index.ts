@@ -32,12 +32,15 @@ export const decorItem = z.object({
 export type DecorItem = z.infer<typeof decorItem>;
 
 /** What the browser sends to make a tape. Emails are optional (PRD I-2). */
+/** A note fits the receiver's sticky note at a readable size. (Older tapes keep longer notes: the column holds 2000.) */
+export const NOTE_MAX = 300;
+
 export const newTape = z.object({
   trackId: z.string().min(1).max(64),
   sleeve: z.enum(SLEEVES),
   shell: z.enum(SHELLS),
   words: z.string().trim().max(40).default(''),
-  note: z.string().trim().max(2000).default(''),
+  note: z.string().trim().max(NOTE_MAX).default(''),
   decor: z.array(decorItem).max(24).default([]),
   label: z.enum(Object.keys(LABELS) as [LabelId, ...LabelId[]]).default('cream'),
   fromName: firstName,

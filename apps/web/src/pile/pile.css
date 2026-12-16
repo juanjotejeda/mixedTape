@@ -409,3 +409,4 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .cass.photo .ct,.editor .on-photo .label-in,.msg-label{font-family:'Homemade Apple',cursive;font-weight:400}
 .cass.photo .ct,.editor .on-photo .label-in{font-size:3.6cqw;translate:0 2.21cqw} /* small enough for a long name (30 letters); written just above the label's line */
 .cass.photo .ct{translate:0 1.64cqw} /* drawn a little lower than the typing field, so less shift */
+.fin .f .count{align-self:flex-end;font-size:12px;font-weight:400;color:#8f8a80}

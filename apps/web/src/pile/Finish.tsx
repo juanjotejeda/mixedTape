@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import type { DecorItem, ShellColors } from '@mixedtape/shared';
+import { NOTE_MAX, type DecorItem, type ShellColors } from '@mixedtape/shared';
 import type { Track } from './audius';
 import { Cassette } from './Case';
 import { Deck } from '../tape/Deck';
@@ -39,7 +39,7 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
         <label className="f">From<input name="fromName" {...first} placeholder="Your first name" value={d.fromName} onChange={set('fromName')} /></label>
         <label className="f">To<input name="toName" {...first} placeholder="Their first name" value={d.toName} onChange={set('toName')} /></label>
       </div>
-      <label className="f">Write something (optional)<textarea name="note" rows={3} maxLength={2000} value={d.note} onChange={set('note')} placeholder={`Hi ${d.toName || 'there'},`} /></label>
+      <label className="f">Write something (optional)<textarea name="note" rows={3} maxLength={NOTE_MAX} value={d.note} onChange={set('note')} placeholder={`Hi ${d.toName || 'there'},`} /><span className="count">{d.note.length} / {NOTE_MAX}</span></label>
       <label className="check"><input type="checkbox" required checked={d.ageConfirmed} onChange={(e) => setD({ ...d, ageConfirmed: e.target.checked })} /> I’m 16 or older.</label>
       <p className="fine">We keep the song, your cassette, your note{take ? ', your voice message (for 60 days)' : ''} and the two first names so the link works. No emails, no accounts. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>
       {err && <p className="err" role="alert">{err}</p>}

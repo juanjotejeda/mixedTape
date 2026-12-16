@@ -21,21 +21,25 @@ export function TapePage({ id }: { id: string }) {
   const intro = useMemo(() => (tape?.voice ? { url: `/api/tapes/${encodeURIComponent(tape.id)}/voice`, secs: tape.voice } : undefined), [tape?.id, tape?.voice]);
   const player = usePlayer(t?.id, () => count(id, 'played'), intro);
   useEffect(() => { if (tape) count(tape.id, 'opened'); }, [tape]);
-  // Play as soon as the page opens. Browsers refuse sound before the first tap, so then the first tap or key anywhere starts it.
+  // Play as soon as the page opens. Browsers (iPhones always) refuse sound before the first tap: then the display asks for
+  // one, and the first tap or key anywhere starts the tape. That tap is listened for from the start, so a song that is slow
+  // to load (its start still pending) also starts on it.
+  const [waiting, setWaiting] = useState(false);
   useEffect(() => {
     if (!t) return;
     const kinds = ['pointerdown', 'keydown'] as const;
     const off = () => kinds.forEach((k) => removeEventListener(k, start, true));
-    function start() { off(); void player.play(); }
+    function start() { off(); setWaiting(false); void player.play(); }
     let gone = false;
-    void player.play().then((ok) => { if (!ok && !gone) kinds.forEach((k) => addEventListener(k, start, true)); });
+    kinds.forEach((k) => addEventListener(k, start, true));
+    void player.play().then((ok) => { if (gone) return; if (ok) off(); else setWaiting(true); });
     return () => { gone = true; off(); };
   }, [t?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const phone = usePhone();
   if (tape === undefined || (tape && t === undefined)) return <section className="wrap"><p className="lede">Loading your tape…</p></section>;
   if (!tape) return <Missing what="This tape isn’t here anymore" />;
   const back = `/?${new URLSearchParams({ reply: tape.id, to: tape.fromName, from: tape.toName })}`;
-  return <TapeView tape={tape} t={t} player={player} back={back} phone={phone} />;
+  return <TapeView tape={tape} t={t} player={player} back={back} phone={phone} waiting={waiting} />;
 }
 
 type Saved = NonNullable<ReturnType<typeof useTape>>;
@@ -43,7 +47,7 @@ type Player = ReturnType<typeof usePlayer>;
 
 /** The deck with the sender's own cassette in it, the note pinned on cork, then the way to send one back.
  *  Phone: stacked, the deck edge to edge. Desktop: the deck beside the cork, the button and report under the cork. */
-function TapeView({ tape, t, player, back, phone }: { tape: Saved; t: Track | null | undefined; player: Player; back: string; phone: boolean }) {
+function TapeView({ tape, t, player, back, phone, waiting }: { tape: Saved; t: Track | null | undefined; player: Player; back: string; phone: boolean; waiting: boolean }) {
   const pal = useCoverPalette(t?.art);
   const look = lookOfTape(tape, t?.title);
   const first = useRef<HTMLButtonElement>(null);
@@ -62,7 +66,7 @@ function TapeView({ tape, t, player, back, phone }: { tape: Saved; t: Track | nu
   const deck = t ? (
     <TapeDeck t={t} playing={player.playing} wind={wind} first={first} className={`reels${player.sounding ? ' on' : ''}${wind ? ` ${wind}` : ''}`}
       onToggle={() => (player.playing ? player.stop() : void player.play())} onSkip={skip}
-      say={player.inIntro ? `A message from ${name}` : undefined} recTip={`Send a tape to ${name} with a message`}>
+      say={waiting ? 'TAP ANYWHERE TO PLAY ▶' : player.inIntro ? `A message from ${name}` : undefined} recTip={`Send a tape to ${name} with a message`}>
       <div className="slot"><Cassette shell={look.sh} colours={pal} art={t.art} words={look.tape} decor={look.decor} label={look.label ?? labelFor(pal)} solo photo /></div>
       <span className="dshade" aria-hidden="true" />
     </TapeDeck>
