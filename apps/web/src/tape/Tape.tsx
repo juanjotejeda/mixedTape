@@ -35,11 +35,10 @@ export function TapePage({ id }: { id: string }) {
     // Like the deck at home: the cassette goes in with its clunk, then the tape plays. The sound is started (and held) inside
     // the tap, so iPhones let it carry on after the clunk.
     function begin() {
-      return player.play().then((ok) => {
+      return player.probe().then((ok) => {
         if (ok && !gone) {
-          player.stop();
           let done = false;
-          const go = () => { if (!done && !gone) { done = true; clearTimeout(backup); void player.play(); } };
+          const go = () => { if (!done && !gone) { done = true; clearTimeout(backup); void player.playReady(); } };
           const backup = window.setTimeout(go, 2500); // the clunk never ended (no Web Audio): play anyway
           insertAfter(0, go);
         }

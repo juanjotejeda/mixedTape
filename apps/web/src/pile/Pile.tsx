@@ -3,7 +3,7 @@ import { EMOJI, GENRES, getJSON, inSeason, isXmas, labelOf, MOODS, newList, stor
 import { Case, Cassette } from './Case';
 import logo from './logo.svg';
 import retro from './logo-retro.webp';
-import { watchSound } from './sound';
+import { watchSound, whenReady } from './sound';
 import { whirr } from '../tape/Player';
 import { MAX, useRecorder, type VoiceTake } from '../tape/Voice';
 import { useFinish } from './Finish';
@@ -278,7 +278,7 @@ export function PilePage() {
     const go = () => {
       if (!wait.current) return;
       wait.current(); wait.current = null;
-      a.play().then(() => setPlaying(true), () => setPlaying(false));
+      void whenReady(a).then(() => a.play()).then(() => setPlaying(true), () => setPlaying(false));
     };
     const fx = insertAfter(landed, go);
     const backup = window.setTimeout(go, landed + 2500); // the insert sound never ended (no Web Audio): start the music anyway
@@ -433,7 +433,7 @@ export function PilePage() {
         </div>
       )}
       {open && <Opened t={open} playing={playing} sounding={sounding} wind={wind} onToggle={() => toggle(open)} onSkip={skip} onShut={shut} onQuiet={stop} />}
-      <audio ref={audio} crossOrigin="anonymous" preload="none" onEnded={() => setPlaying(false)} />
+      <audio ref={audio} crossOrigin="anonymous" preload="auto" onEnded={() => setPlaying(false)} />
     </>
   );
 }

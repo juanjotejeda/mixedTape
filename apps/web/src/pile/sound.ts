@@ -56,3 +56,14 @@ function meter(a: HTMLAudioElement): () => number | null {
   meters.set(a, read);
   return read;
 }
+
+/** Waits until the browser expects to play to the end without stopping (or `ms` passes), so the music doesn't start, run dry and start again. */
+export function whenReady(a: HTMLAudioElement, ms = 8000) {
+  a.preload = 'auto';
+  return new Promise<void>((done) => {
+    if (a.readyState >= 4) return done();
+    const end = () => { clearTimeout(t); a.removeEventListener('canplaythrough', end); a.removeEventListener('error', end); done(); };
+    const t = window.setTimeout(end, ms);
+    a.addEventListener('canplaythrough', end); a.addEventListener('error', end);
+  });
+}
