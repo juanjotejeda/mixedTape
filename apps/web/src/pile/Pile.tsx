@@ -8,6 +8,9 @@ import { whirr } from '../tape/Player';
 import { MAX, useRecorder, type VoiceTake } from '../tape/Voice';
 import { useFinish } from './Finish';
 import deckImg from './deck.webp';
+import cassettePhoto from './cassette-photo.webp';
+import spindle from './spindle.png';
+import keyDown from './key-down.webp';
 import insertSound from './cassette-in.m4a?url'; // the user's 'Vhs Player Inserting Cassette Starting2'
 import caseSound from './case-open.m4a?url'; // Stormwave Audio, 'Closing Plastic Cassette Box 2'
 import { Steps } from '../tape/Steps';
@@ -47,6 +50,18 @@ export function PilePage() {
   const [playing, setPlaying] = useState(false);
   const [sounding, setSounding] = useState(false); // audio actually coming out: drives the reels
   useEffect(() => watchSound(audio.current!, setSounding), []);
+  // Once the pile has settled, fetch what opening a tape needs (deck pictures, display font, both sounds), so the first open is instant.
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      for (const u of [deckImg, cassettePhoto, spindle, keyDown]) new Image().src = u;
+      void document.fonts?.load("700 12px 'Doto'").catch(() => {});
+      primeSounds();
+    }, 1500);
+    return () => clearTimeout(id);
+  }, []);
+  // Resting the pointer on a tape opens the way to its song (Audius's redirect and connection), so it starts sooner when clicked.
+  const hover = useRef(0);
+  const near = (t: Track) => ({ onPointerEnter: () => { clearTimeout(hover.current); hover.current = window.setTimeout(() => warmSong(t.id), 150); }, onPointerLeave: () => clearTimeout(hover.current) });
 
   const vp = useRef<HTMLDivElement>(null), world = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null), zl = useRef<HTMLOutputElement>(null);
@@ -315,7 +330,7 @@ export function PilePage() {
               {place(p, pi, spots).map(({ t, k, x, y, rot, scale, z, delay, dx, dy, spin }) => {
                 const style = { left: x, top: y, rotate: `${rot}deg`, scale: String(scale), zIndex: z, animationDelay: `${delay}ms`, '--dx': `${dx}px`, '--dy': `${dy}px`, '--from': `${rot + spin}deg` } as React.CSSProperties;
                 return (
-                  <button key={k} type="button" className="item case-btn" aria-label={`${t.title} by ${t.artist}. Open`} style={style} onClick={() => openCase(t)}>
+                  <button key={k} type="button" className="item case-btn" aria-label={`${t.title} by ${t.artist}. Open`} style={style} onClick={() => openCase(t)} {...near(t)}>
                     <Case t={t} />
                   </button>
                 );
@@ -421,6 +436,25 @@ export function PilePage() {
       <audio ref={audio} crossOrigin="anonymous" preload="none" onEnded={() => setPlaying(false)} />
     </>
   );
+}
+
+/** Fetches and decodes the insert sound and fetches the case sound ahead of the first tap. The context starts paused; the tap resumes it. */
+export function primeSounds() {
+  try {
+    fx ??= new AudioContext();
+    const c = fx;
+    insertBuf ??= fetch(insertSound).then((r) => r.arrayBuffer()).then((b) => c.decodeAudioData(b));
+    insertBuf.catch(() => { insertBuf = undefined; });
+  } catch { /* no Web Audio */ }
+  void fetch(caseSound).catch(() => {});
+}
+const warmed = new Set<string>();
+/** Opens the connection to a song's stream (redirect and first bytes, then dropped), once per song. */
+export function warmSong(id: string) {
+  if (warmed.has(id) || warmed.size > 40) return;
+  warmed.add(id);
+  const c = new AbortController();
+  fetch(streamUrl(id), { signal: c.signal }).then(() => c.abort(), () => {});
 }
 
 /** Plays the insert sound `ms` after now and calls `done` when it ends; returns a cancel. Call it inside the tap, so iPhones let the audio start. */
