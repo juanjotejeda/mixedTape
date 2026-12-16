@@ -39,6 +39,15 @@ describe('tapes', () => {
     expect((await app.inject(`/api/tapes/${plain}`)).json().decor).toEqual([]);
   });
 
+  it('keeps the colour chosen on the slider, and none when it was not moved', async () => {
+    const app = buildApp({ db });
+    const { id } = (await make(app, { ...tape, hue: 200 })).json();
+    expect((await app.inject(`/api/tapes/${id}`)).json()).toMatchObject({ hue: 200 });
+    const { id: plain } = (await make(app)).json();
+    expect((await app.inject(`/api/tapes/${plain}`)).json()).toMatchObject({ hue: null });
+    expect((await make(app, { ...tape, hue: 400 })).statusCode).toBe(400);
+  });
+
   it('refuses a last name with the reason', async () => {
     const res = await make(buildApp({ db }), { ...tape, toName: 'Sam Smith' });
     expect(res.statusCode).toBe(400);

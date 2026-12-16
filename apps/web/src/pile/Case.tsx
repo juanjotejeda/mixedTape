@@ -14,11 +14,14 @@ export const Piece = ({ d, ...rest }: { d: DecorItem } & React.HTMLAttributes<HT
     {d.k === 's' && stickerSrc(d.v) ? <img src={stickerSrc(d.v)} alt="" draggable={false} /> : d.v}</span>
 );
 
-export function Cassette({ shell, colours, art, words = '', solo = false, decor = [], label, photo = false }: { shell: string; colours?: ShellColors; art?: string; words?: string; solo?: boolean; decor?: DecorItem[]; label?: string; photo?: boolean }) {
+/** The photo cassette's colour: a hue turn picked from the cover (the photo itself is red, hue 0). */
+export const photoHue = (art?: string, words = '') => [...(art ?? words)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+
+export function Cassette({ shell, colours, art, words = '', solo = false, decor = [], label, photo = false, hue: chosen }: { hue?: number; shell: string; colours?: ShellColors; art?: string; words?: string; solo?: boolean; decor?: DecorItem[]; label?: string; photo?: boolean }) {
   const fromCover = useCoverPalette(shell === 'cover' && !colours ? art : undefined);
   colours ??= fromCover;
-  // Home page: the photo cassette, its colour turned by a hue picked from the cover.
-  const hue = [...(art ?? words)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+  // The photo cassette's colour: the sender's choice on the slider, else one picked from the cover.
+  const hue = chosen ?? photoHue(art, words);
   return (
     <div className={`cass${solo ? ' solo' : ''}${photo ? ' photo' : ''}`}>
       {photo ? <><img className="art" src={cassettePhoto} alt="" draggable={false} style={{ filter: `hue-rotate(${hue}deg)` }} />

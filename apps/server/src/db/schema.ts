@@ -1,5 +1,5 @@
 // Tables from docs/prd.md T-1. Store nothing more than this.
-import { boolean, customType, jsonb, pgEnum, pgTable, real, serial, text, timestamp, varchar } from 'drizzle-orm/pg-core';
+import { boolean, customType, integer, jsonb, pgEnum, pgTable, real, serial, text, timestamp, varchar } from 'drizzle-orm/pg-core';
 
 const bytea = customType<{ data: Buffer; driverData: Buffer | Uint8Array }>({ dataType: () => 'bytea', fromDriver: (v) => Buffer.from(v) });
 
@@ -15,6 +15,7 @@ export const tapes = pgTable('tapes', {
   words: varchar('words', { length: 40 }).notNull().default(''),
   note: varchar('note', { length: 2000 }).notNull().default(''),
   label: varchar('label', { length: 16 }).notNull().default('cream'), // cassette label colour id
+  hue: integer('hue'), // body colour the sender chose on the slider, 0–359; null: the cover's colour
   decor: jsonb('decor').$type<{ k: 's' | 't'; v: string; x: number; y: number; r: number; s: number }[]>().notNull().default([]), // stickers and words on the cassette
   fromName: varchar('from_name', { length: 30 }).notNull(),
   toName: varchar('to_name', { length: 30 }).notNull(),

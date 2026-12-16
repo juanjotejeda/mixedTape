@@ -36,6 +36,13 @@
       "when": 1797106302262,
       "tag": "0004_last_meteorite",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797454531892,
+      "tag": "0005_milky_the_fallen",
+      "breakpoints": true
     }
   ]
 }

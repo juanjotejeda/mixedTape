@@ -167,3 +167,8 @@ fieldset.voice .voice-rec{margin-top:19px;gap:26px}
 .voice-rec .row-btns .rec-start{align-self:center}
 /* Too narrow for the note beside the buttons: it goes underneath, flush with the column. */
 @media (max-width:640px){.mic-tip{margin-left:0;flex-basis:100%}} /* narrow: the note goes under the buttons, flush with the column */
+/* The tape's colour: a rainbow bar with a round white knob, full width like the sticker tray. */
+input.hue{-webkit-appearance:none;appearance:none;width:100%;height:20px;margin:0;border-radius:10px;cursor:pointer;
+  background:linear-gradient(90deg,hsl(0 70% 50%),hsl(60 70% 50%),hsl(120 70% 50%),hsl(180 70% 50%),hsl(240 70% 50%),hsl(300 70% 50%),hsl(359 70% 50%))}
+input.hue::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #1c1b19;box-shadow:0 2px 6px rgb(0 0 0/.4)}
+input.hue::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #1c1b19;box-shadow:0 2px 6px rgb(0 0 0/.4)}

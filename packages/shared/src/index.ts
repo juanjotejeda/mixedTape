@@ -43,6 +43,7 @@ export const newTape = z.object({
   note: z.string().trim().max(NOTE_MAX).default(''),
   decor: z.array(decorItem).max(24).default([]),
   label: z.enum(Object.keys(LABELS) as [LabelId, ...LabelId[]]).default('cream'),
+  hue: z.number().int().min(0).max(359).optional(), // the body colour the sender chose (none: the cover's)
   fromName: firstName,
   toName: firstName,
   fromEmail: z.email().max(254).optional(),
