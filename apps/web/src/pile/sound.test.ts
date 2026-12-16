@@ -40,3 +40,19 @@ describe('watchSound (turning reels)', () => {
     vi.useRealTimers();
   });
 });
+
+describe('the sound meter on phones', () => {
+  it('never routes the music through Web Audio on a touch screen (iPhones pause it, which silences the song)', async () => {
+    const made = vi.fn();
+    vi.stubGlobal('AudioContext', class { constructor() { made(); } });
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(pointer: coarse)' }));
+    const a = fakeAudio() as unknown as HTMLAudioElement & { crossOrigin: string };
+    a.crossOrigin = 'anonymous';
+    const set = vi.fn();
+    const off = watchSound(a, set);
+    a.dispatchEvent(new Event('playing'));
+    await Promise.resolve();
+    expect(made).not.toHaveBeenCalled();
+    off(); vi.unstubAllGlobals();
+  });
+});
