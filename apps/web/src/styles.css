@@ -37,3 +37,13 @@ body[style*="--shell"] .home-ic .wall{fill:color-mix(in oklab,var(--shell) 70%,#
 body{text-wrap:pretty}
 h1,h2,h3,legend,.box .t{text-wrap:balance}
 .success .heart{width:1em;height:1em;vertical-align:-0.12em}
+/* The footer on every other page: the same white strip as on home, at the end of the page. */
+footer.credit.page-foot{position:static;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 4px;min-height:60px;margin:48px 0 0;padding:10px 16px;border:0;background:#fff;font-size:16px;line-height:1.5;color:#5f5c56;text-align:center}
+footer.credit.page-foot a{color:#3d3b37}
+footer.credit.page-foot .wide,footer.credit.page-foot br{display:none}
+footer.credit.page-foot .dot{display:inline}
+@media (max-width:600px){footer.credit.page-foot{font-size:12px;margin-top:32px}}
+#root:has(> footer.page-foot){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+#root > footer.credit.page-foot{margin-top:auto}
+#root > footer.credit.page-foot:not(:first-child){border-top:0}
+#root:has(> footer.page-foot) > :nth-last-child(2){margin-bottom:48px}

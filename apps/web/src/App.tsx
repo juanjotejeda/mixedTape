@@ -1,3 +1,4 @@
+import { Footer } from './Footer';
 import { AdminPage } from './admin/Admin';
 import { ImprintPage, PrivacyPage, TermsPage } from './pages/Legal';
 import { PilePage } from './pile/Pile';
@@ -17,7 +18,7 @@ export function App() {
   return (
     <>
       {body}
-      <footer className="legal-links"><a href="/">mymixtape.fun</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/imprint">Legal notice</a></footer>
+      <Footer page />
     </>
   );
 }

@@ -11,6 +11,7 @@ import deckImg from './deck.webp';
 import insertSound from './cassette-in.m4a?url'; // the user's 'Vhs Player Inserting Cassette Starting2'
 import caseSound from './case-open.m4a?url'; // Stormwave Audio, 'Closing Plastic Cassette Box 2'
 import { Steps } from '../tape/Steps';
+import { Footer } from '../Footer';
 import { glide, releaseSpeed } from './fling';
 import xIcon from './x.svg';
 import { bounds, grid as gridOf, ITEM_H, layout, place, promoSpots } from './layout';
@@ -397,12 +398,7 @@ export function PilePage() {
             <button type="button" aria-label="Zoom in" onClick={() => zoomBtn(1.4)}>+</button>
             <button type="button" className="all" onClick={reset}>Reset</button>
           </div>
-          <footer className="credit">
-            <span className="wide">Pinch or ⌘ + scroll to zoom · </span>Tracks and artwork live from <a href="https://audius.co" target="_blank" rel="noopener">Audius</a><span className="dot"> · </span><br className="narrow" />
-            <a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">API Terms</a> ·{' '}
-            <a href="https://audius.co/legal/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> ·{' '}
-            <a href="/privacy">Our privacy policy</a> · <a href="/terms">Terms</a> · <a href="/imprint">Legal notice</a>
-          </footer>
+          <Footer />
         </div>
       </div>
       <div className="msg" aria-live="polite">
