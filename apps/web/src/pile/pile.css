@@ -345,9 +345,9 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .deckview .rec-links{position:absolute;left:0;width:calc(166px * var(--k));top:calc(100% + 14px);pointer-events:auto;animation:fade .3s ease-out both}
 .m-foot .rec-links{margin-top:-4px}
 /* Recorded: the cassette's label says so, by hand. Desktop: over the cassette in the deck (lift units); phone: on the cassette in its slot. */
-.msg-label{position:absolute;z-index:4;margin:0;font:400 10.5px/1 Inter,sans-serif;color:#1c1b19;white-space:nowrap;rotate:-2deg;pointer-events:none;animation:fade .4s ease-out both}
-.deckview .msg-label{left:374px;top:66px}
-.m-deck .slot .msg-label{left:52.5%;top:15%;font-size:2.9cqw}
+.msg-label{position:absolute;z-index:4;margin:0;translate:-50% -50%;font:400 10.5px/1 Inter,sans-serif;color:#1c1b19;white-space:nowrap;rotate:-2deg;pointer-events:none;animation:fade .4s ease-out both}
+.deckview .msg-label{left:367.1px;top:70.6px} /* the label's middle, above its line (cassette at 241.6, 42.2, 251 wide) */
+.m-deck .slot .msg-label{left:50%;top:18.4%;font-size:2.9cqw}
 /* Steps done get a tick; the line is yellow up to the step you're on. */
 .m-steps::after{content:'';position:absolute;top:17px;left:12.5%;width:calc(25% * var(--at,0));height:6px;background:#ffc301}
 .deckview .m-steps::after{top:calc(12.5px * var(--k));height:calc(5px * var(--k))}
