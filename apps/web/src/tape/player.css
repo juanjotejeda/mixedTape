@@ -49,3 +49,22 @@
 /* Where the voice message ends and the song starts. */
 .deckp .seek{position:relative}
 .deckp .seek .mark{position:absolute;top:4px;width:3px;height:18px;margin-left:-1.5px;border-radius:2px;background:var(--p3);pointer-events:none}
+
+/* Phone: what the friend sees. The deck edge to edge (pile.css .m-deck rules), the note pinned on cork, then black. */
+body:has(.rcv){background:#000}
+body:has(.rcv) footer.legal-links,body:has(.rcv) footer.legal-links a{color:#8f8a80}
+.rcv{display:flex;flex-direction:column;min-height:100dvh;background:#000}
+.rcv .gone{margin:0;padding:40px 24px;color:#c9c5bc;text-align:center}
+.rcv .cork{position:relative;container-type:inline-size}
+.rcv .cork img{display:block;width:100%;height:auto}
+/* The paper in the picture runs x 38-1148, y 181-830 of 1179x1024: the writing starts under the pin, the Audius line sits at the bottom. */
+.rcv .paper{position:absolute;left:7%;right:7%;top:27%;bottom:20.5%;display:flex;flex-direction:column;gap:2cqw}
+.rcv .hand{flex:1;min-height:0;margin:0;overflow:auto;font-family:'Indie Flower',cursive;font-size:6.4cqw;line-height:1.3;color:#1c1b19;white-space:pre-wrap;overflow-wrap:anywhere}
+.rcv .aud{margin:0;font:400 2.5cqw/1.35 Inter,sans-serif;color:#5d553a}
+.rcv .aud a{color:inherit}
+.rcv .m-foot{flex:1 0 auto}
+.rcv .m-foot .send{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.rcv .credits{margin:0;font-size:13px;color:#c9c5bc;text-align:center}
+.rcv .credits a{color:inherit}
+.rcv .report{color:#c9c5bc;font-size:14px}
+.rcv .report summary{cursor:pointer;text-align:center}

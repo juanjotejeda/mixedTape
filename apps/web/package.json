@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@fontsource/homemade-apple": "^5.3.1",
+    "@fontsource/indie-flower": "^5.3.1",
     "@fontsource/inter": "^5.3.1",
     "@mixedtape/shared": "*",
     "react": "^19.3.1",
