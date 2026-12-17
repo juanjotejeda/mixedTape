@@ -239,6 +239,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 
 /* Desktop opened song: the case beside the cassette deck (References/tapePlayer.psd, 988 x 1029). In deck units: case 166 wide at x 0, deck 326 x 340 at x 200.
    The deck's parts are placed in % of that picture. The cassette leaves the case into the deck's window (x 126, y 128, 760 wide in the picture). */
+@font-face{font-family:'Indie Flower';src:url(../fonts/indie-flower-latin.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Doto';src:url(../fonts/doto-latin.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Doto';src:url(../fonts/doto-latin-ext.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 .overlay .stage.deckview{width:calc(526px * var(--k));height:calc(340px * var(--k))}
@@ -406,8 +407,9 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 /* Long names on the photo label: start at the left edge and end in …, not cut at both sides. */
 .cass.photo .ct{display:block;align-content:center;text-align:center}
 /* Handwriting on the cassette label (test): the tape's name and the message note. */
-.cass.photo .ct,.editor .on-photo .label-in,.msg-label{font-family:'Homemade Apple',cursive;font-weight:400}
-.cass.photo .ct,.editor .on-photo .label-in{font-size:3.6cqw;translate:0 2.21cqw} /* small enough for a long name (30 letters); written just above the label's line */
+.cass.photo .ct,.editor .on-photo .label-in{font-family:'Indie Flower',cursive;font-weight:400}
+.msg-label{font-family:'Homemade Apple',cursive;font-weight:400}
+.cass.photo .ct,.editor .on-photo .label-in{font-size:4.6cqw;translate:0 1.7cqw} /* small enough for a long name (30 letters); written just above the label's line */
 .cass.photo .ct{translate:0 1.64cqw} /* drawn a little lower than the typing field, so less shift */
 .fin .f .count{align-self:flex-end;font-size:12px;font-weight:400;color:#8f8a80}
 /* Welcome: the pile dimmed, the big logo, the four steps and the yellow button, sized together off the steps' width (650 units).
