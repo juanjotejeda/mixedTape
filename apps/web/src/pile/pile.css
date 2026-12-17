@@ -560,8 +560,8 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 .spine:active{translate:6px 0;transition:translate .1s}
 .shelf > footer.credit.page-foot{margin:24px 0 104px}
 
-/* The filter button: yellow, round, ☰; it squashes and turns into ✕ while the white screen is up. */
-.fab{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));translate:-50% 0;z-index:45;display:grid;place-content:center;gap:3.6px;width:64px;height:64px;padding:0;border:0;border-radius:50%;background:#f5cb45;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* The filter button: white, round, ☰; it squashes and turns into ✕ while the white screen is up. */
+.fab{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));translate:-50% 0;z-index:45;display:grid;place-content:center;gap:3.6px;width:64px;height:64px;padding:0;border:0;border-radius:50%;background:#fff;box-shadow:0 4px 16px rgb(0 0 0/.28);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .fab i{display:block;width:20px;height:3.6px;border-radius:2px;background:#0f0f0f;transition:transform .45s cubic-bezier(.4,1.9,.5,1),opacity .2s}
 .fab.x i:nth-child(1){transform:translateY(7.2px) rotate(45deg)}
 .fab.x i:nth-child(2){opacity:0;transform:scaleX(0)}
@@ -570,8 +570,9 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 @keyframes boing{0%{scale:1}25%{scale:1.25 .78}55%{scale:.9 1.12}100%{scale:1}}
 
 /* The white screen: a gooey blob that wells up out of the button, then the rows bounce in one after another. */
-.sheet{position:fixed;inset:0;z-index:40;overflow-y:auto;overscroll-behavior:contain;padding:28px 20px calc(120px + env(safe-area-inset-bottom));background:#fff;color:#1c1b19}
+.sheet{position:fixed;inset:0;z-index:40;overflow-y:auto;overscroll-behavior:contain;padding:0 20px calc(120px + env(safe-area-inset-bottom));background:#fff;color:#1c1b19}
 .sheet .chip{height:40px;font-size:15px}
+.sheet .fsearch{position:sticky;top:12px;margin-top:28px;z-index:1;background:#fff;box-shadow:0 0 0 12px #fff} /* the search stays at the top while the chips scroll under it */
 .sheet .chip.big{height:44px}
 .sheet.in{animation:goo .62s cubic-bezier(.65,0,.25,1) both}
 .sheet.out{animation:goo .42s cubic-bezier(.6,0,.8,.3) reverse both}
@@ -586,3 +587,15 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 .sheet.in > :nth-child(4){animation-delay:.37s}.sheet.in > :nth-child(5){animation-delay:.42s}.sheet.in > :nth-child(6){animation-delay:.47s}.sheet.in > :nth-child(7){animation-delay:.52s}
 @keyframes hop{0%{opacity:0;translate:0 40px;rotate:-4deg;scale:.8}100%{opacity:1;translate:0 0;rotate:0deg;scale:1}}
 @media (prefers-reduced-motion: reduce){.sheet.in,.sheet.out,.sheet.in > *,.fab.x{animation:none}}
+
+/* Phones: the welcome at the size of the other phone screens (steps 40px circles and 13px words, a full-width 54px button), with a bigger logo. */
+@media (max-width:600px){
+  .intro{padding:24px 24px 110px}
+  .intro .in{width:calc(100vw - 48px)}
+  .intro .big-logo{width:96%;margin-bottom:32px}
+  .intro .m-steps{font-size:13px}
+  .intro .m-steps li{gap:8px}
+  .intro .m-steps::before{top:17px;height:6px}
+  .intro .m-steps b{width:40px;height:40px;font-size:17px}
+  .intro .go{margin-top:32px;width:100%;height:54px;font-size:20px}
+}
