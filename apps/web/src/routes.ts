@@ -9,6 +9,7 @@ const pages: Record<string, string> = {
   '/privacy': 'Privacy policy',
   '/terms': 'Terms',
   '/imprint': 'Legal notice',
+  '/wishes': 'Wishes',
 };
 
 export function route(path: string): Page {

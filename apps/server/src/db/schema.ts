@@ -59,3 +59,13 @@ export const voices = pgTable('voices', {
   secs: real('secs').notNull(), // from the recorder: WebM files often don't say their own length
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+// Feature wishes from the Wishes page. First name only, no email, no IP.
+export const wishes = pgTable('wishes', {
+  id: serial('id').primaryKey(),
+  name: varchar('name', { length: 30 }).notNull().default(''),
+  wish: varchar('wish', { length: 1000 }).notNull(),
+  why: varchar('why', { length: 1000 }).notNull().default(''),
+  device: varchar('device', { length: 8 }).notNull().default(''), // phone, computer, both
+  at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+});

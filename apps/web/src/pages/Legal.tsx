@@ -6,7 +6,7 @@ const OWNER = {
   address: ['Winsstr. 14', '10405 Berlin', 'Germany'],
   email: 'hello@mymixtape.fun',
 };
-const UPDATED = '10 December 2026';
+const UPDATED = '17 December 2026';
 
 const Mail = () => <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>;
 const Page = ({ title, children }: { title: string; children: React.ReactNode }) => (
@@ -46,6 +46,10 @@ export const PrivacyPage = () => (
 
     <h2>Reports</h2>
     <p>If you report a tape, we store what you wrote and the time, to review the tape.</p>
+
+    <h2>Wishes</h2>
+    <p>If you send a wish on the Wishes page, we store your first name (if you give one), what you wrote, the device you picked and the time,
+      to plan new features. Legal basis: our legitimate interest in improving mymixtape.fun (Art. 6(1)(f) GDPR). Email us to delete yours.</p>
 
     <h2>Hosting and security</h2>
     <p>The site and its database run on Railway (Railway Corporation, USA) in its EU region. To keep the service safe, our host keeps

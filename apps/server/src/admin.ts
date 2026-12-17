@@ -4,7 +4,9 @@ import type { FastifyInstance } from 'fastify';
 import { AUDIUS_KEY } from '@mixedtape/shared';
 import { schema, type Db } from './db';
 
-const { tapes, tapeEvents, reports } = schema;
+const { tapes, tapeEvents, reports, wishes } = schema;
+// One CSV cell: quoted when needed; a leading = + - @ is defused so spreadsheets don't run it.
+const cell = (v: string) => { const s = /^[=+\-@]/.test(v) ? `'${v}` : v; return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 const sha = (s: string) => createHash('sha256').update(s).digest();
 type Usage = { remaining: number; limit: number } | null;
 
@@ -65,5 +67,14 @@ export async function adminRoutes(app: FastifyInstance, { db, password, usage = 
     if (!Number.isInteger(id)) return reply.status(404).send();
     const r = await db.update(reports).set({ handled: true }).where(eq(reports.id, id)).returning({ id: reports.id });
     return reply.status(r.length ? 204 : 404).send();
+  });
+
+  const allWishes = () => db.select().from(wishes).orderBy(desc(wishes.at));
+  app.get('/api/admin/wishes', limit, allWishes);
+  app.get('/api/admin/wishes.csv', limit, async (_req, reply) => {
+    const rows = (await allWishes()).map((w) => [w.at.toISOString(), w.name, w.wish, w.why, w.device].map(cell).join(','));
+    return reply.type('text/csv; charset=utf-8').header('content-disposition', 'attachment; filename="wishes.csv"')
+      // BOM so Excel reads accents right
+      .send('\uFEFF' + ['When,First name,Wish,Why,Device', ...rows].join('\r\n') + '\r\n');
   });
 }

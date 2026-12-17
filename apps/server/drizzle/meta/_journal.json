@@ -43,6 +43,13 @@
       "when": 1797454531892,
       "tag": "0005_milky_the_fallen",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797500857765,
+      "tag": "0006_rare_vindicator",
+      "breakpoints": true
     }
   ]
 }
