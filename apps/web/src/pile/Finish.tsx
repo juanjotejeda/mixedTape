@@ -15,7 +15,7 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const link = `${location.origin}/t/${id}`;
-  const set = (k: 'note' | 'fromName' | 'toName') => (e: { target: { value: string } }) => setD({ ...d, [k]: e.target.value });
+  const set = (k: 'words' | 'note' | 'fromName' | 'toName') => (e: { target: { value: string } }) => setD({ ...d, [k]: e.target.value });
 
   async function send(e: FormEvent) {
     e.preventDefault();
@@ -33,9 +33,10 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
 
   const first = { maxLength: 30, pattern: '[^\\s]+', title: 'First name only, no last name', required: true, autoComplete: 'off' };
   const panel = step === 3 ? (
-    <Deck shell="cover" art={t.art} colours={pal} hue={hue ?? base ?? photoHue(t.art)} onHue={setHue} photo name={d.words} onName={(words) => setD({ ...d, words })} labelColour={label} decor={d.decor} onChange={(decor) => setD({ ...d, decor })} />
+    <Deck shell="cover" art={t.art} colours={pal} hue={hue ?? base ?? photoHue(t.art)} onHue={setHue} photo labelColour={label} decor={d.decor} onChange={(decor) => setD({ ...d, decor })} />
   ) : step === 4 ? (
     <form id="tape-form" className="note-form" onSubmit={send} autoComplete="off">
+      <label className="f">Name your tape<input name="words" type="text" maxLength={30} autoComplete="off" placeholder={t.title.slice(0, 30)} value={d.words} onChange={set('words')} /></label>
       <div className="row">
         <label className="f">From<input name="fromName" {...first} placeholder="Your first name" value={d.fromName} onChange={set('fromName')} /></label>
         <label className="f">To<input name="toName" {...first} placeholder="Their first name" value={d.toName} onChange={set('toName')} /></label>

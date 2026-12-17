@@ -9,7 +9,7 @@ const round = (n: number) => Math.round(n * 10) / 10;
 
 /** A big cassette to decorate: tap a sticker, then drag it anywhere. The selected one gets handles: turn (top), size (corner), remove (×).
  *  `children` come after the stickers. */
-export function Deck({ shell, art, name, onName, labelColour, decor, onChange, children, photo = false, colours, hue, onHue }: { hue?: number; onHue?: (h: number) => void; shell: string; art?: string; name: string; onName: (v: string) => void; labelColour?: string; decor: DecorItem[]; onChange: (d: DecorItem[]) => void; children?: React.ReactNode; photo?: boolean; colours?: ShellColors }) {
+export function Deck({ shell, art, name, onName, labelColour, decor, onChange, children, photo = false, colours, hue, onHue }: { hue?: number; onHue?: (h: number) => void; shell: string; art?: string; name?: string; onName?: (v: string) => void; labelColour?: string; decor: DecorItem[]; onChange: (d: DecorItem[]) => void; children?: React.ReactNode; photo?: boolean; colours?: ShellColors }) {
   const box = useRef<HTMLDivElement>(null);
   const tape = useRef<HTMLDivElement>(null);
   // A sticker can also be dragged from the tray onto the tape: a copy follows the pointer and lands where it's let go.
@@ -90,9 +90,9 @@ export function Deck({ shell, art, name, onName, labelColour, decor, onChange, c
         <div ref={tape} style={{ position: 'relative', maxWidth: 460 }}>
           <Cassette shell={shell} art={art} label={labelColour} colours={colours} photo={photo} hue={hue} solo />
           <div className={photo ? 'on-photo' : undefined} style={{ position: 'absolute', inset: 0, zIndex: 2, containerType: 'inline-size' }}>
-            {/* The tape's name is typed straight onto the label. */}
-            <input className="label-in" name="words" type="text" maxLength={30} value={name} placeholder="Name your tape"
-              aria-label="Name your tape" autoComplete="off" onChange={(e) => onName(e.target.value)} />
+            {/* The tape's name is typed straight onto the label (unless it's asked for elsewhere). */}
+            {onName && <input className="label-in" name="words" type="text" maxLength={30} value={name} placeholder="Name your tape"
+              aria-label="Name your tape" autoComplete="off" onChange={(e) => onName(e.target.value)} />}
             {decor.map((d, i) => (
               <Piece key={i} d={d} className={i === sel ? 'sel' : ''} tabIndex={0} role="button"
                 aria-label={`${d.k === 't' ? 'Words' : 'Sticker'} ${d.v}. Drag or use arrow keys to move, + and − to resize, [ and ] to turn, Delete to remove.`}
