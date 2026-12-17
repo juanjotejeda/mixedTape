@@ -610,19 +610,9 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 }
 @media (max-width:600px){.intro{place-items:center;padding:24px}}
 
-/* The logo grows from small and fades in, then glitches like an old VHS tape for a moment. */
-.intro .big-logo{animation:logo-in .9s cubic-bezier(.2,.9,.3,1.15) both,vhs .7s steps(1,end) .95s both}
+/* The logo grows from small and fades in. */
+.intro .big-logo{animation:logo-in .9s cubic-bezier(.2,.9,.3,1.15) both}
 @keyframes logo-in{from{opacity:0;scale:.2}to{opacity:1;scale:1}}
-@keyframes vhs{
-  0%{translate:0;clip-path:none;filter:drop-shadow(0 10px 24px rgb(0 0 0/.35))}
-  10%{translate:-8px 0;clip-path:inset(0 0 58% 0);filter:drop-shadow(-6px 0 0 rgb(255 0 90/.8)) drop-shadow(6px 0 0 rgb(0 220 255/.8)) brightness(1.4)}
-  20%{translate:10px 0;clip-path:inset(42% 0 0 0);filter:drop-shadow(5px 0 0 rgb(255 0 90/.8)) drop-shadow(-5px 0 0 rgb(0 220 255/.8))}
-  30%{translate:-4px 0;clip-path:inset(18% 0 30% 0);filter:drop-shadow(-4px 0 0 rgb(255 0 90/.7)) drop-shadow(4px 0 0 rgb(0 220 255/.7)) contrast(1.3)}
-  40%{translate:0;clip-path:none;filter:drop-shadow(-3px 0 0 rgb(255 0 90/.6)) drop-shadow(3px 0 0 rgb(0 220 255/.6))}
-  55%{translate:6px 0;clip-path:inset(64% 0 8% 0);filter:drop-shadow(4px 0 0 rgb(255 0 90/.7)) drop-shadow(-4px 0 0 rgb(0 220 255/.7)) brightness(1.3)}
-  70%{translate:-2px 0;clip-path:none;filter:drop-shadow(-2px 0 0 rgb(255 0 90/.5)) drop-shadow(2px 0 0 rgb(0 220 255/.5))}
-  85%,100%{translate:0;clip-path:none;filter:drop-shadow(0 10px 24px rgb(0 0 0/.35))}
-}
 @media (prefers-reduced-motion:reduce){.intro .big-logo{animation:none}}
 /* While the welcome is up, the controls sit under its dim layer and are switched off (inert). */
 .dock.welcome{z-index:20}
