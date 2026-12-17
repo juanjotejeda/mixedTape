@@ -57,7 +57,7 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
       <div className="done-cass"><Cassette shell="cover" art={t.art} colours={pal} hue={hue ?? base} words={d.words || t.title} decor={d.decor} label={label} solo photo /></div>
       <h2>Your tape for {d.toName} is ready</h2>
       <div className="link-row">
-        <textarea className="link-in msg-in" rows={3} value={text} aria-label="Message with the link to your tape" onChange={(e) => setMsg(e.target.value)} />
+        <textarea className="link-in msg-in" rows={4} value={text} aria-label="Message with the link to your tape" onChange={(e) => setMsg(e.target.value)} />
         <button type="button" className="ico" onClick={copy} aria-label="Copy message" title="Copy message">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>
         </button>
