@@ -3,6 +3,7 @@ import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from './app';
+import { withTags } from './tapes';
 import { eq } from 'drizzle-orm';
 import { schema, type Db } from './db';
 
@@ -120,6 +121,16 @@ describe('tapes', () => {
     // Chat apps (WhatsApp on the Mac and web) show it from their own site.
     expect(res.headers['cross-origin-resource-policy']).toBe('cross-origin');
   }, 20000);
+});
+
+describe('link preview tags', () => {
+  it('swaps the home page preview for the tape\'s own', () => {
+    const home = '<head><title>x</title>\n<!-- og: home -->\n<meta property="og:image" content="/og.jpg">\n<!-- /og -->\n</head>';
+    const out = withTags(home, '<meta property="og:image" content="/tape.png">');
+    expect(out).not.toContain('/og.jpg');
+    expect(out.match(/og:image/g)).toHaveLength(1);
+    expect(out).toContain('/tape.png');
+  });
 });
 
 describe('voice message', () => {

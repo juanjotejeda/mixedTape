@@ -133,8 +133,11 @@ export async function tapeRoutes(app: FastifyInstance, { db, check, indexHtml }:
     <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
     <meta property="og:url" content="${base}/t/${t.id}"><meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">`;
-    return reply.type('text/html').send(indexHtml.replace('</head>', `${tags}\n</head>`).replace(/<title>.*<\/title>/, `<title>${title}</title>`));
+    return reply.type('text/html').send(withTags(indexHtml, tags).replace(/<title>.*<\/title>/, `<title>${title}</title>`));
   });
 }
+
+/** The page with a tape's preview tags in place of the home page's. */
+export const withTags = (html: string, tags: string) => html.replace(/<!-- og:[\s\S]*?<!-- \/og -->\n?/, '').replace('</head>', `${tags}\n</head>`);
 
 export const readIndex = (file: string) => (existsSync(file) ? readFileSync(file, 'utf8') : undefined);
