@@ -182,3 +182,5 @@ input.hue::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:
 .break{min-height:calc(100vh - 140px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .break img{width:min(420px,80vw);margin-bottom:32px}
 .break .lede{max-width:520px;margin:0 0 16px}
+.note-form.tried .f input:invalid{border-color:#c0392b}
+.note-form.tried .check:has(:invalid){color:#ff6b5b}
