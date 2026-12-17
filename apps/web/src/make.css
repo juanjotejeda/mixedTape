@@ -179,3 +179,6 @@ input.hue::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:
 .pick input{width:20px;height:20px;margin:0;accent-color:#1c1b19}
 .wishes .credits{margin:0}
 .wishes .btn.solid{background:#ffc301;color:#000;border-color:#ffc301}
+.break{min-height:calc(100vh - 140px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.break img{width:min(420px,80vw);margin-bottom:32px}
+.break .lede{max-width:520px;margin:0 0 16px}

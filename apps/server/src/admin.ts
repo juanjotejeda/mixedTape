@@ -2,13 +2,13 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { desc, eq, gt, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { AUDIUS_KEY } from '@mixedtape/shared';
+import type { Usage, budget } from './budget';
 import { schema, type Db } from './db';
 
 const { tapes, tapeEvents, reports, wishes } = schema;
 // One CSV cell: quoted when needed; a leading = + - @ is defused so spreadsheets don't run it.
 const cell = (v: string) => { const s = /^[=+\-@]/.test(v) ? `'${v}` : v; return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 const sha = (s: string) => createHash('sha256').update(s).digest();
-type Usage = { remaining: number; limit: number } | null;
 
 /** Our monthly Audius budget, read from the headers Audius sends back. */
 export async function audiusUsage(): Promise<Usage> {
@@ -31,7 +31,7 @@ async function funnel(db: Db, unit: 'day' | 'week', since: Date) {
   return [...rows.values()].sort((a, b) => b.period.localeCompare(a.period));
 }
 
-export async function adminRoutes(app: FastifyInstance, { db, password, usage = audiusUsage }: { db: Db; password?: string; usage?: () => Promise<Usage> }) {
+export async function adminRoutes(app: FastifyInstance, { db, password, check }: { db: Db; password?: string; check: ReturnType<typeof budget> }) {
   const want = password ? sha(password) : null;
   app.addHook('onRequest', async (req, reply) => {
     if (!want) return reply.status(503).send({ error: 'Admin is off: set ADMIN_PASSWORD in Railway' });
@@ -44,7 +44,8 @@ export async function adminRoutes(app: FastifyInstance, { db, password, usage = 
   app.get('/api/admin/stats', limit, async () => ({
     days: await funnel(db, 'day', new Date(Date.now() - 14 * day)),
     weeks: await funnel(db, 'week', new Date(Date.now() - 8 * 7 * day)),
-    audius: await usage(),
+    audius: (await check()).usage,
+    level: (await check()).level,
   }));
 
   app.get('/api/admin/reports', limit, async () =>
