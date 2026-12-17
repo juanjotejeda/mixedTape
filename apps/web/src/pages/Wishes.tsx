@@ -35,7 +35,7 @@ export function WishesPage() {
       <p className="lede">What should mymixtape.fun do next? Tell us, and we’ll try to build it.</p>
       <form onSubmit={send}>
         <label className="f">First name (optional)<input maxLength={30} pattern="[^\s]+" title="First name only, no last name" autoComplete="given-name" value={d.name} onChange={set('name')} /></label>
-        <label className="f"><span>Your wish <span className="hint">(Help us develop the new features you’d like to see)</span></span><textarea maxLength={1000} required rows={4} placeholder="I wish I could…" value={d.wish} onChange={set('wish')} /></label>
+        <label className="f"><span>Your wish <span className="hint">(Features you’d like to see)</span></span><textarea maxLength={1000} required rows={4} placeholder="I wish I could…" value={d.wish} onChange={set('wish')} /></label>
         <label className="f">Why would it help you? (optional)<textarea maxLength={1000} rows={3} value={d.why} onChange={set('why')} /></label>
         <fieldset className="f pick">
           <legend>Where do you use mymixtape.fun? (optional)</legend>
