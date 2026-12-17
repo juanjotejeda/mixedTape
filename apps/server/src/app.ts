@@ -68,6 +68,8 @@ export function buildApp({ logger = false, db, adminPassword, sitePassword, audi
 
   if (existsSync(webDist)) {
     app.register(fastifyStatic, { root: webDist });
+    // The home page's link preview: chat apps show it from their own site.
+    app.get('/og.jpg', (_req, reply) => reply.header('cross-origin-resource-policy', 'cross-origin').header('cache-control', 'public, max-age=86400').sendFile('og.jpg'));
     // The web app routes itself: send index.html for any page path.
     app.setNotFoundHandler((_req, reply) => reply.sendFile('index.html'));
   }
