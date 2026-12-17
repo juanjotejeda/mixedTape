@@ -7,7 +7,7 @@ import spineCase from './spine-case.webp';
 
 /** Phones: the tapes as a stack of cases seen edge-on, under a wooden shelf with the list's name taped on.
  *  Tapping a spine opens the tape as before; the yellow button opens the filters on a white screen. */
-export function Shelf({ label, tracks, onOpen, filters, xmas = false }: { xmas?: boolean; label: string; tracks: Track[]; onOpen: (t: Track, hue: number) => void; filters: (close: () => void) => ReactNode }) {
+export function Shelf({ label, tracks, onOpen, filters, xmas = false, locked = false }: { locked?: boolean; xmas?: boolean; label: string; tracks: Track[]; onOpen: (t: Track, hue: number) => void; filters: (close: () => void) => ReactNode }) {
   const [sheet, setSheet] = useState<'' | 'in' | 'out'>('');
   const scroller = useRef<HTMLDivElement>(null);
   const width = useWidth();
@@ -23,7 +23,7 @@ export function Shelf({ label, tracks, onOpen, filters, xmas = false }: { xmas?:
         {tracks.length > 0 && <Footer page />}{/* not while a list is still loading: only the loader then */}
       </div>
       {sheet && <div className={`sheet ${sheet}`} role="dialog" aria-modal="true" aria-label="Filter the tapes">{filters(close)}</div>}
-      <button type="button" className={`fab${sheet === 'in' ? ' x' : ''}`} aria-label={sheet === 'in' ? 'Close the filters' : 'Filter the tapes'}
+      <button type="button" disabled={locked} className={`fab${sheet === 'in' ? ' x' : ''}`} aria-label={sheet === 'in' ? 'Close the filters' : 'Filter the tapes'}
         aria-expanded={sheet === 'in'} onClick={() => (sheet === 'in' ? close() : setSheet('in'))}>
         <i /><i /><i />
       </button>
