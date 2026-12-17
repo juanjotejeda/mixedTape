@@ -7,6 +7,7 @@ import fastifyStatic from '@fastify/static';
 import rateLimit from '@fastify/rate-limit';
 import type { Db } from './db';
 import { adminRoutes, audiusUsage } from './admin';
+import { budget, nextMonth } from './budget';
 import { readIndex, tapeRoutes } from './tapes';
 
 const webDist = fileURLToPath(new URL('../../web/dist', import.meta.url));
@@ -56,8 +57,11 @@ export function buildApp({ logger = false, db, adminPassword, sitePassword, audi
   app.register(rateLimit, { global: false });
 
   app.get('/api/health', async () => ({ ok: true }));
-  if (db) app.register(tapeRoutes, { db, indexHtml: readIndex(`${webDist}/index.html`) });
-  if (db) app.register(adminRoutes, { db, password: adminPassword, usage });
+  // Unknown usage unless given one (index.ts passes the real check), so tests never call Audius.
+  const check = budget(usage ?? (async () => null));
+  app.get('/api/status', async () => ({ locked: (await check()).level === 'locked', back: nextMonth() }));
+  if (db) app.register(tapeRoutes, { db, check, indexHtml: readIndex(`${webDist}/index.html`) });
+  if (db) app.register(adminRoutes, { db, password: adminPassword, check });
 
   // Unbuilt routes answer 501 until their part is done.
   app.all('/api/*', async (_req, reply) => reply.status(501).send({ error: 'Not implemented' }));

@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 
 type Row = { period: string; made: number; opened: number; played: number; replied: number };
-type Stats = { days: Row[]; weeks: Row[]; audius: { remaining: number; limit: number } | null };
+type Stats = { days: Row[]; weeks: Row[]; audius: { remaining: number; limit: number } | null; level: 'ok' | 'warn' | 'locked' };
 type Wish = { id: number; name: string; wish: string; why: string; device: string; at: string };
 type Report = { id: number; tapeId: string; reason: string; at: string; handled: boolean; status: string; fromName: string; toName: string; note: string; words: string };
 
@@ -78,6 +78,8 @@ export function AdminPage() {
     <section className="wrap admin">
       <h1>Admin</h1>
       {err && <p className="err" role="alert">{err}</p>}
+      {stats.level === 'locked' && <p className="err" role="alert"><b>Audius budget almost gone (95%+): new tapes are paused until next month.</b> Sent tapes still play. Ask Audius for a bigger limit to reopen sooner.</p>}
+      {stats.level === 'warn' && <p className="err" role="alert"><b>Audius budget over 80% this month.</b> At 95% new tapes pause until next month.</p>}
       <p className="lede">Counts are tapes, not clicks: a tape opened five times counts once.
         {stats.audius && <> Audius this month: {(stats.audius.limit - stats.audius.remaining).toLocaleString()} of {stats.audius.limit.toLocaleString()} requests used.</>}</p>
       {table('Per day (last 14 days)', stats.days)}

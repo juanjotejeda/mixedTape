@@ -1,6 +1,7 @@
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import postgres from 'postgres';
+import { audiusUsage } from './admin';
 import { buildApp } from './app';
 import { schema } from './db';
 
@@ -14,5 +15,5 @@ if (DATABASE_URL) {
   console.warn('DATABASE_URL not set: no database, tape routes are off');
 }
 
-const app = buildApp({ logger: true, db, adminPassword: ADMIN_PASSWORD, sitePassword: SITE_PASSWORD });
+const app = buildApp({ logger: true, db, adminPassword: ADMIN_PASSWORD, sitePassword: SITE_PASSWORD, audiusUsage });
 await app.listen({ port: Number(PORT), host: '0.0.0.0' });
