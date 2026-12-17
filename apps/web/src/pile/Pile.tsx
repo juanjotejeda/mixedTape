@@ -45,6 +45,7 @@ export function PilePage() {
   const [menu, setMenu] = useState<'genre' | 'mood' | 'filter' | null>(null);
   const [filter, setFilter] = useState<{ genre?: string; mood?: string }>({ [hk]: hv });
   const [open, setOpen] = useState<Track | null>(null);
+  const [openHue, setOpenHue] = useState<number>(); // phones: the spine's colour, so the cassette matches it
   const [intro, setIntro] = useState(true); // the welcome (logo, steps, button) over the dimmed pile; any click puts it away
   const [gridView, setGridView] = useState(false); // desktop: the tapes in tidy rows instead of piles
   const [playing, setPlaying] = useState(false);
@@ -257,8 +258,8 @@ export function PilePage() {
     wait.current(); wait.current = null;
     return true;
   }
-  const openCase = (t: Track) => {
-    hold(); setOpen(t);
+  const openCase = (t: Track, hue?: number) => {
+    hold(); setOpen(t); setOpenHue(hue);
     const phone = matchMedia(PHONE).matches;
     // Desktop: the plastic case clicks as its lid opens (0.1 s in) and the cassette comes out.
     if (!phone) setTimeout(() => { const s = new Audio(caseSound); s.volume = 0.7; void s.play().catch(() => { /* blocked: no sound */ }); }, 100);
@@ -393,7 +394,7 @@ export function PilePage() {
         {msg.startsWith('Pulling') && <div className="loader" aria-hidden="true"><Cassette shell={SHELLS[0][0]} words="Loading…" solo /></div>}
         {msg}
       </div>
-      {open && <Opened t={open} playing={playing} sounding={sounding} wind={wind} onToggle={() => toggle(open)} onSkip={skip} onShut={shut} onQuiet={stop} />}
+      {open && <Opened t={open} hue={openHue} playing={playing} sounding={sounding} wind={wind} onToggle={() => toggle(open)} onSkip={skip} onShut={shut} onQuiet={stop} />}
       <audio ref={audio} crossOrigin="anonymous" preload="auto" onEnded={() => setPlaying(false)} />
     </>
   );
@@ -498,7 +499,7 @@ export function TapeDeck({ t, playing, wind, onToggle, onSkip, first, rec2, say,
   );
 }
 
-function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onQuiet }: { t: Track; playing: boolean; sounding: boolean; wind: Wind; onToggle: () => void; onSkip: (dir: 'ff' | 'rw') => void; onShut: () => void; onQuiet: () => void }) {
+function Opened({ t, hue, playing, sounding, wind, onToggle, onSkip, onShut, onQuiet }: { t: Track; hue?: number; playing: boolean; sounding: boolean; wind: Wind; onToggle: () => void; onSkip: (dir: 'ff' | 'rw') => void; onShut: () => void; onQuiet: () => void }) {
   const first = useRef<HTMLButtonElement>(null);
   // Step 1 listens to the song; step 2 records a message on the deck (the song stops, so the microphone doesn't hear it).
   const [step, setStep] = useState(1);
@@ -521,7 +522,7 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onQuiet 
   const pal = useCoverPalette(t.art), l = lookOf(t), phone = usePhone();
   // Steps 3 and 4 and the link take the deck's place; past step 2 a stray click outside doesn't throw the tape away (the X still does).
   const later = step > 2;
-  const fin = useFinish(t, l.label ?? labelFor(pal), pal, take, step, setStep, onShut);
+  const fin = useFinish(t, l.label ?? labelFor(pal), pal, take, step, setStep, onShut, hue);
   const shut = later ? undefined : onShut;
   const reels = rec2 ? `reels${r.recording || listening ? ' on' : ''}` : `reels${sounding ? ' on' : ''}${wind ? ` ${wind}` : ''}`;
   const deck = { t, playing, wind, onToggle, onSkip, first, rec2 };
@@ -564,7 +565,7 @@ function Opened({ t, playing, sounding, wind, onToggle, onSkip, onShut, onQuiet 
       <button type="button" className="backdrop" aria-label="Put the tape back" onClick={shut} tabIndex={later ? -1 : undefined} />
       {later ? <div className="fin">{fin.panel}</div> : (
       <TapeDeck {...deck} className={reels}>
-        <div className="slot"><Cassette shell={l.sh} colours={pal} art={t.art} words={l.tape} decor={l.decor} label={l.label ?? labelFor(pal)} solo photo />{note}</div>
+        <div className="slot"><Cassette shell={l.sh} colours={pal} art={t.art} words={l.tape} decor={l.decor} label={l.label ?? labelFor(pal)} hue={hue} solo photo />{note}</div>
         <span className="dshade" aria-hidden="true" />
       </TapeDeck>)}
       <div className="m-foot">

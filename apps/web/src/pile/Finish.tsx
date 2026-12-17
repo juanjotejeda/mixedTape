@@ -7,7 +7,7 @@ import { toBase64, type VoiceTake } from '../tape/Voice';
 
 /** Steps 3 (customize) and 4 (note & send), then the link, in the opened song's dark view.
  *  `panel` takes the deck's place; `button` and `links` go under the case (desktop) or under the steps (phone). */
-export function useFinish(t: Track, label: string, pal: ShellColors | undefined, take: VoiceTake | null, step: number, go: (n: number) => void, onDone: () => void) {
+export function useFinish(t: Track, label: string, pal: ShellColors | undefined, take: VoiceTake | null, step: number, go: (n: number) => void, onDone: () => void, base?: number) {
   const [d, setD] = useState({ words: '', note: '', decor: [] as DecorItem[], fromName: '', toName: '', ageConfirmed: false });
   const [hue, setHue] = useState<number | null>(null); // null: the cover's colour, until the slider moves
   const [id, setId] = useState('');
@@ -21,7 +21,7 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
     e.preventDefault();
     setBusy(true); setErr('');
     const r = await fetch('/api/tapes', { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ trackId: t.id, sleeve: 'kraft', shell: 'cover', ...d, label: label || 'white', ...(hue === null ? {} : { hue }), voice: take ? { data: await toBase64(take.blob), secs: take.secs } : undefined }) }).catch(() => null);
+      body: JSON.stringify({ trackId: t.id, sleeve: 'kraft', shell: 'cover', ...d, label: label || 'white', ...((hue ?? base) === undefined ? {} : { hue: hue ?? base }), voice: take ? { data: await toBase64(take.blob), secs: take.secs } : undefined }) }).catch(() => null);
     const body = await r?.json().catch(() => null);
     setBusy(false);
     if (r?.ok && body?.id) { setId(body.id); setCopied(false); go(5); return; }
@@ -33,7 +33,7 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
 
   const first = { maxLength: 30, pattern: '[^\\s]+', title: 'First name only, no last name', required: true, autoComplete: 'off' };
   const panel = step === 3 ? (
-    <Deck shell="cover" art={t.art} colours={pal} hue={hue ?? photoHue(t.art)} onHue={setHue} photo name={d.words} onName={(words) => setD({ ...d, words })} labelColour={label} decor={d.decor} onChange={(decor) => setD({ ...d, decor })} />
+    <Deck shell="cover" art={t.art} colours={pal} hue={hue ?? base ?? photoHue(t.art)} onHue={setHue} photo name={d.words} onName={(words) => setD({ ...d, words })} labelColour={label} decor={d.decor} onChange={(decor) => setD({ ...d, decor })} />
   ) : step === 4 ? (
     <form id="tape-form" className="note-form" onSubmit={send} autoComplete="off">
       <div className="row">
@@ -47,7 +47,7 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
     </form>
   ) : (
     <div className="ready">
-      <div className="done-cass"><Cassette shell="cover" art={t.art} colours={pal} hue={hue ?? undefined} words={d.words || t.title} decor={d.decor} label={label} solo photo /></div>
+      <div className="done-cass"><Cassette shell="cover" art={t.art} colours={pal} hue={hue ?? base} words={d.words || t.title} decor={d.decor} label={label} solo photo /></div>
       <h2>Your tape for {d.toName} is ready</h2>
       <div className="link-row">
         <input className="link-in" readOnly value={link} aria-label="Link to your tape" onFocus={(e) => e.currentTarget.select()} />

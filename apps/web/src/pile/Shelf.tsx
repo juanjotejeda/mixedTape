@@ -7,7 +7,7 @@ import spineCase from './spine-case.webp';
 
 /** Phones: the tapes as a stack of cases seen edge-on, under a wooden shelf with the list's name taped on.
  *  Tapping a spine opens the tape as before; the yellow button opens the filters on a white screen. */
-export function Shelf({ label, tracks, onOpen, filters, xmas = false }: { xmas?: boolean; label: string; tracks: Track[]; onOpen: (t: Track) => void; filters: (close: () => void) => ReactNode }) {
+export function Shelf({ label, tracks, onOpen, filters, xmas = false }: { xmas?: boolean; label: string; tracks: Track[]; onOpen: (t: Track, hue: number) => void; filters: (close: () => void) => ReactNode }) {
   const [sheet, setSheet] = useState<'' | 'in' | 'out'>('');
   const scroller = useRef<HTMLDivElement>(null);
   const width = useWidth();
@@ -18,7 +18,7 @@ export function Shelf({ label, tracks, onOpen, filters, xmas = false }: { xmas?:
       <div className="shelf" ref={scroller}>
         <div className="shelf-top"><img src={shelfTop} alt="" draggable={false} /><span>{label}</span></div>
         <ul className="spines">
-          {tracks.map((t, i) => <Spine key={`${t.id}:${i}`} t={t} width={width} onOpen={() => onOpen(t)} colour={xmas ? XMAS[i % 3] : undefined} />)}
+          {tracks.map((t, i) => <Spine key={`${t.id}:${i}`} t={t} width={width} onOpen={(hue) => onOpen(t, hue)} xmas={xmas ? XMAS[i % 3] : undefined} />)}
         </ul>
         {tracks.length > 0 && <Footer page />}{/* not while a list is still loading: only the loader then */}
       </div>
@@ -32,15 +32,16 @@ export function Shelf({ label, tracks, onOpen, filters, xmas = false }: { xmas?:
 }
 
 /** The cover's colour made deep, so the white type reads: never grey, never yellow. Grey covers get a deep colour of their own. */
-function deep(c: string | undefined, id: string) {
+function deepHue(c: string | undefined, id: string) {
   const m = c?.match(/hsl\(([\d.]+)\s+([\d.]+)%/);
   let h = m && +m[2] >= 18 ? +m[1] : [...id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 360, 7);
   if (h >= 42 && h <= 78) h = h < 60 ? 28 : 95; // yellows → deep amber or olive green
-  return `hsl(${h} 55% ${h >= 180 && h <= 300 ? 30 : 24}%)`;
+  return h;
 }
+const deep = (h: number) => `hsl(${h} 55% ${h >= 180 && h <= 300 ? 30 : 24}%)`;
 
 /** Christmas songs: spines only in red, green and gold, in turn. */
-const XMAS = ['#8e1a22', '#17532a', '#7a5c10'];
+const XMAS = [{ c: '#8e1a22', h: 356 }, { c: '#17532a', h: 137 }, { c: '#7a5c10', h: 43 }];
 const REDUCED = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const useWidth = () => {
   const [w, setW] = useState(innerWidth);
@@ -60,7 +61,7 @@ function fit(text: string, caseW: number) {
   return Math.max(MIN, Math.min(MAX, Math.floor((room / ctx.measureText(text).width) * 100 * 10) / 10));
 }
 
-function Spine({ t, width, onOpen, colour }: { t: Track; width: number; onOpen: () => void; colour?: string }) {
+function Spine({ t, width, onOpen, xmas }: { t: Track; width: number; onOpen: (hue: number) => void; xmas?: { c: string; h: number } }) {
   const li = useRef<HTMLLIElement>(null);
   const [seen, setSeen] = useState(false); // read the cover's colour only once the case is near the screen
   useEffect(() => {
@@ -68,14 +69,14 @@ function Spine({ t, width, onOpen, colour }: { t: Track; width: number; onOpen: 
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { rootMargin: '600px 0px' });
     io.observe(el); return () => io.disconnect();
   }, []);
-  const pal = useCoverPalette(seen && !colour ? t.art : undefined);
-  const bg = colour ?? deep(pal?.[0], t.id);
+  const pal = useCoverPalette(seen && !xmas ? t.art : undefined);
+  const hue = xmas?.h ?? deepHue(pal?.[0], t.id), bg = xmas?.c ?? deep(hue); // the cassette inside takes the same hue
   const [, ready] = useState(0);
   useEffect(() => { void document.fonts?.load("700 20px Inter").then(() => ready(1)); }, []); // measure with Inter, not the fallback
   const name = `${t.title} – ${t.artist}`;
   return (
     <li ref={li}>
-      <button type="button" className="spine" aria-label={`${t.title} by ${t.artist}. Open`} onClick={onOpen}
+      <button type="button" className="spine" aria-label={`${t.title} by ${t.artist}. Open`} onClick={() => onOpen(hue)}
         style={{ '--c': bg, fontSize: fit(name, width - 8) } as React.CSSProperties}>
         <img src={spineCase} alt="" draggable={false} />
         <span>{name}</span>
