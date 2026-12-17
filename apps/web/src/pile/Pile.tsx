@@ -345,7 +345,7 @@ export function PilePage() {
           ))}
         </>}</div>
       </div>
-      {phone && tracks && <Shelf label={labelOf(view)} tracks={tracks} onOpen={openCase} filters={(close) => filterBody(close, false)} xmas={view.startsWith('xmas:')} />}
+      {phone && tracks && <Shelf label={labelOf(view)} tracks={tracks} onOpen={openCase} filters={(close) => filterBody(close, false)} xmas={view.startsWith('xmas:')} locked={intro} />}
       {intro && (
         <div className="intro" onClick={() => setIntro(false)}>
           <div className="in">

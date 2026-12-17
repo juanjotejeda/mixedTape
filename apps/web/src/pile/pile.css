@@ -562,6 +562,7 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 
 /* The filter button: white, round, ☰; it squashes and turns into ✕ while the white screen is up. */
 .fab{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));translate:-50% 0;z-index:45;display:grid;place-content:center;gap:3.6px;width:64px;height:64px;padding:0;border:0;border-radius:50%;background:#fff;box-shadow:0 4px 16px rgb(0 0 0/.28);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fab:disabled{z-index:20;cursor:default} /* under the welcome (z 25) and off until it's gone */
 .fab i{display:block;width:20px;height:3.6px;border-radius:2px;background:#0f0f0f;transition:transform .45s cubic-bezier(.4,1.9,.5,1),opacity .2s}
 .fab.x i:nth-child(1){transform:translateY(7.2px) rotate(45deg)}
 .fab.x i:nth-child(2){opacity:0;transform:scaleX(0)}
