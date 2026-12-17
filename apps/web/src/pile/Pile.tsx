@@ -13,8 +13,8 @@ import spindle from './spindle.png';
 import keyDown from './key-down.webp';
 import insertSound from './cassette-in.m4a?url'; // the user's 'Vhs Player Inserting Cassette Starting2'
 import caseSound from './case-open.m4a?url'; // Stormwave Audio, 'Closing Plastic Cassette Box 2'
-import { Steps } from '../tape/Steps';
 import { Footer } from '../Footer';
+import { Shelf } from './Shelf';
 import { glide, releaseSpeed } from './fling';
 import xIcon from './x.svg';
 import { bounds, grid as gridOf, ITEM_H, layout, place, promoSpots } from './layout';
@@ -87,11 +87,6 @@ export function PilePage() {
     setMsg(`Pulling ${labelOf(key)} from Audius…`);
     if (!lists[key] || lists[key].failed) loadList(key);
   }
-  function choose(kind: 'genre' | 'mood', v: string) {
-    const off = filter[kind] === v;
-    setFilter(off ? { [hk]: hv } : { [kind]: v });
-    pick(off ? HOME : `${kind}:${v}`);
-  }
   /** A surprise: any genre or mood, never the one already showing. */
   function random() {
     const [k, v] = anyPile(view);
@@ -100,8 +95,7 @@ export function PilePage() {
   const xmas = () => { setFilter({}); pick('xmas:Xmas songs'); };
   const trending = () => { setFilter({}); pick('trend:Trending'); };
   const phone = usePhone();
-  const [finding, setFinding] = useState(false);
-  const search = (text: string) => { setFinding(false); const t = text.trim(); if (t) { setFilter({}); pick(`q:${t}`); } };
+  const search = (text: string) => { const t = text.trim(); if (t) { setFilter({}); pick(`q:${t}`); } };
   const clearAll = () => { setFilter({ [hk]: hv }); pick(HOME); };
 
   // ---- Camera: drag or scroll to move; pinch, ⌘/Ctrl + scroll or the buttons to zoom ----
@@ -292,28 +286,31 @@ export function PilePage() {
 
   /** Back to how the page opens: the home pile at its starting zoom. */
   const reset = () => { if (view === HOME) frame(true); else clearAll(); };
-  const dropdown = (id: 'genre' | 'mood', title: string, values: string[]) => (
-    <div className="dd-wrap">
-      <button type="button" className={`dd ${filter[id] ? 'on' : ''}`} aria-expanded={menu === id} onClick={() => setMenu(menu === id ? null : id)}>
-        {filter[id] || title}
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg>
-      </button>
-      {menu === id && (
-        <div className="panel">
-          {values.map((v) => (
-            <button key={v} type="button" className={`opt ${filter[id] === v ? 'sel' : ''}`} aria-pressed={filter[id] === v} onClick={() => choose(id, v)}>
-              {id === 'mood' && <span className="emo" aria-hidden="true">{EMOJI[v]}</span>}<span>{v}</span>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+
+  /** The filters: search, quick picks, genres, moods. Desktop shows them in the Filter panel, phones on a white screen; `done` closes either. */
+  const filterBody = (done: () => void) => (
+    <>
+      <form className="fsearch" role="search" onSubmit={(e) => { e.preventDefault(); const t = String(new FormData(e.currentTarget).get('q') ?? '').trim(); if (t) { done(); search(t); } }}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
+        <input name="q" type="search" autoFocus placeholder="Search songs or artists" aria-label="Search songs or artists on Audius" defaultValue={view.startsWith('q:') ? view.slice(2) : ''} />
+      </form>
+      <p className="flabel">Quick picks</p>
+      <div className="chips">
+        <button type="button" className={`chip big ${view === 'trend:Trending' ? 'sel' : ''}`} onClick={() => { done(); trending(); }}>🔥 Trending</button>
+        {inSeason() && <button type="button" className={`chip big ${view.startsWith('xmas:') ? 'sel' : ''}`} onClick={() => { done(); xmas(); }}>🎄 Christmas</button>}
+        <button type="button" className="chip big" onClick={() => { done(); random(); }}>🎲 Random</button>
+      </div>
+      <p className="flabel">Genre</p>
+      <div className="chips">{GENRES.map((v) => <button key={v} type="button" className={`chip ${view === `genre:${v}` ? 'sel' : ''}`} aria-pressed={view === `genre:${v}`} onClick={() => { done(); setFilter({ genre: v }); pick(`genre:${v}`); }}>{v}</button>)}</div>
+      <p className="flabel">Mood</p>
+      <div className="chips">{MOODS.map((v) => <button key={v} type="button" className={`chip ${view === `mood:${v}` ? 'sel' : ''}`} aria-pressed={view === `mood:${v}`} onClick={() => { done(); setFilter({ mood: v }); pick(`mood:${v}`); }}>{EMOJI[v]} {v}</button>)}</div>
+    </>
   );
 
   return (
     <>
       <div className="vp" ref={vp}>
-        <div className="world" ref={world}>
+        <div className="world" ref={world}>{!phone && <>
           {rows && rows.heads.map((h) => <div key={`gh:${h.name}`} className="plabel left" style={{ left: h.x, top: h.y, width: h.w }}>{h.name} <span>{h.n}</span></div>)}
           {rows && rows.items.map(({ t, k, x, y }, i) => (
             <button key={`g:${k}`} type="button" className="item case-btn" aria-label={`${t.title} by ${t.artist}. Open`}
@@ -345,9 +342,9 @@ export function PilePage() {
               </span>
             </button>
           ))}
-        </div>
+        </>}</div>
       </div>
-      {!intro && phone && <div className="steps-home"><Steps /></div>}
+      {phone && tracks && <Shelf label={labelOf(view)} tracks={tracks} onOpen={openCase} filters={filterBody} />}
       {intro && (
         <div className="intro" onClick={() => setIntro(false)}>
           <div className="in">
@@ -359,7 +356,7 @@ export function PilePage() {
           </div>
         </div>
       )}
-      <div className={`dock${intro ? ' welcome' : ''}`}>
+      {!phone && <div className={`dock${intro ? ' welcome' : ''}`}>
         <div className="bar" ref={bar}>
           <img className="logo" src={logo} alt="mymixtape.fun" />
           <div className="views" role="group" aria-label="Show the tapes">
@@ -370,41 +367,18 @@ export function PilePage() {
               <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{[3, 10, 17].flatMap((y) => [3, 10, 17].map((x) => <rect key={`${x}${y}`} x={x} y={y} width="5" height="5" rx="1.2" />))}</svg>
             </button>
           </div>
-          {!phone && (
+          {(
             <div className="dd-wrap">
               <button type="button" className="fbtn" aria-expanded={menu === 'filter'} onClick={() => setMenu(menu === 'filter' ? null : 'filter')}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5Z" /></svg>Filter
               </button>
               {menu === 'filter' && (
                 <div className="fpanel" role="dialog" aria-label="Filter the tapes">
-                  <form className="fsearch" role="search" onSubmit={(e) => { e.preventDefault(); const t = String(new FormData(e.currentTarget).get('q') ?? '').trim(); if (t) { setMenu(null); search(t); } }}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
-                    <input name="q" type="search" autoFocus placeholder="Search songs or artists" aria-label="Search songs or artists on Audius" defaultValue={view.startsWith('q:') ? view.slice(2) : ''} />
-                  </form>
-                  <p className="flabel">Quick picks</p>
-                  <div className="chips">
-                    <button type="button" className={`chip big ${view === 'trend:Trending' ? 'sel' : ''}`} onClick={trending}>🔥 Trending</button>
-                    {inSeason() && <button type="button" className={`chip big ${view.startsWith('xmas:') ? 'sel' : ''}`} onClick={xmas}>🎄 Christmas</button>}
-                    <button type="button" className="chip big" onClick={random}>🎲 Random</button>
-                  </div>
-                  <p className="flabel">Genre</p>
-                  <div className="chips">{GENRES.map((v) => <button key={v} type="button" className={`chip ${view === `genre:${v}` ? 'sel' : ''}`} aria-pressed={view === `genre:${v}`} onClick={() => { setFilter({ genre: v }); pick(`genre:${v}`); }}>{v}</button>)}</div>
-                  <p className="flabel">Mood</p>
-                  <div className="chips">{MOODS.map((v) => <button key={v} type="button" className={`chip ${view === `mood:${v}` ? 'sel' : ''}`} aria-pressed={view === `mood:${v}`} onClick={() => { setFilter({ mood: v }); pick(`mood:${v}`); }}>{EMOJI[v]} {v}</button>)}</div>
+                  {filterBody(() => setMenu(null))}
                 </div>
               )}
             </div>
           )}
-          {phone && <>
-          {dropdown('genre', 'Genre', GENRES)}
-          <span className="or">or</span>
-          {dropdown('mood', 'Mood', MOODS)}
-          <span className="rnd"><span className="or">or</span>
-            <button type="button" className="dd" onClick={random}>🎲 Random</button>
-            <span className="or">or</span>
-            <button type="button" className="dd" onClick={() => setFinding(true)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>Search</button></span>
-          {view !== HOME && <button type="button" className="clear" onClick={clearAll}>Clear filter</button>}
-          </>}
           <span className="count"><span className="narrow">Pinch to zoom</span></span>
           <div className="zoom" role="group" aria-label="Zoom">
             <button type="button" aria-label="Zoom out" onClick={() => zoomBtn(1 / 1.4)}>−</button>
@@ -414,22 +388,11 @@ export function PilePage() {
           </div>
           <Footer />
         </div>
-      </div>
+      </div>}
       <div className="msg" aria-live="polite">
         {msg.startsWith('Pulling') && <div className="loader" aria-hidden="true"><Cassette shell={SHELLS[0][0]} words="Loading…" solo /></div>}
         {msg}
       </div>
-      {finding && (
-        <div className="overlay" role="dialog" aria-modal="true" aria-label="Search Audius">
-          <button type="button" className="backdrop" aria-label="Close search" onClick={() => setFinding(false)} />
-          <form className="findbar" role="search" onSubmit={(e) => { e.preventDefault(); search(new FormData(e.currentTarget).get('q') as string); }}>
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
-            <input name="q" type="search" autoFocus placeholder="Search songs or artists on Audius" aria-label="Search songs or artists on Audius"
-              defaultValue={view.startsWith('q:') ? view.slice(2) : ''} onKeyDown={(e) => { if (e.key === 'Escape') setFinding(false); }} />
-            <button type="submit" className="btn solid">Search</button>
-          </form>
-        </div>
-      )}
       {open && <Opened t={open} playing={playing} sounding={sounding} wind={wind} onToggle={() => toggle(open)} onSkip={skip} onShut={shut} onQuiet={stop} />}
       <audio ref={audio} crossOrigin="anonymous" preload="auto" onEnded={() => setPlaying(false)} />
     </>
