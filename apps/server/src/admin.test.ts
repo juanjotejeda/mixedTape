@@ -59,4 +59,17 @@ describe('admin', () => {
     const after = (await a.inject({ url: '/api/admin/reports', headers: auth })).json();
     expect(after.some((x: { tapeId: string }) => x.tapeId === id)).toBe(false);
   });
+
+  it('saves wishes and gives them back as a list and a CSV', async () => {
+    const a = app();
+    expect((await a.inject({ method: 'POST', url: '/api/wishes', payload: { wish: '  ' } })).statusCode).toBe(400);
+    expect((await a.inject({ method: 'POST', url: '/api/wishes', payload: { name: 'Ana', wish: 'Mixtapes with 3 songs', why: 'Say "more", =fun', device: 'phone' } })).statusCode).toBe(201);
+    expect((await a.inject('/api/admin/wishes')).statusCode).toBe(401);
+    const list = (await a.inject({ url: '/api/admin/wishes', headers: auth })).json();
+    expect(list[0]).toMatchObject({ name: 'Ana', wish: 'Mixtapes with 3 songs', device: 'phone' });
+    const csv = await a.inject({ url: '/api/admin/wishes.csv', headers: auth });
+    expect(csv.headers['content-type']).toContain('text/csv');
+    expect(csv.body.split('\r\n')[0]).toBe('\uFEFFWhen,First name,Wish,Why,Device');
+    expect(csv.body).toContain(',Ana,Mixtapes with 3 songs,"Say ""more"", =fun",phone');
+  });
 });

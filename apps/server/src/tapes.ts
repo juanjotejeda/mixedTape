@@ -6,7 +6,7 @@ import { newTape } from '@mixedtape/shared';
 import { schema, type Db } from './db';
 import { renderPreview } from './preview';
 
-const { tapes, tapeEvents, reports, voices } = schema;
+const { tapes, tapeEvents, reports, voices, wishes } = schema;
 const KEEP_VOICE = 60 * 864e5; // voice messages are deleted 60 days after recording
 const fresh = () => new Date(Date.now() - KEEP_VOICE);
 
@@ -87,6 +87,15 @@ export async function tapeRoutes(app: FastifyInstance, { db, indexHtml }: { db: 
     await db.insert(tapeEvents).values({ tapeId: t.id, type });
     if (type === 'played') await db.update(tapes).set({ firstPlayedAt: new Date() }).where(and(eq(tapes.id, t.id), isNull(tapes.firstPlayedAt)));
     return reply.status(204).send();
+  });
+
+  app.post<{ Body: { name?: string; wish?: string; why?: string; device?: string } }>('/api/wishes', { config: { rateLimit: { max: 10, timeWindow: '1 hour' } } }, async (req, reply) => {
+    const b = req.body ?? {}, txt = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n);
+    const wish = txt(b.wish, 1000);
+    if (!wish) return reply.status(400).send({ error: 'Tell us your wish' });
+    const device = ['phone', 'computer', 'both'].includes(String(b.device)) ? String(b.device) : '';
+    await db.insert(wishes).values({ name: txt(b.name, 30).split(/\s+/)[0], wish, why: txt(b.why, 1000), device });
+    return reply.status(201).send({ ok: true });
   });
 
   app.post<{ Params: { id: string }; Body: { reason?: string } }>('/api/tapes/:id/report', { config: { rateLimit: { max: 5, timeWindow: '1 hour' } } }, async (req, reply) => {

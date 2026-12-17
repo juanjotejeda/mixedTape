@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 
 type Row = { period: string; made: number; opened: number; played: number; replied: number };
 type Stats = { days: Row[]; weeks: Row[]; audius: { remaining: number; limit: number } | null };
+type Wish = { id: number; name: string; wish: string; why: string; device: string; at: string };
 type Report = { id: number; tapeId: string; reason: string; at: string; handled: boolean; status: string; fromName: string; toName: string; note: string; words: string };
 
 const KEY = 'mt-admin'; // kept for this browser tab only
@@ -12,6 +13,7 @@ export function AdminPage() {
   const [pw, setPw] = useState(() => sessionStorage.getItem(KEY) ?? '');
   const [stats, setStats] = useState<Stats | null>(null);
   const [reports, setReports] = useState<Report[]>([]);
+  const [wishes, setWishes] = useState<Wish[]>([]);
   const [err, setErr] = useState('');
 
   const call = async (method: string, url: string) => {
@@ -27,12 +29,20 @@ export function AdminPage() {
     sessionStorage.setItem(KEY, pw);
     setStats(s);
     setReports((await call('GET', '/api/admin/reports')) ?? []);
+    setWishes((await call('GET', '/api/admin/wishes')) ?? []);
   };
   useEffect(() => { if (pw) load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const act = async (method: string, url: string, ask?: string) => {
     if (ask && !confirm(ask)) return;
     if (await call(method, url)) load();
+  };
+  const csv = async () => {
+    const r = await fetch('/api/admin/wishes.csv', { headers: { authorization: `Bearer ${pw}` } }).catch(() => null);
+    if (!r?.ok) return setErr('Couldn’t download the wishes.');
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(await r.blob()), download: `wishes-${new Date().toISOString().slice(0, 10)}.csv` });
+    a.click();
+    URL.revokeObjectURL(a.href);
   };
   const [del, setDel] = useState('');
   const deleteTape = (e: FormEvent) => {
@@ -90,6 +100,15 @@ export function AdminPage() {
             </td>
           </tr>
         )) : <tr><td colSpan={5}>No reports.</td></tr>}</tbody>
+      </table>
+
+      <h2>Wishes ({wishes.length})</h2>
+      <p><button type="button" className="btn ghost" onClick={csv} disabled={!wishes.length}>Download CSV</button></p>
+      <table className="adm">
+        <thead><tr><th>When</th><th>First name</th><th>Wish</th><th>Why</th><th>Device</th></tr></thead>
+        <tbody>{wishes.length ? wishes.map((w) => (
+          <tr key={w.id}><td>{new Date(w.at).toLocaleString()}</td><td>{w.name}</td><td>{w.wish}</td><td>{w.why}</td><td>{w.device}</td></tr>
+        )) : <tr><td colSpan={5}>No wishes yet.</td></tr>}</tbody>
       </table>
 
       <h2>Delete a tape</h2>

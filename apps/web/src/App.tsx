@@ -6,6 +6,7 @@ import { route } from './routes';
 import { MakePage } from './tape/Make';
 import { SentPage } from './tape/Sent';
 import { TapePage } from './tape/Tape';
+import { WishesPage } from './pages/Wishes';
 
 export function App() {
   const page = route(location.pathname);
@@ -13,7 +14,7 @@ export function App() {
   if (page.name === '/') return <PilePage />;
   const body = {
     '/make': <MakePage />, '/sent': <SentPage />, tape: <TapePage id={page.tapeId!} />, '/admin': <AdminPage />,
-    '/privacy': <PrivacyPage />, '/terms': <TermsPage />, '/imprint': <ImprintPage />,
+    '/privacy': <PrivacyPage />, '/terms': <TermsPage />, '/imprint': <ImprintPage />, '/wishes': <WishesPage />,
   }[page.name] ?? <section className="wrap"><h1>{page.title}</h1><p className="lede"><a href="/">Go to the pile</a></p></section>;
   return (
     <>
