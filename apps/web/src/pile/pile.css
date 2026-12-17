@@ -543,3 +543,46 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 .promo .b{margin-top:8px;font-size:27px}
 /* Grid view: each genre's name and count over its rows, flush with the first tape. */
 .plabel.left{translate:0 -100%;text-align:left}
+
+/* ---- Phones: the tapes as a shelf of cases seen edge-on (Shelf.tsx). Desktop never renders any of this. ---- */
+.shelf{position:fixed;inset:0;z-index:2;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#2e2d2b}
+.shelf-top{position:sticky;top:0;z-index:3}
+.shelf-top img{display:block;width:100%;height:auto;box-shadow:0 6px 14px rgb(0 0 0/.45)}
+/* the masking tape runs 115–1085 across and 40–175 down the 1179 × 205 picture */
+.shelf-top span{position:absolute;left:11%;right:9.5%;top:19.5%;bottom:14.6%;display:block;align-content:center;text-align:center;font:400 8vw/1 'Indie Flower',cursive;color:#1c1b19;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spines{list-style:none;margin:0;padding:6px 4px 0}
+.spines li{margin-bottom:calc((100vw - 8px) * -0.018)} /* the cases sit snugly on each other, like the mockup's stack */
+.spine{position:relative;display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* the spine: the case picture's see-through middle (49–1100 across, 36–172 down of 1149 × 210), in the cover's colour */
+.spine::before{content:'';position:absolute;left:4.27%;right:4.26%;top:17.1%;bottom:18.1%;border-radius:calc((100vw - 8px) * 0.0125);background:var(--c);transition:background .4s}
+.spine img{position:relative;display:block;width:100%;height:auto;pointer-events:none}
+.spine span{position:absolute;left:calc(4.27% + 14px);right:calc(4.26% + 14px);top:50%;translate:0 -52%;display:block;font-weight:700;line-height:1.15;color:#fff;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spine:active{translate:6px 0;transition:translate .1s}
+.shelf > footer.credit.page-foot{margin:24px 0 104px}
+
+/* The filter button: yellow, round, ☰; it squashes and turns into ✕ while the white screen is up. */
+.fab{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));translate:-50% 0;z-index:45;display:grid;place-content:center;gap:3.6px;width:64px;height:64px;padding:0;border:0;border-radius:50%;background:#f5cb45;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fab i{display:block;width:20px;height:3.6px;border-radius:2px;background:#0f0f0f;transition:transform .45s cubic-bezier(.4,1.9,.5,1),opacity .2s}
+.fab.x i:nth-child(1){transform:translateY(7.2px) rotate(45deg)}
+.fab.x i:nth-child(2){opacity:0;transform:scaleX(0)}
+.fab.x i:nth-child(3){transform:translateY(-7.2px) rotate(-45deg)}
+.fab.x{animation:boing .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes boing{0%{scale:1}25%{scale:1.25 .78}55%{scale:.9 1.12}100%{scale:1}}
+
+/* The white screen: a gooey blob that wells up out of the button, then the rows bounce in one after another. */
+.sheet{position:fixed;inset:0;z-index:40;overflow-y:auto;overscroll-behavior:contain;padding:28px 20px calc(120px + env(safe-area-inset-bottom));background:#fff;color:#1c1b19}
+.sheet .chip{height:40px;font-size:15px}
+.sheet .chip.big{height:44px}
+.sheet.in{animation:goo .62s cubic-bezier(.65,0,.25,1) both}
+.sheet.out{animation:goo .42s cubic-bezier(.6,0,.8,.3) reverse both}
+@keyframes goo{
+  0%{clip-path:ellipse(0 0 at 50% calc(100% - 52px))}
+  35%{clip-path:ellipse(26% 14% at 50% calc(100% - 70px))}
+  65%{clip-path:ellipse(70% 46% at 50% 62%)}
+  100%{clip-path:ellipse(160% 160% at 50% 50%)}
+}
+.sheet.in > *{animation:hop .55s cubic-bezier(.3,1.7,.5,1) both}
+.sheet.in > :nth-child(1){animation-delay:.22s}.sheet.in > :nth-child(2){animation-delay:.27s}.sheet.in > :nth-child(3){animation-delay:.32s}
+.sheet.in > :nth-child(4){animation-delay:.37s}.sheet.in > :nth-child(5){animation-delay:.42s}.sheet.in > :nth-child(6){animation-delay:.47s}.sheet.in > :nth-child(7){animation-delay:.52s}
+@keyframes hop{0%{opacity:0;translate:0 40px;rotate:-4deg;scale:.8}100%{opacity:1;translate:0 0;rotate:0deg;scale:1}}
+@media (prefers-reduced-motion: reduce){.sheet.in,.sheet.out,.sheet.in > *,.fab.x{animation:none}}
