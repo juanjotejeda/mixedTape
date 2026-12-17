@@ -357,7 +357,7 @@ export function PilePage() {
           </div>
         </div>
       )}
-      {!phone && <div className={`dock${intro ? ' welcome' : ''}`}>
+      {!phone && <div className={`dock${intro ? ' welcome' : ''}`} inert={intro}>
         <div className="bar" ref={bar}>
           <img className="logo" src={logo} alt="mymixtape.fun" />
           <div className="views" role="group" aria-label="Show the tapes">
