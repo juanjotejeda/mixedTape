@@ -291,9 +291,9 @@ export function PilePage() {
   /** The filters: search, quick picks, genres, moods. Desktop shows them in the Filter panel, phones on a white screen; `done` closes either. */
   const filterBody = (done: () => void, focus = true) => (
     <>
-      <form className="fsearch" role="search" onSubmit={(e) => { e.preventDefault(); const t = String(new FormData(e.currentTarget).get('q') ?? '').trim(); if (t) { done(); search(t); } }}>
+      <form className="fsearch" role="search" autoComplete="off" onSubmit={(e) => { e.preventDefault(); const t = String(new FormData(e.currentTarget).get('tapesearch') ?? '').trim(); if (t) { done(); search(t); } }}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
-        <input name="q" type="search" autoFocus={focus} placeholder="Search songs or artists" aria-label="Search songs or artists on Audius" defaultValue={view.startsWith('q:') ? view.slice(2) : ''} />
+        <input name="tapesearch" type="search" autoComplete="off" autoFocus={focus} placeholder="Search songs or artists" aria-label="Search songs or artists on Audius" defaultValue={view.startsWith('q:') ? view.slice(2) : ''} />
       </form>
       <p className="flabel">Quick picks</p>
       <div className="chips">
