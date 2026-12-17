@@ -31,8 +31,16 @@ export function Shelf({ label, tracks, onOpen, filters, xmas = false }: { xmas?:
   );
 }
 
+/** The cover's colour made deep, so the white type reads: never grey, never yellow. Grey covers get a deep colour of their own. */
+function deep(c: string | undefined, id: string) {
+  const m = c?.match(/hsl\(([\d.]+)\s+([\d.]+)%/);
+  let h = m && +m[2] >= 18 ? +m[1] : [...id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 360, 7);
+  if (h >= 42 && h <= 78) h = h < 60 ? 28 : 95; // yellows → deep amber or olive green
+  return `hsl(${h} 55% ${h >= 180 && h <= 300 ? 30 : 24}%)`;
+}
+
 /** Christmas songs: spines only in red, green and gold, in turn. */
-const XMAS = ['#b3202a', '#1f6b35', '#c9a227'];
+const XMAS = ['#8e1a22', '#17532a', '#7a5c10'];
 const REDUCED = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const useWidth = () => {
   const [w, setW] = useState(innerWidth);
@@ -61,13 +69,14 @@ function Spine({ t, width, onOpen, colour }: { t: Track; width: number; onOpen: 
     io.observe(el); return () => io.disconnect();
   }, []);
   const pal = useCoverPalette(seen && !colour ? t.art : undefined);
+  const bg = colour ?? deep(pal?.[0], t.id);
   const [, ready] = useState(0);
   useEffect(() => { void document.fonts?.load("700 20px Inter").then(() => ready(1)); }, []); // measure with Inter, not the fallback
   const name = `${t.title} – ${t.artist}`;
   return (
     <li ref={li}>
       <button type="button" className="spine" aria-label={`${t.title} by ${t.artist}. Open`} onClick={onOpen}
-        style={{ '--c': colour ?? pal?.[0] ?? '#6f6b64', fontSize: fit(name, width - 8) } as React.CSSProperties}>
+        style={{ '--c': bg, fontSize: fit(name, width - 8) } as React.CSSProperties}>
         <img src={spineCase} alt="" draggable={false} />
         <span>{name}</span>
       </button>
