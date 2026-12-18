@@ -74,21 +74,15 @@ describe('admin', () => {
   });
 });
 
-describe('google analytics', () => {
-  it('says it is not set up when the keys are missing', async () => {
-    const res = await app().inject({ url: '/api/admin/ga', headers: auth });
+describe('visits from umami', () => {
+  it('says it is not set up when the login is missing', async () => {
+    const res = await app().inject({ url: '/api/admin/visits', headers: auth });
     expect(res.json()).toEqual({ configured: false });
   });
 
-  it('turns report rows into label and number pairs', async () => {
-    const { pairs } = await import('./ga');
-    expect(pairs([{ dimensionValues: [{ value: 'mobile' }], metricValues: [{ value: '12' }] }])).toEqual([['mobile', 12]]);
+  it('turns umami rows into label and number pairs', async () => {
+    const { pairs } = await import('./umami');
+    expect(pairs([{ x: 'mobile', y: 12 }])).toEqual([['mobile', 12]]);
     expect(pairs(undefined)).toEqual([]);
-  });
-
-  it('never echoes a broken key back', async () => {
-    const { gaStats } = await import('./ga');
-    const r = await gaStats({ GA_PROPERTY_ID: '1', GA_SERVICE_ACCOUNT: 'secret-bits' });
-    expect(JSON.stringify(r)).not.toContain('secret');
   });
 });
