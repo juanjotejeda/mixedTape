@@ -1,7 +1,7 @@
 // Visit numbers for the admin page, read from our own Umami (cookie-free, counts every visit).
 // Set in Railway: UMAMI_USER and UMAMI_PASSWORD of a view-only Umami user.
 const URL = 'https://umami-production-ea6561a4.up.railway.app';
-const SITE = '71f180cd-b1ce-4a74-bec3-065b47598daf';
+const SITE = 'ed833be5-321d-4e3b-89d1-20942cb51d7f';
 type XY = { x: string; y: number };
 export type Pair = [string, number];
 export type Visits = { configured: false } | { configured: true; error?: string; days: Pair[]; channels: Pair[]; sources: Pair[]; devices: Pair[]; countries: Pair[]; pages: Pair[] };
