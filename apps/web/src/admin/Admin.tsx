@@ -1,19 +1,34 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { Columns, Funnel, HBars, Meter, Tile, type Pair } from './charts';
 
 type Row = { period: string; made: number; opened: number; played: number; replied: number };
 type Stats = { days: Row[]; weeks: Row[]; audius: { remaining: number; limit: number } | null; level: 'ok' | 'warn' | 'locked' };
 type Wish = { id: number; name: string; wish: string; why: string; device: string; at: string };
+type Ga = { configured: false } | { configured: true; error?: string; days: Pair[]; channels: Pair[]; sources: Pair[]; devices: Pair[]; countries: Pair[]; pages: Pair[] };
+type Tab = 'marketing' | 'usage';
 type Report = { id: number; tapeId: string; reason: string; at: string; handled: boolean; status: string; fromName: string; toName: string; note: string; words: string };
 
 const KEY = 'mt-admin'; // kept for this browser tab only
-const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : '–');
+/** The last n days, oldest first, with 0 for days without tapes. */
+const lastDays = (rows: Row[], n: number, key: keyof Omit<Row, 'period'>): Pair[] => Array.from({ length: n }, (_, i) => {
+  const d = new Date(Date.now() - (n - 1 - i) * 86_400_000).toISOString().slice(0, 10);
+  return [d, rows.find((r) => r.period === d)?.[key] ?? 0];
+});
+const sum = (rows: Row[], key: keyof Omit<Row, 'period'>) => rows.reduce((a, r) => a + r[key], 0);
 
-// Desktop only (PRD I-6). Plain tables.
+const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
+const MEGAPHONE = 'M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12';
+const CHART = 'M4 20V10M10 20V4M16 20v-7M22 20H2';
+
+// Desktop only (PRD I-6). Side menu: Marketing and Platform usage.
 export function AdminPage() {
   const [pw, setPw] = useState(() => sessionStorage.getItem(KEY) ?? '');
   const [stats, setStats] = useState<Stats | null>(null);
   const [reports, setReports] = useState<Report[]>([]);
   const [wishes, setWishes] = useState<Wish[]>([]);
+  const [ga, setGa] = useState<Ga | null>(null);
+  const [tab, setTab] = useState<Tab>(() => (location.hash === '#marketing' ? 'marketing' : 'usage'));
+  const go = (t: Tab) => { setTab(t); history.replaceState(null, '', `#${t}`); };
   const [err, setErr] = useState('');
 
   const call = async (method: string, url: string) => {
@@ -30,6 +45,7 @@ export function AdminPage() {
     setStats(s);
     setReports((await call('GET', '/api/admin/reports')) ?? []);
     setWishes((await call('GET', '/api/admin/wishes')) ?? []);
+    setGa(await call('GET', '/api/admin/ga'));
   };
   useEffect(() => { if (pw) load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -62,28 +78,58 @@ export function AdminPage() {
     </section>
   );
 
-  const table = (title: string, rows: Row[]) => (
-    <>
-      <h2>{title}</h2>
-      <table className="adm">
-        <thead><tr><th>Starting</th><th>Made</th><th>Opened</th><th>Played</th><th>Played / opened</th><th>Sent back</th><th>Sent back / played</th></tr></thead>
-        <tbody>{rows.length ? rows.map((r) => (
-          <tr key={r.period}><td>{r.period}</td><td>{r.made}</td><td>{r.opened}</td><td>{r.played}</td><td>{pct(r.played, r.opened)}</td><td>{r.replied}</td><td>{pct(r.replied, r.played)}</td></tr>
-        )) : <tr><td colSpan={7}>Nothing yet.</td></tr>}</tbody>
-      </table>
-    </>
+  const gaOn = ga?.configured ? ga : null;
+  // Until Google Analytics is connected, its cards hide and the setup card shows instead.
+  const gaCard = (title: string, body: (g: Extract<Ga, { configured: true }>) => ReactNode, wide = false) => gaOn && (
+    <div className={`card${wide ? ' wide' : ''}`}>
+      <h3>{title}</h3>
+      {gaOn.error ? <p className="err" role="alert">{gaOn.error}</p> : body(gaOn)}
+    </div>
+  );
+  const gaSetup = ga && !ga.configured && (
+    <div className="card wide setup">
+      <h3>Connect Google Analytics</h3>
+      <ol>
+        <li>In Google Cloud, make a service account and download its JSON key. Switch on the “Google Analytics Data API” in the same project.</li>
+        <li>In Google Analytics → Admin → Property access management, add the service account’s email as a Viewer.</li>
+        <li>In Railway (mixedTape, production), add <code>GA_PROPERTY_ID</code> (the number under Admin → Property details) and <code>GA_SERVICE_ACCOUNT</code> (the whole JSON key).</li>
+      </ol>
+      <p className="muted">Google Analytics only counts visitors who said yes to cookies, so its numbers are lower than real traffic.</p>
+    </div>
   );
 
-  return (
-    <section className="wrap admin">
-      <h1>Admin</h1>
-      {err && <p className="err" role="alert">{err}</p>}
+  const usage = (
+    <>
+      <h1>Platform usage</h1>
       {stats.level === 'locked' && <p className="err" role="alert"><b>Audius budget almost gone (95%+): new tapes are paused until next month.</b> Sent tapes still play. Ask Audius for a bigger limit to reopen sooner.</p>}
       {stats.level === 'warn' && <p className="err" role="alert"><b>Audius budget over 80% this month.</b> At 95% new tapes pause until next month.</p>}
-      <p className="lede">Counts are tapes, not clicks: a tape opened five times counts once.
-        {stats.audius && <> Audius this month: {(stats.audius.limit - stats.audius.remaining).toLocaleString()} of {stats.audius.limit.toLocaleString()} requests used.</>}</p>
-      {table('Per day (last 14 days)', stats.days)}
-      {table('Per week (last 8 weeks)', stats.weeks)}
+      <p className="lede">Last 14 days. Counts are tapes, not clicks: a tape opened five times counts once.</p>
+      <div className="tiles">
+        <Tile label="Made" data={lastDays(stats.days, 14, 'made')} />
+        <Tile label="Opened" data={lastDays(stats.days, 14, 'opened')} />
+        <Tile label="Played" data={lastDays(stats.days, 14, 'played')} />
+        <Tile label="Sent back" data={lastDays(stats.days, 14, 'replied')} />
+      </div>
+      <div className="grid">
+        <div className="card">
+          <h3>From made to sent back (8 weeks)</h3>
+          <Funnel steps={[['Made', sum(stats.weeks, 'made')], ['Opened', sum(stats.weeks, 'opened')], ['Played', sum(stats.weeks, 'played')], ['Sent back', sum(stats.weeks, 'replied')]]} />
+        </div>
+        <div className="card">
+          <h3>Tapes made per week</h3>
+          <Columns data={[...stats.weeks].reverse().map((r): Pair => [r.period, r.made])} />
+        </div>
+        <div className="card wide">
+          <h3>Audius this month</h3>
+          {stats.audius ? <Meter used={stats.audius.limit - stats.audius.remaining} limit={stats.audius.limit} marks={[80, 95]} /> : <p className="muted">Audius didn’t say.</p>}
+          <p className="muted">At 80% you get a warning, at 95% new tapes pause.</p>
+        </div>
+        {gaCard('Visitors per day (Google Analytics, 28 days)', (g) => <Columns data={g.days} />, true)}
+        {gaCard('Devices', (g) => <HBars data={g.devices} />)}
+        {gaCard('Countries', (g) => <HBars data={g.countries} />)}
+        {gaCard('Most visited pages', (g) => <HBars data={g.pages} />, true)}
+        {gaSetup}
+      </div>
 
       <h2>Reports</h2>
       <table className="adm">
@@ -104,6 +150,38 @@ export function AdminPage() {
         )) : <tr><td colSpan={5}>No reports.</td></tr>}</tbody>
       </table>
 
+      <h2>Delete a tape</h2>
+      <form className="linkbox" onSubmit={deleteTape}>
+        <input aria-label="Tape link or id" placeholder="Paste the tape link, e.g. https://www.mymixtape.fun/t/…" value={del} onChange={(e) => setDel(e.target.value)} required />
+        <button className="btn ghost">Delete</button>
+      </form>
+      <p className="credits">For someone who asks for their data to be deleted, or for test tapes.</p>
+    </>
+  );
+
+  const played = sum(stats.weeks, 'played'), back = sum(stats.weeks, 'replied');
+  const marketing = (
+    <>
+      <h1>Marketing</h1>
+      <div className="grid">
+        <div className="card">
+          <h3>Link preview</h3>
+          <div className="fb">
+            <img src="/og.jpg" alt="The picture people see when the home page is shared" />
+            <div><small>MYMIXTAPE.FUN</small><b>mymixtape.fun — send a song to a friend</b><span>Pick a song, record a message and send it on a tape.</span></div>
+          </div>
+          <p className="muted">What Facebook, WhatsApp and others show for www.mymixtape.fun. <a href="https://developers.facebook.com/tools/debug/?q=https%3A%2F%2Fwww.mymixtape.fun%2F" target="_blank" rel="noopener">Refresh it on Facebook</a></p>
+        </div>
+        <div className="card">
+          <h3>Word of mouth (8 weeks)</h3>
+          <div className="ring" style={{ '--p': played ? back / played : 0 } as CSSProperties}><b>{played ? `${Math.round((back / played) * 100)}%` : '–'}</b></div>
+          <p className="muted">Of {played.toLocaleString()} played tapes, {back.toLocaleString()} got a tape sent back.</p>
+        </div>
+        {gaCard('How people find us', (g) => <HBars data={g.channels} />)}
+        {gaCard('Top sources', (g) => <HBars data={g.sources} />)}
+        {gaSetup}
+      </div>
+
       <h2>Wishes ({wishes.length})</h2>
       <p><button type="button" className="btn ghost" onClick={csv} disabled={!wishes.length}>Download CSV</button></p>
       <table className="adm">
@@ -112,14 +190,21 @@ export function AdminPage() {
           <tr key={w.id}><td>{new Date(w.at).toLocaleString()}</td><td>{w.name}</td><td>{w.wish}</td><td>{w.why}</td><td>{w.device}</td></tr>
         )) : <tr><td colSpan={5}>No wishes yet.</td></tr>}</tbody>
       </table>
+    </>
+  );
 
-      <h2>Delete a tape</h2>
-      <form className="linkbox" onSubmit={deleteTape}>
-        <input aria-label="Tape link or id" placeholder="Paste the tape link, e.g. https://www.mymixtape.fun/t/…" value={del} onChange={(e) => setDel(e.target.value)} required />
-        <button className="btn ghost">Delete</button>
-      </form>
-      <p className="credits">For someone who asks for their data to be deleted, or for test tapes.</p>
-      <p className="credits"><button type="button" className="link" onClick={() => { sessionStorage.removeItem(KEY); location.reload(); }}>Log out</button></p>
-    </section>
+  return (
+    <div className="admin-shell">
+      <nav className="side" aria-label="Admin">
+        <b className="side-title">Admin</b>
+        <button type="button" aria-current={tab === 'marketing' ? 'page' : undefined} onClick={() => go('marketing')}><Icon d={MEGAPHONE} />Marketing</button>
+        <button type="button" aria-current={tab === 'usage' ? 'page' : undefined} onClick={() => go('usage')}><Icon d={CHART} />Platform usage</button>
+        <button type="button" className="side-out" onClick={() => { sessionStorage.removeItem(KEY); location.reload(); }}>Log out</button>
+      </nav>
+      <section className="admin">
+        {err && <p className="err" role="alert">{err}</p>}
+        {tab === 'usage' ? usage : marketing}
+      </section>
+    </div>
   );
 }
