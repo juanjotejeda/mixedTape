@@ -4,7 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import { AUDIUS_KEY } from '@mixedtape/shared';
 import type { Usage, budget } from './budget';
 import { schema, type Db } from './db';
-import { gaStats } from './ga';
+import { visits } from './umami';
 
 const { tapes, tapeEvents, reports, wishes } = schema;
 // One CSV cell: quoted when needed; a leading = + - @ is defused so spreadsheets don't run it.
@@ -49,7 +49,7 @@ export async function adminRoutes(app: FastifyInstance, { db, password, check }:
     level: (await check()).level,
   }));
 
-  app.get('/api/admin/ga', limit, () => gaStats());
+  app.get('/api/admin/visits', limit, () => visits());
 
   app.get('/api/admin/reports', limit, async () =>
     db.select({ id: reports.id, tapeId: reports.tapeId, reason: reports.reason, at: reports.at, handled: reports.handled,

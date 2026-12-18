@@ -14,6 +14,10 @@ const lastDays = (rows: Row[], n: number, key: keyof Omit<Row, 'period'>): Pair[
   const d = new Date(Date.now() - (n - 1 - i) * 86_400_000).toISOString().slice(0, 10);
   return [d, rows.find((r) => r.period === d)?.[key] ?? 0];
 });
+const names = new Intl.DisplayNames(['en'], { type: 'region' });
+const region = (c: string) => { try { return names.of(c) ?? c; } catch { return c; } };
+// Umami's channel ids in plain words, e.g. organicSocial → Organic social
+const channel = (c: string) => c ? (c[0].toUpperCase() + c.slice(1).replace(/([A-Z])/g, ' $1').toLowerCase()) : 'Direct';
 const sum = (rows: Row[], key: keyof Omit<Row, 'period'>) => rows.reduce((a, r) => a + r[key], 0);
 
 const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
@@ -45,7 +49,7 @@ export function AdminPage() {
     setStats(s);
     setReports((await call('GET', '/api/admin/reports')) ?? []);
     setWishes((await call('GET', '/api/admin/wishes')) ?? []);
-    setGa(await call('GET', '/api/admin/ga'));
+    setGa(await call('GET', '/api/admin/visits'));
   };
   useEffect(() => { if (pw) load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -78,8 +82,8 @@ export function AdminPage() {
     </section>
   );
 
-  const gaOn = ga?.configured ? ga : null;
-  // Until Google Analytics is connected, its cards hide and the setup card shows instead.
+  const gaOn = ga?.configured ? { ...ga, countries: ga.countries.map(([c, n]): Pair => [region(c), n]), channels: ga.channels.map(([c, n]): Pair => [channel(c), n]) } : null;
+  // Until Umami is connected, its cards hide and the setup card shows instead.
   const gaCard = (title: string, body: (g: Extract<Ga, { configured: true }>) => ReactNode, wide = false) => gaOn && (
     <div className={`card${wide ? ' wide' : ''}`}>
       <h3>{title}</h3>
@@ -88,13 +92,12 @@ export function AdminPage() {
   );
   const gaSetup = ga && !ga.configured && (
     <div className="card wide setup">
-      <h3>Connect Google Analytics</h3>
+      <h3>Connect Umami</h3>
       <ol>
-        <li>In Google Cloud, make a service account and download its JSON key. Switch on the “Google Analytics Data API” in the same project.</li>
-        <li>In Google Analytics → Admin → Property access management, add the service account’s email as a Viewer.</li>
-        <li>In Railway (mixedTape, production), add <code>GA_PROPERTY_ID</code> (the number under Admin → Property details) and <code>GA_SERVICE_ACCOUNT</code> (the whole JSON key).</li>
+        <li>In Umami, go to Settings → Users and add a user with the role “View only”.</li>
+        <li>Give that user access to the mymixtape.fun website.</li>
+        <li>In Railway (mixedTape, production), add <code>UMAMI_USER</code> and <code>UMAMI_PASSWORD</code> with that user’s login.</li>
       </ol>
-      <p className="muted">Google Analytics only counts visitors who said yes to cookies, so its numbers are lower than real traffic.</p>
     </div>
   );
 
@@ -124,10 +127,10 @@ export function AdminPage() {
           {stats.audius ? <Meter used={stats.audius.limit - stats.audius.remaining} limit={stats.audius.limit} marks={[80, 95]} /> : <p className="muted">Audius didn’t say.</p>}
           <p className="muted">At 80% you get a warning, at 95% new tapes pause.</p>
         </div>
-        {gaCard('Visitors per day (Google Analytics, 28 days)', (g) => <Columns data={g.days} />, true)}
-        {gaCard('Devices', (g) => <HBars data={g.devices} />)}
-        {gaCard('Countries', (g) => <HBars data={g.countries} />)}
-        {gaCard('Most visited pages', (g) => <HBars data={g.pages} />, true)}
+        {gaCard('Visits per day (28 days)', (g) => <Columns data={g.days} />, true)}
+        {gaCard('Devices (28 days)', (g) => <HBars data={g.devices} />)}
+        {gaCard('Countries (28 days)', (g) => <HBars data={g.countries} />)}
+        {gaCard('Most visited pages (28 days)', (g) => <HBars data={g.pages} />, true)}
         {gaSetup}
       </div>
 
@@ -177,8 +180,8 @@ export function AdminPage() {
           <div className="ring" style={{ '--p': played ? back / played : 0 } as CSSProperties}><b>{played ? `${Math.round((back / played) * 100)}%` : '–'}</b></div>
           <p className="muted">Of {played.toLocaleString()} played tapes, {back.toLocaleString()} got a tape sent back.</p>
         </div>
-        {gaCard('How people find us', (g) => <HBars data={g.channels} />)}
-        {gaCard('Top sources', (g) => <HBars data={g.sources} />)}
+        {gaCard('How people find us (28 days)', (g) => <HBars data={g.channels} />)}
+        {gaCard('Top sources (28 days)', (g) => <HBars data={g.sources} />)}
         {gaSetup}
       </div>
 
