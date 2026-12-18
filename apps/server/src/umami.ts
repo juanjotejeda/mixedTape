@@ -25,6 +25,7 @@ export async function visits(env = process.env): Promise<Visits> {
     }
     const r = await fetch(`${URL}/api/websites/${SITE}/${path}${path.includes('?') ? '&' : '?'}startAt=${startAt}&endAt=${endAt}`, { headers: { authorization: `Bearer ${token}` } });
     if (r.status === 401 && retry) { token = ''; return get(path, false); } // token expired: log in again once
+    if (r.status === 401 || r.status === 403 || r.status === 404) throw new Error('The Umami user can’t see the mymixtape.fun website yet: put the website and the user in the same Umami team');
     if (!r.ok) throw new Error(`Umami said ${r.status}`);
     return r.json();
   };
