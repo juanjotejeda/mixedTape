@@ -1,7 +1,6 @@
 // Visit numbers for the admin page, read from our own Umami (cookie-free, counts every visit).
-// Set in Railway: UMAMI_USER and UMAMI_PASSWORD of a view-only Umami user.
+// Set in Railway: UMAMI_SHARE, the website's share link from Umami (view only, one website).
 const URL = 'https://umami-production-ea6561a4.up.railway.app';
-const SITE = 'ed833be5-321d-4e3b-89d1-20942cb51d7f';
 type XY = { x: string; y: number };
 export type Pair = [string, number];
 export type Visits = { configured: false } | { configured: true; error?: string; days: Pair[]; channels: Pair[]; sources: Pair[]; devices: Pair[]; countries: Pair[]; pages: Pair[] };
@@ -9,28 +8,29 @@ export type Visits = { configured: false } | { configured: true; error?: string;
 /** Umami's [{x, y}] as [label, number] pairs. */
 export const pairs = (rows: XY[] = []): Pair[] => rows.map((r) => [String(r.x ?? ''), Number(r.y ?? 0)]);
 
-let token = '';
+let share: { websiteId: string; token: string } | null = null;
 let cache: { at: number; data: Visits } | null = null;
 export async function visits(env = process.env): Promise<Visits> {
-  const { UMAMI_USER: username, UMAMI_PASSWORD: password } = env;
-  if (!username || !password) return { configured: false };
+  const slug = env.UMAMI_SHARE?.trim().split('/').pop();
+  if (!slug) return { configured: false };
   if (cache && Date.now() - cache.at < 10 * 60_000) return cache.data;
   const empty = { configured: true as const, days: [], channels: [], sources: [], devices: [], countries: [], pages: [] };
   const endAt = Date.now(), startAt = endAt - 28 * 86_400_000;
+  const open = async () => {
+    const r = await fetch(`${URL}/api/share/${encodeURIComponent(slug)}`);
+    if (!r.ok) throw new Error(r.status === 404 ? 'The Umami share link no longer works: make a new one and put it in UMAMI_SHARE' : `Umami said ${r.status}`);
+    return (share = (await r.json()) as { websiteId: string; token: string });
+  };
   const get = async (path: string, retry = true): Promise<unknown> => {
-    if (!token) {
-      const r = await fetch(`${URL}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username, password }) });
-      if (!r.ok) throw new Error(r.status === 401 ? 'Umami refused the login: check UMAMI_USER and UMAMI_PASSWORD' : `Umami login failed (${r.status})`);
-      token = (await r.json()).token;
-    }
-    const r = await fetch(`${URL}/api/websites/${SITE}/${path}${path.includes('?') ? '&' : '?'}startAt=${startAt}&endAt=${endAt}`, { headers: { authorization: `Bearer ${token}` } });
-    if (r.status === 401 && retry) { token = ''; return get(path, false); } // token expired: log in again once
-    if (r.status === 401 || r.status === 403 || r.status === 404) throw new Error('The Umami user can’t see the mymixtape.fun website yet: put the website and the user in the same Umami team');
+    const { websiteId, token } = share ?? (await open());
+    const r = await fetch(`${URL}/api/websites/${websiteId}/${path}&startAt=${startAt}&endAt=${endAt}`, { headers: { 'x-umami-share-token': token, 'x-umami-share-context': '1' } });
+    if (r.status === 401 && retry) { share = null; return get(path, false); } // token too old: open the link again once
     if (!r.ok) throw new Error(`Umami said ${r.status}`);
     return r.json();
   };
   const metric = async (type: string) => pairs((await get(`metrics?type=${type}&limit=8`)) as XY[]);
   try {
+    await open();
     const [daily, channels, sources, devices, countries, pages] = await Promise.all([
       get('pageviews?unit=day&timezone=UTC') as Promise<{ sessions?: XY[] }>,
       metric('channel'), metric('referrer'), metric('device'), metric('country'), metric('path'),

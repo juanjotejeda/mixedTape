@@ -94,9 +94,9 @@ export function AdminPage() {
     <div className="card wide setup">
       <h3>Connect Umami</h3>
       <ol>
-        <li>In Umami, go to Settings → Users and add a user with the role “View only”.</li>
-        <li>Give that user access to the mymixtape.fun website.</li>
-        <li>In Railway (mixedTape, production), add <code>UMAMI_USER</code> and <code>UMAMI_PASSWORD</code> with that user’s login.</li>
+        <li>In Umami, click the pencil next to the mymixtape.fun website.</li>
+        <li>Under Share, click Add, type a name and save. Copy the link.</li>
+        <li>In Railway (mixedTape, production), add <code>UMAMI_SHARE</code> with that link.</li>
       </ol>
     </div>
   );

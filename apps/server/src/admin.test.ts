@@ -75,7 +75,7 @@ describe('admin', () => {
 });
 
 describe('visits from umami', () => {
-  it('says it is not set up when the login is missing', async () => {
+  it('says it is not set up when the share link is missing', async () => {
     const res = await app().inject({ url: '/api/admin/visits', headers: auth });
     expect(res.json()).toEqual({ configured: false });
   });
