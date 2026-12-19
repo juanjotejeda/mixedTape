@@ -8,9 +8,16 @@ import rateLimit from '@fastify/rate-limit';
 import type { Db } from './db';
 import { adminRoutes, audiusUsage } from './admin';
 import { budget, nextMonth } from './budget';
+import { anyPile, urlFor } from '@mixedtape/shared';
 import { readIndex, tapeRoutes } from './tapes';
 
 const webDist = fileURLToPath(new URL('../../web/dist', import.meta.url));
+
+/** The home page with its list picked. The address must match the page's own request exactly, or the browser asks twice. */
+export function withStart(html: string, key: string) {
+  const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  return html.replace('<head>', () => `<head>\n    <meta name="start" content="${esc(key)}">\n    <link rel="preload" as="fetch" crossorigin="anonymous" href="${esc(urlFor(key))}">`);
+}
 
 type Options = { logger?: boolean; db?: Db; adminPassword?: string; sitePassword?: string; audiusUsage?: typeof audiusUsage };
 export function buildApp({ logger = false, db, adminPassword, sitePassword, audiusUsage: usage }: Options = {}) {
@@ -67,7 +74,17 @@ export function buildApp({ logger = false, db, adminPassword, sitePassword, audi
   app.all('/api/*', async (_req, reply) => reply.status(501).send({ error: 'Not implemented' }));
 
   if (existsSync(webDist)) {
-    app.register(fastifyStatic, { root: webDist });
+    // Built files carry a hash in their name, so a changed file gets a new name: browsers can keep them for good.
+    app.register(fastifyStatic, { root: webDist, setHeaders: (reply, path) => {
+      if (path.startsWith(`${webDist}/assets/`)) reply.header('cache-control', 'public, max-age=31536000, immutable');
+    } });
+    // Home: while the site is open, the page arrives with its genre picked and the browser already fetching that list.
+    // Audius slow to say how much budget is left: send the plain page, which asks by itself.
+    const home = readIndex(`${webDist}/index.html`)!;
+    app.get('/', async (_req, reply) => {
+      const open = (await Promise.race([check(), new Promise<null>((ok) => setTimeout(ok, 300, null))]))?.level;
+      return reply.type('text/html').header('cache-control', 'no-cache').send(open && open !== 'locked' ? withStart(home, anyPile()) : home);
+    });
     // The home page's link preview: chat apps show it from their own site.
     app.get('/og.jpg', (_req, reply) => reply.header('cross-origin-resource-policy', 'cross-origin').header('cache-control', 'public, max-age=86400').sendFile('og.jpg'));
     // The web app routes itself: send index.html for any page path.

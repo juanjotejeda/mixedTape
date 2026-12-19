@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { EMOJI, GENRES, getJSON, inSeason, isXmas, labelOf, MOODS, newList, store, streamUrl, urlFor, type List, type Track } from './audius';
+import { anyPile, EMOJI, GENRES, getJSON, inSeason, isXmas, labelOf, MOODS, newList, START, store, streamUrl, urlFor, type List, type Track } from './audius';
 import { Case, Cassette } from './Case';
 import logo from './logo.svg';
 import retro from './logo-retro.webp';
@@ -29,16 +29,11 @@ export const usePhone = () => useSyncExternalStore(onPhoneChange, () => matchMed
 
 const lists: Record<string, List> = {};
 const MAX_K = 2;
-/** Any genre or mood as [kind, value], never `not` (a view key like 'genre:Rock'). */
-const anyPile = (not?: string) => {
-  const all = [...GENRES.map((v) => ['genre', v] as const), ...MOODS.map((v) => ['mood', v] as const)].filter(([k, v]) => not !== `${k}:${v}`);
-  return all[Math.floor(Math.random() * all.length)];
-};
 
 export function PilePage() {
   // The pile you land on is a random genre or mood; "Clear filter" and Reset come back to it.
-  const [[hk, hv]] = useState(() => anyPile());
-  const HOME = `${hk}:${hv}`;
+  const [HOME] = useState(() => START ?? anyPile());
+  const [hk, hv] = HOME.split(/:(.*)/);
   const [view, setView] = useState(HOME);
   const [, bump] = useState(0); // re-render when a list finishes loading
   const [msg, setMsg] = useState('');
@@ -54,7 +49,7 @@ export function PilePage() {
   // Once the pile has settled, fetch what opening a tape needs (deck pictures, display font, both sounds), so the first open is instant.
   useEffect(() => {
     const id = window.setTimeout(() => {
-      for (const u of [deckImg, cassettePhoto, spindle, keyDown]) new Image().src = u;
+      for (const u of [deckImg, cassettePhoto, spindle, keyDown]) { const i = new Image(); i.fetchPriority = 'low'; i.src = u; } // after the covers
       void document.fonts?.load("700 12px 'Doto'").catch(() => {});
       primeSounds();
     }, 1500);
@@ -90,8 +85,8 @@ export function PilePage() {
   }
   /** A surprise: any genre or mood, never the one already showing. */
   function random() {
-    const [k, v] = anyPile(view);
-    setFilter({ [k]: v }); pick(`${k}:${v}`);
+    const key = anyPile(view), [k, v] = key.split(/:(.*)/);
+    setFilter({ [k]: v }); pick(key);
   }
   const xmas = () => { setFilter({}); pick('xmas:Xmas songs'); };
   const trending = () => { setFilter({}); pick('trend:Trending'); };
