@@ -30,8 +30,9 @@ function next() {
 
 /** Calls `start` when it's this cover's turn. Returns a cancel. */
 export function queueCover(img: HTMLImageElement, start: () => void) {
-  const seen = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) { waiting.delete(img); return; }
+  const seen = new IntersectionObserver((es) => {
+    // Moving fast can report out and in at once: only the latest counts.
+    if (!es.at(-1)!.isIntersecting) { waiting.delete(img); return; }
     waiting.set(img, () => { seen.disconnect(); start(); });
     if (!queued) { queued = true; queueMicrotask(next); } // once every cover in this round is in line
   }, { root: img.closest('.vp'), rootMargin: '25%' });
