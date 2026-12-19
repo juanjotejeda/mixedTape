@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildApp } from './app';
+import { urlFor } from '@mixedtape/shared';
+import { buildApp, withStart } from './app';
 
 describe('server', () => {
   it('answers the health check', async () => {
@@ -45,5 +46,13 @@ describe('staging login', () => {
     const res = await buildApp().inject('/api/health');
     expect(res.statusCode).toBe(200);
     expect(res.headers['x-robots-tag']).toBeUndefined();
+  });
+});
+
+describe('home page', () => {
+  it('arrives with its list picked and already being fetched, from the same address the page uses', () => {
+    const html = withStart('<head></head>', 'genre:R&B/Soul');
+    expect(html).toContain('<meta name="start" content="genre:R&amp;B/Soul">');
+    expect(html.match(/href="([^"]+)"/)![1].replace(/&amp;/g, '&')).toBe(urlFor('genre:R&B/Soul'));
   });
 });

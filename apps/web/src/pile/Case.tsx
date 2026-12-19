@@ -4,6 +4,7 @@ import { cassetteSvg, type DecorItem, type ShellColors } from '@mixedtape/shared
 import { stickerSrc } from '../stickers';
 import { labelFor, paletteFor, readPalette, useCoverPalette } from './palette';
 import { lookOf, type Look } from './looks';
+import { queueCover } from './covers';
 import cassettePhoto from './cassette-photo.webp';
 
 /** Your cassette drawing in the chosen colour set (markup from @mixedtape/shared, no user input in it). */
@@ -17,14 +18,14 @@ export const Piece = ({ d, ...rest }: { d: DecorItem } & React.HTMLAttributes<HT
 /** The photo cassette's colour: a hue turn picked from the cover (the photo itself is red, hue 0). */
 export const photoHue = (art?: string, words = '') => [...(art ?? words)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
 
-export function Cassette({ shell, colours, art, words = '', solo = false, decor = [], label, photo = false, hue: chosen }: { hue?: number; shell: string; colours?: ShellColors; art?: string; words?: string; solo?: boolean; decor?: DecorItem[]; label?: string; photo?: boolean }) {
+export function Cassette({ shell, colours, art, words = '', solo = false, decor = [], label, photo = false, lazy = false, hue: chosen }: { hue?: number; lazy?: boolean; shell: string; colours?: ShellColors; art?: string; words?: string; solo?: boolean; decor?: DecorItem[]; label?: string; photo?: boolean }) {
   const fromCover = useCoverPalette(shell === 'cover' && !colours ? art : undefined);
   colours ??= fromCover;
   // The photo cassette's colour: the sender's choice on the slider, else one picked from the cover.
   const hue = chosen ?? photoHue(art, words);
   return (
     <div className={`cass${solo ? ' solo' : ''}${photo ? ' photo' : ''}`}>
-      {photo ? <><img className="art" src={cassettePhoto} alt="" draggable={false} style={{ filter: `hue-rotate(${hue}deg)` }} />
+      {photo ? <><img className="art" src={cassettePhoto} alt="" loading={lazy ? 'lazy' : undefined} draggable={false} style={{ filter: `hue-rotate(${hue}deg)` }} />
         {/* the two hubs, drawn flat over the photo's (its baked-in shadows would turn with them), so they can turn like the drawn reels */}
         {['l', 'r'].map(s => <span key={s} className={`reel hub ${s}`} style={{ filter: `hue-rotate(${hue}deg)` }} />)}
         {/* the deck's drive spindles in the hub holes: they stay still while the reels turn round them */}
@@ -55,8 +56,11 @@ export function Case({ t, look, out = false }: { t: Track; look?: Look; out?: bo
   const l = look ?? lookOf(t);
   // A node can also hang without ever failing: if the cover isn't in after 5 s, try the next mirror (then our own picture).
   const img = useRef<HTMLImageElement>(null);
+  // In the pile a cover waits its turn (middle of the screen first); an opened or sent tape loads right away.
+  const [go, setGo] = useState(out || !!look);
+  useEffect(() => (go ? undefined : queueCover(img.current!, () => setGo(true))), [go]);
   useEffect(() => {
-    // Lazy pile covers off screen haven't started yet: only judge ones in view.
+    if (!go) return;
     // ponytail: one interval per case until its cover is in; fine for the pile's size.
     const id = setInterval(() => {
       const el = img.current;
@@ -65,14 +69,14 @@ export function Case({ t, look, out = false }: { t: Track; look?: Look; out?: bo
       if (out || (r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth)) tryNext(el, true);
     }, 5000);
     return () => clearInterval(id);
-  }, [t.art, out]);
+  }, [t.art, out, go]);
   return (
     <div className={`sleeve${out ? ' out' : ''}${look ? '' : ' plastic'}`}>
-      <Cassette photo={!look} shell={l.sh} colours={colours} art={t.art} words={l.tape} decor={l.decor} label={l.label ?? (look ? undefined : labelFor(colours))} />
+      <Cassette photo={!look} lazy={!out} shell={l.sh} colours={colours} art={t.art} words={l.tape} decor={l.decor} label={l.label ?? (look ? undefined : labelFor(colours))} />
       <div className="box">
-        <img ref={img} src={t.art} alt="" crossOrigin={look ? undefined : 'anonymous'}
+        <img ref={img} src={go ? t.art : undefined} alt="" crossOrigin={look ? undefined : 'anonymous'}
           onLoad={look || colours ? undefined : (e) => setColours(readPalette(e.currentTarget, t.art))}
-          loading={out ? 'eager' : 'lazy'} data-mirrors={t.mirrors.join(' ')} onError={nextMirror} />
+          data-mirrors={t.mirrors.join(' ')} onError={nextMirror} />
         <div className="lab"><span className="t">{noWidow(l.words || t.title)}</span><span className="a">by {t.artist}</span></div>
       </div>
     </div>

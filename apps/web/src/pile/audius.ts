@@ -2,16 +2,10 @@ import noCover from './no-cover.webp';
 import { mirrorsOf } from './palette';
 /** Our own picture for songs with no cover (not Audius artwork). */
 export const NO_COVER: string = noCover;
-import { AUDIUS_KEY as KEY } from '@mixedtape/shared';
+import { API, APP, AUDIUS_KEY as KEY } from '@mixedtape/shared';
 // Audius: lists for the pile, fetched straight from the browser.
 // API Terms: titles, artwork and audio stay in this page's memory only. Nothing is stored or copied.
-export const API = 'https://api.audius.co/v1';
-const APP = 'mixedtape';
-
-// Audius's own genre and mood lists (spoken-word and podcast genres left out: this is music).
-export const GENRES = ['Acoustic','Alternative','Ambient','Blues','Classical','Country','Dancehall','Deep House','Devotional','Disco','Downtempo','Drum & Bass','Dubstep','Electro','Electronic','Experimental','Folk','Funk','Future Bass','Future House','Glitch Hop','Hardstyle','Hip-Hop/Rap','House','Hyperpop','Jazz','Jersey Club','Jungle','Latin','Lo-Fi','Metal','Moombahton','Pop','Progressive House','Punk','R&B/Soul','Reggae','Rock','Soundtrack','Tech House','Techno','Trance','Trap','Tropical House','Vaporwave','World'];
-export const EMOJI: Record<string, string> = {Aggressive:'🤬',Brooding:'🤔',Cool:'😎',Defiant:'😈',Easygoing:'🙂',Empowering:'💪',Energizing:'🤩',Excited:'🎉',Fiery:'🔥',Gritty:'😤',Melancholy:'😢',Peaceful:'🕊️',Romantic:'💕',Rowdy:'🤘',Sentimental:'🥲',Serious:'😐',Sophisticated:'🍷',Stirring:'😮',Tender:'🥰',Upbeat:'😁',Yearning:'🥺',Sensual:'🌹'};
-export const MOODS = Object.keys(EMOJI).sort((a, b) => a.localeCompare(b, 'en')); // Audius's moods, minus its catch-all "Other"
+export { anyPile, API, EMOJI, GENRES, MOODS, urlFor } from '@mixedtape/shared';
 
 export type Track = {
   id: string; i: number; title: string; artist: string; genre: string; mood?: string;
@@ -23,20 +17,12 @@ export type Raw = {
   is_streamable?: boolean; user?: { name?: string }; artwork?: Record<string, string> & { mirrors?: string[] };
 };
 
+/** The genre or mood the server picked for this visit ("genre:House"). It is only there on the home page while the site is open,
+ *  and the browser is already fetching that list (see app.ts), so the page neither asks whether it's open nor waits to ask for songs. */
+export const START = typeof document === 'undefined' ? undefined : document.querySelector<HTMLMetaElement>('meta[name=start]')?.content;
+
 export const newList = (): List => ({ tracks: [], seen: new Set(), failed: false });
 export const labelOf = (key: string) => key.split(/:(.*)/)[1];
-const q = (o: Record<string, string | number>) =>
-  new URLSearchParams({ ...Object.fromEntries(Object.entries(o).map(([k, v]) => [k, String(v)])), app_name: APP, api_key: KEY });
-
-export function urlFor(key: string, limit = 100) {
-  const [kind, v] = key.split(/:(.*)/);
-  if (kind === 'q') return `${API}/tracks/search?${q({ query: v, limit })}`; // what you type, ranked by Audius as on its own search
-  if (kind === 'trend') return `${API}/tracks/trending?${q({ time: 'week', limit })}`; // what's hot on Audius this week
-  if (kind === 'xmas') return `${API}/tracks/search?${q({ query: 'christmas', sort_method: 'popular', limit })}`;
-  return kind === 'genre'
-    ? `${API}/tracks/trending?${q({ genre: v, time: 'allTime', limit })}`
-    : `${API}/tracks/search?${q({ mood: v, sort_method: 'popular', limit })}`;
-}
 export const streamUrl = (id: string) => `${API}/tracks/${encodeURIComponent(id)}/stream?app_name=${APP}&api_key=${KEY}`;
 
 /** Every track seen this visit, so the same song keeps the same look in every view. */
