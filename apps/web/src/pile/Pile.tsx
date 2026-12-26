@@ -305,6 +305,7 @@ export function PilePage() {
 
   return (
     <>
+      <h1 className="sr">Send a song to a friend on a digital mixtape</h1>
       <div className="vp" ref={vp}>
         <div className="world" ref={world}>{!phone && <>
           {rows && rows.heads.map((h) => <div key={`gh:${h.name}`} className="plabel left" style={{ left: h.x, top: h.y, width: h.w }}>{h.name} <span>{h.n}</span></div>)}

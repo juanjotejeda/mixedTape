@@ -123,8 +123,9 @@ export async function tapeRoutes(app: FastifyInstance, { db, check, indexHtml }:
   // The smart link: the web app's page, plus the tags chat apps read for the preview.
   app.get<{ Params: { id: string } }>('/t/:id', async (req, reply) => {
     if (!indexHtml) return reply.callNotFound();
+    reply.header('x-robots-tag', 'noindex'); // a tape is for one person: names and notes stay out of search engines
     const t = await publicTape(db, req.params.id);
-    if (!t) return reply.type('text/html').send(indexHtml);
+    if (!t) return reply.status(404).type('text/html').send(indexHtml);
     const base = `${req.protocol}://${req.host}`;
     const title = esc(`A tape for ${t.toName}, from ${t.fromName}`);
     const tags = `<meta property="og:title" content="${title}">

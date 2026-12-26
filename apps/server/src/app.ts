@@ -8,7 +8,8 @@ import rateLimit from '@fastify/rate-limit';
 import type { Db } from './db';
 import { adminRoutes, audiusUsage } from './admin';
 import { budget, nextMonth } from './budget';
-import { anyPile, urlFor } from '@mixedtape/shared';
+import { anyPile, PAGES, urlFor } from '@mixedtape/shared';
+import { llms, robots, sitemap, withPage } from './seo';
 import { readIndex, tapeRoutes } from './tapes';
 
 const webDist = fileURLToPath(new URL('../../web/dist', import.meta.url));
@@ -80,15 +81,27 @@ export function buildApp({ logger = false, db, adminPassword, sitePassword, audi
     } });
     // Home: while the site is open, the page arrives with its genre picked and the browser already fetching that list.
     // Audius slow to say how much budget is left: send the plain page, which asks by itself.
-    const home = readIndex(`${webDist}/index.html`)!;
+    const index = readIndex(`${webDist}/index.html`)!, home = withPage(index, '/');
     app.get('/', async (_req, reply) => {
       const open = (await Promise.race([check(), new Promise<null>((ok) => setTimeout(ok, 300, null))]))?.level;
       return reply.type('text/html').header('cache-control', 'no-cache').send(open && open !== 'locked' ? withStart(home, anyPile()) : home);
     });
     // The home page's link preview: chat apps show it from their own site.
     app.get('/og.jpg', (_req, reply) => reply.header('cross-origin-resource-policy', 'cross-origin').header('cache-control', 'public, max-age=86400').sendFile('og.jpg'));
-    // The web app routes itself: send index.html for any page path.
-    app.setNotFoundHandler((_req, reply) => reply.sendFile('index.html'));
+    for (const path of Object.keys(PAGES)) if (path !== '/') {
+      const html = withPage(index, path);
+      app.get(path, (_req, reply) => reply.type('text/html').header('cache-control', 'no-cache').send(html));
+    }
+    app.get('/robots.txt', (_req, reply) => reply.type('text/plain').send(robots));
+    app.get('/sitemap.xml', (_req, reply) => reply.type('application/xml').send(sitemap));
+    app.get('/llms.txt', (_req, reply) => reply.type('text/plain; charset=utf-8').send(llms));
+    // The web app routes itself: any other path gets index.html, and stays out of search engines. Only the app's own pages are a 200.
+    app.setNotFoundHandler((req, reply) => {
+      const path = req.url.split('?')[0].replace(/(.)\/+$/, '$1');
+      if (path in PAGES) return reply.redirect(path, 301);
+      return reply.status(/^\/(make|sent|admin|t\/[\w-]{1,32})$/.test(path) ? 200 : 404)
+        .type('text/html').header('cache-control', 'no-cache').header('x-robots-tag', 'noindex').send(index);
+    });
   }
 
   return app;

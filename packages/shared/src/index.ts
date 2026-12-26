@@ -54,4 +54,5 @@ export const newTape = z.object({
 export type NewTape = z.infer<typeof newTape>;
 
 export * from './audius';
+export * from './site';
 export * from './cassette';
