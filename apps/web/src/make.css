@@ -61,6 +61,7 @@ footer a{color:#55524c}
 .legal h2{margin:32px 0 8px;font-weight:700;font-size:20px}
 .legal h3{margin:24px 0 4px;font-weight:700;font-size:17px}
 .legal p,.legal li{line-height:1.6}
+.legal .btn{display:inline-flex;align-items:center;background:#ffc301;color:#000;text-decoration:none}
 .legal ol{margin:0 0 24px;padding-left:20px}
 .sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* the home page's heading, for screen readers and search engines */
 .late{animation:late 0s 3s both} /* the server's words: seen only when the app is slow to start or can't */
