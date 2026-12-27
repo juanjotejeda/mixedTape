@@ -29,15 +29,14 @@ export function layout(tracks: Track[]): Pile[] {
 }
 
 /** Golden-angle scatter, roomy enough that most of each cover shows, middle on top. */
-export function place(p: Pile, pi: number, holes: Spot[] = []): Placed[] {
+export function place(p: Pile, pi: number): Placed[] {
   const n = p.entries.length;
   return p.entries.map(({ t, k }, i) => {
     const a = i * 2.39996 + rnd(k, 3), d = p.r * Math.sqrt((i + 0.5) / n);
-    const [x, y] = clear(p.cx + Math.cos(a) * d - ITEM_W / 2, p.cy + Math.sin(a) * d - ITEM_H / 2, holes);
     return {
       t, k,
-      x: Math.round(x),
-      y: Math.round(y),
+      x: Math.round(p.cx + Math.cos(a) * d - ITEM_W / 2),
+      y: Math.round(p.cy + Math.sin(a) * d - ITEM_H / 2),
       rot: tilt(k, false),
       scale: +(0.92 + rnd(k, 17) * 0.16).toFixed(2),
       z: (pi + 1) * 1000 + n - i,
@@ -56,40 +55,6 @@ export function bounds(piles: Pile[]) {
     b.t = Math.min(b.t, p.cy - p.r - ITEM_H); b.b = Math.max(b.b, p.cy + p.r + ITEM_H);
   }
   return b;
-}
-
-/** The Xmas promo's size in the world, and where it sits (top-left). */
-export const PROMO_W = 740, PROMO_H = 410;
-export type Spot = { x: number; y: number };
-const PAD = 50; // room for a case's tilt and size
-
-/** Push a case straight away from any promo it would cover. The cassette peeks out ~30% to the right of the case. */
-function clear(x: number, y: number, holes: Spot[]): [number, number] {
-  for (const h of [...holes, ...holes]) {
-    const hx = h.x + PROMO_W / 2, hy = h.y + PROMO_H / 2;
-    let dx = x + ITEM_W * 0.65 - hx, dy = y + ITEM_H / 2 - hy;
-    const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
-    for (let i = 0; i < 400 && x < h.x + PROMO_W + PAD && x + ITEM_W * 1.3 > h.x - PAD && y < h.y + PROMO_H + PAD && y + ITEM_H > h.y - PAD; i++) { x += dx * 10; y += dy * 10; }
-  }
-  return [x, y];
-}
-
-/** One promo where the view opens (the first pile's middle), then more at random spots among the tapes:
- *  about one per 2500×2500 of pile, each at least 1500 from the others. */
-export function promoSpots(ps: Pile[]): Spot[] {
-  if (!ps.length) return [];
-  const at = (x: number, y: number) => ({ x: Math.round(x - PROMO_W / 2), y: Math.round(y - PROMO_H / 2) });
-  const spots = [at(ps[0].cx, ps[0].cy)];
-  const area = ps.reduce((s, p) => s + Math.PI * p.r * p.r, 0);
-  const want = Math.min(10, Math.max(2, Math.round(area / 2500 ** 2)));
-  for (let i = 0; i < 300 && spots.length < want; i++) {
-    let pick = Math.random() * area, p = ps[0];
-    for (p of ps) if ((pick -= Math.PI * p.r * p.r) <= 0) break; // bigger piles get more
-    const t = Math.random() * Math.PI * 2, d = p.r * 0.8 * Math.sqrt(Math.random());
-    const s = at(p.cx + Math.cos(t) * d, p.cy + Math.sin(t) * d);
-    if (spots.every((o) => Math.hypot(o.x - s.x, o.y - s.y) > 1500)) spots.push(s);
-  }
-  return spots;
 }
 
 /** Desktop grid view: every tape upright in rows, pile after pile, about 1.6 times as wide as tall. */

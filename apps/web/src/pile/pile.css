@@ -141,17 +141,6 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .rnd{display:contents} /* on phones "or Random" keeps together on its own row */
 @media (max-width:600px){.rnd{display:flex;align-items:center;gap:8px;flex-basis:100%}.rnd .dd{flex:1}}
 
-/* Xmas promo (Dec 1 – Jan 6): sits in the pile, above every case. Size = PROMO_W × PROMO_H in layout.ts. */
-.promo{position:absolute;z-index:100000;width:600px;height:280px;display:flex;align-items:center;gap:28px;padding:0;border:0;background:none;cursor:pointer;text-align:left;animation:promo-in .6s .5s both}
-.promo img{width:240px;height:auto;flex:none;filter:drop-shadow(0 14px 22px rgb(0 0 0/.22))}
-.promo .words{display:flex;flex-direction:column;align-items:flex-start;gap:22px}
-.promo .h{font:700 38px/1.05 Inter,sans-serif;color:#006928} /* the globe's green */
-.promo .h>span{display:block;white-space:nowrap}
-.promo .h .red{color:#a61f2b}
-.promo .pill{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 28px;border:1.5px solid #a61f2b;border-radius:28px;color:#a61f2b;font:700 22px Inter,sans-serif}
-.promo:hover .pill,.promo:focus-visible .pill{background:#a61f2b;color:#fff}
-@keyframes promo-in{from{opacity:0;scale:.9}}
-
 /* Search: a white bar in the middle, over the same dark backdrop as an opened tape */
 .overlay .findbar{position:relative;display:flex;flex-direction:row;align-items:center;gap:12px;width:min(640px,100%);padding:10px 10px 10px 22px;background:#fff;border-radius:16px;box-shadow:0 20px 50px rgb(0 0 0/.35);color:#1c1b19;animation:fade .3s ease-out both}
 .findbar input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:20px;font-weight:600;color:inherit;padding:12px 0}
@@ -532,15 +521,6 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
   .views,.fbtn,.zoom{zoom:.8}
   .views + .dd-wrap{margin-left:17px}
 }
-/* The snowglobe promo, as in the mockup (2000 x 1000 at 100%): globe 355 wide, words 25 to its right. */
-.promo{width:740px;height:410px;gap:25px}
-.promo img{width:355px;filter:none}
-.promo .words{width:360px;gap:0}
-.promo .h{font:700 32px/39px Inter,sans-serif;color:#a61f2b}
-.promo .b{margin-top:11px;font:400 26px/33px Inter,sans-serif;color:#111}
-.promo .pill{margin-top:24px}
-.promo .h{font-size:33px}
-.promo .b{margin-top:8px;font-size:27px}
 /* Grid view: each genre's name and count over its rows, flush with the first tape. */
 .plabel.left{translate:0 -100%;text-align:left}
 
