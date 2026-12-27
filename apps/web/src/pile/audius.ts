@@ -5,7 +5,7 @@ export const NO_COVER: string = noCover;
 import { API, APP, AUDIUS_KEY as KEY, OCCASIONS } from '@mixedtape/shared';
 // Audius: lists for the pile, fetched straight from the browser.
 // API Terms: titles, artwork and audio stay in this page's memory only. Nothing is stored or copied.
-export { anyPile, API, EMOJI, GENRES, MOODS, OCCASIONS, urlFor } from '@mixedtape/shared';
+export { anyPile, API, EMOJI, FEELINGS, feelMoods, GENRES, MOODS, OCCASIONS, urlFor } from '@mixedtape/shared';
 
 export type Track = {
   id: string; i: number; title: string; artist: string; genre: string; mood?: string;
