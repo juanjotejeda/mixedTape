@@ -6,7 +6,7 @@ const OWNER = {
   address: ['Winsstr. 14', '10405 Berlin', 'Germany'],
   email: 'hello@mymixtape.fun',
 };
-const UPDATED = '17 December 2026';
+const UPDATED = '27 December 2026';
 
 const Mail = () => <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>;
 const Page = ({ title, children }: { title: string; children: React.ReactNode }) => (
@@ -43,6 +43,11 @@ export const PrivacyPage = () => (
     <p>For each tape we count when it was opened, played and answered with a tape back, with the time.
       We store no IP address, no device id and no cookie with these counts. The person who made the tape sees whether it was played.
       Legal basis: our legitimate interest in knowing whether mymixtape.fun works (Art. 6(1)(f) GDPR).</p>
+
+    <h2>Your tapes</h2>
+    <p>So you can find your links again and see if a tape was played, your browser keeps a list of the last 50 tapes made in it: each tape’s id,
+      the two first names and the day. The list stays in your browser; we don’t receive it. It is needed for the “Your tapes” page (§ 25(2) TDDDG).
+      Clear it there at any time with “Clear the list”.</p>
 
     <h2>Reports</h2>
     <p>If you report a tape, we store what you wrote and the time, to review the tape.</p>

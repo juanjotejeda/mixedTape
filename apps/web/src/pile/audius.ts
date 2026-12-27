@@ -2,10 +2,10 @@ import noCover from './no-cover.webp';
 import { mirrorsOf } from './palette';
 /** Our own picture for songs with no cover (not Audius artwork). */
 export const NO_COVER: string = noCover;
-import { API, APP, AUDIUS_KEY as KEY } from '@mixedtape/shared';
+import { API, APP, AUDIUS_KEY as KEY, OCCASIONS } from '@mixedtape/shared';
 // Audius: lists for the pile, fetched straight from the browser.
 // API Terms: titles, artwork and audio stay in this page's memory only. Nothing is stored or copied.
-export { anyPile, API, EMOJI, GENRES, MOODS, urlFor } from '@mixedtape/shared';
+export { anyPile, API, EMOJI, GENRES, MOODS, OCCASIONS, urlFor } from '@mixedtape/shared';
 
 export type Track = {
   id: string; i: number; title: string; artist: string; genre: string; mood?: string;
@@ -72,5 +72,12 @@ export async function getTrack(store: Store, id: string, f: Fetch = fetch): Prom
 
 /** The Xmas promo shows Dec 1 to Jan 6. */
 export const inSeason = (d = new Date()) => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
+/** New Year songs show Dec 26 to Jan 6. */
+export const newYear = (d = new Date()) => (d.getMonth() === 11 && d.getDate() >= 26) || (d.getMonth() === 0 && d.getDate() <= 6);
+/** What belongs in a list: searches bring back more than was meant, so an occasion keeps only titles that say it. */
+export const belongs = (key: string, title: string) => {
+  const [kind, v] = key.split(/:(.*)/);
+  return kind === 'xmas' ? isXmas(title) : kind === 'for' ? OCCASIONS[v][2].test(title) : true;
+};
 /** Audius search also matches "Christian" and the like: keep titles that are clearly Christmas. */
 export const isXmas = (title: string) => /christmas|xmas|x-mas|santa|jingle|navidad|no[eë]l|sleigh/i.test(title);

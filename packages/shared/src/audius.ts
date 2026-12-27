@@ -9,6 +9,19 @@ export const GENRES = ['Acoustic','Alternative','Ambient','Blues','Classical','C
 export const EMOJI: Record<string, string> = {Aggressive:'🤬',Brooding:'🤔',Cool:'😎',Defiant:'😈',Easygoing:'🙂',Empowering:'💪',Energizing:'🤩',Excited:'🎉',Fiery:'🔥',Gritty:'😤',Melancholy:'😢',Peaceful:'🕊️',Romantic:'💕',Rowdy:'🤘',Sentimental:'🥲',Serious:'😐',Sophisticated:'🍷',Stirring:'😮',Tender:'🥰',Upbeat:'😁',Yearning:'🥺',Sensual:'🌹'};
 export const MOODS = Object.keys(EMOJI).sort((a, b) => a.localeCompare(b, 'en')); // Audius's moods, minus its catch-all "Other"
 
+/** Songs for an occasion: name -> [emoji, what we search for, what a title must say to count]. */
+export const OCCASIONS: Record<string, readonly [emoji: string, search: string, title: RegExp]> = {
+  'New Year': ['🎆', 'new year', /new\s?year/i],
+  Birthday: ['🎂', 'happy birthday', /birth\s?day|bday/i],
+  'I love you': ['💛', 'i love you', /love (you|u)\b/i],
+  'Miss you': ['✉️', 'miss you', /miss(ing)? (you|u)\b/i],
+  'Thank you': ['🙏', 'thank you', /thank/i],
+  Sorry: ['🥺', 'sorry', /sorry/i],
+  Congratulations: ['🏆', 'congratulations', /congrat/i],
+  Wedding: ['💍', 'wedding', /wedding/i],
+  'Good night': ['🌙', 'good night', /good\s?night/i],
+};
+
 const q = (o: Record<string, string | number>) =>
   new URLSearchParams({ ...Object.fromEntries(Object.entries(o).map(([k, v]) => [k, String(v)])), app_name: APP, api_key: AUDIUS_KEY });
 
@@ -16,6 +29,7 @@ export function urlFor(key: string, limit = 100) {
   const [kind, v] = key.split(/:(.*)/);
   if (kind === 'q') return `${API}/tracks/search?${q({ query: v, limit })}`; // what you type, ranked by Audius as on its own search
   if (kind === 'trend') return `${API}/tracks/trending?${q({ time: 'week', limit })}`; // what's hot on Audius this week
+  if (kind === 'for') return `${API}/tracks/search?${q({ query: OCCASIONS[v][1], sort_method: 'popular', limit })}`;
   if (kind === 'xmas') return `${API}/tracks/search?${q({ query: 'christmas', sort_method: 'popular', limit })}`;
   return kind === 'genre'
     ? `${API}/tracks/trending?${q({ genre: v, time: 'allTime', limit })}`

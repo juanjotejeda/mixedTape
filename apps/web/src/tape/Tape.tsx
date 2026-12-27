@@ -1,3 +1,4 @@
+import { sentTapes } from '../sentTapes';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type { Track } from '../pile/audius';
 import { Cassette } from '../pile/Case';
@@ -11,6 +12,7 @@ const counted = new Set<string>(); // one "opened" and one "played" per page loa
 const count = (id: string, type: 'opened' | 'played') => {
   if (counted.has(id + type)) return;
   counted.add(id + type);
+  if (sentTapes().some((t) => t.id === id)) return; // its sender having a look isn't the friend playing it
   fetch(`/api/tapes/${encodeURIComponent(id)}/events`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type }), keepalive: true }).catch(() => {});
 };
 
@@ -54,7 +56,7 @@ export function TapePage({ id }: { id: string }) {
   const phone = usePhone();
   if (tape === undefined || (tape && t === undefined)) return <section className="wrap"><p className="lede">Loading your tape…</p></section>;
   if (!tape) return <Missing what="This tape isn’t here anymore" />;
-  const back = `/?${new URLSearchParams({ reply: tape.id, to: tape.fromName, from: tape.toName })}`;
+  const back = `/?${new URLSearchParams({ reply: tape.id })}`;
   return <TapeView tape={tape} t={t} player={player} back={back} phone={phone} waiting={waiting} />;
 }
 
@@ -82,7 +84,7 @@ function TapeView({ tape, t, player, back, phone, waiting }: { tape: Saved; t: T
   const deck = t ? (
     <TapeDeck t={t} playing={player.playing} wind={wind} first={first} className={`reels${player.sounding ? ' on' : ''}${wind ? ` ${wind}` : ''}`}
       onToggle={() => (player.playing ? player.stop() : void player.play())} onSkip={skip}
-      say={waiting ? 'TAP ANYWHERE TO PLAY ▶' : player.buffering ? 'LOADING…' : player.inIntro ? `A message from ${name}` : undefined} recTip={`Send a tape to ${name} with a message`}>
+      say={waiting ? `TAP ANYWHERE TO PLAY ▶ A TAPE FROM ${name.toUpperCase()}` : player.ended ? `YOUR TURN! SEND ${name.toUpperCase()} A TAPE` : player.buffering ? 'LOADING…' : player.inIntro ? `A message from ${name}` : undefined} recTip={`Send a tape to ${name} with a message`}>
       <div className="slot"><Cassette shell={look.sh} colours={pal} hue={tape.hue ?? undefined} art={t.art} words={look.tape} decor={look.decor} label={look.label ?? labelFor(pal)} solo photo /></div>
       <span className="dshade" aria-hidden="true" />
     </TapeDeck>
@@ -101,9 +103,11 @@ function TapeView({ tape, t, player, back, phone, waiting }: { tape: Saved; t: T
     {!tape.note && t && <Credits t={t} />}
     <Report id={tape.id} />
   </>);
-  if (phone) return <div className="rcv m-deck">{deck}{note}<div className="m-foot">{foot}</div></div>;
+  const h1 = <h1 className="sr">A tape for {tape.toName}, from {name}</h1>;
+  if (phone) return <div className="rcv m-deck">{h1}{deck}{note}<div className="m-foot">{foot}</div></div>;
   return (
     <div className="rcv m-deck desk">
+      {h1}
       <div className="row"><div className="dcol">{deck}</div><div className="side">{note}{foot}</div></div>
     </div>
   );

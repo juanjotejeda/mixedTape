@@ -99,7 +99,7 @@ export function buildApp({ logger = false, db, adminPassword, sitePassword, audi
     app.setNotFoundHandler((req, reply) => {
       const path = req.url.split('?')[0].replace(/(.)\/+$/, '$1');
       if (path in PAGES) return reply.redirect(path, 301);
-      return reply.status(/^\/(make|sent|admin|t\/[\w-]{1,32})$/.test(path) ? 200 : 404)
+      return reply.status(/^\/(make|sent|tapes|admin|t\/[\w-]{1,32})$/.test(path) ? 200 : 404)
         .type('text/html').header('cache-control', 'no-cache').header('x-robots-tag', 'noindex').send(index);
     });
   }

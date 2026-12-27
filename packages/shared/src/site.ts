@@ -20,7 +20,7 @@ export const PAGES: Record<string, { title: string; description: string }> = {
 export const ABOUT = 'mymixtape.fun is a free website for sending a song to a friend on a digital cassette tape. You pick a song, add a voice message and a note, decorate the tape and share it as a link. There is no account and no app to install.';
 
 export const HOW: [name: string, text: string][] = [
-  ['Pick a song you like', 'Browse the pile of tapes by genre or mood, or search for a song. Press Play to listen first.'],
+  ['Pick a song you like', 'Browse the pile of tapes by genre, mood or occasion, or search for a song. Press Play to listen first.'],
   ['Record a message', 'Say something to your friend, up to 1 minute. You can skip this step.'],
   ['Customize your tape', 'Choose the look of the cassette, write on its label and add stickers.'],
   ['Write a note & send', 'Add a few words, then copy the link and paste it in any messaging app.'],
@@ -32,6 +32,8 @@ export const FAQ: [question: string, answer: string][] = [
   ['How many songs fit on a tape?', 'One. Each tape carries one song, chosen for one person, with your message.'],
   ['Where does the music come from?', 'The songs stream from Audius, a music platform where artists share their own music. mymixtape.fun doesn’t copy or store them.'],
   ['Can I send a Christmas song?', 'Yes. Search for Christmas or any other occasion, record your wishes and send the tape as a musical greeting card.'],
+  ['Which occasions can I send a song for?', 'Birthdays, weddings, a thank you, a sorry, a good night or just “miss you”. Open Filter and look under “Say it with a song”.'],
+  ['How do I know my friend played the tape?', 'Open “Your tapes” in the browser you made it in. It lists the tapes you sent and shows which ones were played.'],
   ['Can my friend send a tape back?', 'Yes. After opening your tape they can make one for you.'],
   ['Who can open my tape?', 'Anyone who has its link. We ask search engines not to list tapes.'],
   ['How long does a tape last?', 'We keep a tape until you ask us to delete it. Voice messages are deleted 60 days after they were recorded.'],
