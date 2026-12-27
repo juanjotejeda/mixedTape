@@ -5,6 +5,7 @@ import { stickerSrc } from '../stickers';
 import { labelFor, paletteFor, readPalette, useCoverPalette } from './palette';
 import { lookOf, type Look } from './looks';
 import { queueCover } from './covers';
+import { caseLook } from './spines';
 import cassettePhoto from './cassette-photo.webp';
 
 /** Your cassette drawing in the chosen colour set (markup from @mixedtape/shared, no user input in it). */
@@ -50,10 +51,11 @@ function tryNext(img: HTMLImageElement, hung = false) {
 }
 
 /** The case (References/case.svg) with the cover art masked into its top, the words below, cassette tucked in from the right. `out` slides the cassette out.
- *  Without a `look` (the pile) the cassette takes its colours from the cover; a sent tape keeps the sender's colour. */
+ *  Without a `look` (boxes, pile, grid, player) the case wears its tape's own colour and type, the same as its spine; a sent tape keeps the sender's colour. */
 export function Case({ t, look, out = false }: { t: Track; look?: Look; out?: boolean }) {
   const [colours, setColours] = useState(() => (look ? undefined : paletteFor(t.art)));
   const l = look ?? lookOf(t);
+  const title = noWidow(l.words || t.title), own = look ? undefined : caseLook(t.i, title);
   // A node can also hang without ever failing: if the cover isn't in after 5 s, try the next mirror (then our own picture).
   const img = useRef<HTMLImageElement>(null);
   // In the pile a cover waits its turn (middle of the screen first); an opened or sent tape loads right away.
@@ -71,17 +73,17 @@ export function Case({ t, look, out = false }: { t: Track; look?: Look; out?: bo
     return () => clearInterval(id);
   }, [t.art, out, go]);
   return (
-    <div className={`sleeve${out ? ' out' : ''}${look ? '' : ' plastic'}`}>
-      <Cassette photo={!look} lazy={!out} shell={l.sh} colours={colours} art={t.art} words={l.tape} decor={l.decor} label={l.label ?? (look ? undefined : labelFor(colours))} />
+    <div className={`sleeve${out ? ' out' : ''}${look ? '' : ' plastic'}`} style={own && { '--card': own.card, '--ink': own.ink } as React.CSSProperties}>
+      <Cassette photo={!look} hue={own?.h} lazy={!out} shell={l.sh} colours={colours} art={t.art} words={l.tape} decor={l.decor} label={l.label ?? (look ? undefined : labelFor(colours))} />
       <div className="box">
         <img ref={img} src={go ? t.art : undefined} alt="" crossOrigin={look ? undefined : 'anonymous'}
           onLoad={look || colours ? undefined : (e) => setColours(readPalette(e.currentTarget, t.art))}
           data-mirrors={t.mirrors.join(' ')} onError={nextMirror} />
-        <div className="lab"><span className="t">{noWidow(l.words || t.title)}</span><span className="a">by {t.artist}</span></div>
+        <div className="lab"><span className="t" style={own && { font: own.font }}>{title}</span><span className="a">by {t.artist}</span></div>
       </div>
     </div>
   );
 }
 
-/** Keep the last two words of a title together, so no word sits alone on the last line. Word joiners stop a break after a dash too. */
-const noWidow = (s: string) => s.trim().replace(/\s+(\S+)$/, '\u2060\u00a0\u2060$1');
+/** Keep the last two words of a title together (unless they're too long for one line), so no word sits alone on the last line. Word joiners stop a break after a dash too. */
+const noWidow = (s: string) => s.trim().replace(/(\S+)\s+(\S+)$/, (m, a: string, b: string) => (a.length + b.length > 13 ? m : `${a}\u2060\u00a0\u2060${b}`));

@@ -3,6 +3,7 @@
 import { ACESFilmicToneMapping, BackSide, BoxGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Raycaster, RepeatWrapping, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, type Material, type Object3D, type Texture } from 'three';
 import type { Track } from './audius';
 import type { Box } from './boxes';
+import { oak } from './floor';
 import { DESIGNS, spineLook } from './spines';
 
 type Events = { phone: boolean; onPick: (t: Track) => void; onView: (box: number, inside: boolean) => void };
@@ -61,17 +62,10 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
   };
   const plate = (w: number, h: number, m: Material) => { const p = new Mesh(keep(new PlaneGeometry(w, h)), m); p.receiveShadow = true; return p; };
 
-  // The floor: oak boards.
-  const oak = canvas(1024, 1024, (g) => {
-    for (let i = 0; i < 6; i++) {
-      const h = 1024 / 6, y = i * h; g.fillStyle = ['#6a4830', '#64432c', '#704e35', '#5f3f29'][Math.floor(rnd() * 4)]; g.fillRect(0, y, 1024, h);
-      for (let k = 0; k < 60; k++) { g.strokeStyle = `rgba(50,25,8,${rnd() * 0.16})`; g.lineWidth = 1 + rnd() * 2; const yy = y + rnd() * h, a = rnd() * 8; g.beginPath(); g.moveTo(0, yy); g.bezierCurveTo(307, yy + a, 614, yy - a, 1024, yy); g.stroke(); }
-      g.fillStyle = 'rgba(24,11,4,.6)'; g.fillRect(0, y, 1024, 3); g.fillRect((i * 389) % 1024, y, 3, h);
-    }
-    grain(g, 1024, 1024, 9000, 0.06, 30);
-  });
-  oak.wrapS = oak.wrapT = RepeatWrapping; oak.repeat.set(5, 4);
-  const floor = plate(400, 320, keep(new MeshStandardMaterial({ map: oak, roughness: 0.62, envMap, envMapIntensity: 0.35 })));
+  // The floor: oak boards (floor.ts).
+  const boards = keep(new CanvasTexture(oak())); boards.colorSpace = SRGBColorSpace; boards.anisotropy = ren.capabilities.getMaxAnisotropy();
+  boards.wrapS = boards.wrapT = RepeatWrapping; boards.repeat.set(5, 4);
+  const floor = plate(400, 320, keep(new MeshStandardMaterial({ map: boards, roughness: 0.62, envMap, envMapIntensity: 0.35 })));
   floor.rotation.x = -Math.PI / 2; scene.add(floor);
 
   // ---- The tapes ----

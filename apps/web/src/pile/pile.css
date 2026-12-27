@@ -23,7 +23,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .clear{height:44px;padding:0 14px;border-radius:8px;border:1px solid #d6d3cc;background:transparent;color:#1c1b19;font-size:14px;cursor:pointer}
 
 /* The canvas: one pile per genre on an endless table you can drag and zoom */
-.vp{position:fixed;inset:0;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.vp{position:fixed;inset:0;background:radial-gradient(ellipse at 45% 45%,transparent 45%,rgb(20 10 4/.5)),var(--wood) var(--floor-at,0 0)/var(--floor-size,1024px) #4a3524;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .vp.grabbing{cursor:grabbing}
 .vp img{-webkit-user-drag:none}
 .world{position:absolute;left:0;top:0;transform-origin:0 0}
@@ -34,13 +34,12 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .case-btn{padding:0;border:0;background:none;cursor:zoom-in;transition:translate .2s ease,scale .2s ease,filter .2s ease}
 .case-btn:hover,.case-btn:focus-visible{translate:0 -12px;scale:1.08;z-index:100000;filter:drop-shadow(-16px 14px 24px rgb(0 0 0/.36)) drop-shadow(-2px 2px 4px rgb(0 0 0/.22))}
 /* Under every pile, a soft shadow sized by how many tapes it holds: zoomed out, it shows where they're thickest */
-.blob{position:absolute;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgb(70 45 20/.16),rgb(70 45 20/.07) 45%,transparent 70%);pointer-events:none;transition:opacity .3s}
+.blob{position:absolute;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgb(20 10 4/.45),rgb(20 10 4/.2) 45%,transparent 70%);pointer-events:none;transition:opacity .3s}
 .pile{animation:fade .9s ease both}
 .far .item{filter:none;animation:none}
-.far .blob{background:radial-gradient(circle,rgb(180 83 26/.38),rgb(180 83 26/.14) 45%,transparent 70%)}
-.plabel{position:absolute;z-index:200000;translate:-50% -100%;font-weight:700;font-size:min(calc(17px / var(--k,1)),190px);line-height:1.1;width:1000px;text-align:center;text-wrap:balance;pointer-events:none;color:#1c1b19}
-.plabel span{font-weight:500;color:#77736b}
-.msg{position:fixed;left:0;right:0;top:50%;z-index:20;text-align:center;font-size:18px;color:#55524c;pointer-events:none}
+.plabel{position:absolute;z-index:200000;translate:-50% -100%;font-weight:700;font-size:min(calc(17px / var(--k,1)),190px);line-height:1.1;width:1000px;text-align:center;text-wrap:balance;pointer-events:none;color:#fff}
+.plabel span{font-weight:500;color:#e6d3c0}
+.msg{position:fixed;left:0;right:0;top:50%;z-index:20;text-align:center;font-size:18px;color:#fff;pointer-events:none}
 .zoom{display:flex;align-items:center;gap:4px}
 .zoom button{min-width:44px;height:44px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:#1c1b19;font-size:20px;cursor:pointer}
 .zoom button:hover{background:#f3f1ec}
@@ -171,9 +170,11 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
   --bevel:inset -1px 1px 0 rgb(255 255 255/.95),inset 1px -1px 0 rgb(0 0 0/.22);--rim:inset 0 0 0 1px #a7abb0,inset 0 0 0 2px #fcfcfd,inset 0 0 0 3.5px #d3d6d9;
   --edge:-1px 1px 0 #c2c5c9,-2px 2px 0 #b9bdc1,-3px 3px 0 #b0b4b8,-4px 4px 0 #a7abb0,-4px 4px 2px rgb(0 0 0/.3);
   box-shadow:var(--bevel),var(--rim),var(--edge)}
-.plastic .box::before{content:"";position:absolute;inset:9px 4px 8px;background:#d1d3d4;box-shadow:0 0 0 .5px rgb(0 0 0/.18)} /* the insert */
+.plastic .box::before{content:"";position:absolute;inset:9px 4px 8px;background:var(--card);box-shadow:0 0 0 .5px rgb(0 0 0/.18)} /* the insert */
 .plastic .box img{left:4px;top:9px;width:calc(100% - 8px);height:61.5%}
 .plastic .box .lab{left:14px;right:14px;top:172px;bottom:12px}
+.plastic .box .t{color:var(--ink);letter-spacing:0}
+.plastic .box .a{color:var(--ink);font-weight:500}
 /* hinge strips at top and bottom (a darker band with a light panel, two notches and a pin), then the glass shine */
 .plastic .box::after{content:"";position:absolute;inset:0;border-radius:4px;pointer-events:none;
   --strips:
@@ -525,7 +526,7 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 .plabel.left{translate:0 -100%;text-align:left}
 
 /* ---- Phones: the tapes as a shelf of cases seen edge-on (Shelf.tsx). Desktop never renders any of this. ---- */
-.shelf{position:fixed;inset:0;z-index:2;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#2e2d2b}
+.shelf{position:fixed;inset:0;z-index:2;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--wood) 0 0/1024px local #4a3524}
 .shelf-top{position:sticky;top:0;z-index:3}
 .shelf-top img{display:block;width:100%;height:auto;box-shadow:0 6px 14px rgb(0 0 0/.45)}
 /* the masking tape runs 115–1085 across and 40–175 down the 1179 × 205 picture */
@@ -665,7 +666,6 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 .crates-nav{position:absolute;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));z-index:1;display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:20px;font-weight:700}
 .crates-nav button{width:44px;height:44px;padding:0 0 3px;border:0;border-radius:50%;background:rgb(0 0 0/.35);color:#fff;font-size:26px;line-height:1}
 .crates-nav button:disabled{opacity:.3}
-.crates ~ .msg,.msg.on-wood{color:#fff}
 .fab.side{width:52px;height:52px;bottom:calc(26px + env(safe-area-inset-bottom));color:#0f0f0f}
 .fab.side.left{left:calc(50% - 82px)}
 @media (max-width:600px){.crates-say{top:auto;bottom:calc(104px + env(safe-area-inset-bottom));font-size:15px}}

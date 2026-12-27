@@ -1,3 +1,5 @@
+import { spineLook } from './spines';
+import { layFloor } from './floor';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { anyPile, belongs, EMOJI, FEELINGS, feelMoods, GENRES, getJSON, inSeason, labelOf, MOODS, newList, newYear, OCCASIONS, START, store, streamUrl, urlFor, type List, type Track } from './audius';
 import { Case, Cassette } from './Case';
@@ -46,7 +48,7 @@ export function PilePage() {
   const [filter, setFilter] = useState<{ genre?: string; mood?: string }>({ [hk]: hv });
   const [feel, setFeel] = useState(''); // the feeling tapped in the filter, waiting for "stay with it" or "change it"
   const [open, setOpen] = useState<Track | null>(null);
-  const [openHue, setOpenHue] = useState<number>(); // phones: the spine's colour, so the cassette matches it
+  const [openHue, setOpenHue] = useState<number>(); // the tape's own colour, so the cassette matches its case
   const [intro, setIntro] = useState(true); // the welcome (logo, steps, button) over the dimmed pile; any click puts it away
   const [look, setLook] = useState<'crates' | 'pile' | 'grid'>('crates'); // the tapes in boxes, scattered, or in tidy rows; on phones boxes or the stack
   const gridView = look === 'grid', crates = look === 'crates';
@@ -125,6 +127,7 @@ export function PilePage() {
   const topEdge = () => 16;
   const bottomEdge = () => (bar.current?.getBoundingClientRect().top ?? innerHeight) - 16;
 
+  useEffect(layFloor, []);
   const apply = useCallback(() => {
     const w = world.current; if (!w) return;
     // The middle of the screen never leaves the tapes, so nobody gets lost on an empty table.
@@ -135,6 +138,8 @@ export function PilePage() {
     }
     w.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`;
     w.style.setProperty('--k', String(cam.k));
+    // The floor moves and grows with the tapes; a repeat is as big beside a tape as it is in the boxes.
+    if (vp.current) { vp.current.style.setProperty('--floor-at', `${cam.x}px ${cam.y}px`); vp.current.style.setProperty('--floor-size', `${1940 * cam.k}px`); }
     w.classList.toggle('far', cam.k < 0.3);
     if (zl.current) zl.current.textContent = `${Math.round(cam.k * 100)}%`;
   }, [cam]);
@@ -294,7 +299,7 @@ export function PilePage() {
     openedFrom.current = el?.matches(':focus-visible') ? el : null; // keyboards come back to the same tape
     visit.current = Date.now(); dirty.current = false; setStep(1);
     history.pushState({ step: 1, visit: visit.current }, '');
-    hold(); setOpen(t); setOpenHue(hue);
+    hold(); setOpen(t); setOpenHue(hue ?? spineLook(t.i).colours.h);
     const phone = matchMedia(PHONE).matches;
     const a = audio.current!;
     a.src = streamUrl(t.id); void a.play().catch(() => {}); a.pause(); // started inside the tap (iPhones then allow the later start), held until the cassette lands
@@ -453,7 +458,7 @@ export function PilePage() {
           <Footer />
         </div>
       </div>}
-      <div className={`msg${crates ? " on-wood" : ""}`} aria-live="polite">
+      <div className="msg" aria-live="polite">
         {said.startsWith('Pulling') && <div className="loader" aria-hidden="true"><Cassette shell={SHELLS[0][0]} words="Loading…" solo /></div>}
         {said}
         {msg && !msg.startsWith('Pulling') && <div className="msg-btns">
