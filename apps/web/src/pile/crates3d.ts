@@ -73,7 +73,7 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
   const caseGeo = keep(new BoxGeometry(L, H, D)), hitGeo = keep(new BoxGeometry(L + 0.4, H, PITCH));
   const caseMat = keep(new MeshPhysicalMaterial({ color: '#08080a', roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.12, envMap, envMapIntensity: 0.4 }));
   const paper = (map: Texture) => new MeshPhysicalMaterial({ map, roughness: 0.7, clearcoat: 0.35, clearcoatRoughness: 0.2, envMap, envMapIntensity: 0.32 });
-  type Tape = { t: Track; g: Group; G: Group; box: number; y: number; lean: number; n: number; cover?: Mesh };
+  type Tape = { t: Track; g: Group; G: Group; box: number; y: number; z: number; lean: number; n: number; cover?: Mesh };
   const tapes: Tape[] = [], targets: Object3D[] = [], groups: Group[] = [];
 
   /** One spine, 1024 × 128 at (x, y) of its box's sheet. */
@@ -142,7 +142,7 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
       g.rotation.set((rnd() - 0.5) * 0.035, (rnd() - 0.5) * 0.012, (rnd() - 0.5) * 0.012);
       const hit = new Mesh(hitGeo); hit.position.copy(g.position); hit.visible = false; hit.userData = { box: b, tape: tapes.length }; // stays put, so a raised tape never flickers
       G.add(g, hit); targets.push(hit);
-      tapes.push({ t, g, G, box: b, y: g.position.y, lean: g.rotation.x, n: 0 });
+      tapes.push({ t, g, G, box: b, y: g.position.y, z: g.position.z, lean: g.rotation.x, n: 0 });
     });
     scene.add(G); G.updateMatrixWorld(true); groups.push(G);
   });
@@ -186,7 +186,7 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
     let tapesMoved = false;
     for (const x of tapes) {
       const up = x === near ? 1 : 0; if (x.n === up) continue;
-      x.n = step(x.n, up, 16); x.g.position.y = x.y + x.n * 3.4; x.g.rotation.x = x.lean - x.n * 0.35; tapesMoved = true;
+      x.n = step(x.n, up, 16); x.g.position.y = x.y + x.n * 3.4; x.g.position.z = x.z - x.n * 0.6; x.g.rotation.x = x.lean - x.n * 0.35; /* back a touch: a front one's foot stays inside the box */ tapesMoved = true;
     }
     if (tapesMoved) ren.shadowMap.needsUpdate = true;
     ren.render(scene, cam);
