@@ -4,19 +4,16 @@ import type { Box } from './boxes';
 import { mountCrates, type Crates3D } from './crates3d';
 
 export type CratesHandle = { zoom: (by: number) => void };
-/** The home: boxes of tapes in 3D. Passing over a tape raises it; stopping on it pulls it out and plays it in the cassette player.
- *  The picture can't be read aloud or tabbed through, so every tape is also a (hidden) button that lifts it when focused. */
+/** The home: boxes of tapes in 3D. Passing over a tape raises it a little; clicking it plays it in the cassette player.
+ *  The picture can't be read aloud or tabbed through, so every tape is also a (hidden) button that raises it when focused. */
 export default function Crates({ boxes, phone, locked, onPick, onFail, ref }: { boxes: Box[]; phone: boolean; locked: boolean; onPick: (t: Track) => void; onFail: () => void; ref?: Ref<CratesHandle> }) {
   const host = useRef<HTMLDivElement>(null), three = useRef<Crates3D | null>(null);
   const on = useRef({ onPick, onFail }); on.current = { onPick, onFail };
-  const [cur, setCur] = useState<Track | null>(null);
   const [view, setView] = useState({ box: 0, inside: phone });
   useEffect(() => {
     let gone = false;
-    setCur(null);
     mountCrates(host.current!, boxes, {
       phone,
-      onPoint: setCur,
       onPick: (t) => on.current.onPick(t),
       onView: (box, inside) => setView((v) => (v.box === box && v.inside === inside ? v : { box, inside })),
     }).then((c) => { if (gone) c.dispose(); else { three.current = c; if (import.meta.env.DEV || location.hostname === 'localhost') (window as unknown as { crates?: Crates3D }).crates = c; } }, () => { if (!gone) on.current.onFail(); });
@@ -37,7 +34,7 @@ export default function Crates({ boxes, phone, locked, onPick, onFail, ref }: { 
         <span>{boxes[view.box]?.name}</span>
         <button type="button" aria-label="Next box" disabled={view.box === n - 1} onClick={() => three.current?.go(view.box + 1)}>›</button>
       </div>}
-      <p className={`crates-say${cur && view.inside ? ' sr' : ''}`}>{cur ? <><b>{cur.title}</b> by {cur.artist}</> : view.inside ? (phone ? 'Tap a tape to play it' : 'Stop on a tape to play it') : 'Click a box to look inside'}</p>
+      <p className="crates-say">{view.inside ? `${phone ? 'Tap' : 'Click'} a tape to play it` : 'Click a box to look inside'}</p>
       <ul className="sr">
         {boxes.flatMap((b, bi) => b.tracks.map((t, i) => {
           const at = boxes.slice(0, bi).reduce((s, x) => s + x.tracks.length, 0) + i;
