@@ -22,7 +22,9 @@
     "@fontsource/righteous": "^6.0.0",
     "@fontsource/shrikhand": "^6.0.0",
     "@mixedtape/shared": "*",
+    "@types/three": "^0.188.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0"
   }
 }

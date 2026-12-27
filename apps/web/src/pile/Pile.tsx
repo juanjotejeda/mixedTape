@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { anyPile, belongs, EMOJI, FEELINGS, feelMoods, GENRES, getJSON, inSeason, labelOf, MOODS, newList, newYear, OCCASIONS, START, store, streamUrl, urlFor, type List, type Track } from './audius';
 import { Case, Cassette } from './Case';
 import logo from './logo.svg';
@@ -15,8 +15,11 @@ import insertSound from './cassette-in.m4a?url'; // the user's 'Vhs Player Inser
 import caseSound from './case-open.m4a?url'; // Stormwave Audio, 'Closing Plastic Cassette Box 2'
 import { Footer } from '../Footer';
 import { Shelf } from './Shelf';
+import type { CratesHandle } from './Crates';
+import { previewer, unlock } from './preview';
 import { glide, releaseSpeed } from './fling';
 import xIcon from './x.svg';
+import { intoBoxes, PER_BOX } from './boxes';
 import { bounds, grid as gridOf, ITEM_H, layout, place } from './layout';
 import { lookOf, SHELLS } from './looks';
 import { labelFor, paletteFor, useCoverPalette } from './palette';
@@ -28,6 +31,10 @@ export const usePhone = () => useSyncExternalStore(onPhoneChange, () => matchMed
 
 const lists: Record<string, List> = {};
 const MAX_K = 2;
+const cratesLib = () => import('./Crates'); // the 3D library is big: fetched on its own, after the page
+const Crates = lazy(cratesLib);
+/** Three different genres or moods to open on, the first one given. */
+const trioOf = (first: string) => { const t = [first]; while (t.length < 3) { const k = anyPile(); if (!t.includes(k)) t.push(k); } return t; };
 
 export function PilePage() {
   // The pile you land on is a random genre or mood; "Clear filter" and Reset come back to it.
@@ -42,7 +49,12 @@ export function PilePage() {
   const [open, setOpen] = useState<Track | null>(null);
   const [openHue, setOpenHue] = useState<number>(); // phones: the spine's colour, so the cassette matches it
   const [intro, setIntro] = useState(true); // the welcome (logo, steps, button) over the dimmed pile; any click puts it away
-  const [gridView, setGridView] = useState(false); // desktop: the tapes in tidy rows instead of piles
+  const [look, setLook] = useState<'crates' | 'pile' | 'grid'>('crates'); // the tapes in boxes, scattered, or in tidy rows; on phones boxes or the stack
+  const gridView = look === 'grid', crates = look === 'crates';
+  const [trio, setTrio] = useState(() => trioOf(HOME)); // the home's three boxes, each its own genre or mood
+  const [mixed, setMixed] = useState(true); // showing the trio; a filter or search fills the boxes with its one list instead
+  const crates3d = useRef<CratesHandle>(null);
+  const [hush, setHush] = useState(false); // previews off
   // "Send one back" opens the pile with the tape being answered. Its names come from the server, so they never sit in an address.
   const [reply, setReply] = useState<Reply | null>(null);
   useEffect(() => {
@@ -69,21 +81,29 @@ export function PilePage() {
   const viewRef = useRef(view); viewRef.current = view;
 
   const tracks = lists[view]?.tracks;
+  // What the boxes hold, once every list in them has answered. Null: still waiting.
+  const inBoxes = mixed ? trio : [view];
+  const settled = inBoxes.every((k) => lists[k]?.failed || lists[k]?.done);
+  const boxes = useMemo(() => {
+    if (!crates || !settled) return null;
+    return mixed ? trio.filter((k) => lists[k].tracks.length).map((k) => ({ name: labelOf(k), tracks: lists[k].tracks.slice(0, PER_BOX) })) : intoBoxes(labelOf(view), lists[view].tracks);
+  }, [crates, settled, mixed, trio, view]);
+  useEffect(() => { if (crates && mixed) for (const k of trio) if (!lists[k] || lists[k].failed) void loadList(k); }, [crates, mixed, trio]); // eslint-disable-line react-hooks/exhaustive-deps
   const piles = useMemo(() => (tracks?.length ? layout(tracks) : []), [tracks, tracks?.length]);
   const rows = useMemo(() => (gridView && tracks?.length ? gridOf(piles) : null), [gridView, piles, tracks]);
 
   // ---- Loading ----
-  useEffect(() => { pick(HOME); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { pick(HOME); void cratesLib().catch(() => setLook('pile')); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function loadList(key: string) {
     const L = (lists[key] = newList());
     const data = await getJSON(urlFor(key));
-    if (data === null) L.failed = true; else store.shape(data.filter((t) => belongs(key, t.title)), L);
+    if (data === null) L.failed = true; else { store.shape(data.filter((t) => belongs(key, t.title)), L); L.done = true; }
     if (viewRef.current === key) setMsg(L.failed ? 'Audius didn’t answer.' : L.tracks.length ? '' : `Audius has no songs for “${labelOf(key)}”.`);
     bump((n) => n + 1);
   }
-  function pick(key: string) {
-    setView(key); setMenu(null);
+  function pick(key: string, mix = key === HOME) {
+    setView(key); setMixed(mix); if (mix && !trio.includes(key)) setTrio(trioOf(key)); setMenu(null);
     if (lists[key]?.tracks.length) { setMsg(''); return; }
     setMsg(`Pulling ${labelOf(key)} from Audius…`);
     if (!lists[key] || lists[key].failed) loadList(key);
@@ -91,7 +111,7 @@ export function PilePage() {
   /** A surprise: any genre or mood, never the one already showing. */
   function random() {
     const key = anyPile(view), [k, v] = key.split(/:(.*)/);
-    setFilter({ [k]: v }); pick(key);
+    setFilter({ [k]: v }); pick(key, true);
   }
   const xmas = () => { setFilter({}); pick('xmas:Xmas songs'); };
   const trending = () => { setFilter({}); pick('trend:Trending'); };
@@ -232,6 +252,10 @@ export function PilePage() {
     setPlaying(true);
   }
   function stop() { resume.current = false; const a = audio.current!; a.pause(); a.removeAttribute('src'); setPlaying(false); }
+  // A tape out of its box plays a bit of its song.
+  const prev = useMemo(() => previewer(() => audio.current), []);
+  const lifted = (t: Track | null) => { if (t && !hush && !open && !intro) prev.start(t); else prev.stop(); };
+  const enter = () => { setIntro(false); unlock(audio.current); };
   // Play/pause keeps the place in the song; +15 s skips ahead (to the end at most).
   function toggle(t: Track) {
     hold();
@@ -274,6 +298,7 @@ export function PilePage() {
   const openCase = (t: Track, hue?: number) => {
     const el = document.activeElement as HTMLElement | null;
     openedFrom.current = el?.matches(':focus-visible') ? el : null; // keyboards come back to the same tape
+    prev.stop();
     visit.current = Date.now(); dirty.current = false; setStep(1);
     history.pushState({ step: 1, visit: visit.current }, '');
     hold(); setOpen(t); setOpenHue(hue);
@@ -316,14 +341,14 @@ export function PilePage() {
   });
 
   useEffect(() => {
-    const key = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; if (intro) setIntro(false); else if (menu) setMenu(null); else if (open && !asking) shut(); };
+    const key = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; if (intro) enter(); else if (menu) setMenu(null); else if (open && !asking) shut(); };
     const outside = (e: MouseEvent) => { if (menu && !(e.target as Element).closest('.dd-wrap')) setMenu(null); };
     addEventListener('keydown', key); addEventListener('click', outside);
     return () => { removeEventListener('keydown', key); removeEventListener('click', outside); };
   });
 
   /** Back to how the page opens: the home pile at its starting zoom. */
-  const reset = () => { if (view === HOME) frame(true); else clearAll(); };
+  const reset = () => { if (view === HOME && !crates) frame(true); else clearAll(); };
 
   /** The filters: search, quick picks, genres, moods. Desktop shows them in the Filter panel, phones on a white screen; `done` closes either. */
   const filterBody = (done: () => void, focus = true) => (
@@ -355,11 +380,14 @@ export function PilePage() {
     </>
   );
 
+  const theBoxes = boxes?.length ? <Suspense fallback={null}><Crates ref={crates3d} boxes={boxes} phone={phone} locked={intro || !!open} onPoint={lifted} onPick={openCase} onFail={() => setLook('pile')} /></Suspense> : null;
+  const said = msg || (crates && !boxes ? 'Pulling the tapes from Audius…' : '');
+
   return (
     <>
       <h1 className="sr">Send a song to a friend on a digital mixtape</h1>
       <div className="vp" ref={vp} inert={intro || !!open}>
-        <div className="world" ref={world}>{!phone && <>
+        <div className="world" ref={world}>{!phone && !crates && <>
           {rows && rows.heads.map((h) => <div key={`gh:${h.name}`} className="plabel left" style={{ left: h.x, top: h.y, width: h.w }}>{h.name} <span>{h.n}</span></div>)}
           {rows && rows.items.map(({ t, k, x, y }, i) => (
             <button key={`g:${k}`} type="button" className="item case-btn" aria-label={`${t.title} by ${t.artist}. Open`}
@@ -383,15 +411,21 @@ export function PilePage() {
           ))}
         </>}</div>
       </div>
-      {phone && tracks && <Shelf label={labelOf(view)} tracks={tracks} onOpen={openCase} filters={(close) => filterBody(close, false)} xmas={view.startsWith('xmas:')} locked={intro || !!open} />}
+      {!phone && theBoxes}
+      {phone && (tracks || crates) && <Shelf label={labelOf(view)} tracks={tracks ?? []} onOpen={openCase} xmas={view.startsWith('xmas:')} locked={intro || !!open} crates={crates ? theBoxes ?? <div className="crates" /> : undefined}
+        filters={(close) => <>{filterBody(close, false)}{crates && <Footer page />}</>}
+        buttons={<>
+          <button type="button" className="fab side left" aria-label={crates ? 'Show the tapes as a stack' : 'Show the boxes'} disabled={intro || !!open} onClick={() => { prev.stop(); setLook(crates ? 'pile' : 'crates'); }}>{crates ? STACK : BOXES}</button>
+          {crates && <button type="button" className="fab side right" aria-label="Sound previews" aria-pressed={!hush} disabled={intro || !!open} onClick={() => { setHush(!hush); prev.stop(); unlock(audio.current); }}>{hush ? MUTED : LOUD}</button>}
+        </>} />}
       {intro && (
-        <div className="intro" onClick={() => setIntro(false)}>
+        <div className="intro" onClick={enter}>
           <div className="in">
             <img className="big-logo" src={retro} alt="mymixtape.fun" />
             <ol className="m-steps" aria-label="Making a tape">
               {M_STEPS.map((name, i) => <li key={name} aria-current={i === 0 ? 'step' : undefined}><b>{i + 1}</b>{name}</li>)}
             </ol>
-            <button type="button" className="go" autoFocus onClick={() => setIntro(false)}>{reply ? `Pick a song for ${reply.to}` : 'Pick a song'}</button>
+            <button type="button" className="go" autoFocus onClick={enter}>{reply ? `Pick a song for ${reply.to}` : 'Pick a song'}</button>
           </div>
         </div>
       )}
@@ -399,10 +433,11 @@ export function PilePage() {
         <div className="bar" ref={bar}>
           <img className="logo" src={logo} alt="mymixtape.fun" />
           <div className="views" role="group" aria-label="Show the tapes">
-            <button type="button" aria-label="Scattered" aria-pressed={!gridView} onClick={() => setGridView(false)}>
+            <button type="button" aria-label="Boxes" aria-pressed={crates} onClick={() => setLook('crates')}>{BOXES}</button>
+            <button type="button" aria-label="Scattered" aria-pressed={look === 'pile'} onClick={() => setLook('pile')}>
               <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="4" width="4" height="4" rx="1" transform="rotate(-12 5 6)" /><rect x="11" y="3" width="4" height="4" rx="1" transform="rotate(10 13 5)" /><rect x="17" y="8" width="4" height="4" rx="1" transform="rotate(-8 19 10)" /><rect x="6" y="11" width="4" height="4" rx="1" transform="rotate(14 8 13)" /><rect x="13" y="13" width="4" height="4" rx="1" transform="rotate(-16 15 15)" /><rect x="4" y="18" width="4" height="4" rx="1" transform="rotate(8 6 20)" /><rect x="15" y="19" width="3.5" height="3.5" rx="1" transform="rotate(-10 17 21)" /></svg>
             </button>
-            <button type="button" aria-label="Grid" aria-pressed={gridView} onClick={() => setGridView(true)}>
+            <button type="button" aria-label="Grid" aria-pressed={gridView} onClick={() => setLook('grid')}>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{[3, 10, 17].flatMap((y) => [3, 10, 17].map((x) => <rect key={`${x}${y}`} x={x} y={y} width="5" height="5" rx="1.2" />))}</svg>
             </button>
           </div>
@@ -420,17 +455,18 @@ export function PilePage() {
           )}
           <span className="count"><span className="narrow">Pinch to zoom</span></span>
           <div className="zoom" role="group" aria-label="Zoom">
-            <button type="button" aria-label="Zoom out" onClick={() => zoomBtn(1 / 1.4)}>−</button>
-            <output ref={zl}>100%</output>
-            <button type="button" aria-label="Zoom in" onClick={() => zoomBtn(1.4)}>+</button>
+            <button type="button" aria-label="Zoom out" onClick={() => (crates ? crates3d.current?.zoom(-0.5) : zoomBtn(1 / 1.4))}>−</button>
+            <output ref={zl} hidden={crates}>100%</output>
+            <button type="button" aria-label="Zoom in" onClick={() => (crates ? crates3d.current?.zoom(0.5) : zoomBtn(1.4))}>+</button>
             <button type="button" className="all" onClick={reset}>Reset</button>
           </div>
+          {crates && <button type="button" className="fbtn sound" aria-pressed={!hush} aria-label="Sound previews" onClick={() => { setHush(!hush); prev.stop(); }}>{hush ? MUTED : LOUD}{hush ? 'Sound off' : 'Sound on'}</button>}
           <Footer />
         </div>
       </div>}
-      <div className="msg" aria-live="polite">
-        {msg.startsWith('Pulling') && <div className="loader" aria-hidden="true"><Cassette shell={SHELLS[0][0]} words="Loading…" solo /></div>}
-        {msg}
+      <div className={`msg${crates ? " on-wood" : ""}`} aria-live="polite">
+        {said.startsWith('Pulling') && <div className="loader" aria-hidden="true"><Cassette shell={SHELLS[0][0]} words="Loading…" solo /></div>}
+        {said}
         {msg && !msg.startsWith('Pulling') && <div className="msg-btns">
           {lists[view]?.failed && <button type="button" className="chip big sel" onClick={() => pick(view)}>Try again</button>}
           <button type="button" className="chip big" onClick={random}>🎲 Surprise me</button>
@@ -443,6 +479,12 @@ export function PilePage() {
     </>
   );
 }
+
+const line = { width: 26, height: 26, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.1, strokeLinejoin: 'round', strokeLinecap: 'round', 'aria-hidden': true } as const;
+const BOXES = <svg {...line}><path d="M3 9h18v10H3zM5.5 9V5.5h3V9M10.5 9V4.5h3V9M15.500 9V5.500h3V9" /></svg>;
+const STACK = <svg {...line}><path d="M4 5h16v4H4zM4 10.500h16v4H4zM4 16h16v4H4z" /></svg>;
+const LOUD = <svg {...line}><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9.500a3.500 3.500 0 0 1 0 5M18 7a7 7 0 0 1 0 10" /></svg>;
+const MUTED = <svg {...line}><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5" /></svg>;
 
 let fx: AudioContext | undefined;
 const bufs = new Map<string, Promise<AudioBuffer>>();

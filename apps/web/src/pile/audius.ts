@@ -11,7 +11,7 @@ export type Track = {
   id: string; i: number; title: string; artist: string; genre: string; mood?: string;
   art: string; mirrors: string[]; url: string; secs: number;
 };
-export type List = { tracks: Track[]; seen: Set<string>; failed: boolean };
+export type List = { tracks: Track[]; seen: Set<string>; failed: boolean; done?: boolean };
 export type Raw = {
   id: string; title: string; genre?: string; mood?: string; duration?: number; permalink?: string;
   is_streamable?: boolean; user?: { name?: string }; artwork?: Record<string, string> & { mirrors?: string[] };
