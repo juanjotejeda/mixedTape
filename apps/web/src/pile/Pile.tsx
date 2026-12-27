@@ -17,8 +17,7 @@ import { Footer } from '../Footer';
 import { Shelf } from './Shelf';
 import { glide, releaseSpeed } from './fling';
 import xIcon from './x.svg';
-import { bounds, grid as gridOf, ITEM_H, layout, place, promoSpots } from './layout';
-import snowglobe from './snowglobe.webp';
+import { bounds, grid as gridOf, ITEM_H, layout, place } from './layout';
 import { lookOf, SHELLS } from './looks';
 import { labelFor, paletteFor, useCoverPalette } from './palette';
 
@@ -70,8 +69,6 @@ export function PilePage() {
 
   const tracks = lists[view]?.tracks;
   const piles = useMemo(() => (tracks?.length ? layout(tracks) : []), [tracks, tracks?.length]);
-  // In season, the Xmas promo sits in the pile; cases make room for it.
-  const spots = useMemo(() => (inSeason() && !view.startsWith('xmas:') && !gridView ? promoSpots(piles) : []), [piles, view, gridView]);
   const rows = useMemo(() => (gridView && tracks?.length ? gridOf(piles) : null), [gridView, piles, tracks]);
 
   // ---- Loading ----
@@ -367,7 +364,7 @@ export function PilePage() {
             <div key={`${view}:${p.name}`} className="pile" style={{ animationDelay: `${pi * 120}ms` }}>
               <div className="blob" style={{ left: p.cx, top: p.cy, width: Math.round(p.r * 2 + 500), height: Math.round(p.r * 2 + 500) }} />
               <div className="plabel" style={{ left: p.cx, top: Math.round(p.cy - p.r - ITEM_H / 2 - 30) }}>{p.name} <span>{p.ts.length}</span></div>
-              {place(p, pi, spots).map(({ t, k, x, y, rot, scale, z, delay, dx, dy, spin }) => {
+              {place(p, pi).map(({ t, k, x, y, rot, scale, z, delay, dx, dy, spin }) => {
                 const style = { left: x, top: y, rotate: `${rot}deg`, scale: String(scale), zIndex: z, animationDelay: `${delay}ms`, '--dx': `${dx}px`, '--dy': `${dy}px`, '--from': `${rot + spin}deg` } as React.CSSProperties;
                 return (
                   <button key={k} type="button" className="item case-btn" aria-label={`${t.title} by ${t.artist}. Open`} style={style} onClick={() => openCase(t)}>
@@ -376,16 +373,6 @@ export function PilePage() {
                 );
               })}
             </div>
-          ))}
-          {spots.map((s, i) => (
-            <button key={`xmas${i}`} type="button" className="promo" style={{ left: s.x, top: s.y }} onClick={xmas}>
-              <img src={snowglobe} alt="" draggable={false} />
-              <span className="words">
-                <span className="h"><span>Send a Xmas song</span> <span>that special someone.</span></span>
-                <span className="b">Include a recorded message and make it an unforgettable memory.</span>
-                <span className="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>Xmas songs</span>
-              </span>
-            </button>
           ))}
         </>}</div>
       </div>

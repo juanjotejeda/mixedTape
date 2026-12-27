@@ -70,7 +70,7 @@ export async function getTrack(store: Store, id: string, f: Fetch = fetch): Prom
   return L.tracks[0] ?? null;
 }
 
-/** The Xmas promo shows Dec 1 to Jan 6. */
+/** The Christmas filter shows Dec 1 to Jan 6. */
 export const inSeason = (d = new Date()) => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
 /** New Year songs show Dec 26 to Jan 6. */
 export const newYear = (d = new Date()) => (d.getMonth() === 11 && d.getDate() >= 26) || (d.getMonth() === 0 && d.getDate() <= 6);
