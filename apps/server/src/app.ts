@@ -76,7 +76,7 @@ export function buildApp({ logger = false, db, adminPassword, sitePassword, audi
 
   if (existsSync(webDist)) {
     // Built files carry a hash in their name, so a changed file gets a new name: browsers can keep them for good.
-    app.register(fastifyStatic, { root: webDist, setHeaders: (reply, path) => {
+    app.register(fastifyStatic, { root: webDist, preCompressed: true, setHeaders: (reply, path) => {
       if (path.startsWith(`${webDist}/assets/`)) reply.header('cache-control', 'public, max-age=31536000, immutable');
     } });
     // Home: while the site is open, the page arrives with its genre picked and the browser already fetching that list.

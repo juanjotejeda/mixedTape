@@ -5,7 +5,7 @@ import { NO_COVER, type Track } from './audius';
 import type { Box } from './boxes';
 import { oak } from './floor';
 import { mirrorsOf } from './palette';
-import { caseLook, DESIGNS, spineLook } from './spines';
+import { lettersOf, caseLook, DESIGNS, spineLook } from './spines';
 
 type Events = { onPick: (t: Track) => void };
 
@@ -22,7 +22,8 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 
 /** Throws when the browser has no WebGL; the page then shows the pile. */
 export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
-  await Promise.all([...DESIGNS.map((d) => d.font.replace('1px', '40px')), '600 40px Inter', '800 40px Inter'].map((f) => document.fonts.load(f).catch(() => [])));
+  const letters = lettersOf('A' + boxes.flatMap((b) => [b.name, ...b.tracks.map((t) => t.title + t.artist)]).join(''));
+  await Promise.all([...DESIGNS.map((d) => d.font.replace('1px', '40px')), '600 40px Inter', '800 40px Inter'].map((f) => document.fonts.load(f, letters).catch(() => [])));
   const ren = new WebGLRenderer({ antialias: true });
   ren.setPixelRatio(Math.min(2, devicePixelRatio));
   ren.toneMapping = ACESFilmicToneMapping; ren.toneMappingExposure = 1.02;

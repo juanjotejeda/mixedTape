@@ -5,6 +5,8 @@ import { anyPile, belongs, EMOJI, FEELINGS, feelMoods, GENRES, getJSON, inSeason
 import { Case, Cassette } from './Case';
 import logo from './logo.svg';
 import retro from './logo-retro.webp';
+import retroAvif from './logo-retro.avif';
+import { SLOW } from './slow';
 import { watchSound, whenReady } from './sound';
 import { whirr } from '../tape/Player';
 import { MAX, useRecorder, type VoiceTake } from '../tape/Voice';
@@ -50,9 +52,10 @@ export function PilePage() {
   const [open, setOpen] = useState<Track | null>(null);
   const [openHue, setOpenHue] = useState<number>(); // the tape's own colour, so the cassette matches its case
   const [intro, setIntro] = useState(true); // the welcome (logo, steps, button) over the dimmed pile; any click puts it away
-  const [look, setLook] = useState<'crates' | 'pile' | 'grid'>('crates'); // the tapes in boxes, scattered, or in tidy rows (computers; phones always have the stack)
+  const [look, setLook] = useState<'crates' | 'pile' | 'grid'>('crates'); // the tapes in boxes, scattered, or in tidy rows (computers; phones and slow connections always have the stack)
   const phone = usePhone();
-  const gridView = look === 'grid', crates = !phone && look === 'crates';
+  const stack = phone || SLOW; // the lightest view: no covers, no 3D
+  const gridView = look === 'grid', crates = !stack && look === 'crates';
   const [trio, setTrio] = useState(() => trioOf(HOME)); // the home's three boxes, each its own genre or mood
   const [mixed, setMixed] = useState(true); // showing the trio; a filter or search fills the boxes with its one list instead
   const crates3d = useRef<CratesHandle>(null);
@@ -68,12 +71,14 @@ export function PilePage() {
   useEffect(() => watchSound(audio.current!, setSounding), []);
   // Once the pile has settled, fetch what opening a tape needs (deck pictures, display font, both sounds), so the first open is instant.
   useEffect(() => {
-    const id = window.setTimeout(() => {
+    let id = 0;
+    const later = () => { id = window.setTimeout(() => {
       for (const u of [deckImg, cassettePhoto, spindle, keyDown]) { const i = new Image(); i.fetchPriority = 'low'; i.src = u; } // after the covers
-      void document.fonts?.load("700 12px 'Doto'").catch(() => {});
+      void document.fonts?.load("700 12px 'Doto'", 'A').catch(() => {});
       primeSounds();
-    }, 1500);
-    return () => clearTimeout(id);
+    }, 1500); };
+    if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true }); // after everything on screen
+    return () => { clearTimeout(id); removeEventListener('load', later); };
   }, []);
 
   const vp = useRef<HTMLDivElement>(null), world = useRef<HTMLDivElement>(null);
@@ -89,25 +94,26 @@ export function PilePage() {
     if (!crates || !settled) return null;
     return mixed ? trio.filter((k) => lists[k].tracks.length).map((k) => ({ name: labelOf(k), tracks: lists[k].tracks.slice(0, PER_BOX) })) : intoBoxes(labelOf(view), lists[view].tracks);
   }, [crates, settled, mixed, trio, view]);
-  useEffect(() => { if (crates && mixed) for (const k of trio) if (!lists[k] || lists[k].failed) void loadList(k); }, [crates, mixed, trio]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (crates && mixed) for (const k of trio) if (!lists[k] || lists[k].failed) void loadList(k, k !== HOME); }, [crates, mixed, trio]); // eslint-disable-line react-hooks/exhaustive-deps
   const piles = useMemo(() => (tracks?.length ? layout(tracks) : []), [tracks, tracks?.length]);
   const rows = useMemo(() => (gridView && tracks?.length ? gridOf(piles) : null), [gridView, piles, tracks]);
 
   // ---- Loading ----
-  useEffect(() => { pick(HOME); if (!phone) void cratesLib().catch(() => setLook('pile')); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { pick(HOME); if (!stack) void cratesLib().catch(() => setLook('pile')); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function loadList(key: string) {
-    const L = (lists[key] = newList());
-    const data = await getJSON(urlFor(key));
+  /** `part`: only enough to fill a box (a few spare: some songs can't play). Picking that list fetches the rest. */
+  async function loadList(key: string, part = false) {
+    const L = (lists[key] = newList()); L.part = part;
+    const data = await getJSON(urlFor(key, part ? PER_BOX + 8 : undefined));
     if (data === null) L.failed = true; else { store.shape(data.filter((t) => belongs(key, t.title)), L); L.done = true; }
     if (viewRef.current === key) setMsg(L.failed ? 'Audius didn’t answer.' : L.tracks.length ? '' : `Audius has no songs for “${labelOf(key)}”.`);
     bump((n) => n + 1);
   }
   function pick(key: string, mix = key === HOME) {
     setView(key); setMixed(mix); if (mix && !trio.includes(key)) setTrio(trioOf(key)); setMenu(null);
-    if (lists[key]?.tracks.length) { setMsg(''); return; }
+    if (lists[key]?.tracks.length && !lists[key].part) { setMsg(''); return; }
     setMsg(`Pulling ${labelOf(key)} from Audius…`);
-    if (!lists[key] || lists[key].failed) loadList(key);
+    if (!lists[key] || lists[key].failed || lists[key].part) loadList(key);
   }
   /** A surprise: any genre or mood, never the one already showing. */
   function random() {
@@ -385,7 +391,7 @@ export function PilePage() {
     <>
       <h1 className="sr">Send a song to a friend on a digital mixtape</h1>
       <div className="vp" ref={vp} inert={intro || !!open}>
-        <div className="world" ref={world}>{!phone && !crates && <>
+        <div className="world" ref={world}>{!stack && !crates && <>
           {rows && rows.heads.map((h) => <div key={`gh:${h.name}`} className="plabel left" style={{ left: h.x, top: h.y, width: h.w }}>{h.name} <span>{h.n}</span></div>)}
           {rows && rows.items.map(({ t, k, x, y }, i) => (
             <button key={`g:${k}`} type="button" className="item case-btn" aria-label={`${t.title} by ${t.artist}. Open`}
@@ -410,11 +416,11 @@ export function PilePage() {
         </>}</div>
       </div>
       {theBoxes}
-      {phone && tracks && <Shelf label={labelOf(view)} tracks={tracks} onOpen={openCase} filters={(close) => filterBody(close, false)} xmas={view.startsWith('xmas:')} locked={intro || !!open} />}
+      {stack && tracks && <Shelf label={labelOf(view)} tracks={tracks} onOpen={openCase} filters={(close) => filterBody(close, false)} xmas={view.startsWith('xmas:')} locked={intro || !!open} />}
       {intro && (
         <div className="intro" onClick={() => setIntro(false)}>
           <div className="in">
-            <img className="big-logo" src={retro} alt="mymixtape.fun" />
+            <picture><source srcSet={retroAvif} type="image/avif" /><img className="big-logo" src={retro} alt="mymixtape.fun" /></picture>
             <ol className="m-steps" aria-label="Making a tape">
               {M_STEPS.map((name, i) => <li key={name} aria-current={i === 0 ? 'step' : undefined}><b>{i + 1}</b>{name}</li>)}
             </ol>
@@ -422,7 +428,7 @@ export function PilePage() {
           </div>
         </div>
       )}
-      {!phone && <div className={`dock${intro ? ' welcome' : ''}${open ? ' behind' : ''}`} inert={intro || !!open}>
+      {!stack && <div className={`dock${intro ? ' welcome' : ''}${open ? ' behind' : ''}`} inert={intro || !!open}>
         <div className="bar" ref={bar}>
           <img className="logo" src={logo} alt="mymixtape.fun" />
           <div className="views" role="group" aria-label="Show the tapes">
