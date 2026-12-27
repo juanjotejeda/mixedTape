@@ -40,3 +40,11 @@ export const spineLook = (n: number, xmas = false) => ({
   dark: n % 5 === 2, // smoked plastic
   shift: [0, 3, -2, 2, -3][n % 5], // nobody stacks them perfectly
 });
+
+/** The front of tape n's case: its spine's main colour (a handwritten spine is cream, so its coloured end), and the title in its type, sized so its longest word fits the card (138px). */
+export const caseLook = (n: number, title: string) => {
+  const { design, colours: c } = spineLook(n), tab = design.name === 'written';
+  const word = Math.max(...title.split(/[ -]/).map((w) => w.length + (w.match(/\p{Lu}/gu)?.length ?? 0) * 0.25)); // capitals are wider
+  const size = Math.max(10, Math.min(design.max * (title.length > 22 ? 0.72 : 1), 190 / word));
+  return { card: tab ? c.b : c.a, ink: tab ? c.on : c.ink, h: c.h, font: design.font.replace('1px', `${Math.round(size * 10) / 10}px/1.12`) + ', Inter, sans-serif' };
+};
