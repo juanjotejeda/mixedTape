@@ -620,3 +620,27 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 .link-row .ico{height:46px}
 .link-row .msg-in{text-align:left;resize:none;line-height:1.4}
 .ready .link-row{width:78%}
+
+/* A song is open: the controls behind it step aside, so they don't show through between the steps. */
+.dock.behind .views,.dock.behind .dd-wrap,.dock.behind .zoom{visibility:hidden}
+/* The 15 stickers in even rows, clear of the steps: 8 across beside the deck, 5 across on a phone. */
+.fin .stk{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.fin .stk button{width:auto;height:48px}
+.fin .stk button img{height:36px}
+@media (max-width:600px){.fin .stk{grid-template-columns:repeat(5,1fr);gap:8px}}
+/* The ways on when a list is empty or Audius didn't answer. */
+.msg-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px;pointer-events:auto}
+.msg-btns .chip:not(.sel){background:#fff}
+@media (max-width:600px){.msg{color:#fff;padding:0 24px}}
+/* The link: other ways to send it, and where to see it was played. */
+.rec-links .more{display:block;margin-top:10px;color:#c9c5bc}
+/* "Throw this tape away?" */
+.ask{width:min(400px,calc(100vw - 48px));padding:28px;border:0;border-radius:16px;background:#fff;color:#1c1b19;text-align:center}
+.ask::backdrop{background:rgb(16 14 12/.6)}
+.ask h2{margin:0 0 8px;font:700 22px/1.2 Inter,sans-serif}
+.ask p{margin:0 0 24px;font-size:16px;color:#55524c}
+.ask>div{display:flex;flex-direction:column;align-items:center;gap:16px}
+.ask .btn.solid{align-self:stretch;background:#ffc301;border-color:#ffc301;color:#000}
+.ask .lnk{padding:4px;border:0;background:none;font:400 15px Inter,sans-serif;color:#1c1b19;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* Phones: the message box is as tall as its text, so the link isn't cut off. */
+@media (max-width:600px){.link-row .msg-in{field-sizing:content;min-height:150px}}

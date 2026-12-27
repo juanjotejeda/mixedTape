@@ -37,7 +37,8 @@ export function Consent() {
     if (v === 'yes') loadTag();
     setAsk(false);
   };
-  if (!ask) return null;
+  // Someone opening a friend's tape sees the tape, not a banner over the note. Nothing loads there without a yes.
+  if (!ask || location.pathname.startsWith('/t/')) return null;
   return (
     <div className="consent" role="dialog" aria-label="Cookies">
       <p>May we use Google Analytics cookies to see how people use mymixtape.fun? <a href="/privacy">Privacy policy</a></p>

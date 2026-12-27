@@ -58,3 +58,8 @@ footer.credit.page-foot .dot{display:inline}
 .consent .no{background:#3d3b37;color:#fff}
 @media (max-width:600px){.consent{flex-direction:column;align-items:stretch;bottom:68px}.consent-btns>button{flex:1}}
 footer.credit .cookie-link{padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+/* Phones: three lines of links pinned to the bottom covered the button above them, so there the footer ends the page instead. */
+@media (max-width:600px){
+  #root > footer.credit.page-foot{position:static}
+  #root:has(> footer.page-foot){padding-bottom:0}
+}

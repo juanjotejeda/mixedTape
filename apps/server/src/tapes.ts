@@ -110,12 +110,12 @@ export async function tapeRoutes(app: FastifyInstance, { db, check, indexHtml }:
   });
 
   // Finished tapes never change, so their picture can be cached for good.
-  const pngs = new Map<string, Buffer>(); // ponytail: in-memory, unbounded; swap for an LRU or disk cache if memory grows
+  const pngs = new Map<string, Buffer>(); // ponytail: up to 100 (about 50 MB), then starts over; an LRU if redrawing gets slow
   app.get<{ Params: { id: string } }>('/api/tapes/:id/preview.png', async (req, reply) => {
     const t = await publicTape(db, req.params.id);
     if (!t) return reply.status(404).send({ error: 'Not found' });
     let png = pngs.get(t.id);
-    if (!png) { png = await renderPreview(t); pngs.set(t.id, png); }
+    if (!png) { if (pngs.size >= 100) pngs.clear(); png = await renderPreview(t); pngs.set(t.id, png); }
     return reply.type('image/png').header('cache-control', 'public, max-age=31536000, immutable')
       .header('cross-origin-resource-policy', 'cross-origin').send(png); // chat apps load it from their own site
   });
@@ -130,7 +130,7 @@ export async function tapeRoutes(app: FastifyInstance, { db, check, indexHtml }:
     const title = esc(`A tape for ${t.toName}, from ${t.fromName}`);
     const tags = `<meta property="og:title" content="${title}">
     <meta property="og:description" content="Open it to play the song.">
-    <meta property="og:image" content="${base}/api/tapes/${t.id}/preview.png">
+    <meta property="og:image" content="${base}/api/tapes/${t.id}/preview.png?v=2">
     <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
     <meta property="og:url" content="${base}/t/${t.id}"><meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">`;

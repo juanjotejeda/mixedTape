@@ -109,5 +109,5 @@ export function grid(piles: Pile[]) {
     p.entries.forEach(({ t, k }, i) => items.push({ t, k, x: Math.round(x + (i % c) * CELL_W), y: Math.round(y + 30 + Math.floor(i / c) * CELL_H) }));
     shelf = Math.max(shelf, h); right = Math.max(right, x + w); x += w + GX;
   }
-  return { items, heads, box: { l: -40, t: -HEAD, r: right, b: y + shelf } };
+  return { items, heads, box: { l: -40, t: -60, /* the first shelf's headings; zoomed far out they grow past it, into the margin */ r: right, b: y + shelf } };
 }

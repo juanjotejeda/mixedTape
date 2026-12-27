@@ -1,44 +1,56 @@
-// The picture chat apps show for a smart link. Drawn only from the tape's own design:
-// no Audius artwork or song title (API Terms).
-import { readFileSync } from 'node:fs';
+// The picture chat apps show for a smart link: the tape as the sender made it (colour, stickers, name on the label).
+// Drawn only from the tape's own design: no Audius artwork, song title or artist (API Terms).
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
 import satori from 'satori';
-import { cassetteSvg } from '@mixedtape/shared';
+import type { DecorItem } from '@mixedtape/shared';
 
 const require = createRequire(import.meta.url);
 const font = (pkg: string, file: string) => readFileSync(require.resolve(`@fontsource/${pkg}/files/${file}`));
 const fonts = [
   { name: 'Inter', data: font('inter', 'inter-latin-500-normal.woff'), weight: 500 as const },
   { name: 'Inter', data: font('inter', 'inter-latin-800-normal.woff'), weight: 800 as const },
+  { name: 'Hand', data: font('indie-flower', 'indie-flower-latin-400-normal.woff'), weight: 400 as const },
 ];
+const photo = `data:image/png;base64,${readFileSync(new URL('./cassette.png', import.meta.url)).toString('base64')}`; // the site's cassette-photo.webp, smaller
+const sticker = (id: string) => {
+  const file = fileURLToPath(new URL(`../../web/src/stickers/${id}.svg`, import.meta.url));
+  return existsSync(file) ? `data:image/svg+xml;base64,${readFileSync(file).toString('base64')}` : '';
+};
 
 type El = { type: string; props: { style?: Record<string, unknown>; children?: unknown } };
 const div = (style: Record<string, unknown>, children?: unknown): El => ({ type: 'div', props: { style: { display: 'flex', ...style }, children } });
 
-export type PreviewTape = { sleeve: string; shell: string; label?: string; words: string; fromName: string; toName: string };
+export type PreviewTape = { label?: string; hue?: number | null; words: string; fromName: string; toName: string; decor?: DecorItem[] };
 
-const abs = (left: number, top: number, width: number, height: number, style: Record<string, unknown> = {}, children?: unknown) =>
-  div({ position: 'absolute', left, top, width, height, boxSizing: 'border-box', ...style }, children);
-
-const dataUrl = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
-const img = (left: number, top: number, width: number, height: number, svg: string): El =>
-  ({ type: 'img', props: { src: dataUrl(svg), width, height, style: { position: 'absolute', left, top } } as never });
+// The cassette on the picture, tilted a little. The label and stickers sit where the site puts them (pile.css .cass.photo).
+const W = 610, H = (W * 976) / 1590, X = 56, Y = (630 - H) / 2;
 
 export async function renderPreview(t: PreviewTape): Promise<Buffer> {
-  // The tape's own cassette, big, with its name on the label; who it's for on the right.
-  const S = 1.45, CW = Math.round(400 * S), CH = Math.round(247 * S), CX = 60, CY = Math.round((630 - CH) / 2);
   const label = t.words || `For ${t.toName}`;
-  const fs = Math.round(Math.min(30, 30 * 20 / label.length)); // long names shrink to stay on one line
-  const cassette = div({ position: 'absolute', left: CX, top: CY, width: CW, height: CH }, [
-    img(0, 0, CW, CH, cassetteSvg(t.shell, undefined, t.label)),
-    abs(56 * S, 25 * S, 288 * S, 42 * S, { fontFamily: 'Inter', fontWeight: 800, fontSize: fs, whiteSpace: 'nowrap', color: '#2a2a2a', justifyContent: 'center', alignItems: 'center' }, label),
-  ]);
-  const text = abs(CX + CW + 50, 0, 1200 - (CX + CW + 50) - 50, 630, { flexDirection: 'column', justifyContent: 'center', fontFamily: 'Inter', color: '#1c1b19' }, [
-    div({ fontSize: 58, fontWeight: 800, lineHeight: 1.05 }, `A tape for ${t.toName}`),
-    div({ marginTop: 14, fontSize: 32, fontWeight: 500, color: '#55524c' }, `from ${t.fromName}`),
-  ]);
-  const svg = await satori(div({ width: 1200, height: 630, background: '#efede8', position: 'relative' }, [cassette, text]) as never,
-    { width: 1200, height: 630, fonts });
+  const size = (s: string, max: number, room: number) => Math.round(Math.min(max, (room / s.length) * 1.75)); // long names shrink to stay on one line
+  const text = await satori(div({ width: 1200, height: 630, position: 'relative', fontFamily: 'Inter' }, [
+    div({ position: 'absolute', left: 716, top: 0, width: 440, height: 630, flexDirection: 'column', justifyContent: 'center' }, [
+      div({ fontSize: 44, fontWeight: 500, color: '#c9c5bc' }, 'A tape for'),
+      div({ fontSize: size(t.toName, 104, 440), fontWeight: 800, lineHeight: 1.15, color: '#ffc301' }, t.toName),
+      div({ marginTop: 10, fontSize: size(`from ${t.fromName}`, 44, 440), fontWeight: 500, color: '#fff' }, `from ${t.fromName}`),
+    ]),
+  ]) as never, { width: 1200, height: 630, fonts });
+  const name = await satori(div({ width: W, height: 60, justifyContent: 'center', alignItems: 'center', fontFamily: 'Hand', fontSize: size(label, 34, W * 0.72), color: '#1c1b19', whiteSpace: 'nowrap' }, label) as never,
+    { width: W, height: 60, fonts });
+  const inner = (svg: string, x: number, y: number) => svg.replace('<svg ', `<svg x="${x}" y="${y}" `);
+  const stickers = (t.decor ?? []).filter((d) => d.k === 's').map((d) => {
+    const s = W * 0.18 * d.s, src = sticker(d.v);
+    return src && `<image href="${src}" x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" transform="translate(${X + (d.x / 100) * W} ${Y + (d.y / 100) * H}) rotate(${d.r})"/>`;
+  }).join('');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+    <defs><filter id="hue" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="${t.hue ?? 0}"/></filter></defs>
+    <rect width="1200" height="630" fill="#141312"/>
+    <g transform="rotate(-4 ${X + W / 2} 315)">
+      <image href="${photo}" x="${X}" y="${Y}" width="${W}" height="${H}" filter="url(#hue)"/>
+      ${inner(name, X, Y + H * 0.184 + W * 0.0164 - 30)}${stickers}
+    </g>${text}</svg>`;
   return new Resvg(svg).render().asPng();
 }

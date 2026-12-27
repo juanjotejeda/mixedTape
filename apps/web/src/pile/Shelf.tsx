@@ -15,7 +15,7 @@ export function Shelf({ label, tracks, onOpen, filters, xmas = false, locked = f
   const close = () => { setSheet('out'); setTimeout(() => setSheet(''), REDUCED() ? 0 : 420); };
   return (
     <>
-      <div className="shelf" ref={scroller}>
+      <div className="shelf" ref={scroller} inert={locked}>
         <div className="shelf-top"><img src={shelfTop} alt="" draggable={false} /><span>{label}</span></div>
         <ul className="spines">
           {tracks.map((t, i) => <Spine key={`${t.id}:${i}`} t={t} width={width} onOpen={(hue) => onOpen(t, hue)} xmas={xmas ? XMAS[i % 3] : undefined} />)}
