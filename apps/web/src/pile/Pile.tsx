@@ -50,8 +50,9 @@ export function PilePage() {
   const [open, setOpen] = useState<Track | null>(null);
   const [openHue, setOpenHue] = useState<number>(); // the tape's own colour, so the cassette matches its case
   const [intro, setIntro] = useState(true); // the welcome (logo, steps, button) over the dimmed pile; any click puts it away
-  const [look, setLook] = useState<'crates' | 'pile' | 'grid'>('crates'); // the tapes in boxes, scattered, or in tidy rows; on phones boxes or the stack
-  const gridView = look === 'grid', crates = look === 'crates';
+  const [look, setLook] = useState<'crates' | 'pile' | 'grid'>('crates'); // the tapes in boxes, scattered, or in tidy rows (computers; phones always have the stack)
+  const phone = usePhone();
+  const gridView = look === 'grid', crates = !phone && look === 'crates';
   const [trio, setTrio] = useState(() => trioOf(HOME)); // the home's three boxes, each its own genre or mood
   const [mixed, setMixed] = useState(true); // showing the trio; a filter or search fills the boxes with its one list instead
   const crates3d = useRef<CratesHandle>(null);
@@ -93,7 +94,7 @@ export function PilePage() {
   const rows = useMemo(() => (gridView && tracks?.length ? gridOf(piles) : null), [gridView, piles, tracks]);
 
   // ---- Loading ----
-  useEffect(() => { pick(HOME); void cratesLib().catch(() => setLook('pile')); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { pick(HOME); if (!phone) void cratesLib().catch(() => setLook('pile')); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function loadList(key: string) {
     const L = (lists[key] = newList());
@@ -115,7 +116,6 @@ export function PilePage() {
   }
   const xmas = () => { setFilter({}); pick('xmas:Xmas songs'); };
   const trending = () => { setFilter({}); pick('trend:Trending'); };
-  const phone = usePhone();
   const search = (text: string) => { const t = text.trim(); if (t) { setFilter({}); pick(`q:${t}`); } };
   const clearAll = () => { setFilter({ [hk]: hv }); pick(HOME); };
 
@@ -378,7 +378,7 @@ export function PilePage() {
     </>
   );
 
-  const theBoxes = boxes?.length ? <Suspense fallback={null}><Crates ref={crates3d} boxes={boxes} phone={phone} locked={intro || !!open} onPick={openCase} onFail={() => setLook('pile')} /></Suspense> : null;
+  const theBoxes = boxes?.length ? <Suspense fallback={null}><Crates ref={crates3d} boxes={boxes} locked={intro || !!open} onPick={openCase} onFail={() => setLook('pile')} /></Suspense> : null;
   const said = msg || (crates && !boxes ? 'Pulling the tapes from Audius…' : '');
 
   return (
@@ -409,10 +409,8 @@ export function PilePage() {
           ))}
         </>}</div>
       </div>
-      {!phone && theBoxes}
-      {phone && (tracks || crates) && <Shelf label={labelOf(view)} tracks={tracks ?? []} onOpen={openCase} xmas={view.startsWith('xmas:')} locked={intro || !!open} crates={crates ? theBoxes ?? <div className="crates" /> : undefined}
-        filters={(close) => <>{filterBody(close, false)}{crates && <Footer page />}</>}
-        buttons={<button type="button" className="fab side left" aria-label={crates ? 'Show the tapes as a stack' : 'Show the boxes'} disabled={intro || !!open} onClick={() => setLook(crates ? 'pile' : 'crates')}>{crates ? STACK : BOXES}</button>} />}
+      {theBoxes}
+      {phone && tracks && <Shelf label={labelOf(view)} tracks={tracks} onOpen={openCase} filters={(close) => filterBody(close, false)} xmas={view.startsWith('xmas:')} locked={intro || !!open} />}
       {intro && (
         <div className="intro" onClick={() => setIntro(false)}>
           <div className="in">
@@ -476,7 +474,6 @@ export function PilePage() {
 
 const line = { width: 26, height: 26, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.1, strokeLinejoin: 'round', strokeLinecap: 'round', 'aria-hidden': true } as const;
 const BOXES = <svg {...line}><path d="M3 9h18v10H3zM5.5 9V5.5h3V9M10.5 9V4.5h3V9M15.500 9V5.500h3V9" /></svg>;
-const STACK = <svg {...line}><path d="M4 5h16v4H4zM4 10.500h16v4H4zM4 16h16v4H4z" /></svg>;
 
 let fx: AudioContext | undefined;
 const bufs = new Map<string, Promise<AudioBuffer>>();
