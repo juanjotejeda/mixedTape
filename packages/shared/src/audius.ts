@@ -6,8 +6,8 @@ export const AUDIUS_KEY = '24b13eea092f6197de97e5864f6abb228164a740';
 
 // Audius's own genre and mood lists (spoken-word and podcast genres left out: this is music).
 export const GENRES = ['Acoustic','Alternative','Ambient','Blues','Classical','Country','Dancehall','Deep House','Devotional','Disco','Downtempo','Drum & Bass','Dubstep','Electro','Electronic','Experimental','Folk','Funk','Future Bass','Future House','Glitch Hop','Hardstyle','Hip-Hop/Rap','House','Hyperpop','Jazz','Jersey Club','Jungle','Latin','Lo-Fi','Metal','Moombahton','Pop','Progressive House','Punk','R&B/Soul','Reggae','Rock','Soundtrack','Tech House','Techno','Trance','Trap','Tropical House','Vaporwave','World'];
-export const EMOJI: Record<string, string> = {Aggressive:'🤬',Brooding:'🤔',Cool:'😎',Defiant:'😈',Easygoing:'🙂',Empowering:'💪',Energizing:'🤩',Excited:'🎉',Fiery:'🔥',Gritty:'😤',Melancholy:'😢',Peaceful:'🕊️',Romantic:'💕',Rowdy:'🤘',Sentimental:'🥲',Serious:'😐',Sophisticated:'🍷',Stirring:'😮',Tender:'🥰',Upbeat:'😁',Yearning:'🥺',Sensual:'🌹'};
-export const MOODS = Object.keys(EMOJI).sort((a, b) => a.localeCompare(b, 'en')); // Audius's moods, minus its catch-all "Other"
+export const EMOJI: Record<string, string> = {Aggressive:'🤬',Brooding:'🤔',Cool:'😎',Defiant:'😈',Easygoing:'🙂',Empowering:'💪',Energizing:'🤩',Excited:'🎉',Fiery:'🔥',Gritty:'😤',Melancholy:'😢',Peaceful:'🕊️',Romantic:'💕',Rowdy:'🤘',Sentimental:'🥲',Serious:'😐',Sophisticated:'🍷',Stirring:'😮',Tender:'🥰',Upbeat:'😁',Yearning:'🥺'};
+export const MOODS = Object.keys(EMOJI).sort((a, b) => a.localeCompare(b, 'en')); // Audius's moods, minus its catch-all "Other" and "Sensual" (it brings up adult audio)
 
 /** Songs for an occasion: name -> [emoji, what we search for, what a title must say to count]. */
 export const OCCASIONS: Record<string, readonly [emoji: string, search: string, title: RegExp]> = {
