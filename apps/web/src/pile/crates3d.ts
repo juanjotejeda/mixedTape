@@ -1,7 +1,7 @@
 // The home's boxes of tapes, in 3D: real boxes seen from above, two columns of cases with their spines up.
 // Everything is drawn here (no pictures or models to download).
 import { ACESFilmicToneMapping, BackSide, BoxGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, Matrix4, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, Raycaster, RepeatWrapping, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, type Material, type Object3D, type Texture } from 'three';
-import type { Track } from './audius';
+import { NO_COVER, type Track } from './audius';
 import type { Box } from './boxes';
 import { BACK, BIG, CASE_X, CLEAR, clamp01, curve, ease, floorDeck, GO, keyAt, landsIn, UNDER, type Key } from './deck3d';
 import { oak } from './floor';
@@ -164,9 +164,11 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
     g.fillStyle = ink; g.textBaseline = 'middle'; words(g, x.t.title, design.font, 92, 50, 590, 50, 830); words(g, x.t.artist, '500 1px Inter', 42, 32, 590, 52, 945);
     const m = x.cover = new Mesh(new PlaneGeometry(L - 0.5, H - 0.45), paper(map)); m.position.z = D / 2 + 0.012; x.g.add(m);
     const img = new Image(), next = [...(mirrorsOf.get(x.t.art) ?? [])]; img.crossOrigin = 'anonymous';
-    img.onload = () => { if (x.cover !== m) return; g.drawImage(img, 0, 0, 690, 690); map.needsUpdate = true; kick(); };
-    img.onerror = () => { const n = next.shift(); if (n) img.src = n + new URL(x.t.art).pathname; };
-    setTimeout(() => { if (near === x || x.s || x === cur) img.src = x.t.art; else if (x.cover === m) { dressed.splice(dressed.indexOf(x), 1); undress(x); kick(); } }, 80); // only passed over: don't fetch its cover
+    let slow = 0;
+    const get = (src: string) => { clearTimeout(slow); img.src = src; if (src !== NO_COVER) slow = window.setTimeout(img.onerror as () => void, 3000); }; // a node can hang without ever failing
+    img.onload = () => { clearTimeout(slow); if (x.cover !== m) return; g.drawImage(img, 0, 0, 690, 690); map.needsUpdate = true; kick(); };
+    img.onerror = () => { clearTimeout(slow); if (x.cover !== m || img.src.endsWith(NO_COVER)) return; const n = next.shift(); get(n ? n + new URL(x.t.art).pathname : NO_COVER); };
+    setTimeout(() => { if (near === x || x.s || x === cur) get(x.t.art); else if (x.cover === m) { dressed.splice(dressed.indexOf(x), 1); undress(x); kick(); } }, 80); // only passed over: don't fetch its cover
     dressed.push(x);
     if (dressed.length > 8) { const i = dressed.findIndex((y) => y !== x && y.n === 0 && !y.s); if (i >= 0) undress(dressed.splice(i, 1)[0]); } // keep a handful
   };
