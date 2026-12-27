@@ -34,7 +34,7 @@ export default function Crates({ boxes, phone, locked, onPick, onFail, ref }: { 
         <span>{boxes[view.box]?.name}</span>
         <button type="button" aria-label="Next box" disabled={view.box === n - 1} onClick={() => three.current?.go(view.box + 1)}>›</button>
       </div>}
-      <p className="crates-say">{view.inside ? `${phone ? 'Tap' : 'Click'} a tape to play it` : 'Click a box to look inside'}</p>
+      <p className="crates-say">{`${phone ? 'Tap' : 'Click'} a tape to play it`}</p>
       <ul className="sr">
         {boxes.flatMap((b, bi) => b.tracks.map((t, i) => {
           const at = boxes.slice(0, bi).reduce((s, x) => s + x.tracks.length, 0) + i;

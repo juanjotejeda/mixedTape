@@ -197,8 +197,8 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
   const onClick = (e: MouseEvent) => {
     if (dragged) return; // the end of a slide or swipe, not a tap
     const u = hit(e), x = tapeOf(u); if (!u) return;
-    if (zoom < 0.6 || (!x && u.box !== sel)) view(u.box, 1); // from afar: into the box
-    else if (x) { raise(null); ev.onPick(x.t); }
+    if (zoom < 0.6 || u.box !== sel) view(u.box, 1); // into the box
+    if (x) { raise(null); ev.onPick(x.t); } // a tape always plays, from afar too
   };
   const onLeave = (e: PointerEvent) => { if (e.pointerType === 'mouse') raise(null); };
   const onWheel = (e: WheelEvent) => { e.preventDefault(); if (zoom < 0.05 && e.deltaY < 0) { const u = hit(e); if (u) sel = u.box; } view(sel, zoom - e.deltaY * (e.ctrlKey ? 0.01 : 0.0016)); };
