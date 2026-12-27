@@ -278,8 +278,6 @@ export function PilePage() {
     history.pushState({ step: 1, visit: visit.current }, '');
     hold(); setOpen(t); setOpenHue(hue);
     const phone = matchMedia(PHONE).matches;
-    // Desktop: the plastic case clicks as its lid opens (0.1 s in) and the cassette comes out.
-    if (!phone) setTimeout(() => { const s = new Audio(caseSound); s.volume = 0.7; void s.play().catch(() => { /* blocked: no sound */ }); }, 100);
     const a = audio.current!;
     a.src = streamUrl(t.id); void a.play().catch(() => {}); a.pause(); // started inside the tap (iPhones then allow the later start), held until the cassette lands
     // The cassette lands in the deck (pile.css: desktop todeck 1.6s after .55s, phone deck-up .9s after .25s; at once with reduced motion): the insert sound, then the music.
@@ -289,7 +287,7 @@ export function PilePage() {
       wait.current(); wait.current = null;
       void whenReady(a).then(() => a.play()).then(() => setPlaying(true), () => setPlaying(false));
     };
-    const fx = insertAfter(landed, go);
+    const fx = insertAfter(landed, go, true);
     const backup = window.setTimeout(go, landed + 2500); // the insert sound never ended (no Web Audio): start the music anyway
     wait.current = () => { fx(); clearTimeout(backup); };
   };
@@ -446,33 +444,42 @@ export function PilePage() {
   );
 }
 
-/** Fetches and decodes the insert sound and fetches the case sound ahead of the first tap. The context starts paused; the tap resumes it. */
-export function primeSounds() {
-  try {
-    fx ??= new AudioContext();
-    const c = fx;
-    insertBuf ??= fetch(insertSound).then((r) => r.arrayBuffer()).then((b) => c.decodeAudioData(b));
-    insertBuf.catch(() => { insertBuf = undefined; });
-  } catch { /* no Web Audio */ }
-  void fetch(caseSound).catch(() => {});
+let fx: AudioContext | undefined;
+const bufs = new Map<string, Promise<AudioBuffer>>();
+function load(c: AudioContext, url: string) {
+  let b = bufs.get(url);
+  if (!b) { bufs.set(url, b = fetch(url).then((r) => r.arrayBuffer()).then((d) => c.decodeAudioData(d))); b.catch(() => bufs.delete(url)); }
+  return b;
 }
+/** Fetches and decodes both sounds ahead of the first tap. The context starts paused; the tap resumes it. */
+export function primeSounds() {
+  try { fx ??= new AudioContext(); void load(fx, insertSound); void load(fx, caseSound); } catch { /* no Web Audio */ }
+}
+/** An iPhone on silent plays songs but mutes Web Audio, unless the page says it's playing media. Only while the sounds
+ *  last: left on 'playback', the microphone is refused. */
+const session = (type: 'playback' | 'auto') => { const n = navigator as { audioSession?: { type: string } }; if (n.audioSession) n.audioSession.type = type; };
 
-/** Plays the insert sound `ms` after now and calls `done` when it ends; returns a cancel. Call it inside the tap, so iPhones let the audio start. */
-let fx: AudioContext | undefined, insertBuf: Promise<AudioBuffer> | undefined;
-export function insertAfter(ms: number, done: () => void): () => void {
-  let src: AudioBufferSourceNode | undefined, off = false;
+/** Plays the insert sound `ms` after now and calls `done` when it ends; returns a cancel. With `click`, the plastic case clicks
+ *  open first (0.1 s in). Call it inside the tap, so iPhones let the audio start. */
+export function insertAfter(ms: number, done: () => void, click = false): () => void {
+  const srcs: AudioBufferSourceNode[] = [];
+  let off = false;
+  const end = () => { if (!off) { off = true; session('auto'); done(); } };
   try {
+    session('playback');
     fx ??= new AudioContext(); void fx.resume();
-    const c = fx, at = c.currentTime + ms / 1000;
-    insertBuf ??= fetch(insertSound).then((r) => r.arrayBuffer()).then((b) => c.decodeAudioData(b));
-    insertBuf.then((buf) => {
+    const c = fx, t0 = c.currentTime;
+    const at = (url: string, s: number, vol: number, ended?: () => void) => load(c, url).then((buf) => {
       if (off) return;
-      src = c.createBufferSource(); src.buffer = buf; src.connect(c.destination);
-      src.onended = () => { if (!off) done(); };
-      src.start(Math.max(at, c.currentTime));
-    }, () => { insertBuf = undefined; if (!off) setTimeout(done, ms); });
-  } catch { setTimeout(() => { if (!off) done(); }, ms); }
-  return () => { off = true; try { src?.stop(); } catch { /* not started */ } };
+      const src = c.createBufferSource(), g = c.createGain();
+      src.buffer = buf; g.gain.value = vol; src.connect(g).connect(c.destination);
+      if (ended) src.onended = ended;
+      src.start(Math.max(t0 + s, c.currentTime)); srcs.push(src);
+    });
+    if (click) at(caseSound, 0.1, 0.7).catch(() => { /* no click */ });
+    at(insertSound, ms / 1000, 1, end).catch(() => setTimeout(end, ms));
+  } catch { setTimeout(end, ms); }
+  return () => { if (off) return; off = true; session('auto'); srcs.forEach((s) => s.stop()); };
 }
 
 export type Wind = 'ff' | 'rw' | null; // which way the tape is winding
