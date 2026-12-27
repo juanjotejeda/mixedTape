@@ -13,8 +13,14 @@
     "vite": "^8.4.2"
   },
   "dependencies": {
+    "@fontsource/abril-fatface": "^6.0.0",
+    "@fontsource/anton": "^6.0.1",
+    "@fontsource/audiowide": "^6.0.0",
+    "@fontsource/courier-prime": "^6.0.0",
     "@fontsource/indie-flower": "^5.3.1",
     "@fontsource/inter": "^5.3.1",
+    "@fontsource/righteous": "^6.0.0",
+    "@fontsource/shrikhand": "^6.0.0",
     "@mixedtape/shared": "*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

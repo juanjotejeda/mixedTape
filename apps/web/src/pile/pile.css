@@ -532,11 +532,36 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 .shelf-top span{position:absolute;left:11%;right:9.5%;top:19.5%;bottom:14.6%;display:block;align-content:center;text-align:center;font:400 8vw/1 'Indie Flower',cursive;color:#1c1b19;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spines{list-style:none;margin:0;padding:6px 4px 0}
 .spines li{margin-bottom:calc((100vw - 8px) * -0.018)} /* the cases sit snugly on each other, like the mockup's stack */
-.spine{position:relative;display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-/* the spine: the case picture's see-through middle (49–1100 across, 36–172 down of 1149 × 210), in the cover's colour */
-.spine::before{content:'';position:absolute;left:4.27%;right:4.26%;top:17.1%;bottom:18.1%;border-radius:calc((100vw - 8px) * 0.0125);background:var(--c);transition:background .4s}
+.spine{position:relative;/* left: its own small shift */display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* The card in the spine: the case picture's see-through middle (49–1100 across, 36–172 down of 1149 × 210). Looks: spines.ts. */
+.spine .card{position:absolute;left:4.27%;right:4.26%;top:17.1%;bottom:18.1%;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:calc((100vw - 8px) * 0.0125);overflow:hidden;background:var(--a);color:var(--ink);text-align:left}
+.spine .card::after{content:'';position:absolute;inset:0;background:linear-gradient(rgb(255 255 255/.16),transparent 30%,transparent 70%,rgb(0 0 0/.22));pointer-events:none} /* printed card behind plastic, not flat colour */
 .spine img{position:relative;display:block;width:100%;height:auto;pointer-events:none}
-.spine span{position:absolute;left:calc(4.27% + 14px);right:calc(4.26% + 14px);top:50%;translate:0 -52%;display:block;font-weight:700;line-height:1.15;color:#fff;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spine.dark img{filter:brightness(.55)}
+.spine i{position:absolute;right:52px;top:0;bottom:0;width:58px}
+.spine .tt{position:relative;flex:1;min-width:0;margin-right:62px;display:flex;flex-direction:column}
+.spine .tt>*{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.spine small{font:500 11px/1.2 Inter,sans-serif}
+.spine time{position:relative;flex:none;width:30px;text-align:right;font:600 11px/1 Inter,sans-serif;font-variant-numeric:tabular-nums}
+/* A title too long for that takes the stripes' place as well. */
+.spine.long .card>i{display:none}
+.spine.long .tt{margin-right:0}
+.d-stripes i{background:linear-gradient(115deg,transparent 14%,var(--b) 14% 36%,var(--c) 36% 58%,var(--ink) 58% 80%,transparent 80%)}
+.d-written .card{background:linear-gradient(90deg,transparent calc(100% - 52px),var(--b) calc(100% - 52px) calc(100% - 48px),var(--a) calc(100% - 48px)),#f3e6c8}
+.d-written b{border-bottom:1px solid #c9b48a}
+.d-written .tt{color:#2a2320;margin-right:20px}
+.d-band .card{background:linear-gradient(var(--a) 62%,var(--b) 62%)}
+.d-band small{margin-top:3px;color:var(--on);font-weight:600}
+.d-band time{align-self:flex-start;margin-top:9px}
+.d-band i{bottom:38%;top:auto;height:12px;background:repeating-conic-gradient(var(--c) 0 25%,transparent 0 50%) 0 0/12px 12px} /* a checkered flag's edge, on the band */
+.d-script .card{background:linear-gradient(transparent 3px,var(--b) 3px 5px,transparent 5px 7px,var(--c) 7px 8px,transparent 8px calc(100% - 8px),var(--c) calc(100% - 8px) calc(100% - 7px),transparent calc(100% - 7px) calc(100% - 5px),var(--b) calc(100% - 5px) calc(100% - 3px),transparent calc(100% - 3px)),var(--a)}
+.d-script i{background:linear-gradient(90deg,transparent 62%,var(--b) 62% 72%,transparent 72% 80%,var(--c) 80% 84%,transparent 84%)}
+.d-typed .tt,.d-typed.long .tt{margin-left:-7px;padding:4px 7px;background:#f3e6c8;color:#2a2320;box-shadow:0 1px 2px rgb(0 0 0/.4)}
+.d-typed .tt{margin-right:40px}
+.d-typed.long .tt{margin-right:0}
+.d-typed i{width:30px;background:repeating-linear-gradient(var(--b) 0 4px,transparent 4px 8px)}
+.d-neon i{background:linear-gradient(var(--b),var(--c));mask:repeating-linear-gradient(#000 0 3px,transparent 3px 6px);clip-path:polygon(38% 0,100% 0,62% 100%,0 100%)}
+.d-sun i{background:radial-gradient(circle at 50% 100%,var(--c) 10px,var(--a) 10.5px 13px,var(--b) 13.5px 19px,var(--a) 19.5px 22px,var(--c) 22.5px 28px,transparent 28.5px)}
 .spine:active{translate:6px 0;transition:translate .1s}
 .shelf > footer.credit.page-foot{margin:24px 0 104px}
 
