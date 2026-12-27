@@ -250,6 +250,7 @@ export function PilePage() {
     setPlaying(true);
   }
   function stop() { resume.current = false; const a = audio.current!; a.pause(); a.removeAttribute('src'); setPlaying(false); }
+  const enter = () => { setIntro(false); unlock(audio.current); };
   // Play/pause keeps the place in the song; +15 s skips ahead (to the end at most).
   function toggle(t: Track) {
     hold();
@@ -334,7 +335,7 @@ export function PilePage() {
   });
 
   useEffect(() => {
-    const key = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; if (intro) setIntro(false); else if (menu) setMenu(null); else if (open && !asking) shut(); };
+    const key = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; if (intro) enter(); else if (menu) setMenu(null); else if (open && !asking) shut(); };
     const outside = (e: MouseEvent) => { if (menu && !(e.target as Element).closest('.dd-wrap')) setMenu(null); };
     addEventListener('keydown', key); addEventListener('click', outside);
     return () => { removeEventListener('keydown', key); removeEventListener('click', outside); };
@@ -409,13 +410,13 @@ export function PilePage() {
         filters={(close) => <>{filterBody(close, false)}{crates && <Footer page />}</>}
         buttons={<button type="button" className="fab side left" aria-label={crates ? 'Show the tapes as a stack' : 'Show the boxes'} disabled={intro || !!open} onClick={() => setLook(crates ? 'pile' : 'crates')}>{crates ? STACK : BOXES}</button>} />}
       {intro && (
-        <div className="intro" onClick={() => setIntro(false)}>
+        <div className="intro" onClick={enter}>
           <div className="in">
             <img className="big-logo" src={retro} alt="mymixtape.fun" />
             <ol className="m-steps" aria-label="Making a tape">
               {M_STEPS.map((name, i) => <li key={name} aria-current={i === 0 ? 'step' : undefined}><b>{i + 1}</b>{name}</li>)}
             </ol>
-            <button type="button" className="go" autoFocus onClick={() => setIntro(false)}>{reply ? `Pick a song for ${reply.to}` : 'Pick a song'}</button>
+            <button type="button" className="go" autoFocus onClick={enter}>{reply ? `Pick a song for ${reply.to}` : 'Pick a song'}</button>
           </div>
         </div>
       )}
@@ -483,6 +484,17 @@ function load(c: AudioContext, url: string) {
 /** Fetches and decodes both sounds ahead of the first tap. The context starts paused; the tap resumes it. */
 export function primeSounds() {
   try { fx ??= new AudioContext(); void load(fx, insertSound); void load(fx, caseSound); } catch { /* no Web Audio */ }
+}
+/** Stopping on a tape plays it without a click. Safari allows that only after the page's audio has once played inside a tap: a moment of silence, in the welcome's tap. */
+function unlock(a: HTMLAudioElement | null) {
+  void fx?.resume().catch(() => {});
+  if (!a || a.getAttribute('src')) return;
+  const n = 800, d = new DataView(new ArrayBuffer(44 + n)), s = (o: number, x: string) => [...x].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0)));
+  s(0, 'RIFF'); d.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); // 0.1 s, 8 kHz, 8-bit mono
+  d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); s(36, 'data'); d.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) d.setUint8(44 + i, 128);
+  const url = URL.createObjectURL(new Blob([d.buffer], { type: 'audio/wav' })), done = () => { URL.revokeObjectURL(url); if (a.src === url) a.removeAttribute('src'); };
+  a.src = url; a.play().then(() => setTimeout(done, 150), done);
 }
 /** An iPhone on silent plays songs but mutes Web Audio, unless the page says it's playing media. Only while the sounds
  *  last: left on 'playback', the microphone is refused. */

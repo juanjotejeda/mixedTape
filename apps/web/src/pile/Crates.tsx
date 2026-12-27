@@ -4,7 +4,7 @@ import type { Box } from './boxes';
 import { mountCrates, type Crates3D } from './crates3d';
 
 export type CratesHandle = { zoom: (by: number) => void };
-/** The home: boxes of tapes in 3D. Stopping on a tape lifts it out; clicking plays it in the cassette player.
+/** The home: boxes of tapes in 3D. Passing over a tape raises it; stopping on it pulls it out and plays it in the cassette player.
  *  The picture can't be read aloud or tabbed through, so every tape is also a (hidden) button that lifts it when focused. */
 export default function Crates({ boxes, phone, locked, onPick, onFail, ref }: { boxes: Box[]; phone: boolean; locked: boolean; onPick: (t: Track) => void; onFail: () => void; ref?: Ref<CratesHandle> }) {
   const host = useRef<HTMLDivElement>(null), three = useRef<Crates3D | null>(null);
@@ -37,8 +37,7 @@ export default function Crates({ boxes, phone, locked, onPick, onFail, ref }: { 
         <span>{boxes[view.box]?.name}</span>
         <button type="button" aria-label="Next box" disabled={view.box === n - 1} onClick={() => three.current?.go(view.box + 1)}>›</button>
       </div>}
-      {!phone && <p className={`crates-say${cur && view.inside ? ' sr' : ''}`}>{cur ? <><b>{cur.title}</b> by {cur.artist}</> : view.inside ? 'Stop on a tape to see it, click it to play it' : 'Click a box to look inside'}</p>}
-      {phone && (cur ? <button type="button" className="crates-use" onClick={() => { const t = cur; three.current?.point(null); onPick(t); }}>Play this tape</button> : <p className="crates-say">Stop on a tape to see it</p>)}
+      <p className={`crates-say${cur && view.inside ? ' sr' : ''}`}>{cur ? <><b>{cur.title}</b> by {cur.artist}</> : view.inside ? (phone ? 'Tap a tape to play it' : 'Stop on a tape to play it') : 'Click a box to look inside'}</p>
       <ul className="sr">
         {boxes.flatMap((b, bi) => b.tracks.map((t, i) => {
           const at = boxes.slice(0, bi).reduce((s, x) => s + x.tracks.length, 0) + i;

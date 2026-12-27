@@ -17,7 +17,8 @@ const SKINS = [
   { out: '#c8321f', in: '#b52a19', wall: 0.75, rough: 0.45, grain: 2500 }, // plastic crate
   { out: '#b9a684', in: '#cdbd9d', wall: 0.45, rough: 0.9, grain: 9000 }, // cardboard with rivets
 ];
-const REST = 220; // ms: a pointer this long in one place has stopped
+const REST = 350; // ms: a pointer this long in one place has stopped
+const PULL = 1000; // ms: out of the box, its cover to see, before it goes into the player
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 /** Throws when the browser has no WebGL; the page then shows the pile. */
@@ -80,7 +81,7 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
   const caseGeo = keep(new BoxGeometry(L, H, D)), hitGeo = keep(new BoxGeometry(L + 0.4, H, PITCH));
   const caseMat = keep(new MeshPhysicalMaterial({ color: '#08080a', roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.12, envMap, envMapIntensity: 0.4 }));
   const paper = (map: Texture) => new MeshPhysicalMaterial({ map, roughness: 0.7, clearcoat: 0.35, clearcoatRoughness: 0.2, envMap, envMapIntensity: 0.32 });
-  type Tape = { t: Track; g: Group; body: Mesh; G: Group; box: number; col: number; p0: Vector3; q0: Quaternion; k: number; cover?: Mesh };
+  type Tape = { t: Track; g: Group; body: Mesh; G: Group; box: number; col: number; p0: Vector3; q0: Quaternion; k: number; n: number; cover?: Mesh };
   const tapes: Tape[] = [], targets: Object3D[] = [], groups: Group[] = [];
 
   /** One spine, 1024 × 128 at (x, y) of its box's sheet. */
@@ -149,7 +150,7 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
       g.rotation.set((rnd() - 0.5) * 0.035, (rnd() - 0.5) * 0.012, (rnd() - 0.5) * 0.012);
       const hit = new Mesh(hitGeo); hit.position.copy(g.position); hit.visible = false; hit.userData = { box: b, tape: tapes.length }; // stays put, so a lifted tape never flickers
       G.add(g, hit); targets.push(hit);
-      tapes.push({ t, g, body, G, box: b, col, p0: g.position.clone(), q0: g.quaternion.clone(), k: 0 });
+      tapes.push({ t, g, body, G, box: b, col, p0: g.position.clone(), q0: g.quaternion.clone(), k: 0, n: 0 });
     });
     scene.add(G); G.updateMatrixWorld(true); groups.push(G);
   });
@@ -181,7 +182,7 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
   const undress = (x: Tape) => { const m = x.cover; if (!m) return; const mat = m.material as MeshPhysicalMaterial; x.g.remove(m); mat.map?.dispose(); mat.dispose(); m.geometry.dispose(); x.cover = undefined; };
 
   // ---- Camera. zoom 0: every box; 1: inside one. Phones are always at one box, below the space where the tape comes up. ----
-  let zoom = ev.phone ? 1 : 0, zoomNow = zoom, sel = 0, cur: Tape | null = null, w = 1, h = 1;
+  let zoom = ev.phone ? 1 : 0, zoomNow = zoom, sel = 0, cur: Tape | null = null, near: Tape | null = null, w = 1, h = 1;
   const at = new Vector3().copy(groups[0].position);
   const A = new Vector3(), B = new Vector3(), v = new Vector3(), q = new Quaternion(), upright = new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), Math.PI / 2);
   const DOCK = ev.phone ? 100 : 160; // px at the bottom taken by the controls
@@ -214,11 +215,12 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
     zoomNow = step(zoomNow, zoom, 5.5); at.x = step(at.x, groups[sel].position.x, 5.5); at.z = step(at.z, groups[sel].position.z, 5.5); look();
     let tapesMoved = false;
     for (const x of tapes) {
-      const to = x === cur ? 1 : 0; if (x.k === 0 && !to) continue;
+      const to = x === cur ? 1 : 0, up = x === near ? 1 : 0; if (x.k === 0 && !to && x.n === up) continue;
+      const n0 = x.n; x.n = step(x.n, up, 16); if (n0 !== x.n) tapesMoved = true;
       const k0 = x.k; x.k = step(x.k, to, 10); if (k0 !== x.k) tapesMoved = true;
       x.body.castShadow = x.k < 0.3; // up in the air it would darken the titles below
       const turn = Math.max(0, (x.k - 0.15) / 0.85);
-      x.g.position.copy(x.p0).lerp(float(x, v), x.k); x.g.position.y += Math.sin(x.k * Math.PI) * 3;
+      x.g.position.copy(x.p0).lerp(float(x, v), x.k); x.g.position.y += Math.sin(x.k * Math.PI) * 3 + x.n * 1.7 * (1 - x.k);
       x.G.getWorldQuaternion(q).invert().multiply(cam.quaternion).multiply(upright); x.g.quaternion.copy(x.q0).slerp(q, turn);
     }
     if (tapesMoved) ren.shadowMap.needsUpdate = true;
@@ -229,19 +231,26 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
   // ---- Pointing, clicking, swiping ----
   const ray = new Raycaster(), mouse = new Vector2();
   const hit = (e: MouseEvent) => { const r = el.getBoundingClientRect(); mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2); ray.setFromCamera(mouse, cam); return ray.intersectObjects(targets, false)[0]?.object.userData as { box: number; tape?: number } | undefined; };
-  // A tape comes out only once the pointer stops on it; passing over the others leaves them in the box.
-  let rest = 0, over: Tape | null = null, ox = 0, oy = 0;
+  // Passing over a tape raises it a little. Stopping on it pulls it out, and then it plays in the cassette player; moving away before that puts it back.
+  let rest = 0, go = 0, over: Tape | null = null, ox = 0, oy = 0;
+  // After the player closes or the view moves, whatever is under a hand that hasn't moved must not play by itself.
+  let asleep = true, nap: { x: number; y: number } | null = null;
+  const sleep = () => { clearTimeout(rest); asleep = true; nap = null; over = near = null; };
+  const point = (x: Tape | null) => { clearTimeout(rest); clearTimeout(go); if (x === cur) return; cur = x; if (x) dress(x); ev.onPoint(x?.t ?? null); kick(); };
+  const play = (x: Tape) => { point(null); sleep(); ev.onPick(x.t); };
+  const pull = (x: Tape) => { point(x); clearTimeout(go); go = window.setTimeout(() => play(x), PULL); };
   const hover = (x: Tape | null, e: PointerEvent) => {
+    if (asleep) { nap ??= { x: e.clientX, y: e.clientY }; if (Math.hypot(e.clientX - nap.x, e.clientY - nap.y) < 12) return; asleep = false; }
     if (x === over && Math.hypot(e.clientX - ox, e.clientY - oy) < 4) return; // a hand is never quite still
     over = x; ox = e.clientX; oy = e.clientY; clearTimeout(rest);
-    if (x === cur) return;
-    point(null); if (x) rest = window.setTimeout(() => point(x), REST);
+    if (x && x === cur) return;
+    point(null); near = x; kick();
+    if (x && zoom > 0.5 && x.box === sel) rest = window.setTimeout(() => pull(x), REST);
   };
-  const point = (x: Tape | null) => { clearTimeout(rest); if (x === cur) return; cur = x; if (x) dress(x); ev.onPoint(x?.t ?? null); kick(); };
-  const view = (box: number, z: number) => { sel = clamp(box, 0, boxes.length - 1); zoom = ev.phone ? 1 : clamp(z, 0, 1); ev.onView(sel, zoom > 0.5); kick(); };
+  const view = (box: number, z: number) => { sleep(); sel = clamp(box, 0, boxes.length - 1); zoom = ev.phone ? 1 : clamp(z, 0, 1); ev.onView(sel, zoom > 0.5); kick(); };
   const tapeOf = (u?: { tape?: number }) => (u?.tape === undefined ? null : tapes[u.tape]);
-  let down: { x: number; y: number; mode: '' | 'swipe' | 'slide'; was: Tape | null } | null = null;
-  const onDown = (e: PointerEvent) => { if (e.pointerType === 'mouse') return; over = null; down = { x: e.clientX, y: e.clientY, mode: '', was: cur }; el.setPointerCapture(e.pointerId); };
+  let down: { x: number; y: number; mode: '' | 'swipe' | 'slide' } | null = null;
+  const onDown = (e: PointerEvent) => { if (e.pointerType === 'mouse') return; asleep = false; over = null; down = { x: e.clientX, y: e.clientY, mode: '' }; el.setPointerCapture(e.pointerId); };
   const onMove = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse') {
       if (!down) return;
@@ -252,20 +261,21 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
     }
     const u = hit(e); el.style.cursor = u ? 'pointer' : ''; hover(tapeOf(u), e);
   };
-  const choose = (u: { box: number; tape?: number } | undefined, touch: boolean, was: Tape | null) => {
+  const choose = (u: { box: number; tape?: number } | undefined, touch: boolean) => {
     if (!u) { if (touch) point(null); return; }
     if (!ev.phone && (zoom < 0.6 || u.box !== sel)) { point(null); view(u.box, 1); return; }
     const x = tapeOf(u); if (!x) return;
-    if (touch && x !== was) point(x); else { point(null); ev.onPick(x.t); } // a finger can't point: the first tap lifts the tape, the second takes it
+    if (touch) { near = x; pull(x); } else play(x);
   };
   const onUp = (e: PointerEvent) => {
-    const d = down; down = null; if (!d || e.type === 'pointercancel') return;
+    const d = down; down = null; if (!d) return;
+    if (e.type === 'pointercancel') { point(null); sleep(); kick(); return; }
     if (d.mode === 'swipe') { const to = sel + (e.clientX < d.x ? 1 : -1); if (Math.abs(e.clientX - d.x) > 40 && to >= 0 && to < boxes.length) { point(null); view(to, zoom); } }
-    else if (d.mode === 'slide') { if (over) point(over); } // lifting the finger is stopping too
-    else choose(hit(e), true, d.was);
+    else if (d.mode === 'slide') { if (!cur) { sleep(); kick(); } } // lifted while still looking: nothing plays
+    else choose(hit(e), true);
   };
-  const onClick = (e: MouseEvent) => { if ((e as PointerEvent).pointerType === 'mouse' || !(e as PointerEvent).pointerType) choose(hit(e), false, null); };
-  const onLeave = (e: PointerEvent) => { if (e.pointerType === 'mouse') { over = null; point(null); } };
+  const onClick = (e: MouseEvent) => { if ((e as PointerEvent).pointerType === 'mouse' || !(e as PointerEvent).pointerType) choose(hit(e), false); };
+  const onLeave = (e: PointerEvent) => { if (e.pointerType === 'mouse') { over = near = null; point(null); kick(); } };
   const onWheel = (e: WheelEvent) => { e.preventDefault(); if (zoom < 0.05 && e.deltaY < 0) { const u = hit(e); if (u) sel = u.box; } view(sel, zoom - e.deltaY * (e.ctrlKey ? 0.01 : 0.0016)); };
   el.addEventListener('pointerdown', onDown); el.addEventListener('pointermove', onMove); el.addEventListener('pointerup', onUp); el.addEventListener('pointercancel', onUp);
   el.addEventListener('pointerleave', onLeave); el.addEventListener('click', onClick); el.addEventListener('wheel', onWheel, { passive: false });
@@ -285,7 +295,7 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
     point: (i: number | null) => { const x = i === null ? null : tapes[i]; if (x) view(x.box, 1); point(x); },
     /** Where tape i is on screen (for the checks). */
     where: (i: number) => { const x = tapes[i]; v.copy(x.p0).setY(H + 0.3); x.G.localToWorld(v).project(cam); return [((v.x + 1) / 2) * w, ((1 - v.y) / 2) * h]; },
-    dispose() { clearTimeout(rest); cancelAnimationFrame(raf); raf = -1; ro.disconnect(); withCover.forEach(undress); trash.forEach((t) => t.dispose()); ren.forceContextLoss(); el.remove(); },
+    dispose() { clearTimeout(rest); clearTimeout(go); cancelAnimationFrame(raf); raf = -1; ro.disconnect(); withCover.forEach(undress); trash.forEach((t) => t.dispose()); ren.forceContextLoss(); el.remove(); },
   };
 }
 export type Crates3D = Awaited<ReturnType<typeof mountCrates>>;
