@@ -4,7 +4,8 @@ import { ACESFilmicToneMapping, BackSide, BoxGeometry, CanvasTexture, Color, Cyl
 import type { Track } from './audius';
 import type { Box } from './boxes';
 import { oak } from './floor';
-import { DESIGNS, spineLook } from './spines';
+import { mirrorsOf } from './palette';
+import { caseLook, DESIGNS, spineLook } from './spines';
 
 type Events = { phone: boolean; onPick: (t: Track) => void; onView: (box: number, inside: boolean) => void };
 
@@ -72,7 +73,7 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
   const caseGeo = keep(new BoxGeometry(L, H, D)), hitGeo = keep(new BoxGeometry(L + 0.4, H, PITCH));
   const caseMat = keep(new MeshPhysicalMaterial({ color: '#08080a', roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.12, envMap, envMapIntensity: 0.4 }));
   const paper = (map: Texture) => new MeshPhysicalMaterial({ map, roughness: 0.7, clearcoat: 0.35, clearcoatRoughness: 0.2, envMap, envMapIntensity: 0.32 });
-  type Tape = { t: Track; g: Group; G: Group; box: number; y: number; n: number };
+  type Tape = { t: Track; g: Group; G: Group; box: number; y: number; lean: number; n: number; cover?: Mesh };
   const tapes: Tape[] = [], targets: Object3D[] = [], groups: Group[] = [];
 
   /** One spine, 1024 × 128 at (x, y) of its box's sheet. */
@@ -141,10 +142,29 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
       g.rotation.set((rnd() - 0.5) * 0.035, (rnd() - 0.5) * 0.012, (rnd() - 0.5) * 0.012);
       const hit = new Mesh(hitGeo); hit.position.copy(g.position); hit.visible = false; hit.userData = { box: b, tape: tapes.length }; // stays put, so a raised tape never flickers
       G.add(g, hit); targets.push(hit);
-      tapes.push({ t, g, G, box: b, y: g.position.y, n: 0 });
+      tapes.push({ t, g, G, box: b, y: g.position.y, lean: g.rotation.x, n: 0 });
     });
     scene.add(G); G.updateMatrixWorld(true); groups.push(G);
   });
+
+  // ---- The front of a raised tape: its cover, title and artist, as on its case. The case lies on its side, so the card is turned. ----
+  const dressed: Tape[] = [];
+  const undress = (x: Tape) => { const m = x.cover; if (!m) return; const mat = m.material as MeshPhysicalMaterial; x.g.remove(m); mat.map?.dispose(); mat.dispose(); m.geometry.dispose(); x.cover = undefined; };
+  const dress = (x: Tape) => {
+    if (x.cover) return;
+    const { card, ink } = caseLook(x.t.i, x.t.title), { design } = spineLook(x.t.i);
+    const c = document.createElement('canvas'); c.width = 1090; c.height = 690;
+    const g = c.getContext('2d')!, map = new CanvasTexture(c); map.colorSpace = SRGBColorSpace; map.anisotropy = 8;
+    g.setTransform(0, 1, -1, 0, 1090, 0); g.fillStyle = card; g.fillRect(0, 0, 690, 1090);
+    g.fillStyle = ink; g.textBaseline = 'middle'; words(g, x.t.title, design.font, 92, 50, 590, 50, 830); words(g, x.t.artist, '500 1px Inter', 42, 32, 590, 52, 945);
+    const m = x.cover = new Mesh(new PlaneGeometry(L - 0.5, H - 0.45), paper(map)); m.position.z = D / 2 + 0.012; x.g.add(m);
+    const img = new Image(), next = [...(mirrorsOf.get(x.t.art) ?? [])]; img.crossOrigin = 'anonymous';
+    img.onload = () => { if (x.cover !== m) return; g.drawImage(img, 0, 0, 690, 690); map.needsUpdate = true; kick(); };
+    img.onerror = () => { const n = next.shift(); if (n) img.src = n + new URL(x.t.art).pathname; };
+    setTimeout(() => { if (near === x) img.src = x.t.art; else if (x.cover === m) { dressed.splice(dressed.indexOf(x), 1); undress(x); kick(); } }, 80); // only passed over: don't fetch its cover
+    dressed.push(x);
+    if (dressed.length > 8) { const i = dressed.findIndex((y) => y !== x && y.n === 0); if (i >= 0) undress(dressed.splice(i, 1)[0]); } // keep a handful
+  };
 
   // ---- Camera. zoom 0: every box; 1: inside one. Phones are always at one box. ----
   let zoom = ev.phone ? 1 : 0, zoomNow = zoom, sel = 0, near: Tape | null = null, w = 1, h = 1;
@@ -166,7 +186,7 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
     let tapesMoved = false;
     for (const x of tapes) {
       const up = x === near ? 1 : 0; if (x.n === up) continue;
-      x.n = step(x.n, up, 16); x.g.position.y = x.y + x.n * 1.7; tapesMoved = true;
+      x.n = step(x.n, up, 16); x.g.position.y = x.y + x.n * 3.4; x.g.rotation.x = x.lean - x.n * 0.35; tapesMoved = true;
     }
     if (tapesMoved) ren.shadowMap.needsUpdate = true;
     ren.render(scene, cam);
@@ -176,8 +196,8 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
   // ---- Pointing, clicking, swiping ----
   const ray = new Raycaster(), mouse = new Vector2();
   const hit = (e: MouseEvent) => { const r = el.getBoundingClientRect(); mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2); ray.setFromCamera(mouse, cam); return ray.intersectObjects(targets, false)[0]?.object.userData as { box: number; tape?: number } | undefined; };
-  /** Passing over a tape raises it a little. That's all: only a click plays it. */
-  const raise = (x: Tape | null) => { if (x !== near) { near = x; kick(); } };
+  /** Passing over a tape raises it a little, leaning back so a bit of its cover shows. That's all: only a click plays it. */
+  const raise = (x: Tape | null) => { if (x !== near) { near = x; if (x) dress(x); kick(); } };
   const view = (box: number, z: number) => { sel = clamp(box, 0, boxes.length - 1); zoom = ev.phone ? 1 : clamp(z, 0, 1); ev.onView(sel, zoom > 0.5); kick(); };
   const tapeOf = (u?: { tape?: number }) => (u?.tape === undefined ? null : tapes[u.tape]);
   let down: { x: number; y: number } | null = null, dragged: '' | 'swipe' | 'slide' = '';
@@ -220,7 +240,7 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
     point: (i: number | null) => { const x = i === null ? null : tapes[i]; if (x) view(x.box, 1); raise(x); },
     /** Where tape i is on screen (for the checks). */
     where: (i: number) => { const x = tapes[i]; v.copy(x.g.position).setY(H + 0.3); x.G.localToWorld(v).project(cam); return [((v.x + 1) / 2) * w, ((1 - v.y) / 2) * h]; },
-    dispose() { cancelAnimationFrame(raf); raf = -1; ro.disconnect(); trash.forEach((t) => t.dispose()); ren.forceContextLoss(); el.remove(); },
+    dispose() { cancelAnimationFrame(raf); raf = -1; ro.disconnect(); dressed.forEach(undress); trash.forEach((t) => t.dispose()); ren.forceContextLoss(); el.remove(); },
   };
 }
 export type Crates3D = Awaited<ReturnType<typeof mountCrates>>;
