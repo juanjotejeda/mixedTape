@@ -663,9 +663,3 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 .crates-3d,.crates-3d canvas{position:absolute;inset:0;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 .crates::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 45% 45%,transparent 45%,rgb(20 10 4/.5))}
 .crates-say{position:absolute;left:50%;top:24px;z-index:1;translate:-50% 0;margin:0;max-width:min(620px,calc(100vw - 32px));padding:10px 20px;border-radius:999px;background:#1c1b19;color:#fff;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
-.crates-nav{position:absolute;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));z-index:1;display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:20px;font-weight:700}
-.crates-nav button{width:44px;height:44px;padding:0 0 3px;border:0;border-radius:50%;background:rgb(0 0 0/.35);color:#fff;font-size:26px;line-height:1}
-.crates-nav button:disabled{opacity:.3}
-.fab.side{width:52px;height:52px;bottom:calc(26px + env(safe-area-inset-bottom));color:#0f0f0f}
-.fab.side.left{left:calc(50% - 82px)}
-@media (max-width:600px){.crates-say{top:auto;bottom:calc(104px + env(safe-area-inset-bottom));font-size:15px}}

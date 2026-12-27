@@ -7,7 +7,7 @@ import { oak } from './floor';
 import { mirrorsOf } from './palette';
 import { caseLook, DESIGNS, spineLook } from './spines';
 
-type Events = { phone: boolean; onPick: (t: Track) => void; onView: (box: number, inside: boolean) => void };
+type Events = { onPick: (t: Track) => void };
 
 const L = 10.9, D = 1.62, H = 7, PITCH = 1.8; // a real case, in cm; tapes stand 1.8 apart
 const W = L * 2 + 1.5, DEPTH = 16 * PITCH + 1.3, HIGH = 8.1; // inside a box
@@ -44,7 +44,7 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
 
   // Warm window light from the left.
   const sun = new DirectionalLight('#ffdcae', 5.5); sun.position.set(-58, 74, 14); sun.castShadow = true;
-  sun.shadow.mapSize.set(ev.phone ? 2048 : 4096, ev.phone ? 2048 : 4096); sun.shadow.radius = 5; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.06;
+  sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 5; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.06;
   Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 50, bottom: -50, near: 10, far: 200 });
   const fill = new DirectionalLight('#ffd9b0', 1.1); fill.position.set(20, 30, 70);
   scene.add(sun, fill); trash.push(sun);
@@ -171,14 +171,14 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
     if (dressed.length > 8) { const i = dressed.findIndex((y) => y !== x && y.n === 0); if (i >= 0) undress(dressed.splice(i, 1)[0]); } // keep a handful
   };
 
-  // ---- Camera. zoom 0: every box; 1: inside one. Phones are always at one box. ----
-  let zoom = ev.phone ? 1 : 0, zoomNow = zoom, sel = 0, near: Tape | null = null, w = 1, h = 1;
+  // ---- Camera. zoom 0: every box; 1: inside one. ----
+  let zoom = 0, zoomNow = zoom, sel = 0, near: Tape | null = null, w = 1, h = 1;
   const at = new Vector3().copy(groups[0].position);
   const A = new Vector3(), B = new Vector3(), v = new Vector3();
   const look = () => {
     const a = w / h, n = boxes.length;
-    const far = Math.max(1.12, (n === 3 ? 1.75 : n === 2 ? 1.2 : 0.7) / a), near = ev.phone ? Math.max(1.35, 0.85 / a) : Math.max(1.3, 1.05 / a);
-    A.set(-6 * far, 84 * far, 74 * far).lerp(v.set(at.x - (ev.phone ? 1 : 5) * near, 56 * near, 33 * near + at.z), zoomNow);
+    const far = Math.max(1.12, (n === 3 ? 1.75 : n === 2 ? 1.2 : 0.7) / a), near = Math.max(1.3, 1.05 / a);
+    A.set(-6 * far, 84 * far, 74 * far).lerp(v.set(at.x - 5 * near, 56 * near, 33 * near + at.z), zoomNow);
     B.set(0, 1, 2).lerp(v.set(at.x, 4, at.z + 1.5), zoomNow);
     cam.position.copy(A); cam.lookAt(B); cam.updateMatrixWorld();
   };
@@ -203,7 +203,7 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
   const hit = (e: MouseEvent) => { const r = el.getBoundingClientRect(); mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2); ray.setFromCamera(mouse, cam); return ray.intersectObjects(targets, false)[0]?.object.userData as { box: number; tape?: number } | undefined; };
   /** Passing over a tape raises it a little, leaning back so a bit of its cover shows. That's all: only a click plays it. */
   const raise = (x: Tape | null) => { if (x !== near) { near = x; if (x) dress(x); kick(); } };
-  const view = (box: number, z: number) => { sel = clamp(box, 0, boxes.length - 1); zoom = ev.phone ? 1 : clamp(z, 0, 1); ev.onView(sel, zoom > 0.5); kick(); };
+  const view = (box: number, z: number) => { sel = clamp(box, 0, boxes.length - 1); zoom = clamp(z, 0, 1); kick(); };
   const tapeOf = (u?: { tape?: number }) => (u?.tape === undefined ? null : tapes[u.tape]);
   let down: { x: number; y: number } | null = null, dragged: '' | 'swipe' | 'slide' = '';
   const onDown = (e: PointerEvent) => { if (e.pointerType === 'mouse') return; down = { x: e.clientX, y: e.clientY }; dragged = ''; el.setPointerCapture(e.pointerId); raise(tapeOf(hit(e))); };
@@ -233,14 +233,13 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
 
   const size = () => {
     w = host.clientWidth || 1; h = host.clientHeight || 1; ren.setSize(w, h); cam.aspect = w / h;
-    cam.setViewOffset(w, h, 0, ev.phone ? 10 : 46, w, h); // clear of the controls
+    cam.setViewOffset(w, h, 0, 46, w, h); // clear of the controls
     ren.shadowMap.needsUpdate = true; kick();
   };
-  const ro = new ResizeObserver(size); ro.observe(host); size(); ev.onView(sel, zoom > 0.5);
+  const ro = new ResizeObserver(size); ro.observe(host); size();
 
   return {
     zoom: (by: number) => view(sel, zoom + by),
-    go: (box: number) => view(box, zoom),
     /** Raises a tape by number across all boxes, for the keyboard; null lowers it. */
     point: (i: number | null) => { const x = i === null ? null : tapes[i]; if (x) view(x.box, 1); raise(x); },
     /** Where tape i is on screen (for the checks). */
