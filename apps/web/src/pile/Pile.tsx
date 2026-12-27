@@ -18,6 +18,7 @@ import caseSound from './case-open.m4a?url'; // Stormwave Audio, 'Closing Plasti
 import { Footer } from '../Footer';
 import { Shelf } from './Shelf';
 import type { CratesHandle } from './Crates';
+import type { Key } from './deck3d';
 import { glide, releaseSpeed } from './fling';
 import xIcon from './x.svg';
 import { intoBoxes, PER_BOX } from './boxes';
@@ -63,6 +64,7 @@ export function PilePage() {
   }, []);
   const answered = () => { setReply(null); history.replaceState(history.state, '', '/'); };
   const [playing, setPlaying] = useState(false);
+  const [floor, setFloor] = useState<Track | null>(null); // the tape in the player on the floor beside the boxes (computers)
   const [sounding, setSounding] = useState(false); // audio actually coming out: drives the reels
   useEffect(() => watchSound(audio.current!, setSounding), []);
   // Once the pile has settled, fetch what opening a tape needs (deck pictures, display font, both sounds), so the first open is instant.
@@ -294,6 +296,32 @@ export function PilePage() {
   const [asking, setAsking] = useState(false);
   const openedFrom = useRef<HTMLElement | null>(null);
   const goStep = (n: number) => { if (n > step) { history.pushState({ step: n, visit: visit.current }, ''); setStep(n); } else if (n < step) history.go(n - step); };
+  /** Starts a song so that it sounds once its cassette is in the player, `landed` ms from now, after the insert sound. Call it inside the click. */
+  const startAt = (t: Track, landed: number) => {
+    const a = audio.current!;
+    a.src = streamUrl(t.id); void a.play().catch(() => {}); a.pause(); // started inside the tap (iPhones then allow the later start), held until the cassette lands
+    const go = () => {
+      if (!wait.current) return;
+      wait.current(); wait.current = null;
+      void whenReady(a).then(() => { if (a.src === src) return a.play().then(() => setPlaying(true)); }).catch(() => setPlaying(false));
+    };
+    const src = a.src, fx = insertAfter(landed, go, true);
+    const backup = window.setTimeout(go, landed + 2500); // the insert sound never ended (no Web Audio): start the music anyway
+    wait.current = () => { fx(); clearTimeout(backup); };
+  };
+  // The player on the floor: a clicked tape flies into it and plays there, with the boxes still in view.
+  const quiet = () => { hold(); clearTimeout(windTimer.current); setWind(null); stop(); };
+  const playOnFloor = (t: Track, ms: number) => { quiet(); setFloor(t); startAt(t, ms); };
+  const floorOff = useRef(() => {}); floorOff.current = () => { if (floor) { quiet(); setFloor(null); } };
+  const floorKey = (k: Key) => { if (!floor) return; if (k === 'play' ? !playing : k === 'stop' && playing) toggle(floor); else if (k === 'ff' || k === 'rw') skip(k); };
+  /** "Send this song to…" on the floor: the big player at step 2, where the message is recorded. Back goes to its step 1. */
+  const sendFloor = () => {
+    if (!floor) return;
+    quiet(); openedFrom.current = null; visit.current = Date.now(); dirty.current = false;
+    for (const n of [1, 2]) history.pushState({ step: n, visit: visit.current }, '');
+    setStep(2); setOpen(floor); setOpenHue(spineLook(floor.i).colours.h);
+  };
+  useEffect(() => () => floorOff.current(), [boxes, phone]); // other tapes, or another view: the tape goes with its box
   const openCase = (t: Track, hue?: number) => {
     const el = document.activeElement as HTMLElement | null;
     openedFrom.current = el?.matches(':focus-visible') ? el : null; // keyboards come back to the same tape
@@ -301,18 +329,9 @@ export function PilePage() {
     history.pushState({ step: 1, visit: visit.current }, '');
     hold(); setOpen(t); setOpenHue(hue ?? spineLook(t.i).colours.h);
     const phone = matchMedia(PHONE).matches;
-    const a = audio.current!;
-    a.src = streamUrl(t.id); void a.play().catch(() => {}); a.pause(); // started inside the tap (iPhones then allow the later start), held until the cassette lands
     // The cassette lands in the deck (pile.css: desktop todeck 1.6s after .55s, phone deck-up .9s after .25s; at once with reduced motion): the insert sound, then the music.
     const landed = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : phone ? 1150 : 2150;
-    const go = () => {
-      if (!wait.current) return;
-      wait.current(); wait.current = null;
-      void whenReady(a).then(() => a.play()).then(() => setPlaying(true), () => setPlaying(false));
-    };
-    const fx = insertAfter(landed, go, true);
-    const backup = window.setTimeout(go, landed + 2500); // the insert sound never ended (no Web Audio): start the music anyway
-    wait.current = () => { fx(); clearTimeout(backup); };
+    startAt(t, landed);
   };
   const put = () => {
     if (!reply && location.search.includes('reply=')) history.replaceState(null, '', '/'); // answered: a reload starts fresh
@@ -378,7 +397,9 @@ export function PilePage() {
     </>
   );
 
-  const theBoxes = boxes?.length ? <Suspense fallback={null}><Crates ref={crates3d} boxes={boxes} phone={phone} locked={intro || !!open} onPick={openCase} onFail={() => setLook('pile')} /></Suspense> : null;
+  const theBoxes = boxes?.length ? <Suspense fallback={null}><Crates ref={crates3d} boxes={boxes} phone={phone} locked={intro || !!open} onPick={phone ? (t) => openCase(t) : playOnFloor} floor={{ t: floor, playing: playing && !open, turning: sounding && !open, wind: open ? null : wind, onKey: floorKey, onBack: () => floorOff.current(), children: floor && <div key={floor.id} className="in">
+    <button type="button" className="btn send" onClick={sendFloor}>Send this song to{reply && reply.to.length < 9 ? ` ${reply.to}` : '…'}</button>
+    <span className="sub"><a href={floor.url} target="_blank" rel="noopener">View on Audius</a>{floor.genre ? ` · ${floor.genre}` : ''}</span></div> }} onFail={() => setLook('pile')} /></Suspense> : null;
   const said = msg || (crates && !boxes ? 'Pulling the tapes from Audius…' : '');
 
   return (
