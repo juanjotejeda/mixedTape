@@ -16,7 +16,6 @@ import caseSound from './case-open.m4a?url'; // Stormwave Audio, 'Closing Plasti
 import { Footer } from '../Footer';
 import { Shelf } from './Shelf';
 import type { CratesHandle } from './Crates';
-import { previewer, unlock } from './preview';
 import { glide, releaseSpeed } from './fling';
 import xIcon from './x.svg';
 import { intoBoxes, PER_BOX } from './boxes';
@@ -54,7 +53,6 @@ export function PilePage() {
   const [trio, setTrio] = useState(() => trioOf(HOME)); // the home's three boxes, each its own genre or mood
   const [mixed, setMixed] = useState(true); // showing the trio; a filter or search fills the boxes with its one list instead
   const crates3d = useRef<CratesHandle>(null);
-  const [hush, setHush] = useState(false); // previews off
   // "Send one back" opens the pile with the tape being answered. Its names come from the server, so they never sit in an address.
   const [reply, setReply] = useState<Reply | null>(null);
   useEffect(() => {
@@ -252,10 +250,6 @@ export function PilePage() {
     setPlaying(true);
   }
   function stop() { resume.current = false; const a = audio.current!; a.pause(); a.removeAttribute('src'); setPlaying(false); }
-  // A tape out of its box plays a bit of its song.
-  const prev = useMemo(() => previewer(() => audio.current), []);
-  const lifted = (t: Track | null) => { if (t && !hush && !open && !intro) prev.start(t); else prev.stop(); };
-  const enter = () => { setIntro(false); unlock(audio.current); };
   // Play/pause keeps the place in the song; +15 s skips ahead (to the end at most).
   function toggle(t: Track) {
     hold();
@@ -298,7 +292,6 @@ export function PilePage() {
   const openCase = (t: Track, hue?: number) => {
     const el = document.activeElement as HTMLElement | null;
     openedFrom.current = el?.matches(':focus-visible') ? el : null; // keyboards come back to the same tape
-    prev.stop();
     visit.current = Date.now(); dirty.current = false; setStep(1);
     history.pushState({ step: 1, visit: visit.current }, '');
     hold(); setOpen(t); setOpenHue(hue);
@@ -341,7 +334,7 @@ export function PilePage() {
   });
 
   useEffect(() => {
-    const key = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; if (intro) enter(); else if (menu) setMenu(null); else if (open && !asking) shut(); };
+    const key = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; if (intro) setIntro(false); else if (menu) setMenu(null); else if (open && !asking) shut(); };
     const outside = (e: MouseEvent) => { if (menu && !(e.target as Element).closest('.dd-wrap')) setMenu(null); };
     addEventListener('keydown', key); addEventListener('click', outside);
     return () => { removeEventListener('keydown', key); removeEventListener('click', outside); };
@@ -380,7 +373,7 @@ export function PilePage() {
     </>
   );
 
-  const theBoxes = boxes?.length ? <Suspense fallback={null}><Crates ref={crates3d} boxes={boxes} phone={phone} locked={intro || !!open} onPoint={lifted} onPick={openCase} onFail={() => setLook('pile')} /></Suspense> : null;
+  const theBoxes = boxes?.length ? <Suspense fallback={null}><Crates ref={crates3d} boxes={boxes} phone={phone} locked={intro || !!open} onPick={openCase} onFail={() => setLook('pile')} /></Suspense> : null;
   const said = msg || (crates && !boxes ? 'Pulling the tapes from Audius…' : '');
 
   return (
@@ -414,18 +407,15 @@ export function PilePage() {
       {!phone && theBoxes}
       {phone && (tracks || crates) && <Shelf label={labelOf(view)} tracks={tracks ?? []} onOpen={openCase} xmas={view.startsWith('xmas:')} locked={intro || !!open} crates={crates ? theBoxes ?? <div className="crates" /> : undefined}
         filters={(close) => <>{filterBody(close, false)}{crates && <Footer page />}</>}
-        buttons={<>
-          <button type="button" className="fab side left" aria-label={crates ? 'Show the tapes as a stack' : 'Show the boxes'} disabled={intro || !!open} onClick={() => { prev.stop(); setLook(crates ? 'pile' : 'crates'); }}>{crates ? STACK : BOXES}</button>
-          {crates && <button type="button" className="fab side right" aria-label="Sound previews" aria-pressed={!hush} disabled={intro || !!open} onClick={() => { setHush(!hush); prev.stop(); unlock(audio.current); }}>{hush ? MUTED : LOUD}</button>}
-        </>} />}
+        buttons={<button type="button" className="fab side left" aria-label={crates ? 'Show the tapes as a stack' : 'Show the boxes'} disabled={intro || !!open} onClick={() => setLook(crates ? 'pile' : 'crates')}>{crates ? STACK : BOXES}</button>} />}
       {intro && (
-        <div className="intro" onClick={enter}>
+        <div className="intro" onClick={() => setIntro(false)}>
           <div className="in">
             <img className="big-logo" src={retro} alt="mymixtape.fun" />
             <ol className="m-steps" aria-label="Making a tape">
               {M_STEPS.map((name, i) => <li key={name} aria-current={i === 0 ? 'step' : undefined}><b>{i + 1}</b>{name}</li>)}
             </ol>
-            <button type="button" className="go" autoFocus onClick={enter}>{reply ? `Pick a song for ${reply.to}` : 'Pick a song'}</button>
+            <button type="button" className="go" autoFocus onClick={() => setIntro(false)}>{reply ? `Pick a song for ${reply.to}` : 'Pick a song'}</button>
           </div>
         </div>
       )}
@@ -460,7 +450,6 @@ export function PilePage() {
             <button type="button" aria-label="Zoom in" onClick={() => (crates ? crates3d.current?.zoom(0.5) : zoomBtn(1.4))}>+</button>
             <button type="button" className="all" onClick={reset}>Reset</button>
           </div>
-          {crates && <button type="button" className="fbtn sound" aria-pressed={!hush} aria-label="Sound previews" onClick={() => { setHush(!hush); prev.stop(); }}>{hush ? MUTED : LOUD}{hush ? 'Sound off' : 'Sound on'}</button>}
           <Footer />
         </div>
       </div>}
@@ -483,8 +472,6 @@ export function PilePage() {
 const line = { width: 26, height: 26, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.1, strokeLinejoin: 'round', strokeLinecap: 'round', 'aria-hidden': true } as const;
 const BOXES = <svg {...line}><path d="M3 9h18v10H3zM5.5 9V5.5h3V9M10.5 9V4.5h3V9M15.500 9V5.500h3V9" /></svg>;
 const STACK = <svg {...line}><path d="M4 5h16v4H4zM4 10.500h16v4H4zM4 16h16v4H4z" /></svg>;
-const LOUD = <svg {...line}><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9.500a3.500 3.500 0 0 1 0 5M18 7a7 7 0 0 1 0 10" /></svg>;
-const MUTED = <svg {...line}><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5" /></svg>;
 
 let fx: AudioContext | undefined;
 const bufs = new Map<string, Promise<AudioBuffer>>();

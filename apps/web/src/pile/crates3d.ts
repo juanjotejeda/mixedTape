@@ -17,6 +17,7 @@ const SKINS = [
   { out: '#c8321f', in: '#b52a19', wall: 0.75, rough: 0.45, grain: 2500 }, // plastic crate
   { out: '#b9a684', in: '#cdbd9d', wall: 0.45, rough: 0.9, grain: 9000 }, // cardboard with rivets
 ];
+const REST = 220; // ms: a pointer this long in one place has stopped
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 /** Throws when the browser has no WebGL; the page then shows the pile. */
@@ -228,20 +229,28 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
   // ---- Pointing, clicking, swiping ----
   const ray = new Raycaster(), mouse = new Vector2();
   const hit = (e: MouseEvent) => { const r = el.getBoundingClientRect(); mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2); ray.setFromCamera(mouse, cam); return ray.intersectObjects(targets, false)[0]?.object.userData as { box: number; tape?: number } | undefined; };
-  const point = (x: Tape | null) => { if (x === cur) return; cur = x; if (x) dress(x); ev.onPoint(x?.t ?? null); kick(); };
+  // A tape comes out only once the pointer stops on it; passing over the others leaves them in the box.
+  let rest = 0, over: Tape | null = null, ox = 0, oy = 0;
+  const hover = (x: Tape | null, e: PointerEvent) => {
+    if (x === over && Math.hypot(e.clientX - ox, e.clientY - oy) < 4) return; // a hand is never quite still
+    over = x; ox = e.clientX; oy = e.clientY; clearTimeout(rest);
+    if (x === cur) return;
+    point(null); if (x) rest = window.setTimeout(() => point(x), REST);
+  };
+  const point = (x: Tape | null) => { clearTimeout(rest); if (x === cur) return; cur = x; if (x) dress(x); ev.onPoint(x?.t ?? null); kick(); };
   const view = (box: number, z: number) => { sel = clamp(box, 0, boxes.length - 1); zoom = ev.phone ? 1 : clamp(z, 0, 1); ev.onView(sel, zoom > 0.5); kick(); };
   const tapeOf = (u?: { tape?: number }) => (u?.tape === undefined ? null : tapes[u.tape]);
   let down: { x: number; y: number; mode: '' | 'swipe' | 'slide'; was: Tape | null } | null = null;
-  const onDown = (e: PointerEvent) => { if (e.pointerType === 'mouse') return; down = { x: e.clientX, y: e.clientY, mode: '', was: cur }; el.setPointerCapture(e.pointerId); };
+  const onDown = (e: PointerEvent) => { if (e.pointerType === 'mouse') return; over = null; down = { x: e.clientX, y: e.clientY, mode: '', was: cur }; el.setPointerCapture(e.pointerId); };
   const onMove = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse') {
       if (!down) return;
       const dx = Math.abs(e.clientX - down.x), dy = Math.abs(e.clientY - down.y);
       if (!down.mode && Math.max(dx, dy) > 8) down.mode = dx > dy ? 'swipe' : 'slide';
-      if (down.mode === 'slide') { const x = tapeOf(hit(e)); if (x && (x.box === sel || zoom < 0.5)) point(x); }
+      if (down.mode === 'slide') { const x = tapeOf(hit(e)); if (x && x.box === sel) hover(x, e); }
       return;
     }
-    const u = hit(e); el.style.cursor = u ? 'pointer' : ''; point(tapeOf(u));
+    const u = hit(e); el.style.cursor = u ? 'pointer' : ''; hover(tapeOf(u), e);
   };
   const choose = (u: { box: number; tape?: number } | undefined, touch: boolean, was: Tape | null) => {
     if (!u) { if (touch) point(null); return; }
@@ -252,10 +261,11 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
   const onUp = (e: PointerEvent) => {
     const d = down; down = null; if (!d || e.type === 'pointercancel') return;
     if (d.mode === 'swipe') { const to = sel + (e.clientX < d.x ? 1 : -1); if (Math.abs(e.clientX - d.x) > 40 && to >= 0 && to < boxes.length) { point(null); view(to, zoom); } }
-    else if (!d.mode) choose(hit(e), true, d.was);
+    else if (d.mode === 'slide') { if (over) point(over); } // lifting the finger is stopping too
+    else choose(hit(e), true, d.was);
   };
   const onClick = (e: MouseEvent) => { if ((e as PointerEvent).pointerType === 'mouse' || !(e as PointerEvent).pointerType) choose(hit(e), false, null); };
-  const onLeave = (e: PointerEvent) => { if (e.pointerType === 'mouse') point(null); };
+  const onLeave = (e: PointerEvent) => { if (e.pointerType === 'mouse') { over = null; point(null); } };
   const onWheel = (e: WheelEvent) => { e.preventDefault(); if (zoom < 0.05 && e.deltaY < 0) { const u = hit(e); if (u) sel = u.box; } view(sel, zoom - e.deltaY * (e.ctrlKey ? 0.01 : 0.0016)); };
   el.addEventListener('pointerdown', onDown); el.addEventListener('pointermove', onMove); el.addEventListener('pointerup', onUp); el.addEventListener('pointercancel', onUp);
   el.addEventListener('pointerleave', onLeave); el.addEventListener('click', onClick); el.addEventListener('wheel', onWheel, { passive: false });
@@ -275,7 +285,7 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
     point: (i: number | null) => { const x = i === null ? null : tapes[i]; if (x) view(x.box, 1); point(x); },
     /** Where tape i is on screen (for the checks). */
     where: (i: number) => { const x = tapes[i]; v.copy(x.p0).setY(H + 0.3); x.G.localToWorld(v).project(cam); return [((v.x + 1) / 2) * w, ((1 - v.y) / 2) * h]; },
-    dispose() { cancelAnimationFrame(raf); raf = -1; ro.disconnect(); withCover.forEach(undress); trash.forEach((t) => t.dispose()); ren.forceContextLoss(); el.remove(); },
+    dispose() { clearTimeout(rest); cancelAnimationFrame(raf); raf = -1; ro.disconnect(); withCover.forEach(undress); trash.forEach((t) => t.dispose()); ren.forceContextLoss(); el.remove(); },
   };
 }
 export type Crates3D = Awaited<ReturnType<typeof mountCrates>>;

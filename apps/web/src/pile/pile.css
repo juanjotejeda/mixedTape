@@ -669,7 +669,4 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 .crates ~ .msg,.msg.on-wood{color:#fff}
 .fab.side{width:52px;height:52px;bottom:calc(26px + env(safe-area-inset-bottom));color:#0f0f0f}
 .fab.side.left{left:calc(50% - 82px)}
-.fab.side.right{left:calc(50% + 82px)}
 @media (max-width:600px){.crates-say{top:auto;bottom:calc(104px + env(safe-area-inset-bottom));font-size:15px}}
-@media (min-width:601px){.dock .sound{margin-left:26px}.dock.behind .sound{visibility:hidden}}
-@media (min-width:601px) and (max-width:1100px){.dock .sound{zoom:.8}}
