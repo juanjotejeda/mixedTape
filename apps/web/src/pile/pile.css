@@ -669,12 +669,3 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 .fab.side{width:52px;height:52px;bottom:calc(26px + env(safe-area-inset-bottom));color:#0f0f0f}
 .fab.side.left{left:calc(50% - 82px)}
 @media (max-width:600px){.crates-say{top:auto;bottom:calc(104px + env(safe-area-inset-bottom));font-size:15px}}
-/* Under the player on the floor (computers); crates3d.ts keeps it in place. */
-.floor-under{position:absolute;left:0;top:0;z-index:1}
-.floor-under .in{display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;font-size:13px;white-space:nowrap;animation:floor-in .3s 2.4s both} /* there once the cassette is in */
-@keyframes floor-in{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
-@media (prefers-reduced-motion: reduce){.floor-under .in{animation:none}}
-.floor-under[hidden]{display:none}
-.floor-under .send{border:0;background:#ffc301;color:#000;font-size:16px;font-weight:700}
-.floor-under .send:hover{background:#f0b400}
-.floor-under a{color:#fff}
