@@ -1,6 +1,6 @@
 // The home's boxes of tapes, in 3D: real boxes seen from above, two columns of cases with their spines up.
 // Everything is drawn here (no pictures or models to download).
-import { ACESFilmicToneMapping, BackSide, BoxGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Raycaster, RepeatWrapping, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, type Material, type Object3D, type Texture } from 'three';
+import { ACESFilmicToneMapping, BackSide, BoxGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, DoubleSide, EdgesGeometry, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Raycaster, RepeatWrapping, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, type Material, type Object3D, type Texture } from 'three';
 import { NO_COVER, type Track } from './audius';
 import type { Box } from './boxes';
 import { oak } from './floor';
@@ -71,7 +71,10 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
 
   // ---- The tapes ----
   const caseGeo = keep(new BoxGeometry(L, H, D)), hitGeo = keep(new BoxGeometry(L + 0.4, H, PITCH));
-  const caseMat = keep(new MeshPhysicalMaterial({ color: '#eceef0', roughness: 0.35, clearcoat: 0.6, /* the light plastic of the cases in the pile and grid */ clearcoatRoughness: 0.12, envMap, envMapIntensity: 0.4 }));
+  // Clear plastic, as real cases are: a see-through shell with light along its edges, and the printed card (with the tape) inside.
+  const caseMat = keep(new MeshPhysicalMaterial({ color: '#ffffff', transparent: true, opacity: 0.09, depthWrite: false, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05, envMap, envMapIntensity: 0.9 }));
+  const cardGeo = keep(new BoxGeometry(L - 0.5, H - 0.3, D - 0.36)), cardMat = keep(new MeshStandardMaterial({ color: '#e4e2dc', roughness: 0.8, envMap, envMapIntensity: 0.3 }));
+  const edgeGeo = keep(new EdgesGeometry(caseGeo)), edgeMat = keep(new LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.65 }));
   const paper = (map: Texture) => new MeshPhysicalMaterial({ map, roughness: 0.7, clearcoat: 0.35, clearcoatRoughness: 0.2, envMap, envMapIntensity: 0.32 });
   type Tape = { t: Track; g: Group; G: Group; box: number; y: number; z: number; lean: number; n: number; cover?: Mesh };
   const tapes: Tape[] = [], targets: Object3D[] = [], groups: Group[] = [];
@@ -133,11 +136,11 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
     // All the spines of a box on one sheet, 2 × 16.
     const sheet = keep(paper(canvas(2048, 2048, (g) => { box.tracks.forEach((t, i) => spine(g, t, i < 16 ? 0 : 1024, (i % 16) * 128)); grain(g, 2048, 2048, 20000, 0.05, 6); })));
     box.tracks.forEach((t, i) => {
-      const col = i < 16 ? 0 : 1, row = i % 16, g = new Group(), body = new Mesh(caseGeo, caseMat);
+      const col = i < 16 ? 0 : 1, row = i % 16, g = new Group(), body = new Mesh(cardGeo, cardMat);
       body.castShadow = body.receiveShadow = true;
-      const sp = plate(L - 0.6, D - 0.4, sheet), uv = sp.geometry.attributes.uv;
+      const sp = plate(L - 0.5, D - 0.36, sheet), uv = sp.geometry.attributes.uv;
       for (let v = 0; v < 4; v++) uv.setXY(v, (col + uv.getX(v)) / 2, 1 - (row + 1 - uv.getY(v)) / 16);
-      sp.rotation.x = -Math.PI / 2; sp.position.y = H / 2 + 0.012; g.add(body, sp);
+      sp.rotation.x = -Math.PI / 2; sp.position.y = H / 2 - 0.138; g.add(body, sp, new Mesh(caseGeo, caseMat), new LineSegments(edgeGeo, edgeMat));
       g.position.set((col ? 1 : -1) * (L / 2 + 0.3) + (rnd() - 0.5) * 0.22, 0.4 + H / 2 + (rnd() - 0.5) * 0.18, -DEPTH / 2 + 1.55 + row * PITCH + (rnd() - 0.5) * 0.08);
       g.rotation.set((rnd() - 0.5) * 0.035, (rnd() - 0.5) * 0.012, (rnd() - 0.5) * 0.012);
       const hit = new Mesh(hitGeo); hit.position.copy(g.position); hit.visible = false; hit.userData = { box: b, tape: tapes.length }; // stays put, so a raised tape never flickers
@@ -157,7 +160,7 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
     const g = c.getContext('2d')!, map = new CanvasTexture(c); map.colorSpace = SRGBColorSpace; map.anisotropy = 8;
     g.setTransform(0, 1, -1, 0, 1090, 0); g.fillStyle = card; g.fillRect(0, 0, 690, 1090);
     g.fillStyle = ink; g.textBaseline = 'middle'; words(g, x.t.title, design.font, 92, 50, 590, 50, 830); words(g, x.t.artist, '500 1px Inter', 42, 32, 590, 52, 945);
-    const m = x.cover = new Mesh(new PlaneGeometry(L - 0.5, H - 0.45), paper(map)); m.position.z = D / 2 + 0.012; x.g.add(m);
+    const m = x.cover = new Mesh(new PlaneGeometry(L - 0.5, H - 0.45), paper(map)); m.position.z = D / 2 - 0.168; x.g.add(m);
     const img = new Image(), next = [...(mirrorsOf.get(x.t.art) ?? [])]; img.crossOrigin = 'anonymous';
     let slow = 0;
     const get = (src: string) => { clearTimeout(slow); img.src = src; if (src !== NO_COVER) slow = window.setTimeout(img.onerror as () => void, 3000); }; // a node can hang without ever failing
