@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { anyPile, belongs, EMOJI, GENRES, getJSON, inSeason, labelOf, MOODS, newList, newYear, OCCASIONS, START, store, streamUrl, urlFor, type List, type Track } from './audius';
+import { anyPile, belongs, EMOJI, FEELINGS, feelMoods, GENRES, getJSON, inSeason, labelOf, MOODS, newList, newYear, OCCASIONS, START, store, streamUrl, urlFor, type List, type Track } from './audius';
 import { Case, Cassette } from './Case';
 import logo from './logo.svg';
 import retro from './logo-retro.webp';
@@ -38,6 +38,7 @@ export function PilePage() {
   const [msg, setMsg] = useState('');
   const [menu, setMenu] = useState<'genre' | 'mood' | 'filter' | null>(null);
   const [filter, setFilter] = useState<{ genre?: string; mood?: string }>({ [hk]: hv });
+  const [feel, setFeel] = useState(''); // the feeling tapped in the filter, waiting for "stay with it" or "change it"
   const [open, setOpen] = useState<Track | null>(null);
   const [openHue, setOpenHue] = useState<number>(); // phones: the spine's colour, so the cassette matches it
   const [intro, setIntro] = useState(true); // the welcome (logo, steps, button) over the dimmed pile; any click puts it away
@@ -333,6 +334,14 @@ export function PilePage() {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
         <input name="tapesearch" type="search" autoComplete="off" autoFocus={focus} placeholder="Search songs or artists" aria-label="Search songs or artists on Audius" defaultValue={view.startsWith('q:') ? view.slice(2) : ''} />
       </form>
+      <p className="flabel">How do you feel today?</p>
+      <div className="chips">{Object.entries(FEELINGS).map(([v, [emoji]]) => <button key={v} type="button" className={`chip ${feel === v ? 'sel' : ''}`} aria-expanded={feel === v} onClick={() => setFeel(feel === v ? '' : v)}>{emoji} {v}</button>)}</div>
+      {feel && <div className="feel" role="group" aria-label={`You feel ${feel.toLowerCase()}`}>
+        {(['Stay with it', 'Change it'] as const).map((way) => {
+          const v = `${feel}: ${way.toLowerCase()}`;
+          return <button key={v} type="button" className={view === `feel:${v}` ? 'sel' : ''} aria-pressed={view === `feel:${v}`} onClick={() => { done(); setFilter({}); pick(`feel:${v}`); }}><b>{way}</b>{feelMoods(v).join(' and ').toLowerCase()} songs</button>;
+        })}
+      </div>}
       <p className="flabel">Quick picks</p>
       <div className="chips">
         <button type="button" className={`chip big ${view === 'trend:Trending' ? 'sel' : ''}`} onClick={() => { done(); trending(); }}>🔥 Trending</button>
@@ -343,7 +352,7 @@ export function PilePage() {
       <div className="chips">{Object.entries(OCCASIONS).filter(([v]) => v !== 'New Year' || newYear()).map(([v, [emoji]]) => <button key={v} type="button" className={`chip ${view === `for:${v}` ? 'sel' : ''}`} aria-pressed={view === `for:${v}`} onClick={() => { done(); setFilter({}); pick(`for:${v}`); }}>{emoji} {v}</button>)}</div>
       <p className="flabel">Genre</p>
       <div className="chips">{GENRES.map((v) => <button key={v} type="button" className={`chip ${view === `genre:${v}` ? 'sel' : ''}`} aria-pressed={view === `genre:${v}`} onClick={() => { done(); setFilter({ genre: v }); pick(`genre:${v}`); }}>{v}</button>)}</div>
-      <p className="flabel">Mood</p>
+      <p className="flabel">Song mood</p>
       <div className="chips">{MOODS.map((v) => <button key={v} type="button" className={`chip ${view === `mood:${v}` ? 'sel' : ''}`} aria-pressed={view === `mood:${v}`} onClick={() => { done(); setFilter({ mood: v }); pick(`mood:${v}`); }}>{EMOJI[v]} {v}</button>)}</div>
     </>
   );

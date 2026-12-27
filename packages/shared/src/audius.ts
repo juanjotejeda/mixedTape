@@ -22,6 +22,20 @@ export const OCCASIONS: Record<string, readonly [emoji: string, search: string, 
   'Good night': ['🌙', 'good night', /good\s?night/i],
 };
 
+/** How the person feels today: name -> [emoji, song moods that stay with the feeling, song moods that change it]. */
+export const FEELINGS: Record<string, readonly [emoji: string, stay: readonly string[], change: readonly string[]]> = {
+  Happy: ['😊', ['Upbeat', 'Excited'], ['Peaceful', 'Easygoing']],
+  Sad: ['😢', ['Melancholy', 'Tender'], ['Upbeat', 'Empowering']],
+  Angry: ['😤', ['Aggressive', 'Defiant'], ['Peaceful', 'Easygoing']],
+  Stressed: ['😰', ['Brooding', 'Serious'], ['Peaceful', 'Easygoing']],
+  Tired: ['😴', ['Peaceful', 'Tender'], ['Energizing', 'Excited']],
+  'In love': ['🥰', ['Romantic', 'Tender'], ['Cool', 'Defiant']],
+  Lonely: ['🫶', ['Yearning', 'Sentimental'], ['Romantic', 'Upbeat']],
+  Nostalgic: ['🕰️', ['Sentimental', 'Yearning'], ['Energizing', 'Upbeat']],
+};
+/** The moods behind a list key's value, "Sad: stay with it" or "Sad: change it". */
+export const feelMoods = (v: string) => { const [name, way] = v.split(': '); return FEELINGS[name][way === 'change it' ? 2 : 1]; };
+
 const q = (o: Record<string, string | number>) =>
   new URLSearchParams({ ...Object.fromEntries(Object.entries(o).map(([k, v]) => [k, String(v)])), app_name: APP, api_key: AUDIUS_KEY });
 
@@ -29,6 +43,7 @@ export function urlFor(key: string, limit = 100) {
   const [kind, v] = key.split(/:(.*)/);
   if (kind === 'q') return `${API}/tracks/search?${q({ query: v, limit })}`; // what you type, ranked by Audius as on its own search
   if (kind === 'trend') return `${API}/tracks/trending?${q({ time: 'week', limit })}`; // what's hot on Audius this week
+  if (kind === 'feel') { const p = q({ sort_method: 'popular', limit }); for (const m of feelMoods(v)) p.append('mood', m); return `${API}/tracks/search?${p}`; } // Audius takes several moods at once
   if (kind === 'for') return `${API}/tracks/search?${q({ query: OCCASIONS[v][1], sort_method: 'popular', limit })}`;
   if (kind === 'xmas') return `${API}/tracks/search?${q({ query: 'christmas', sort_method: 'popular', limit })}`;
   return kind === 'genre'
