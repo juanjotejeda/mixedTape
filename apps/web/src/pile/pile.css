@@ -172,7 +172,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
   box-shadow:var(--bevel),var(--rim),var(--edge)}
 .plastic .box::before{content:"";position:absolute;inset:9px 4px 8px;background:var(--card);box-shadow:0 0 0 .5px rgb(0 0 0/.18)} /* the insert */
 .plastic .box img{left:4px;top:9px;width:calc(100% - 8px);height:61.5%}
-.plastic .box .lab{left:14px;right:14px;top:172px;bottom:12px}
+.plastic .box .lab{left:14px;right:14px;top:172px;bottom:12px;text-align:left}
 .plastic .box .t{color:var(--ink);letter-spacing:0}
 .plastic .box .a{color:var(--ink);font-weight:500}
 /* hinge strips at top and bottom (a darker band with a light panel, two notches and a pin), then the glass shine */
