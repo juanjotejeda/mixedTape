@@ -48,3 +48,6 @@ export const caseLook = (n: number, title: string) => {
   const size = Math.max(10, Math.min(design.max * (title.length > 22 ? 0.72 : 1), 190 / word));
   return { card: tab ? c.b : c.a, ink: tab ? c.on : c.ink, h: c.h, font: design.font.replace('1px', `${Math.round(size * 10) / 10}px/1.12`) + ', Inter, sans-serif' };
 };
+
+/** What to load a font for. Every alphabet's file claims the space, so asking for one (or for nothing, which means a space) fetches them all. */
+export const lettersOf = (s: string) => s.replace(/\s+/g, '') || 'A';

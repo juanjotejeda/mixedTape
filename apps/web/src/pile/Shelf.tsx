@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Track } from './audius';
-import { spineLook } from './spines';
+import { lettersOf, spineLook } from './spines';
 import '@fontsource/anton/400.css';
 import '@fontsource/righteous/400.css';
 import '@fontsource/shrikhand/400.css';
@@ -11,7 +11,7 @@ import { Footer } from '../Footer';
 import shelfTop from './shelf-top.webp';
 import spineCase from './spine-case.webp';
 
-/** Phones: the tapes as a stack of cases seen edge-on, under a wooden shelf with the list's name taped on.
+/** Phones, and computers on a slow connection (a phone-wide column in the middle): the tapes as a stack of cases seen edge-on, under a wooden shelf with the list's name taped on.
  *  Tapping a spine opens the tape as before; the yellow button opens the filters on a white screen. */
 export function Shelf({ label, tracks, onOpen, filters, xmas = false, locked = false }: { locked?: boolean; xmas?: boolean; label: string; tracks: Track[]; onOpen: (t: Track, hue: number) => void; filters: (close: () => void) => ReactNode }) {
   const [sheet, setSheet] = useState<'' | 'in' | 'out'>('');
@@ -39,8 +39,9 @@ export function Shelf({ label, tracks, onOpen, filters, xmas = false, locked = f
 
 const REDUCED = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const useWidth = () => {
-  const [w, setW] = useState(innerWidth);
-  useEffect(() => { const f = () => setW(innerWidth); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []);
+  const now = () => Math.min(innerWidth, innerWidth > 600 ? 520 : innerWidth); // pile.css: --sw
+  const [w, setW] = useState(now);
+  useEffect(() => { const f = () => setW(now()); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []);
   return w;
 };
 
@@ -60,7 +61,7 @@ function fit(text: string, font: string, max: number, caseW: number) {
 function Spine({ t, width, onOpen, xmas }: { t: Track; width: number; onOpen: (hue: number) => void; xmas: boolean }) {
   const { design, colours: c, dark, shift } = spineLook(t.i, xmas); // by the song's number this visit, so it looks the same in every list
   const [, ready] = useState(0);
-  useEffect(() => { void document.fonts?.load(design.font.replace('1px', '20px')).then(() => ready(1)); }, [design]); // measure with the real type, not the fallback
+  useEffect(() => { void document.fonts?.load(design.font.replace('1px', '20px'), lettersOf(t.title)).then(() => ready(1)); }, [design, t.title]); // measure with the real type, not the fallback
   const { size, long } = fit(t.title, design.font, design.max, width - 8);
   return (
     <li>

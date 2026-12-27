@@ -64,7 +64,9 @@ footer a{color:#55524c}
 .legal .btn{display:inline-flex;align-items:center;background:#ffc301;color:#000;text-decoration:none}
 .legal ol{margin:0 0 24px;padding-left:20px}
 .sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* the home page's heading, for screen readers and search engines */
-.late{animation:late 0s 3s both} /* the server's words: seen only when the app is slow to start or can't */
+.late{font-family:system-ui,sans-serif;animation:late 0s 12s both}
+.late *{font-family:inherit}
+#root:empty::before,#root:has(>.late)::before{content:'Loading…';position:fixed;inset:0;display:grid;place-items:center;font:600 18px system-ui,sans-serif;animation:late 0s .6s both} /* something to see while the app is on its way; both in the device's own font, so no font competes with the app */ /* the server's words: seen only when the app is slow to start or can't */
 @keyframes late{from{visibility:hidden}}
 footer.legal-links{margin:0 0 32px}
 .linkbox input{min-width:0}

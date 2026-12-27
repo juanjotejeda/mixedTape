@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { LABELS, type LabelId } from './cassette';
+import { NOTE_MAX, STICKERS } from './limits';
 
 // Palettes from the prototype (docs/prd.md, I-0).
 export const SLEEVES = ['kraft', 'chalk', 'ink', 'rose', 'sky', 'moss'] as const;
@@ -13,13 +14,6 @@ export const firstName = z
   .max(30)
   .regex(/^\S+$/, 'First name only, no last name');
 
-/** Drawn stickers offered on the cassette (apps/web/src/stickers/<id>.svg). */
-export const STICKERS = ['star', 'love', 'fire', 'bolt', 'note', 'smile', 'tape', 'palm', 'skull', 'sun', 'rainbow', 'peace', 'flower', 'phones', 'vinyl'] as const;
-export const STICKER_NAMES: Record<(typeof STICKERS)[number], string> = {
-  star: 'Star', love: 'Heart', fire: 'Fire', bolt: 'Lightning', note: 'Music note', smile: 'Smiley', tape: 'Cassette', palm: 'Palm tree',
-  skull: 'Skull', sun: 'Sun', rainbow: 'Rainbow', peace: 'Peace', flower: 'Flower', phones: 'Headphones', vinyl: 'Record',
-};
-
 /** One sticker (k 's') or a few typed words (k 't') on the cassette. x/y: % of the cassette, r: degrees, s: size. */
 export const decorItem = z.object({
   k: z.enum(['s', 't']),
@@ -32,9 +26,6 @@ export const decorItem = z.object({
 export type DecorItem = z.infer<typeof decorItem>;
 
 /** What the browser sends to make a tape. Emails are optional (PRD I-2). */
-/** A note fits the receiver's sticky note at a readable size. (Older tapes keep longer notes: the column holds 2000.) */
-export const NOTE_MAX = 300;
-
 export const newTape = z.object({
   trackId: z.string().min(1).max(64),
   sleeve: z.enum(SLEEVES),
@@ -53,6 +44,7 @@ export const newTape = z.object({
 });
 export type NewTape = z.infer<typeof newTape>;
 
+export * from './limits';
 export * from './audius';
 export * from './site';
 export * from './cassette';
