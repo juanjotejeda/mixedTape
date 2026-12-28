@@ -48,7 +48,7 @@ export async function renderPreview(t: PreviewTape): Promise<Buffer> {
   }).join('');
   const look = plastic(t.clear ?? undefined);
   const pic = (href: string, more = '') => `<image href="${href}" x="${X}" y="${Y}" width="${W}" height="${H}" ${more}/>`;
-  const hubs = [0.1915, 0.6022].map((x) => `<image href="${cass.hub}" x="${X + x * W}" y="${Y + 0.2912 * H}" width="${0.1944 * W}" height="${0.1944 * W}"/>`).join(''); // as in pile.css .hub
+  const hubs = [0.1936, 0.6074].map((x) => `<image href="${cass.hub}" x="${X + x * W}" y="${Y + 0.2941 * H}" width="${0.1944 * W}" height="${0.1944 * W}"/>`).join(''); // as in pile.css .hub
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
     <defs><filter id="hue" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="${t.hue ?? 0}"/></filter></defs>
     <rect width="1200" height="630" fill="#141312"/>
