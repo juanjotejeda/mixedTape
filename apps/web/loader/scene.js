@@ -85,7 +85,7 @@ function pose(t) { // t 0..1, the reference clip's timing
   cass.rotation.set(-(.62 + .34 * back), 0, 0); cass.rotateZ(.15 + .02 * back); cass.position.set(0, -.85 + bob, 0); cass.updateMatrixWorld(true);
   const out = seg(t, .03, .16), wound = seg(t, .31, .62), s = out * (1 - wound);
   setLoop(s * (1 + .05 * Math.sin(clamp((t - .16) / .12) * Math.PI * 2) * (1 - clamp((t - .16) / .12))), seg(s, .3, .85), .5 * (seg(t, .08, .13) - seg(t, .13, .22)) + .15 * out);
-  const turn = -seg(t, .3, .66) * Math.PI * 2 * 2.5; hub.rotation.z = turn;
+  const turn = seg(t, .3, .66) * Math.PI * 2 * 2.5; hub.rotation.z = turn; // counter-clockwise: that's how the right reel winds tape in
   // the pencil: in from the top left, down through the right hub, turn, and out the same way
   const inn = seg(t, .17, .27), drop = seg(t, .25, .32), lift = seg(t, .66, .74), away = seg(t, .72, .84);
   const m = cass.matrixWorld, axis = v3(0, 0, 1).transformDirection(m), at = hub.position.clone().applyMatrix4(m);
