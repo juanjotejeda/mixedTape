@@ -33,7 +33,7 @@ export function Cassette({ shell, colours, art, words = '', solo = false, decor 
         {['l', 'r'].map(s => <span key={s} className={`reel hub ${s}`} />)}
         {/* the deck's drive spindles in the hub holes: they stay still while the reels turn round them */}
         {['l', 'r'].map(s => <span key={s} className={`spindle ${s}`} />)}
-        {layer(TAPE.shell, { filter: tint, opacity: look.shell })}{layer(TAPE.glass, { opacity: look.glass })}{sticker && layer(TAPE.label, { filter: tint })}</>
+        {layer(TAPE.shell, { filter: tint, opacity: look.shell })}{look.solid > 0 && layer(TAPE.solid, { filter: tint, opacity: look.solid })}{layer(TAPE.glass, { opacity: look.glass })}{sticker && layer(TAPE.label, { filter: tint })}</>
         : <span className="art" dangerouslySetInnerHTML={{ __html: cassetteSvg(shell, colours, label) }} />}
       <span className="ct">{words}</span>
       {decor.map((d, i) => <Piece key={i} d={d} />)}

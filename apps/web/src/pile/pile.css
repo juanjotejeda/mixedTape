@@ -196,15 +196,15 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .sleeve.plastic .cass{width:215px;top:58px} /* a bit bigger than before (200); bottom stays at 189px so it still clears the buttons */
 .overlay .plastic .box{scale:.92;transform-origin:100% 100%} /* opened song: smaller case; its right and bottom edges stay put, so gaps and the bottom line hold */
 /* The turning part of the wheels: only the teeth. The rings round them are in the picture below (tape-in), so their light and shadow stay still. */
-.cass.photo .hub{position:absolute;width:19.44%;aspect-ratio:1;top:29.41%;background:url(./tape-hub.webp) center/100%}
+.cass.photo .hub{position:absolute;width:19.44%;aspect-ratio:1;top:28.99%;background:url(./tape-hub.webp) center/100%}
 .cass.photo .lay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .cass.photo.bare .ct{color:#fff;text-shadow:0 0 .5cqw rgb(0 0 0/.75),0 .2cqw .4cqw rgb(0 0 0/.6)} /* no sticker: the name in white marker, on the plastic */
-.cass.photo .hub.l{left:19.36%}
-.cass.photo .hub.r{left:60.74%}
+.cass.photo .hub.l{left:19.16%}
+.cass.photo .hub.r{left:60.41%}
 /* The spindles (still): the spindle picture with its shadow; its disc (57px, centre 49,50 of 99x79) is set 124 photo px across on each hub centre. */
-.cass.photo .spindle{position:absolute;top:34.11%;width:13.57%;height:17.64%;background:url(./spindle.png) 0 0/100% 100% no-repeat}
-.cass.photo .spindle.l{left:22.36%}
-.cass.photo .spindle.r{left:63.74%}
+.cass.photo .spindle{position:absolute;top:33.69%;width:13.57%;height:17.64%;background:url(./spindle.png) 0 0/100% 100% no-repeat}
+.cass.photo .spindle.l{left:22.16%}
+.cass.photo .spindle.r{left:63.41%}
 /* Opened song: the cassette, upright (90°) inside the case, slides straight out of its right side; once half of it shows beside the case it turns flat into its place.
    It stays under the case but above everything else (the buttons and words). Upright it is centred on the case: inside at x-40px, half out at x+43px (case 166px wide). */
 .overlay .plastic.out .cass{animation:pull 1.4s .55s both}

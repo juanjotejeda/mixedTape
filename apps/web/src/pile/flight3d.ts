@@ -136,7 +136,7 @@ export async function makeFlight() {
     const lay = (d: ImageData) => { q.putImageData(d, 0, 0); g.drawImage(tmp, 0, 0); };
     g.clearRect(0, 0, c.width, c.height); g.fillStyle = '#0b0b0c'; g.beginPath(); g.roundRect(c.width * 0.015, c.height * 0.012, c.width * 0.97, c.height * 0.972, c.width * 0.025); g.fill();
     put(g, layers.in);
-    for (const x of [0.1936, 0.6074]) g.drawImage(layers.hub, x * c.width, 0.2941 * c.height, 0.1944 * c.width, 0.1944 * c.width); // pile.css .hub
+    for (const x of [0.1916, 0.6041]) g.drawImage(layers.hub, x * c.width, 0.2899 * c.height, 0.1944 * c.width, 0.1944 * c.width); // pile.css .hub
     lay(body); put(g, layers.glass, look.glass); lay(sticker); skin.map.needsUpdate = true;
     const s = hueTurn(new Uint8ClampedArray([163, 18, 27, 255]), hue); shell.color.set(`rgb(${s[0]},${s[1]},${s[2]})`);
   };

@@ -130,7 +130,7 @@ export async function tapeRoutes(app: FastifyInstance, { db, check, indexHtml }:
     const title = esc(`A tape for ${t.toName}, from ${t.fromName}`);
     const tags = `<meta property="og:title" content="${title}">
     <meta property="og:description" content="Open it to play the song.">
-    <meta property="og:image" content="${base}/api/tapes/${t.id}/preview.png?v=5">
+    <meta property="og:image" content="${base}/api/tapes/${t.id}/preview.png?v=6">
     <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
     <meta property="og:url" content="${base}/t/${t.id}"><meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">`;
