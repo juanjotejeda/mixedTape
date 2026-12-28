@@ -1,10 +1,10 @@
 // The cassette in 3D, seen straight on, drawn as four see-through layers the page stacks (render.mjs, src/pile/Case.tsx):
-// in: reels, tape, rollers (the wheels' rings too: round, so their light stays put) · hub: the wheels' teeth, the part that turns · drive: the player's wing wheel · shell: the coloured plastic, from the old photo · solid: the same without seeing through, from the 3D model · glass: only the shine and edges of clear plastic · label: the printed sticker.
+// in: reels, tape, rollers (the wheels' rings too: round, so their light stays put) · hub: the wheels' teeth, the part that turns · drive: the player's wing wheel · shell: the coloured plastic, from the original photo · solid: the same without seeing through, from the 3D model · glass: only the shine and edges of clear plastic · label: the printed sticker.
 // One unit is one pixel of the site's old cassette photo (998 wide), so everything sits where it did: hubs, label, screws.
 import * as T from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import photoUrl from 'PHOTO';
-const W = 998, H = 613, SS = 1;
+const W = 998, H = 613, SS = 1590 / 998; // drawn at the original photo's own size
 const R = new T.WebGLRenderer({ antialias: false, alpha: true, preserveDrawingBuffer: true });
 R.setSize(W * SS, H * SS, false); R.setClearColor(0, 0); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.toneMapping = T.NoToneMapping;
 const scene = new T.Scene(), pm = new T.PMREMGenerator(R), room = pm.fromScene(new RoomEnvironment(), 0.03).texture;
@@ -90,7 +90,7 @@ window.layer = async (name, N) => {
   if (name === 'label') return label(); if (name === 'hub') return hub(); if (name === 'shell') return shell(plate);
   for (const k in layers) layers[k].visible = k === name;
   const shine = name === 'glass'; scene.environment = shine ? null : room; scene.environmentIntensity = .2; key.visible = dome.visible = true;
-  const spin = name === 'drive', S = spin ? 2 : SS, w = spin ? HUB * 2 * S : W * SS, h = spin ? w : H * SS; R.setSize(w, h, false);
+  const spin = name === 'drive', S = spin ? 2 : SS, w = spin ? HUB * 2 * S : Math.round(W * SS), h = spin ? w : Math.round(H * SS); R.setSize(w, h, false);
   const gl = R.getContext(), buf = new Uint8Array(w * h * 4), sum = new Float32Array(w * h * 4);
   for (let n = 1; n <= N; n++) {
     const a = halton(n, 2), b = halton(n, 3), c = halton(n, 5), d = halton(n, 7), ph = c * 2 * Math.PI, r = Math.sqrt(d) * .94;
@@ -105,52 +105,60 @@ window.layer = async (name, N) => {
     for (let k = 0; k < 3; k++) id.data[e + k] = al ? rgb[k] / al : 0; id.data[e + 3] = al * 255;
   }
   x.putImageData(id, 0, 0); if (name === 'in') await wheels(x); if (name === 'solid') plate = o;
-  if (shine) { x.globalCompositeOperation = 'source-over'; await glints(x); field(x); x.roundRect(118, 196, 760, 157, 52); x.clip('evenodd'); const q = x.createLinearGradient(120, 0, 620, 420); // light lying across the flat front
-    for (const [p, a] of [[0, 0], [.2, .1], [.34, .13], [.36, .03], [.46, .02], [.48, .08], [.56, .06], [.7, 0]]) q.addColorStop(p, `rgba(255,255,255,${a})`); x.fillStyle = q; x.fillRect(0, 0, w, h); }
+  x.scale(SS, SS); if (shine) { await glints(x); field(x); x.roundRect(118, 196, 760, 157, 52); x.clip('evenodd'); const q = x.createLinearGradient(120, 0, 620, 420); // light lying across the flat front
+    for (const [p, a] of [[0, 0], [.2, .1], [.34, .13], [.36, .03], [.46, .02], [.48, .08], [.56, .06], [.7, 0]]) q.addColorStop(p, `rgba(255,255,255,${a})`); x.fillStyle = q; x.fillRect(0, 0, W, H); }
   if (shine) { const d = x.getImageData(0, 0, w, h); for (let q = 0; q < d.data.length; q += 4) { d.data[q] = d.data[q + 1] = d.data[q + 2] = 255; d.data[q + 3] = Math.round(d.data[q + 3] / 4) * 4; } x.putImageData(d, 0, 0); } // white light in few steps: a third of the file
   return png(o);
 };
 const load = async () => { const i = new Image(); i.src = photoUrl; await i.decode(); return i; };
+const canvas = () => { const o = new OffscreenCanvas(Math.round(W * SS), Math.round(H * SS)), x = o.getContext('2d'); x.scale(SS, SS); x.imageSmoothingQuality = 'high'; return [o, x]; };
+const pixels = (x, f) => { const c = x.canvas, d = x.getImageData(0, 0, c.width, c.height); for (let q = 0; q < d.data.length; q += 4) f(d.data, q); x.putImageData(d, 0, 0); };
+const lum = (d, q) => (d[q] * 3 + d[q + 1] * 6 + d[q + 2]) / 10;
 const field = (x) => { x.beginPath(); [[57, 86], [82, 62], [918, 62], [942, 86], [942, 422], [932, 432], [67, 432], [57, 422]].forEach(([a, b], n) => (n ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); }; // the sticker's edge
-/** The wheels, from the old photo: rim, slope and frosted ring, without the teeth. The window hides their top and bottom: those come from the sides, a quarter turn on. */
+/** The wheels, from the photo: rim, slope and frosted ring, without the teeth. The window hides their top and bottom: those come from the sides, turned. */
 async function wheels(to) {
-  const i = await load(), h = W / i.width * i.height;
+  const i = await load(), n = Math.round(200 * SS), c = n / 2;
   for (const [x, y] of HUBS) {
-    const side = new OffscreenCanvas(200, 200), s = side.getContext('2d'); s.drawImage(i, 100 - x, 100 - y, W, h);
-    const d = s.getImageData(0, 0, 200, 200), from = new Uint8ClampedArray(d.data); // where a tooth joins the slope: the slope on both sides of it
-    for (let Y = 0; Y < 200; Y++) for (let X = 0; X < 200; X++) { const r = Math.hypot(X - 100, Y - 100); if (r < 50 || r > 61) continue;
-      const a = Math.atan2(Y - 100, X - 100), t = Math.round((a - Math.PI / 6) / (Math.PI / 3)) * Math.PI / 3 + Math.PI / 6, w = .24, u = (a - t + w) / (2 * w); if (u < 0 || u > 1) continue;
-      const px = (b) => (Math.round(100 + r * Math.sin(b)) * 200 + Math.round(100 + r * Math.cos(b))) * 4, l = px(t - w), q = px(t + w); for (let k = 0; k < 3; k++) d.data[(Y * 200 + X) * 4 + k] = from[l + k] * (1 - u) + from[q + k] * u; }
+    const side = new OffscreenCanvas(n, n), s = side.getContext('2d'); s.drawImage(i, c - x * SS, c - y * SS, W * SS, H * SS);
+    const d = s.getImageData(0, 0, n, n), from = new Uint8ClampedArray(d.data); // where a tooth joins the slope: the slope on both sides of it
+    for (let Y = 0; Y < n; Y++) for (let X = 0; X < n; X++) { const R = Math.hypot(X - c, Y - c), r = R / SS; if (r < 50 || r > 61) continue;
+      const a = Math.atan2(Y - c, X - c), t = Math.round((a - Math.PI / 6) / (Math.PI / 3)) * Math.PI / 3 + Math.PI / 6, w = .24, u = (a - t + w) / (2 * w); if (u < 0 || u > 1) continue;
+      const px = (b) => (Math.round(c + R * Math.sin(b)) * n + Math.round(c + R * Math.cos(b))) * 4, l = px(t - w), q = px(t + w); for (let k = 0; k < 3; k++) d.data[(Y * n + X) * 4 + k] = from[l + k] * (1 - u) + from[q + k] * u; }
     s.putImageData(d, 0, 0);
-    s.globalCompositeOperation = 'destination-in'; const q = s.createLinearGradient(0, 24, 0, 170); for (const [p, a] of [[0, 0], [.09, 1], [.91, 1], [1, 0]]) q.addColorStop(p, `rgba(0,0,0,${a})`); s.fillStyle = q; s.fillRect(0, 0, 200, 200);
-    to.save(); to.translate(x, y); to.beginPath(); to.arc(0, LOW, 97.3, 0, 7); to.closePath(); to.moveTo(52.3, 0); to.arc(0, 0, 52.3, 0, 7); to.clip('evenodd'); for (const a of [1, -1, 2]) { to.save(); to.translate(0, LOW); to.rotate(a * Math.PI / 4); to.drawImage(side, -100, -100 - LOW); to.restore(); } to.drawImage(side, -100, -100); to.restore();
+    s.globalCompositeOperation = 'destination-in'; const q = s.createLinearGradient(0, 24 * SS, 0, 170 * SS); for (const [p, a] of [[0, 0], [.09, 1], [.91, 1], [1, 0]]) q.addColorStop(p, `rgba(0,0,0,${a})`); s.fillStyle = q; s.fillRect(0, 0, n, n);
+    to.save(); to.scale(SS, SS); to.translate(x, y); to.beginPath(); to.arc(0, LOW, 97.3, 0, 7); to.closePath(); to.moveTo(52.3, 0); to.arc(0, 0, 52.3, 0, 7); to.clip('evenodd');
+    for (const a of [1, -1, 2]) { to.save(); to.translate(0, LOW); to.rotate(a * Math.PI / 4); to.drawImage(side, -100, -100 - LOW, 200, 200); to.restore(); } to.drawImage(side, -100, -100, 200, 200); to.restore();
   }
 }
 /** The six teeth, cut from the photo's left wheel, twice its size. */
 async function hub() {
-  const i = await load(), n = HUB * 4, o = new OffscreenCanvas(n, n), x = o.getContext('2d'), h = W / i.width * i.height; x.imageSmoothingQuality = 'high'; x.scale(2, 2); x.translate(HUB, HUB);
+  const i = await load(), n = HUB * 4, o = new OffscreenCanvas(n, n), x = o.getContext('2d'); x.imageSmoothingQuality = 'high'; x.scale(2, 2); x.translate(HUB, HUB);
   x.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3, p = (u, v) => [u * Math.cos(a) - v * Math.sin(a), u * Math.sin(a) + v * Math.cos(a)]; [[-9.5, -55], [9.5, -55], [8, -40], [-8, -40]].forEach(([u, v], m) => (m ? x.lineTo(...p(u, v)) : x.moveTo(...p(u, v)))); x.closePath(); } x.clip();
-  x.drawImage(i, -hx, -hy, W, h); const d = x.getImageData(0, 0, n, n); for (let q = 0; q < d.data.length; q += 4) { const l = Math.max(0, Math.min(1, (d.data[q + 1] - 70) / 90)); d.data[q + 3] *= l; if (l < 1 && l > 0) for (let k = 0; k < 3; k++) d.data[q + k] = [232, 222, 208][k]; } x.putImageData(d, 0, 0); return png(o);
+  x.drawImage(i, -hx, -hy, W, H); pixels(x, (d, q) => { const l = Math.max(0, Math.min(1, (d[q + 1] - 70) / 90)); d[q + 3] *= l; if (l < 1 && l > 0) for (let k = 0; k < 3; k++) d[q + k] = [232, 222, 208][k]; }); return png(o);
 }
-/** The coloured plastic: the photo's, with its holes open; under the sticker, where the photo has none, the 3D plate in the same dark red. */
+// Clear plastic to red plastic: the site's red cassette, read off against this photo, by brightness (every 24).
+const RED = [[40, 6], [52, 4], [111, 8], [146, 17], [175, 31], [204, 58], [224, 95], [236, 133], [247, 164], [250, 202], [254, 229], [255, 232]];
+const red = (d, q) => { const l = lum(d, q) / 24, n = Math.min(10, l | 0), u = l - n, [r, g] = [0, 1].map((k) => RED[n][k] * (1 - u) + RED[n + 1][k] * u); d[q] = r; d[q + 1] = d[q + 2] = g; };
+/** The coloured plastic: the photo's, tinted, with its holes open; under the sticker, where the photo has none, the 3D plate in the same dark red. */
 async function shell(plate) {
-  const i = await load(), o = new OffscreenCanvas(W, H), x = o.getContext('2d'); x.save(); field(x); x.clip(); x.drawImage(plate, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(60,0,8,.55)'; x.fillRect(0, 0, W, H); x.restore();
-  x.save(); field(x); x.rect(0, 0, W, H); x.clip('evenodd'); x.drawImage(i, 0, 0, W, W / i.width * i.height); x.restore();
+  const i = await load(), [o, x] = canvas(), [p, y] = canvas(); y.drawImage(i, 0, 0, W, H); pixels(y, red);
+  x.save(); field(x); x.clip(); x.drawImage(plate, 0, 0, W, H); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(60,0,8,.55)'; x.fillRect(0, 0, W, H); x.restore();
+  x.save(); field(x); x.rect(0, 0, W, H); x.clip('evenodd'); x.drawImage(p, 0, 0, W, H); x.restore();
   x.globalCompositeOperation = 'destination-out'; x.beginPath(); for (const [a, b] of [[263, 564], [733, 564]]) { x.moveTo(a + 24, b); x.arc(a, b, 24, 0, 7); } x.roundRect(338, 528, 40, 40, 9); x.roundRect(617, 528, 40, 40, 9); x.fill(); return png(o);
 }
-/** The photo's own glints, as white light: what is left of it when the plastic is clear. */
+/** The photo's clear plastic, as light: what is left when the colour is gone. */
 async function glints(x) {
-  const i = await load(), o = new OffscreenCanvas(W, H), p = o.getContext('2d'); p.drawImage(i, 0, 0, W, W / i.width * i.height); const d = p.getImageData(0, 0, W, H);
-  for (let q = 0; q < d.data.length; q += 4) { const [r, g, b, a] = d.data.subarray(q, q + 4), l = Math.min(1, Math.min(g, b) / 255 * 1.1 + Math.max(0, r - 150) / 105 * .3); d.data[q] = d.data[q + 1] = d.data[q + 2] = 255; d.data[q + 3] = a > 200 ? Math.round(Math.max(0, l - .06) * 15) * 17 : 0; }
-  p.putImageData(d, 0, 0); p.globalCompositeOperation = 'destination-out'; field(p); p.fill();
-  x.save(); field(x); x.rect(0, 0, W, H); x.clip('evenodd'); x.globalAlpha = 1; x.drawImage(o, 0, 0); x.restore();
+  const i = await load(), [o, p] = canvas(); p.drawImage(i, 0, 0, W, H);
+  pixels(p, (d, q) => { const l = Math.max(0, (lum(d, q) - 50) / 205); d[q] = d[q + 1] = d[q + 2] = 255; d[q + 3] = d[q + 3] > 200 ? Math.round(Math.min(1, l * 1.1) * 15) * 17 : 0; });
+  p.globalCompositeOperation = 'destination-out'; field(p); p.fill();
+  x.save(); field(x); x.rect(0, 0, W, H); x.clip('evenodd'); x.drawImage(o, 0, 0, W, H); x.restore();
 }
 let plate;
 /** The sticker, cut out of the site's old cassette photo; its window is open, so the real reels show through. */
 async function label() {
-  const i = new Image(); i.src = photoUrl; await i.decode(); const o = new OffscreenCanvas(W, H), x = o.getContext('2d'), k = W / i.width;
+  const i = await load(), [o, x] = canvas();
   x.save(); field(x); x.roundRect(118, 196, 760, 157, 52); x.clip('evenodd');
-  x.drawImage(i, 0, 0, W, i.height * k); x.restore();
+  x.drawImage(i, 0, 0, W, H); x.restore();
   x.fillStyle = '#d9d5cb'; x.fillRect(414, 297, 169, 2); for (let n = 0; n < 7; n++) { const t = n % 6 ? 279 : 268.5; x.fillRect(414 + n * 27.85, t, 1.8, 299 - t); } // the little scale printed on the window
   return png(o);
 }

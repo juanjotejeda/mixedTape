@@ -33,7 +33,7 @@ export function hueTurn(px: Uint8ClampedArray, deg: number) {
 
 /** Throws when the browser has no WebGL, or draws it without a graphics card; the page then moves its flat pictures, as before. */
 export async function makeFlight() {
-  const load = async (src: string) => { const i = new Image(); i.src = src; await i.decode(); return i; }, [inside, hub, shine, plate, printed] = await Promise.all([TAPE.in, TAPE.hub, TAPE.glass, TAPE.shell, TAPE.label].map(load)), layers = { in: inside, hub, glass: shine, shell: plate, label: printed };
+  const load = async (src: string) => { const i = new Image(); i.src = src; await i.decode(); return i; }, [inside, hub, plate, printed] = await Promise.all([TAPE.in, TAPE.hub, TAPE.shell, TAPE.label].map(load)), layers = { in: inside, hub, shell: plate, label: printed };
   const ren = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
   ren.setPixelRatio(Math.min(2, devicePixelRatio)); ren.setClearColor(0, 0);
   const el = ren.domElement; el.className = 'flight'; el.setAttribute('aria-hidden', 'true'); el.style.visibility = 'hidden'; document.body.append(el);
@@ -137,7 +137,7 @@ export async function makeFlight() {
     g.clearRect(0, 0, c.width, c.height); g.fillStyle = '#0b0b0c'; g.beginPath(); g.roundRect(c.width * 0.015, c.height * 0.012, c.width * 0.97, c.height * 0.972, c.width * 0.025); g.fill();
     put(g, layers.in);
     for (const x of [0.1916, 0.6041]) g.drawImage(layers.hub, x * c.width, 0.2899 * c.height, 0.1944 * c.width, 0.1944 * c.width); // pile.css .hub
-    lay(body); put(g, layers.glass, look.glass); lay(sticker); skin.map.needsUpdate = true;
+    lay(body); lay(sticker); skin.map.needsUpdate = true;
     const s = hueTurn(new Uint8ClampedArray([163, 18, 27, 255]), hue); shell.color.set(`rgb(${s[0]},${s[1]},${s[2]})`);
   };
 
