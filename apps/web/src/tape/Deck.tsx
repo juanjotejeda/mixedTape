@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { STICKER_NAMES, STICKERS, type DecorItem } from '@mixedtape/shared';
+import { BLACK, STICKER_NAMES, STICKERS, WHITE, type DecorItem } from '@mixedtape/shared';
 import { stickerSrc } from '../stickers';
 import { Cassette, Piece } from '../pile/Case';
 import { TAPE } from '../pile/tapeLayers';
@@ -110,7 +110,10 @@ export function Deck({ shell, art, name, onName, labelColour, decor, onChange, c
           </div>
         </div>
       </div>
-      {onHue && <input type="range" className="hue" min={0} max={359} value={hue ?? 0} aria-label="Colour of the tape" onChange={(e) => onHue(+e.target.value)} />}
+      {onHue && <div className="hues">
+        <input type="range" className={`hue${(hue ?? 0) > 359 ? ' off' : ''}`} min={0} max={359} value={Math.min(hue ?? 0, 359)} aria-label="Colour of the tape" onChange={(e) => onHue(+e.target.value)} />
+        {([['Black', BLACK], ['White', WHITE]] as const).map(([n, h]) => <button key={n} type="button" className={`tone ${n.toLowerCase()}`} aria-label={`${n} tape`} title={n} aria-pressed={hue === h} onClick={() => onHue(h)} />)}
+      </div>}
       {onClear && onSticker && <div className="plast">
         <span aria-hidden="true">Solid</span>
         <input type="range" className="hue see" min={0} max={100} value={clear} aria-label="How see-through the plastic is" aria-valuetext={`${clear}% clear`} onChange={(e) => onClear(+e.target.value)} />

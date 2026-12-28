@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { NO_COVER, type Track } from './audius';
-import { cassetteSvg, plastic, type DecorItem, type ShellColors } from '@mixedtape/shared';
+import { cassetteSvg, greyOf, plastic, WHITE, type DecorItem, type ShellColors } from '@mixedtape/shared';
 import { stickerSrc } from '../stickers';
 import { labelFor, paletteFor, readPalette, useCoverPalette } from './palette';
 import { lookOf, type Look } from './looks';
@@ -23,17 +23,17 @@ export function Cassette({ shell, colours, art, words = '', solo = false, decor 
   const fromCover = useCoverPalette(shell === 'cover' && !colours ? art : undefined);
   colours ??= fromCover;
   // The photo cassette's colour: the sender's choice on the slider, else one picked from the cover.
-  const hue = chosen ?? photoHue(art, words), look = plastic(clear ?? undefined), tint = `hue-rotate(${hue}deg)`;
+  const hue = chosen ?? photoHue(art, words), look = plastic(clear ?? undefined), grey = greyOf(hue), tint = grey?.css ?? `hue-rotate(${hue}deg)`;
   // Drawn from the 3D cassette (cass3d/): the insides, then the turning hubs, the coloured plastic, its shine, the sticker.
   const layer = (src: string, style?: React.CSSProperties, first = false) => <img className={first ? 'art' : 'lay'} src={src} alt="" loading={lazy ? 'lazy' : undefined} draggable={false} style={style} />;
   return (
-    <div className={`cass${solo ? ' solo' : ''}${photo ? ' photo' : ''}${photo && !sticker ? ' bare' : ''}`}>
+    <div className={`cass${solo ? ' solo' : ''}${photo ? ' photo' : ''}${photo && !sticker ? ' bare' : ''}${hue === WHITE && look.shell > 0.5 ? ' white' : ''}`}>
       {photo ? <>{layer(TAPE.in, undefined, true)}
         {/* the wheels' teeth, which turn; their rings are in the picture below, so the light on them stays still */}
         {['l', 'r'].map(s => <span key={s} className={`reel hub ${s}`} />)}
         {/* the deck's drive spindles in the hub holes: they stay still while the reels turn round them */}
         {['l', 'r'].map(s => <span key={s} className={`spindle ${s}`} />)}
-        {layer(TAPE.shell, { filter: tint, opacity: look.shell })}{look.solid > 0 && layer(TAPE.solid, { filter: tint, opacity: look.solid })}{look.glass > 0 && layer(TAPE.glass, { opacity: look.glass })}{sticker && layer(TAPE.label, { filter: tint })}</>
+        {layer(TAPE.shell, { filter: tint, opacity: look.shell })}{look.solid > 0 && layer(TAPE.solid, { filter: tint, opacity: look.solid })}{look.glass > 0 && layer(TAPE.glass, { opacity: look.glass })}{sticker && layer(TAPE.label, grey ? undefined : { filter: tint })}</>
         : <span className="art" dangerouslySetInnerHTML={{ __html: cassetteSvg(shell, colours, label) }} />}
       <span className="ct">{words}</span>
       {decor.map((d, i) => <Piece key={i} d={d} />)}
