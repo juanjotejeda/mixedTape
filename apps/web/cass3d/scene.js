@@ -23,7 +23,7 @@ const ring = (x, y, r, Kind = T.Path) => { const s = new Kind(), c = P(x, y); s.
 const slab = (g, shape, m, z0, z1, holes = [], bevel = 2.5) => { shape.holes.push(...holes); const b = Math.min(bevel, (z1 - z0) / 2), q = new T.Mesh(new T.ExtrudeGeometry(shape, { depth: z1 - z0 - 2 * b, bevelEnabled: b > 0, bevelSize: b, bevelOffset: -b, bevelThickness: b, bevelSegments: 5, curveSegments: 48 }).translate(0, 0, z0 + b), m); q.castShadow = q.receiveShadow = true; g.add(q); return q; };
 const wall = (g, make, m, z0, z1, t = 6) => slab(g, make(0), m, z0, z1, [make(t, T.Path)], 1.8); // an outline standing up: make(inset, Kind)
 
-const HUBS = [[288.1, 275.5], [698, 275.5]], WIN = [108, 187, 888, 362, 62], ROLL = [[114, 547], [883, 547]], SCREWS = [[42, 35], [957, 35], [40, 570], [957, 570], [498, 496]];
+const HUBS = [[290.2, 277.3], [703.2, 277.3]], WIN = [108, 187, 888, 362, 62], ROLL = [[114, 547], [883, 547]], SCREWS = [[42, 35], [957, 35], [40, 570], [957, 570], [498, 496]];
 const trap = (i = 0, K) => poly([[192 + i, 456 + i], [806 - i, 456 + i], [836 - i, 596 - i * .3], [162 + i, 596 - i * .3]], 14, K);
 const pads = () => [ring(263, 564, 26), ring(733, 564, 26), box(337, 527, 379, 569, 9, T.Path), box(616, 527, 658, 569, 9, T.Path), box(466, 556, 532, 584, 5, T.Path)];
 
@@ -55,25 +55,24 @@ for (const [x, y] of ROLL) wall(glass, (i, K = T.Shape) => ring(x, y, 40 - i, K)
 for (const [a, b] of [[[60, 440], [150, 560]], [[937, 440], [847, 560]], [[186, 470], [150, 590]], [[811, 470], [847, 590]]]) { const n = [(b[1] - a[1]), -(b[0] - a[0])], l = Math.hypot(...n), d = [n[0] / l * 2.5, n[1] / l * 2.5]; slab(glass, poly([[a[0] - d[0], a[1] - d[1]], [a[0] + d[0], a[1] + d[1]], [b[0] + d[0], b[1] + d[1]], [b[0] - d[0], b[1] - d[1]]], 1), clear, -30, 0, [], 1); }
 
 // ---- the inside ----
-const inside = G('in'), brown = std(0x1d0f09, .4, { clearcoat: .5, clearcoatRoughness: .25 }), cream = std(0xf4eee2, .8, { specularIntensity: .2 }), tapeM = std(0x4a3022, .3, { clearcoat: .7 });
+const inside = G('in'), brown = std(0x1a0b04, .75, { specularIntensity: .3 }), cream = std(0xf4eee2, .8, { specularIntensity: .2 }), tapeM = std(0x4a3022, .3, { clearcoat: .7 });
 const smoke = std(0x24262a, .5, { transparent: true, opacity: .55 }); slab(inside, box(34, 26, 964, 446, 14), smoke, -34, -31, [], .5); // the grey slip sheet
 // a wheel's still parts, turned on a lathe: [radius, height] from the hole outwards. The slope down to the hole and the raised rim give it its depth.
 const turned = (g, x, y, m, pts) => { const q = new T.Mesh(new T.LatheGeometry(pts.map(([r, z]) => new T.Vector2(r, z)), 160).rotateX(Math.PI / 2), m), c = P(x, y); q.position.set(c.x, c.y, 0); q.castShadow = q.receiveShadow = true; g.add(q); };
-const ivory = std(0xf1e8da, .42, { side: T.DoubleSide, clearcoat: .35, clearcoatRoughness: .3 }), frost = std(0x8d8880, .4, { side: T.DoubleSide, clearcoat: .6 }), hole = std(0x020202, 1, { specularIntensity: 0 });
+const ivory = std(0xefe5d6, .6, { side: T.DoubleSide, specularIntensity: .4 }), hole = std(0x020202, 1, { specularIntensity: 0 });
 const wheel = (g, x, y) => {
-  slab(g, ring(x, y, 60, T.Shape), hole, -44, -42, [], .5);
-  turned(g, x, y, ivory, [[51, -44], [51, -22], [52.5, -20], [57, -18.5], [63, -13], [66, 3], [67.5, 6], [70, 7], [76, 7], [78.5, 5.5], [79.5, 2], [79.5, -12]]);
-  turned(g, x, y, frost, [[79, -6.8], [90.5, -6.8]]);
-  turned(g, x, y, ivory, [[90, -12], [90, -4], [91.5, -2], [95.5, -2], [97, -4], [97, -20]]);
+  slab(g, ring(x, y, 60, T.Shape), hole, -29, -28, [], .2);
+  turned(g, x, y, ivory, [[50.5, -44], [51.5, -14], [53, 2], [55, 5], [58, 6.2], [66, 6.8], [74, 6.2], [77, 5], [79, 2], [79.5, -2], [79.5, -20]]); // the broad cream face, its edge going down into the hole
 };
+slab(inside, box(WIN[0] + 60, WIN[1] + 6, WIN[2] - 60, WIN[3] - 6, 20), std(0x6a655f, .9, { transparent: true, opacity: .55 }), -30.5, -29, [], .3); // the lighter back between the reels
 HUBS.forEach(([x, y]) => {
   slab(inside, ring(x, y, 176, T.Shape), brown, -28, -8, [ring(x, y, 74)], 1.5);
-  for (let r = 84; r < 176; r += 2.1) { const t = new T.Mesh(new T.TorusGeometry(r, .55 + .35 * Math.sin(r * 7.3), 6, 160), brown); const c = P(x, y); t.position.set(c.x, c.y, -8); t.castShadow = false; t.receiveShadow = true; inside.add(t); } // the wound edges
+  for (let r = 84; r < 176; r += 2.1) { const t = new T.Mesh(new T.TorusGeometry(r, .3 + .2 * Math.sin(r * 7.3), 6, 160), brown); const c = P(x, y); t.position.set(c.x, c.y, -8); t.castShadow = false; t.receiveShadow = true; inside.add(t); } // the wound edges
   wheel(inside, x, y);
 });
 for (const [x, y] of ROLL) { slab(inside, ring(x, y, 32, T.Shape), cream, -28, -10, [ring(x, y, 11)], 3); slab(inside, ring(x, y, 9, T.Shape), steel, -28, -6, [], 2); }
 const strand = (pts, w = 3.4) => { for (let i = 1; i < pts.length; i++) { const a = P(...pts[i - 1]), b = P(...pts[i]), m = new T.Mesh(new T.BoxGeometry(a.distanceTo(b), w, 18), tapeM); m.position.set((a.x + b.x) / 2, (a.y + b.y) / 2, -18); m.rotation.z = Math.atan2(b.y - a.y, b.x - a.x); m.castShadow = m.receiveShadow = true; inside.add(m); } };
-strand([[112.6, 270], [81, 547]]); strand([[873.5, 270], [916, 547]]); strand([[114, 580], [883, 580]]);
+strand([[114.7, 270], [81, 547]]); strand([[878.7, 270], [916, 547]]); strand([[114, 580], [883, 580]]);
 slab(inside, box(388, 520, 610, 560, 5), std(0x55585c, .45, { metalness: .6 }), -32, -26, [], 1); // the shield, its spring and felt pad
 slab(inside, box(420, 566, 578, 571, 2), std(0xc98a4b, .3, { metalness: .85 }), -28, -12, [], 1); slab(inside, box(474, 566, 524, 578, 2), std(0x8a7a5e, .95), -28, -10, [], 1);
 
@@ -81,10 +80,9 @@ slab(inside, box(420, 566, 578, 571, 2), std(0xc98a4b, .3, { metalness: .85 }), 
 const HUB = 97, [hx, hy] = HUBS[0], spun = (n, f, turn = 0) => { const g = G(n); wheel(g, hx, hy); g.traverse((o) => { if (o.material) { o.material = o.material.clone(); o.material.colorWrite = false; } }); const c = P(hx, hy); for (let i = 0; i < 6; i++) { const a = new T.Group(); a.position.set(c.x, c.y, 0); a.rotation.z = turn + i * Math.PI / 3; g.add(a); f(a); } return g; };
 const at = (x, y) => [x + W / 2, H / 2 - y]; // poly() from a wheel's own centre
 spun('hub', (a) => {
-  slab(a, poly([at(-8.6, 53), at(8.6, 53), at(6.8, 40.5), at(-6.8, 40.5)], 2), ivory, -40, -17, [], 2.5);
-  slab(a, poly([at(-5, 91), at(5, 91), at(4.5, 78), at(-4.5, 78)], 1), ivory, -12, -4, [], 1);
+  slab(a, poly([at(-8.4, 59), at(8.4, 59), at(7, 41.5), at(-7, 41.5)], 1.2), ivory, -30, 6.3, [], 1.2);
 });
-const black = std(0x303237, .45, { clearcoat: .4 }), dark = std(0x24262a, .5);
+const black = std(0x0b0c0f, .55), dark = std(0x060709, .6);
 const drive = spun('drive', (a) => slab(a, poly([at(-6, 39), at(6, 39), at(7, 20), at(-7, 20)], 2), black, -40, -24, [], 2.5), Math.PI / 6);
 turned(drive, hx, hy, dark, [[27, -40], [27, -20], [25.5, -18], [19, -17], [17, -14], [15.5, -12], [9, -11]]); turned(drive, hx, hy, steel, [[9.5, -13], [9, -9], [7.5, -7.5], [4.2, -8], [3.6, -10], [3.4, -20]]); slab(drive, ring(hx, hy, 5, T.Shape), hole, -22, -20, [], .5);
 
@@ -109,16 +107,27 @@ window.layer = async (name, N) => {
     if (shine) al = Math.min(1, Math.max(...rgb) / 255); // light only: as clear as it is dark
     for (let k = 0; k < 3; k++) id.data[e + k] = al ? rgb[k] / al : 0; id.data[e + 3] = al * 255;
   }
-  x.putImageData(id, 0, 0);
-  if (shine) { x.globalCompositeOperation = 'source-over'; x.beginPath(); x.roundRect(17, 9, 964, 594, 24); x.clip(); const q = x.createLinearGradient(120, 0, 620, 420); // light lying across the flat front
+  x.putImageData(id, 0, 0); if (name === 'in') await frost(x);
+  if (shine) { x.globalCompositeOperation = 'source-over'; x.beginPath(); x.roundRect(17, 9, 964, 594, 24); x.roundRect(118, 196, 760, 157, 52); x.clip('evenodd'); const q = x.createLinearGradient(120, 0, 620, 420); // light lying across the flat front
     for (const [p, a] of [[0, 0], [.2, .1], [.34, .13], [.36, .03], [.46, .02], [.48, .08], [.56, .06], [.7, 0]]) q.addColorStop(p, `rgba(255,255,255,${a})`); x.fillStyle = q; x.fillRect(0, 0, w, h); }
   if (shine) { const d = x.getImageData(0, 0, w, h); for (let q = 0; q < d.data.length; q += 4) { d.data[q] = d.data[q + 1] = d.data[q + 2] = 255; d.data[q + 3] = Math.round(d.data[q + 3] / 5) * 5; } x.putImageData(d, 0, 0); } // white light in few steps: a third of the file
   return png(o);
 };
+/** The wheels' frosted outer rings, from the old photo. Its window hides their top and bottom: those come from the sides, a quarter turn on. */
+async function frost(to) {
+  const i = new Image(); i.src = photoUrl; await i.decode(); const h = W / i.width * i.height;
+  for (const [x, y] of HUBS) {
+    const side = new OffscreenCanvas(200, 200), s = side.getContext('2d'); s.drawImage(i, 100 - x, 100 - y, W, h);
+    s.globalCompositeOperation = 'destination-in'; const q = s.createLinearGradient(0, 24, 0, 170); for (const [p, a] of [[0, 0], [.09, 1], [.91, 1], [1, 0]]) q.addColorStop(p, `rgba(0,0,0,${a})`); s.fillStyle = q; s.fillRect(0, 0, 200, 200);
+    to.save(); to.translate(x, y); to.beginPath(); to.arc(0, 0, 97.5, 0, 7); to.arc(0, 0, 78.5, 0, 7); to.clip('evenodd'); to.rotate(Math.PI / 2); to.drawImage(side, -100, -100); to.rotate(-Math.PI / 2); to.drawImage(side, -100, -100); to.restore();
+  }
+}
 /** The sticker, cut out of the site's old cassette photo; its window is open, so the real reels show through. */
 async function label() {
   const i = new Image(); i.src = photoUrl; await i.decode(); const o = new OffscreenCanvas(W, H), x = o.getContext('2d'), k = W / i.width;
-  x.beginPath(); [[57, 86], [82, 62], [918, 62], [942, 86], [942, 422], [932, 432], [67, 432], [57, 422]].forEach(([a, b], n) => (n ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); x.roundRect(118, 196, 760, 157, 52); x.clip('evenodd');
-  x.drawImage(i, 0, 0, W, i.height * k); return png(o);
+  x.save(); x.beginPath(); [[57, 86], [82, 62], [918, 62], [942, 86], [942, 422], [932, 432], [67, 432], [57, 422]].forEach(([a, b], n) => (n ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); x.roundRect(118, 196, 760, 157, 52); x.clip('evenodd');
+  x.drawImage(i, 0, 0, W, i.height * k); x.restore();
+  x.fillStyle = '#d9d5cb'; x.fillRect(414, 297, 169, 2); for (let n = 0; n < 7; n++) { const t = n % 6 ? 279 : 268.5; x.fillRect(414 + n * 27.85, t, 1.8, 299 - t); } // the little scale printed on the window
+  return png(o);
 }
 window.ready = true;
