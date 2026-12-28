@@ -46,7 +46,8 @@ describe('tapes', () => {
     expect((await app.inject(`/api/tapes/${id}`)).json()).toMatchObject({ hue: 200 });
     const { id: plain } = (await make(app)).json();
     expect((await app.inject(`/api/tapes/${plain}`)).json()).toMatchObject({ hue: null });
-    expect((await make(app, { ...tape, hue: 400 })).statusCode).toBe(400);
+    expect((await make(app, { ...tape, hue: 361 })).statusCode).toBeLessThan(300); // white
+    expect((await make(app, { ...tape, hue: 362 })).statusCode).toBe(400);
   });
 
   it('keeps how see-through the tape is and whether it has a label; the usual look when neither is said', async () => {

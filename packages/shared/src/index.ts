@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { LABELS, type LabelId } from './cassette';
+import { LABELS, WHITE, type LabelId } from './cassette';
 import { NOTE_MAX, STICKERS } from './limits';
 
 // Palettes from the prototype (docs/prd.md, I-0).
@@ -34,7 +34,7 @@ export const newTape = z.object({
   note: z.string().trim().max(NOTE_MAX).default(''),
   decor: z.array(decorItem).max(24).default([]),
   label: z.enum(Object.keys(LABELS) as [LabelId, ...LabelId[]]).default('cream'),
-  hue: z.number().int().min(0).max(359).optional(), // the body colour the sender chose (none: the cover's)
+  hue: z.number().int().min(0).max(WHITE).optional(), // the body colour the sender chose: a hue, BLACK or WHITE (none: the cover's)
   clear: z.number().int().min(0).max(100).optional(), // how see-through its plastic is (none: CLEAR)
   sticker: z.boolean().default(true), // the printed label; without it the name is written on the plastic
   fromName: firstName,
