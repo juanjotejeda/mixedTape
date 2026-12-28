@@ -34,7 +34,7 @@ async function publicTape(db: Db, id: string) {
   const [t] = await db.select().from(tapes).where(eq(tapes.id, id)).limit(1);
   if (!t || t.status !== 'finished') return null;
   const [v] = await db.select({ secs: voices.secs }).from(voices).where(and(eq(voices.tapeId, id), gt(voices.createdAt, fresh()))).limit(1);
-  return { voice: v ? Math.round(v.secs * 10) / 10 : null, id: t.id, trackId: t.trackId, tracks: t.tracks, public: t.isPublic, sleeve: t.sleeve, shell: t.shell, words: t.words, note: t.note, label: t.label, hue: t.hue, clear: t.clear, sticker: t.sticker, decor: t.decor, fromName: t.fromName, toName: t.toName, played: t.firstPlayedAt !== null };
+  return { voice: v ? Math.round(v.secs * 10) / 10 : null, id: t.id, trackId: t.trackId, tracks: t.tracks, public: t.isPublic, sleeve: t.sleeve, shell: t.shell, words: t.words, note: t.note, label: t.label, hue: t.hue, clear: t.clear, sticker: t.sticker, style: t.style, decor: t.decor, fromName: t.fromName, toName: t.toName, played: t.firstPlayedAt !== null };
 }
 
 export async function tapeRoutes(app: FastifyInstance, { db, check, indexHtml }: { db: Db; check?: ReturnType<typeof budget>; indexHtml?: string }) {
@@ -53,7 +53,7 @@ export async function tapeRoutes(app: FastifyInstance, { db, check, indexHtml }:
     const id = randomBytes(12).toString('base64url'); // 16 characters, unguessable
     const answers = v.replyTo ? await publicTape(db, v.replyTo) : null;
     await db.insert(tapes).values({
-      id, trackId: v.trackId, sleeve: v.sleeve, shell: v.shell, words: v.words, note: v.note, label: v.label, hue: v.hue ?? null, clear: v.clear ?? null, sticker: v.sticker, decor: v.decor,
+      id, trackId: v.trackId, sleeve: v.sleeve, shell: v.shell, words: v.words, note: v.note, label: v.label, hue: v.hue ?? null, clear: v.clear ?? null, sticker: v.sticker, style: v.style, decor: v.decor,
       fromName: v.fromName, toName: v.toName, replyTo: answers?.id ?? null,
     });
     if (voice) await db.insert(voices).values({ tapeId: id, ...voice });

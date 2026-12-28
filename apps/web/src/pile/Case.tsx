@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
+import { memo, useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { NO_COVER, type Track } from './audius';
-import { cassetteSvg, greyOf, plastic, WHITE, type DecorItem, type ShellColors } from '@mixedtape/shared';
+import { cassetteSvg, drawing, greyOf, HANDS, inkOn, labelArt, PENS, titleSize, type Style, plastic, WHITE, type DecorItem, type ShellColors } from '@mixedtape/shared';
 import { stickerSrc } from '../stickers';
 import { labelFor, paletteFor, readPalette, useCoverPalette } from './palette';
 import { lookOf, type Look } from './looks';
@@ -16,10 +16,17 @@ export const Piece = ({ d, ...rest }: { d: DecorItem } & React.HTMLAttributes<HT
     {d.k === 's' && stickerSrc(d.v) ? <img src={stickerSrc(d.v)} alt="" draggable={false} /> : d.v}</span>
 );
 
+const Drawn = memo(({ html }: { html: string }) => <svg className="lay" viewBox="0 0 1590 976" aria-hidden="true" dangerouslySetInnerHTML={{ __html: html }} />);
+/** The tape's title in the sender's handwriting, on the label's line. */
+const Title = ({ text, look, bare }: { text: string; look: Style; bare: boolean }) => {
+  const size = titleSize(text, look.hand), ink = inkOn(look.ink, bare), pen = PENS[look.pen];
+  return <svg className="lay" viewBox="0 0 1590 976"><text x="795" y="226" textAnchor="middle" fontFamily={`'${HANDS[look.hand].font}', 'Indie Flower', cursive`} fontSize={size} fill={ink} stroke={ink} strokeWidth={pen.bold * size} opacity={pen.solid}>{text}</text></svg>;
+};
+
 /** The photo cassette's colour: a hue turn picked from the cover (the photo itself is red, hue 0). */
 export const photoHue = (art?: string, words = '') => [...(art ?? words)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
 
-export function Cassette({ shell, colours, art, words = '', solo = false, decor = [], label, photo = false, lazy = false, hue: chosen, clear, sticker = true }: { hue?: number; clear?: number | null; sticker?: boolean; lazy?: boolean; shell: string; colours?: ShellColors; art?: string; words?: string; solo?: boolean; decor?: DecorItem[]; label?: string; photo?: boolean }) {
+export function Cassette({ shell, colours, art, words = '', solo = false, decor = [], label, photo = false, lazy = false, hue: chosen, clear, sticker = true, dress }: { dress?: Style | null; hue?: number; clear?: number | null; sticker?: boolean; lazy?: boolean; shell: string; colours?: ShellColors; art?: string; words?: string; solo?: boolean; decor?: DecorItem[]; label?: string; photo?: boolean }) {
   const fromCover = useCoverPalette(shell === 'cover' && !colours ? art : undefined);
   colours ??= fromCover;
   // The photo cassette's colour: the sender's choice on the slider, else one picked from the cover.
@@ -33,9 +40,9 @@ export function Cassette({ shell, colours, art, words = '', solo = false, decor 
         {['l', 'r'].map(s => <span key={s} className={`reel hub ${s}`} />)}
         {/* the deck's drive spindles in the hub holes: they stay still while the reels turn round them */}
         {['l', 'r'].map(s => <span key={s} className={`spindle ${s}`} />)}
-        {layer(TAPE.shell, { filter: tint, opacity: look.shell })}{look.solid > 0 && layer(TAPE.solid, { filter: tint, opacity: look.solid })}{look.glass > 0 && layer(TAPE.glass, { opacity: look.glass })}{sticker && layer(TAPE.label, grey ? undefined : { filter: tint })}</>
+        {layer(TAPE.shell, { filter: tint, opacity: look.shell })}{look.solid > 0 && layer(TAPE.solid, { filter: tint, opacity: look.solid })}{look.glass > 0 && layer(TAPE.glass, { opacity: look.glass })}{sticker && (dress && dress.design !== 'classic' ? <Drawn html={labelArt(dress.design)} /> : layer(TAPE.label, grey ? undefined : { filter: tint }))}{sticker && !!dress?.draw.length && <Drawn html={drawing(dress.draw)} />}</>
         : <span className="art" dangerouslySetInnerHTML={{ __html: cassetteSvg(shell, colours, label) }} />}
-      <span className="ct">{words}</span>
+      {photo && dress ? dress.title && <Title text={words} look={dress} bare={!sticker && !(hue === WHITE && look.shell > 0.5)} /> : <span className="ct">{words}</span>}
       {decor.map((d, i) => <Piece key={i} d={d} />)}
     </div>
   );
