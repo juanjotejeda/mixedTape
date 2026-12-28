@@ -4,7 +4,7 @@
 import { spawn, execFileSync } from 'node:child_process'; import { writeFileSync, mkdirSync, mkdtempSync, globSync } from 'node:fs'; import os from 'node:os';
 const [,,F,N,out,list]=process.argv, M=import.meta.dirname+'/../../..', here=mkdtempSync(os.tmpdir()+'/loader'); mkdirSync(out,{recursive:true});
 const font=globSync(M+'/node_modules/@fontsource/indie-flower/files/*latin-400-normal.woff2').find(f=>!f.includes('ext'));
-execFileSync(M+'/node_modules/.bin/esbuild',[import.meta.dirname+'/scene.js','--bundle','--format=iife','--loader:.webp=dataurl','--loader:.woff2=dataurl',`--alias:PHOTO=${M}/apps/web/src/pile/cassette-photo.webp`,`--alias:FONT=${font}`,'--outfile='+here+'/b.js','--log-level=error'],{stdio:'inherit'});
+execFileSync(M+'/node_modules/.bin/esbuild',[import.meta.dirname+'/scene.js','--bundle','--format=iife','--loader:.webp=dataurl','--loader:.woff2=dataurl',`--alias:PHOTO=${M}/apps/web/cass3d/photo.webp`,`--alias:FONT=${font}`,'--outfile='+here+'/b.js','--log-level=error'],{stdio:'inherit'});
 writeFileSync(here+'/p.html','<!doctype html><meta charset=utf-8><script src=b.js></script>');
 const bin=globSync(os.homedir()+'/Library/Caches/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell')[0];
 const ch=spawn(bin,['--remote-debugging-port=0','--mute-audio','--user-data-dir='+here+'/prof','--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','about:blank']);

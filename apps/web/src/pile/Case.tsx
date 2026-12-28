@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { NO_COVER, type Track } from './audius';
-import { cassetteSvg, type DecorItem, type ShellColors } from '@mixedtape/shared';
+import { cassetteSvg, plastic, type DecorItem, type ShellColors } from '@mixedtape/shared';
 import { stickerSrc } from '../stickers';
 import { labelFor, paletteFor, readPalette, useCoverPalette } from './palette';
 import { lookOf, type Look } from './looks';
 import { queueCover } from './covers';
 import { caseLook } from './spines';
-import cassettePhoto from './cassette-photo.webp';
+import { TAPE } from './tapeLayers';
 
 /** Your cassette drawing in the chosen colour set (markup from @mixedtape/shared, no user input in it). */
 /** A sticker or typed words on the cassette, placed in % so it looks the same at any size. */
@@ -19,18 +19,21 @@ export const Piece = ({ d, ...rest }: { d: DecorItem } & React.HTMLAttributes<HT
 /** The photo cassette's colour: a hue turn picked from the cover (the photo itself is red, hue 0). */
 export const photoHue = (art?: string, words = '') => [...(art ?? words)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
 
-export function Cassette({ shell, colours, art, words = '', solo = false, decor = [], label, photo = false, lazy = false, hue: chosen }: { hue?: number; lazy?: boolean; shell: string; colours?: ShellColors; art?: string; words?: string; solo?: boolean; decor?: DecorItem[]; label?: string; photo?: boolean }) {
+export function Cassette({ shell, colours, art, words = '', solo = false, decor = [], label, photo = false, lazy = false, hue: chosen, clear, sticker = true }: { hue?: number; clear?: number | null; sticker?: boolean; lazy?: boolean; shell: string; colours?: ShellColors; art?: string; words?: string; solo?: boolean; decor?: DecorItem[]; label?: string; photo?: boolean }) {
   const fromCover = useCoverPalette(shell === 'cover' && !colours ? art : undefined);
   colours ??= fromCover;
   // The photo cassette's colour: the sender's choice on the slider, else one picked from the cover.
-  const hue = chosen ?? photoHue(art, words);
+  const hue = chosen ?? photoHue(art, words), look = plastic(clear ?? undefined), tint = `hue-rotate(${hue}deg)`;
+  // Drawn from the 3D cassette (cass3d/): the insides, then the turning hubs, the coloured plastic, its shine, the sticker.
+  const layer = (src: string, style?: React.CSSProperties, first = false) => <img className={first ? 'art' : 'lay'} src={src} alt="" loading={lazy ? 'lazy' : undefined} draggable={false} style={style} />;
   return (
-    <div className={`cass${solo ? ' solo' : ''}${photo ? ' photo' : ''}`}>
-      {photo ? <><img className="art" src={cassettePhoto} alt="" loading={lazy ? 'lazy' : undefined} draggable={false} style={{ filter: `hue-rotate(${hue}deg)` }} />
-        {/* the two hubs, drawn flat over the photo's (its baked-in shadows would turn with them), so they can turn like the drawn reels */}
-        {['l', 'r'].map(s => <span key={s} className={`reel hub ${s}`} style={{ filter: `hue-rotate(${hue}deg)` }} />)}
+    <div className={`cass${solo ? ' solo' : ''}${photo ? ' photo' : ''}${photo && !sticker ? ' bare' : ''}`}>
+      {photo ? <>{layer(TAPE.in, undefined, true)}
+        {/* the two hubs, drawn flat (baked-in shadows would turn with them), so they can turn like the drawn reels */}
+        {['l', 'r'].map(s => <span key={s} className={`reel hub ${s}`} />)}
         {/* the deck's drive spindles in the hub holes: they stay still while the reels turn round them */}
-        {['l', 'r'].map(s => <span key={s} className={`spindle ${s}`} />)}</>
+        {['l', 'r'].map(s => <span key={s} className={`spindle ${s}`} />)}
+        {layer(TAPE.shell, { filter: tint, opacity: look.shell })}{layer(TAPE.glass, { opacity: look.glass })}{sticker && layer(TAPE.label, { filter: tint })}</>
         : <span className="art" dangerouslySetInnerHTML={{ __html: cassetteSvg(shell, colours, label) }} />}
       <span className="ct">{words}</span>
       {decor.map((d, i) => <Piece key={i} d={d} />)}

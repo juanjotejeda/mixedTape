@@ -16,6 +16,8 @@ export const tapes = pgTable('tapes', {
   note: varchar('note', { length: 2000 }).notNull().default(''),
   label: varchar('label', { length: 16 }).notNull().default('cream'), // cassette label colour id
   hue: integer('hue'), // body colour the sender chose on the slider, 0–359; null: the cover's colour
+  clear: integer('clear'), // how see-through the plastic is, 0 solid – 100 clear; null: the usual tint
+  sticker: boolean('sticker').notNull().default(true), // the printed label on the cassette
   decor: jsonb('decor').$type<{ k: 's' | 't'; v: string; x: number; y: number; r: number; s: number }[]>().notNull().default([]), // stickers and words on the cassette
   fromName: varchar('from_name', { length: 30 }).notNull(),
   toName: varchar('to_name', { length: 30 }).notNull(),

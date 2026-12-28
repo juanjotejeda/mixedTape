@@ -9,7 +9,7 @@ const round = (n: number) => Math.round(n * 10) / 10;
 
 /** A big cassette to decorate: tap a sticker, then drag it anywhere. The selected one gets handles: turn (top), size (corner), remove (×).
  *  `children` come after the stickers. */
-export function Deck({ shell, art, name, onName, labelColour, decor, onChange, children, photo = false, colours, hue, onHue }: { hue?: number; onHue?: (h: number) => void; shell: string; art?: string; name?: string; onName?: (v: string) => void; labelColour?: string; decor: DecorItem[]; onChange: (d: DecorItem[]) => void; children?: React.ReactNode; photo?: boolean; colours?: ShellColors }) {
+export function Deck({ shell, art, name, onName, labelColour, decor, onChange, children, photo = false, colours, hue, onHue, clear, onClear, sticker, onSticker, words }: { hue?: number; onHue?: (h: number) => void; clear?: number; onClear?: (c: number) => void; sticker?: boolean; onSticker?: (on: boolean) => void; words?: string; shell: string; art?: string; name?: string; onName?: (v: string) => void; labelColour?: string; decor: DecorItem[]; onChange: (d: DecorItem[]) => void; children?: React.ReactNode; photo?: boolean; colours?: ShellColors }) {
   const box = useRef<HTMLDivElement>(null);
   const tape = useRef<HTMLDivElement>(null);
   // A sticker can also be dragged from the tray onto the tape: a copy follows the pointer and lands where it's let go.
@@ -88,7 +88,7 @@ export function Deck({ shell, art, name, onName, labelColour, decor, onChange, c
     <div className="editor">
       <div ref={box} onPointerDown={(e) => { if (e.target === e.currentTarget || !(e.target as HTMLElement).closest('.piece')) setSel(null); }}>
         <div ref={tape} style={{ position: 'relative', maxWidth: 460 }}>
-          <Cassette shell={shell} art={art} label={labelColour} colours={colours} photo={photo} hue={hue} solo />
+          <Cassette shell={shell} art={art} label={labelColour} colours={colours} photo={photo} hue={hue} clear={clear} sticker={sticker} words={words} solo />
           <div className={photo ? 'on-photo' : undefined} style={{ position: 'absolute', inset: 0, zIndex: 2, containerType: 'inline-size' }}>
             {/* The tape's name is typed straight onto the label (unless it's asked for elsewhere). */}
             {onName && <input className="label-in" name="words" type="text" maxLength={30} value={name} placeholder="Name your tape"
@@ -109,8 +109,14 @@ export function Deck({ shell, art, name, onName, labelColour, decor, onChange, c
         </div>
       </div>
       {onHue && <input type="range" className="hue" min={0} max={359} value={hue ?? 0} aria-label="Colour of the tape" onChange={(e) => onHue(+e.target.value)} />}
+      {onClear && onSticker && <div className="plast">
+        <span aria-hidden="true">Solid</span>
+        <input type="range" className="hue see" min={0} max={100} value={clear} aria-label="How see-through the plastic is" aria-valuetext={`${clear}% clear`} onChange={(e) => onClear(+e.target.value)} />
+        <span aria-hidden="true">Clear</span>
+        <label className="switch"><input type="checkbox" role="switch" checked={sticker} onChange={(e) => onSticker(e.target.checked)} />Label</label>
+      </div>}
       <span className="f">Add some stickers to your cassette</span>
-      <div className="stk">
+      <div className="stk" style={{ '--n': STICKERS.length } as React.CSSProperties}>
         {STICKERS.map((v) => <button key={v} type="button" aria-label={`Add sticker: ${STICKER_NAMES[v]}`} title={STICKER_NAMES[v]} disabled={full} onPointerDown={pick(v)} onClick={() => { if (dragged.current) dragged.current = false; else add({ k: 's', v }); }}><img src={stickerSrc(v)} alt="" draggable={false} /></button>)}
       </div>
       {ghost && <img className="ghost" src={stickerSrc(ghost.v)} alt="" style={{ left: ghost.x, top: ghost.y, width: ghost.w }} />}

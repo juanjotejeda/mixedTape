@@ -197,6 +197,8 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .overlay .plastic .box{scale:.92;transform-origin:100% 100%} /* opened song: smaller case; its right and bottom edges stay put, so gaps and the bottom line hold */
 /* Photo cassette: a flat hub (no shadows, so turning looks clean) drawn over each of the photo's (1590x976, 232px round 459,439 / 1112,439), turned by the .reels rules. */
 .cass.photo .hub{position:absolute;width:14.59%;aspect-ratio:1;top:33.09%;border-radius:50%;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-125 -125 250 250'><circle r='125' fill='%23ebe4d8'/><circle r='88' fill='%23171311'/><g fill='%23ebe4d8'><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(0)'/><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(60)'/><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(120)'/><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(180)'/><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(240)'/><rect x='-12.5' y='-90' width='25' height='20' transform='rotate(300)'/></g></svg>") center/100%}
+.cass.photo .lay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cass.photo.bare .ct{color:#fff;text-shadow:0 0 .5cqw rgb(0 0 0/.75),0 .2cqw .4cqw rgb(0 0 0/.6)} /* no sticker: the name in white marker, on the plastic */
 .cass.photo .hub.l{left:21.57%}
 .cass.photo .hub.r{left:62.64%}
 /* The spindles (still): the spindle picture with its shadow; its disc (57px, centre 49,50 of 99x79) is set 124 photo px across on each hub centre. */
@@ -269,7 +271,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
   40%{translate:43px 8px;rotate:90deg;scale:1;animation-timing-function:cubic-bezier(.4,0,.2,1)}}
 /* In place, the deck's top lip shades the cassette's top (and a little its left side), as in the mockup; it fades in once the cassette has landed. */
 .dshade{position:absolute;left:227.8px;top:25.5px;z-index:3;width:283.2px;aspect-ratio:1590/976;pointer-events:none;
-  -webkit-mask:url(./cassette-photo.webp) 0 0/100% 100%;mask:url(./cassette-photo.webp) 0 0/100% 100%;
+  border-radius:2.6%/4.2%;
   background:linear-gradient(rgb(0 0 0/.75),rgb(0 0 0/.35) 8.6%,rgb(0 0 0/.2) 13%,rgb(0 0 0/.05) 17%,transparent 22%),
     linear-gradient(90deg,rgb(0 0 0/.3),rgb(0 0 0/.2) 5%,transparent 11%);animation:fade .4s 2.1s both}
 .deckview .info{left:calc(200px * var(--k))}
@@ -352,7 +354,6 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .fin .editor>div>div{max-width:none!important}
 .fin .editor .cass{max-width:none}
 .fin .stk{max-width:none}
-.fin .stk button{border-color:#3a3936}
 .fin .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .note-form{display:flex;flex-direction:column;gap:16px}
 .note-form textarea{min-height:0;resize:none}
@@ -393,7 +394,7 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 .m-steps .back-to:hover b{background:#ffc301}
 .m-steps .back-to:focus-visible{outline:2px solid #ffc301;outline-offset:4px;border-radius:8px}
 /* Long names on the photo label: start at the left edge and end in …, not cut at both sides. */
-.cass.photo .ct{display:block;align-content:center;text-align:center}
+.cass.photo .ct{display:block;align-content:center;text-align:center;box-sizing:border-box;padding:0 1.2%}
 /* Handwriting on the cassette label (test): the tape's name and the message note. */
 .cass.photo .ct,.editor .on-photo .label-in{font-family:'Indie Flower',cursive;font-weight:400}
 .msg-label{font-family:'Indie Flower',cursive;font-weight:400;font-size:13.5px}
@@ -629,10 +630,11 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 /* A song is open: the controls behind it step aside, so they don't show through between the steps. */
 .dock.behind .views,.dock.behind .dd-wrap,.dock.behind .zoom{visibility:hidden}
 /* The 15 stickers in even rows, clear of the steps: 8 across beside the deck, 5 across on a phone. */
-.fin .stk{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
-.fin .stk button{width:auto;height:48px}
-.fin .stk button img{height:36px}
-@media (max-width:600px){.fin .stk{grid-template-columns:repeat(5,1fr);gap:8px}}
+.fin .stk{display:grid;grid-template-columns:repeat(var(--n,15),1fr);gap:2px} /* a small tray: just the stickers, all in one row (phone: two) */
+.fin .stk button{width:auto;height:36px;padding:2px;border:0;border-radius:8px;background:none}
+.fin .stk button:hover{background:rgb(255 255 255/.16)}
+.fin .stk button img{height:32px}
+@media (max-width:600px){.fin .stk{grid-template-columns:repeat(8,1fr);gap:4px 0}.fin .stk button{height:42px}.fin .stk button img{height:34px}}
 /* The ways on when a list is empty or Audius didn't answer. */
 .msg-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px;pointer-events:auto}
 .msg-btns .chip:not(.sel){background:#fff}

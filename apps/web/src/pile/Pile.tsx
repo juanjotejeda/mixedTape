@@ -14,7 +14,7 @@ import { whirr } from '../tape/Player';
 import { MAX, useRecorder, type VoiceTake } from '../tape/Voice';
 import { useFinish, type Reply } from './Finish';
 import deckImg from './deck.webp';
-import cassettePhoto from './cassette-photo.webp';
+import { TAPE } from './tapeLayers';
 import insertSound from './cassette-in.m4a?url'; // the user's 'Vhs Player Inserting Cassette Starting2'
 import caseSound from './case-open.m4a?url'; // Stormwave Audio, 'Closing Plastic Cassette Box 2'
 import { Footer } from '../Footer';
@@ -86,7 +86,7 @@ export function PilePage() {
   useEffect(() => {
     let id = 0;
     const later = () => { id = window.setTimeout(() => {
-      for (const u of [deckImg, cassettePhoto]) { const i = new Image(); i.fetchPriority = 'low'; i.src = u; } // after the covers
+      for (const u of [deckImg, ...Object.values(TAPE)]) { const i = new Image(); i.fetchPriority = 'low'; i.src = u; } // after the covers
       void document.fonts?.load("700 12px 'Doto'", 'A').catch(() => {});
       primeSounds();
     }, 1500); };
