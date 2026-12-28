@@ -1,4 +1,4 @@
-import { spineLook } from './spines';
+import { caseLook, spineLook } from './spines';
 import { layFloor } from './floor';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { anyPile, belongs, EMOJI, FEELINGS, feelMoods, GENRES, getJSON, inSeason, labelOf, MOODS, newList, newYear, OCCASIONS, START, store, streamUrl, urlFor, type List, type Track } from './audius';
@@ -22,6 +22,7 @@ import caseSound from './case-open.m4a?url'; // Stormwave Audio, 'Closing Plasti
 import { Footer } from '../Footer';
 import { Shelf } from './Shelf';
 import type { CratesHandle } from './Crates';
+import type { Flight, From } from './flight3d';
 import { glide, releaseSpeed } from './fling';
 import xIcon from './x.svg';
 import { intoBoxes, PER_BOX } from './boxes';
@@ -38,6 +39,8 @@ const lists: Record<string, List> = {};
 const MAX_K = 2;
 const cratesLib = () => import('./Crates'); // the 3D library is big: fetched on its own, after the page
 const Crates = lazy(cratesLib);
+/** A tape on its way from its place to the player, in 3D: where it was, and how to put it back. */
+type Shot = { flight: Flight; from: From; back: () => void };
 /** Three different genres or moods to open on, the first one given. */
 const trioOf = (first: string) => { const t = [first]; while (t.length < 3) { const k = anyPile(); if (!t.includes(k)) t.push(k); } return t; };
 
@@ -53,6 +56,7 @@ export function PilePage() {
   const [feel, setFeel] = useState(''); // the feeling tapped in the filter, waiting for "stay with it" or "change it"
   const [open, setOpen] = useState<Track | null>(null);
   const [openHue, setOpenHue] = useState<number>(); // the tape's own colour, so the cassette matches its case
+  const flight = useRef<Flight | null>(null), shot = useRef<Shot | null>(null);
   const [intro, setIntro] = useState(true); // the welcome (logo, steps, button) over the dimmed pile; any click puts it away
   const [look, setLook] = useState<'crates' | 'pile' | 'grid'>('crates'); // the tapes in boxes, scattered, or in tidy rows (computers; phones and slow connections always have the stack)
   const phone = usePhone();
@@ -311,11 +315,30 @@ export function PilePage() {
   const [asking, setAsking] = useState(false);
   const openedFrom = useRef<HTMLElement | null>(null);
   const goStep = (n: number) => { if (n > step) { history.pushState({ step: n, visit: visit.current }, ''); setStep(n); } else if (n < step) history.go(n - step); };
-  const openCase = (t: Track, hue?: number) => {
+  // The 3D shot from click to playing is made ready once the tapes are in. Phones, slow connections, reduced motion and browsers without 3D keep the flat one.
+  const ready3d = !stack && !!tracks;
+  useEffect(() => {
+    if (!ready3d || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let gone = false;
+    const id = setTimeout(() => void import('./flight3d').then((m) => m.makeFlight()).then((f) => { if (gone) f.dispose(); else flight.current = f; }).catch(() => { /* the flat one */ }), 1200);
+    return () => { gone = true; clearTimeout(id); flight.current?.dispose(); flight.current = null; };
+  }, [ready3d]);
+  /** Lifts tape t out of its box, or off the floor (`el`, its button there). */
+  const takeOff = (t: Track, el?: HTMLElement): Shot | null => {
+    const f = flight.current; if (!f || f.slow || matchMedia(PHONE).matches) return null;
+    if (!el) { const x = crates3d.current?.take(t); return x ? { flight: f, ...x } : null; }
+    const img = el.querySelector<HTMLImageElement>('.box img')!, r = el.querySelector('.box')!.getBoundingClientRect(), turn = (parseFloat(el.style.rotate || '0') * Math.PI) / 180;
+    const width = r.width / (Math.abs(Math.cos(turn)) + (262 / 166) * Math.abs(Math.sin(turn))), height = (width * 262) / 166;
+    const from = f.fromPage({ left: r.left + (r.width - width) / 2, top: r.top + (r.height - height) / 2, width, height }, -turn);
+    el.style.visibility = 'hidden';
+    return { flight: f, from: { ...from, art: img.complete && img.naturalWidth ? img : undefined }, back: () => { el.style.visibility = ''; } };
+  };
+  const openCase = (t: Track, hue?: number, tile?: HTMLElement) => {
     const el = document.activeElement as HTMLElement | null;
     openedFrom.current = el?.matches(':focus-visible') ? el : null; // keyboards come back to the same tape
     visit.current = Date.now(); dirty.current = false; setStep(1);
     history.pushState({ step: 1, visit: visit.current }, '');
+    shot.current?.back(); shot.current = takeOff(t, tile);
     hold(); setOpen(t); setOpenHue(hue ?? spineLook(t.i).colours.h);
     const phone = matchMedia(PHONE).matches;
     const a = audio.current!;
@@ -333,6 +356,7 @@ export function PilePage() {
   };
   const put = () => {
     if (!reply && location.search.includes('reply=')) history.replaceState(null, '', '/'); // answered: a reload starts fresh
+    shot.current?.back(); shot.current = null;
     hold(); stop(); setOpen(null); setAsking(false); dirty.current = false; setTimeout(() => openedFrom.current?.focus());
   };
   /** The X, Escape or a click outside. Asks first when there's something to lose. */
@@ -395,7 +419,7 @@ export function PilePage() {
     </>
   );
 
-  const theBoxes = boxes?.length ? <Suspense fallback={null}><Crates ref={crates3d} boxes={boxes} locked={intro || !!open} onPick={openCase} onFail={() => setLook('pile')} /></Suspense> : null;
+  const theBoxes = boxes?.length ? <Suspense fallback={null}><Crates ref={crates3d} boxes={boxes} locked={intro || !!open} onPick={(t) => openCase(t)} onFail={() => setLook('pile')} /></Suspense> : null;
   const said = msg || (crates && !boxes ? 'Pulling the tapes from Audius…' : '');
 
   return (
@@ -406,7 +430,7 @@ export function PilePage() {
           {rows && rows.heads.map((h) => <div key={`gh:${h.name}`} className="plabel left" style={{ left: h.x, top: h.y, width: h.w }}>{h.name} <span>{h.n}</span></div>)}
           {rows && rows.items.map(({ t, k, x, y }, i) => (
             <button key={`g:${k}`} type="button" className="item case-btn" aria-label={`${t.title} by ${t.artist}. Open`}
-              style={{ left: x, top: y, zIndex: rows.items.length - i, animationDelay: `${Math.min(i, 40) * 20}ms`, '--dx': '0px', '--dy': '40px', '--from': '0deg' } as React.CSSProperties} onClick={() => openCase(t)}>
+              style={{ left: x, top: y, zIndex: rows.items.length - i, animationDelay: `${Math.min(i, 40) * 20}ms`, '--dx': '0px', '--dy': '40px', '--from': '0deg' } as React.CSSProperties} onClick={(e) => openCase(t, undefined, e.currentTarget)}>
               <Case t={t} />
             </button>
           ))}
@@ -417,7 +441,7 @@ export function PilePage() {
               {place(p, pi).map(({ t, k, x, y, rot, scale, z, delay, dx, dy, spin }) => {
                 const style = { left: x, top: y, rotate: `${rot}deg`, scale: String(scale), zIndex: z, animationDelay: `${delay}ms`, '--dx': `${dx}px`, '--dy': `${dy}px`, '--from': `${rot + spin}deg` } as React.CSSProperties;
                 return (
-                  <button key={k} type="button" className="item case-btn" aria-label={`${t.title} by ${t.artist}. Open`} style={style} onClick={() => openCase(t)}>
+                  <button key={k} type="button" className="item case-btn" aria-label={`${t.title} by ${t.artist}. Open`} style={style} onClick={(e) => openCase(t, undefined, e.currentTarget)}>
                     <Case t={t} />
                   </button>
                 );
@@ -489,7 +513,7 @@ export function PilePage() {
           <button type="button" className="chip big" onClick={trending}>🔥 Trending</button>
         </div>}
       </div>
-      {open && <Opened t={open} hue={openHue} playing={playing} sounding={sounding} wind={wind} onToggle={() => toggle(open)} onSkip={skip} onShut={shut} onQuiet={stop} step={step} setStep={goStep} reply={reply} onSent={answered} dirty={dirty} />}
+      {open && <Opened t={open} shot={shot.current} hue={openHue} playing={playing} sounding={sounding} wind={wind} onToggle={() => toggle(open)} onSkip={skip} onShut={shut} onQuiet={() => { hold(); stop(); }} step={step} setStep={goStep} reply={reply} onSent={answered} dirty={dirty} />}
       {asking && <Ask onKeep={() => setAsking(false)} onThrow={throwAway} />}
       <audio ref={audio} crossOrigin="anonymous" preload="auto" onEnded={() => setPlaying(false)} />
     </>
@@ -620,7 +644,7 @@ function Ask({ onKeep, onThrow }: { onKeep: () => void; onThrow: () => void }) {
   );
 }
 
-function Opened({ t, hue, playing, sounding, wind, onToggle, onSkip, onShut, onQuiet, step, setStep, reply, onSent, dirty }: { step: number; setStep: (n: number) => void; reply: Reply | null; onSent: () => void; dirty: React.RefObject<boolean>; t: Track; hue?: number; playing: boolean; sounding: boolean; wind: Wind; onToggle: () => void; onSkip: (dir: 'ff' | 'rw') => void; onShut: () => void; onQuiet: () => void }) {
+function Opened({ t, shot, hue, playing, sounding, wind, onToggle, onSkip, onShut, onQuiet, step, setStep, reply, onSent, dirty }: { shot: Shot | null; step: number; setStep: (n: number) => void; reply: Reply | null; onSent: () => void; dirty: React.RefObject<boolean>; t: Track; hue?: number; playing: boolean; sounding: boolean; wind: Wind; onToggle: () => void; onSkip: (dir: 'ff' | 'rw') => void; onShut: () => void; onQuiet: () => void }) {
   const first = useRef<HTMLButtonElement>(null);
   // Step 1 listens to the song; step 2 records a message on the deck (the song stops, so the microphone doesn't hear it).
   const [take, setTake] = useState<VoiceTake | null>(null);
@@ -632,6 +656,13 @@ function Opened({ t, hue, playing, sounding, wind, onToggle, onSkip, onShut, onQ
   const src = useMemo(() => (take ? URL.createObjectURL(take.blob) : ''), [take]);
   useEffect(() => () => { if (src) URL.revokeObjectURL(src); }, [src]);
   const box = useRef<HTMLDivElement>(null);
+  // In 3D (flight3d.ts) the case and the cassette here only show once theirs have landed exactly on them.
+  const lift = useRef<HTMLDivElement>(null), [by3d] = useState(!!shot), [flying, setFlying] = useState(by3d);
+  useLayoutEffect(() => {
+    const el = lift.current; if (!shot || !el) { setFlying(false); return; }
+    const own = caseLook(t.i, t.title);
+    try { return shot.flight.fly(shot.from, { box: el.querySelector('.box')!, img: el.querySelector('.box img')!, cass: el.querySelector('.cass')!, card: own.card, hue: own.h }, () => setFlying(false)); } catch { setFlying(false); }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Phones: every step starts at its top. Leaving a step (also with the browser's Back) ends a recording or listening back.
   useEffect(() => { box.current?.scrollTo(0, 0); first.current?.focus(); return () => { live.current.stop(); ear.current?.pause(); }; }, [step]);
   const record = () => { if (r.recording) return; ear.current?.pause(); setTake(null); void r.start(); };
@@ -705,10 +736,10 @@ function Opened({ t, hue, playing, sounding, wind, onToggle, onSkip, onShut, onQ
   // As big as fits.
   const k = Math.max(0.6, Math.min(1.6, (innerHeight - 176) / 406, (innerWidth - 64) / 526)).toFixed(2);
   return (
-    <div className="overlay" role="dialog" aria-modal="true" aria-label={t.title}>
+    <div className={`overlay${by3d ? ' by3d' : ''}${flying ? ' flying' : ''}`} role="dialog" aria-modal="true" aria-label={t.title}>
       <button type="button" className="backdrop" aria-label="Put the tape back" onClick={shut} tabIndex={later ? -1 : undefined} />
       <div className={`stage deckview ${reels}${later ? ' later' : ''}`} style={{ '--k': k } as React.CSSProperties}>
-        <div className="lift">
+        <div className="lift" ref={lift}>
           {!later && <TapeDeck {...deck} />}
           <Case t={t} out />
           {!later && <span className="dshade" aria-hidden="true" />}

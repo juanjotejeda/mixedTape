@@ -675,3 +675,11 @@ span+.pinch{margin-left:16px;padding-left:16px;border-left:1px solid rgb(255 255
   .shelf{--sw:520px;padding:0 calc(50% - 260px)}
   .sheet{padding-left:max(20px,calc(50% - 300px));padding-right:max(20px,calc(50% - 300px))}
 }
+/* The 3D shot (flight3d.ts) flies over the page; the page's own case and cassette stand in their final places, unseen until it lands on them. */
+.flight{position:fixed;inset:0;z-index:51;pointer-events:none}
+.overlay.by3d :is(.lift,.plastic.out .box,.plastic.out .cass){animation:none}
+.overlay.by3d .deck{animation:fade .45s ease-out both}
+.overlay.by3d .dshade{animation:fade .4s both}
+.overlay.by3d .deckview .plastic.out .cass .spindle{animation:fade .15s both}
+.overlay.flying .sleeve{visibility:hidden}
+.overlay.flying :is(.dshade,.spindle){display:none}

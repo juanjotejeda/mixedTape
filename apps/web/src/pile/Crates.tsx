@@ -3,7 +3,7 @@ import type { Track } from './audius';
 import type { Box } from './boxes';
 import { mountCrates, type Crates3D } from './crates3d';
 
-export type CratesHandle = { zoom: (by: number) => void };
+export type CratesHandle = { zoom: (by: number) => void; take: Crates3D['take'] };
 /** The home: boxes of tapes in 3D. Passing over a tape raises it a little; clicking it plays it in the cassette player.
  *  The picture can't be read aloud or tabbed through, so every tape is also a (hidden) button that raises it when focused. */
 export default function Crates({ boxes, locked, onPick, onFail, ref }: { boxes: Box[]; locked: boolean; onPick: (t: Track) => void; onFail: () => void; ref?: Ref<CratesHandle> }) {
@@ -16,7 +16,7 @@ export default function Crates({ boxes, locked, onPick, onFail, ref }: { boxes: 
     }).then((c) => { if (gone) c.dispose(); else { three.current = c; if (import.meta.env.DEV || location.hostname === 'localhost') (window as unknown as { crates?: Crates3D }).crates = c; } }, () => { if (!gone) on.current.onFail(); });
     return () => { gone = true; three.current?.dispose(); three.current = null; };
   }, [boxes]);
-  useImperativeHandle(ref, () => ({ zoom: (by) => three.current?.zoom(by) }), []);
+  useImperativeHandle(ref, () => ({ zoom: (by) => three.current?.zoom(by), take: (t) => three.current?.take(t) ?? null }), []);
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !locked) three.current?.zoom(-1); };
     addEventListener('keydown', key); return () => removeEventListener('keydown', key);

@@ -1,7 +1,8 @@
 // The home's boxes of tapes, in 3D: real boxes seen from above, two columns of cases with their spines up.
 // Everything is drawn here (no pictures or models to download).
-import { ACESFilmicToneMapping, BackSide, BoxGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, DoubleSide, EdgesGeometry, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Raycaster, RepeatWrapping, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, type Material, type Object3D, type Texture } from 'three';
+import { ACESFilmicToneMapping, BackSide, BoxGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, DoubleSide, EdgesGeometry, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PCFShadowMap, Matrix4, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Raycaster, RepeatWrapping, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, type Material, type Object3D, type Texture } from 'three';
 import { NO_COVER, type Track } from './audius';
+import type { From } from './flight3d';
 import type { Box } from './boxes';
 import { oak } from './floor';
 import { mirrorsOf } from './palette';
@@ -77,7 +78,7 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
   const cardGeo = keep(new BoxGeometry(L - 0.5, H - 0.3, D - 0.36)), cardMat = keep(new MeshStandardMaterial({ color: '#e4e2dc', roughness: 0.8, envMap, envMapIntensity: 0.3 }));
   const edgeGeo = keep(new EdgesGeometry(caseGeo)), edgeMat = keep(new LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.65 }));
   const paper = (map: Texture) => new MeshPhysicalMaterial({ map, roughness: 0.7, clearcoat: 0.35, clearcoatRoughness: 0.2, envMap, envMapIntensity: 0.32 });
-  type Tape = { t: Track; g: Group; G: Group; box: number; y: number; z: number; lean: number; n: number; cover?: Mesh };
+  type Tape = { t: Track; g: Group; G: Group; box: number; y: number; z: number; lean: number; n: number; cover?: Mesh; art?: HTMLImageElement };
   const tapes: Tape[] = [], targets: Object3D[] = [], groups: Group[] = [];
 
   /** One spine, 1024 × 128 at (x, y) of its box's sheet. */
@@ -153,7 +154,7 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
 
   // ---- The front of a raised tape: its cover, title and artist, as on its case. The case lies on its side, so the card is turned. ----
   const dressed: Tape[] = [];
-  const undress = (x: Tape) => { const m = x.cover; if (!m) return; const mat = m.material as MeshPhysicalMaterial; x.g.remove(m); mat.map?.dispose(); mat.dispose(); m.geometry.dispose(); x.cover = undefined; };
+  const undress = (x: Tape) => { const m = x.cover; if (!m) return; const mat = m.material as MeshPhysicalMaterial; x.g.remove(m); mat.map?.dispose(); mat.dispose(); m.geometry.dispose(); x.cover = x.art = undefined; };
   const dress = (x: Tape) => {
     if (x.cover) return;
     const { card, ink } = caseLook(x.t.i, x.t.title), { design } = spineLook(x.t.i);
@@ -165,7 +166,7 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
     const img = new Image(), next = [...(mirrorsOf.get(x.t.art) ?? [])]; img.crossOrigin = 'anonymous';
     let slow = 0;
     const get = (src: string) => { clearTimeout(slow); img.src = src; if (src !== NO_COVER) slow = window.setTimeout(img.onerror as () => void, 3000); }; // a node can hang without ever failing
-    img.onload = () => { clearTimeout(slow); if (x.cover !== m) return; g.drawImage(img, 0, 0, 690, 690); map.needsUpdate = true; kick(); };
+    img.onload = () => { clearTimeout(slow); if (x.cover !== m) return; x.art = img; g.drawImage(img, 0, 0, 690, 690); map.needsUpdate = true; kick(); };
     img.onerror = () => { clearTimeout(slow); if (x.cover !== m || img.src.endsWith(NO_COVER)) return; const n = next.shift(); get(n ? n + new URL(x.t.art).pathname : NO_COVER); };
     setTimeout(() => { if (near === x) get(x.t.art); else if (x.cover === m) { dressed.splice(dressed.indexOf(x), 1); undress(x); kick(); } }, 80); // only passed over: don't fetch its cover
     dressed.push(x);
@@ -234,8 +235,8 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
   const onClick = (e: MouseEvent) => {
     if (dragged) return; // the end of a slide or swipe, not a tap
     const u = hit(e), x = tapeOf(u); if (!u) return;
-    if (zoom < 0.6 || u.box !== sel) view(u.box, 1); // into the box
-    if (x) { raise(null); ev.onPick(x.t); } // a tape always plays, from afar too
+    if (x) { ev.onPick(x.t); raise(null); } // a tape always plays, from afar too; the boxes hold still while it flies to the player
+    else if (zoom < 0.6 || u.box !== sel) view(u.box, 1); // into the box
   };
   const onLeave = (e: PointerEvent) => { if (e.pointerType === 'mouse') raise(null); };
   const onWheel = (e: WheelEvent) => { e.preventDefault(); if (zoom < 0.05 && e.deltaY < 0) { const u = hit(e); if (u) sel = u.box; } view(sel, zoom - e.deltaY * (e.ctrlKey ? 0.01 : 0.0016)); };
@@ -252,6 +253,16 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
 
   return {
     zoom: (by: number) => view(sel, zoom + by),
+    /** Takes a tape out of its box: where it was, for flight3d.ts (whose case stands up: its right is this tape's down, its up this tape's long side). `back` sinks it in again. */
+    take(t: Track): { from: From; back: () => void } | null {
+      const x = near?.t.id === t.id ? near : tapes.find((y) => y.t.id === t.id); if (!x) return null;
+      const i = tapes.filter((y) => y.box === x.box).indexOf(x), c = document.createElement('canvas'); c.width = 1024; c.height = 128;
+      const sheet = (x.g.children[1] as Mesh).material as MeshPhysicalMaterial; c.getContext('2d')!.drawImage(sheet.map!.image as HTMLCanvasElement, i < 16 ? 0 : 1024, (i % 16) * 128, 1024, 128, 0, 0, 1024, 128);
+      x.g.updateWorldMatrix(true, false); cam.updateMatrixWorld();
+      const at = new Matrix4().multiplyMatrices(cam.matrixWorldInverse, x.g.matrixWorld).multiply(new Matrix4().makeBasis(new Vector3(0, -1, 0), new Vector3(1, 0, 0), new Vector3(0, 0, 1)));
+      x.g.visible = false; x.n = 0; near = null; ren.shadowMap.needsUpdate = true; kick();
+      return { from: { at, lens: cam.projectionMatrix.clone(), spine: c, art: x.art }, back: () => { x.g.visible = true; x.n = 1; ren.shadowMap.needsUpdate = true; kick(); } };
+    },
     /** Raises a tape by number across all boxes, for the keyboard; null lowers it. */
     point: (i: number | null) => { const x = i === null ? null : tapes[i]; if (x) view(x.box, 1); raise(x); },
     /** Where tape i is on screen (for the checks). */
