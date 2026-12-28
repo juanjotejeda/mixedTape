@@ -207,15 +207,26 @@ export async function mountCrates(host: HTMLElement, boxes: Box[], ev: Events) {
   const view = (box: number, z: number) => { sel = clamp(box, 0, boxes.length - 1); zoom = clamp(z, 0, 1); kick(); };
   const tapeOf = (u?: { tape?: number }) => (u?.tape === undefined ? null : tapes[u.tape]);
   let down: { x: number; y: number } | null = null, dragged: '' | 'swipe' | 'slide' = '';
-  const onDown = (e: PointerEvent) => { if (e.pointerType === 'mouse') return; down = { x: e.clientX, y: e.clientY }; dragged = ''; el.setPointerCapture(e.pointerId); raise(tapeOf(hit(e))); };
+  // Two fingers on a touch screen: pinch into the box under them, or back out.
+  const fingers = new Map<number, [number, number]>(); let apart = 0;
+  const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; };
+  const onDown = (e: PointerEvent) => {
+    if (e.pointerType === 'mouse') return;
+    fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (fingers.size > 1) { down = null; dragged = 'slide'; raise(null); apart = spread(); if (zoom < 0.05) { const u = hit(e); if (u) sel = u.box; } return; }
+    down = { x: e.clientX, y: e.clientY }; dragged = ''; el.setPointerCapture(e.pointerId); raise(tapeOf(hit(e)));
+  };
   const onMove = (e: PointerEvent) => {
     if (e.pointerType === 'mouse') { const u = hit(e); dragged = ''; el.style.cursor = u ? 'pointer' : ''; raise(tapeOf(u)); return; }
+    if (fingers.has(e.pointerId)) fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (fingers.size > 1) { const s = spread(); view(sel, zoom + Math.log2(s / apart)); apart = s; return; }
     if (!down) return;
     const dx = Math.abs(e.clientX - down.x), dy = Math.abs(e.clientY - down.y);
     if (!dragged && Math.max(dx, dy) > 8) dragged = dx > dy ? 'swipe' : 'slide';
     if (dragged) raise(dragged === 'slide' ? tapeOf(hit(e)) : null);
   };
   const onUp = (e: PointerEvent) => {
+    fingers.delete(e.pointerId);
     if (e.pointerType === 'mouse' || !down) return;
     const dx = e.clientX - down.x, to = sel + (dx < 0 ? 1 : -1); down = null; raise(null);
     if (e.type === 'pointerup' && dragged === 'swipe' && Math.abs(dx) > 40 && to >= 0 && to < boxes.length) view(to, zoom);

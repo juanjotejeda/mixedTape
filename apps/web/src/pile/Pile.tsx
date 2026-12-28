@@ -61,6 +61,15 @@ export function PilePage() {
   const [trio, setTrio] = useState(() => trioOf(HOME)); // the home's three boxes, each its own genre or mood
   const [mixed, setMixed] = useState(true); // showing the trio; a filter or search fills the boxes with its one list instead
   const crates3d = useRef<CratesHandle>(null);
+  // The zoom clue stays until someone zooms with their fingers or the wheel (the + and − buttons don't teach it).
+  const [knowsZoom, setKnowsZoom] = useState(false);
+  useEffect(() => {
+    if (stack || knowsZoom) return;
+    const wheel = (e: WheelEvent) => { if (e.target instanceof Element && e.target.closest('.crates-3d') || e.ctrlKey || e.metaKey) setKnowsZoom(true); };
+    const touch = (e: TouchEvent) => { if (e.touches.length > 1) setKnowsZoom(true); };
+    addEventListener('wheel', wheel, { passive: true }); addEventListener('touchmove', touch, { passive: true });
+    return () => { removeEventListener('wheel', wheel); removeEventListener('touchmove', touch); };
+  }, [stack, knowsZoom]);
   // "Send one back" opens the pile with the tape being answered. Its names come from the server, so they never sit in an address.
   const [reply, setReply] = useState<Reply | null>(null);
   useEffect(() => {
@@ -464,6 +473,12 @@ export function PilePage() {
           <Footer />
         </div>
       </div>}
+      {!stack && !said && (crates || !knowsZoom) && <p className="crates-say">
+        {crates && <span>Click a tape to play it</span>}
+        {!knowsZoom && <span className="pinch">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><g><path d="M15 11l7-7M17 4h5v5" /></g><g><path d="M11 15l-7 7M4 17v5h5" /></g></svg>
+          {crates ? 'Pinch or scroll to zoom in and out' : 'Pinch to zoom in and out'}</span>}
+      </p>}
       <div className="msg" aria-live="polite">
         {said.startsWith('Pulling') && <picture className="loader">{/* tape spills out as a heart, a pencil winds it back; a still for slow connections, old browsers and reduced motion */}
           {!SLOW && <source media="(prefers-reduced-motion: no-preference)" type="image/avif" srcSet={loaderMoving} />}<img src={loaderStill} alt="" width="320" height="320" /></picture>}

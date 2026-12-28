@@ -25,7 +25,6 @@ export default function Crates({ boxes, locked, onPick, onFail, ref }: { boxes: 
   return (
     <div className="crates" inert={locked}>
       <div className="crates-3d" ref={host} />
-      <p className="crates-say">Click a tape to play it</p>
       <ul className="sr">
         {boxes.flatMap((b, bi) => b.tracks.map((t, i) => {
           const at = boxes.slice(0, bi).reduce((s, x) => s + x.tracks.length, 0) + i;

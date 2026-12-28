@@ -661,7 +661,14 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 .crates{position:fixed;inset:0;z-index:2;background:#4a3524}
 .crates-3d,.crates-3d canvas{position:absolute;inset:0;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 .crates::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 45% 45%,transparent 45%,rgb(20 10 4/.5))}
-.crates-say{position:absolute;left:50%;top:24px;z-index:1;translate:-50% 0;margin:0;max-width:min(620px,calc(100vw - 32px));padding:10px 20px;border-radius:999px;background:#1c1b19;color:#fff;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.crates-say{position:fixed;left:50%;top:24px;z-index:2;translate:-50% 0;display:flex;align-items:center;margin:0;height:46px;padding:0 20px;border-radius:999px;background:#1c1b19;color:#fff;font-size:16px;white-space:nowrap;pointer-events:none}
+.pinch{display:flex;align-items:center;gap:10px}
+span+.pinch{margin-left:16px;padding-left:16px;border-left:1px solid rgb(255 255 255/.3)}
+.pinch svg{color:#ffc301}
+.pinch g{animation:pinch 1.6s ease-in-out 6 both;--by:-4px}
+.pinch g+g{--by:4px}
+@keyframes pinch{0%,100%{transform:none}50%{transform:translate(var(--by),calc(var(--by)*-1))}}
+@media (prefers-reduced-motion: reduce){.pinch g{animation:none}}
 /* Computers on a slow connection: the phone's stack, as a 520px column in the middle. */
 .intro picture{display:contents}
 @media (min-width:601px){
