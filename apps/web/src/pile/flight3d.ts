@@ -1,7 +1,7 @@
-// The shot from click to playing, in one move: the tape you clicked leaves its box, turns to show its cover, opens, and
-// its cassette drops into the player. Drawn on a clear canvas over the page. It starts exactly where the tape was and ends
+// The shot from click to playing, in one move: the tape you clicked leaves its box, turns to show its cover, opens a crack, and
+// its cassette slides out of the side (the inside is never seen) and drops into the player. Drawn on a clear canvas over the page. It starts exactly where the tape was and ends
 // exactly where the page's own case and cassette are, which then take over (so the text stays sharp and the steps after it work as before).
-import { AdditiveBlending, BackSide, BoxGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, HemisphereLight, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, Scene, Shape, SRGBColorSpace, Vector3, WebGLRenderer, type Material } from 'three';
+import { AdditiveBlending, BackSide, BoxGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, EdgesGeometry, ExtrudeGeometry, Group, HemisphereLight, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, Scene, Shape, SRGBColorSpace, Vector3, WebGLRenderer, type Material } from 'three';
 import cassettePhoto from './cassette-photo.webp';
 
 /** Where a tape is before it leaves: its place as the camera sees it, that camera, the picture of its spine, and its cover if that's in already. */
@@ -51,21 +51,22 @@ export async function makeFlight() {
   const glass = () => new MeshStandardMaterial({ color: '#000', roughness: 0.16, metalness: 0, transparent: true, blending: AdditiveBlending, depthWrite: false });
   const add = (p: Group, g: ConstructorParameters<typeof Mesh>[0], m: Material | Material[], x = 0, y = 0, z = 0) => { const q = new Mesh(g, m); q.position.set(x, y, z); p.add(q); return q; };
 
-  // ---- The case: a tray, and a lid with the printed card that opens on its left edge like a book. ----
+  // ---- The case, as real ones are: clear plastic, the printed card tucked in the lid (front and spine), the lid hinged at the spine. ----
   const kase = new Group(), tray = new Group(), lid = new Group(); scene.add(kase); kase.add(tray, lid);
-  const front = sheet(166 * PX, 262 * PX), spine = sheet(1024, 128);
-  const grey = new MeshStandardMaterial({ color: '#d5d8db', roughness: 0.35 }), inside = new MeshStandardMaterial({ color: '#c3c7cb', roughness: 0.5 });
-  const T = 0.14, back = -D / 2, rim = D * 0.62;
-  add(tray, new BoxGeometry(W - 0.1, H - 0.1, T), inside, 0, 0, back + T / 2);
-  for (const e of [-1, 1]) add(tray, new BoxGeometry(W - 0.1, T, rim), grey, 0, e * (H / 2 - 0.05 - T / 2), back + rim / 2);
-  add(tray, new BoxGeometry(T, H - 0.1, rim), grey, W / 2 - 0.05 - T / 2, 0, back + rim / 2);
-  for (const e of [-1, 1]) add(tray, new CylinderGeometry(0.34, 0.4, 0.75, 20).rotateX(Math.PI / 2), grey, 0, e * 2.06, back + 0.45); // the two pegs that hold the reels
+  const front = sheet(166 * PX, 262 * PX), spine = sheet(1024, 128), T = 0.1, back = -D / 2;
+  const clear = new MeshStandardMaterial({ color: '#e9edf2', roughness: 0.12, transparent: true, opacity: 0.26, depthWrite: false, side: DoubleSide }), edge = new LineBasicMaterial({ color: '#fff', transparent: true, opacity: 0.6 });
+  /** A sheet of clear plastic, with the light along its edges. */
+  const pane = (p: Group, w: number, h: number, d: number, x: number, y: number, z: number) => { const g = new BoxGeometry(w, h, d); add(p, g, clear, x, y, z).add(new LineSegments(new EdgesGeometry(g), edge)); };
+  pane(tray, W - 0.1, H - 0.1, T, 0, 0, back + T / 2);
+  for (const e of [-1, 1]) pane(tray, W - 0.1, T, D - 0.2, 0, e * (H / 2 - 0.05 - T / 2), 0);
+  pane(tray, T, H - 0.1, D - 0.2, W / 2 - 0.05 - T / 2, 0, 0);
   lid.position.set(-W / 2, 0, back); // the hinge
   const faceMat = flat({ map: front.map }), spineMat = flat({ map: spine.map }), paper = new MeshStandardMaterial({ color: '#efe9dc', roughness: 0.8 });
-  add(lid, new BoxGeometry(W, H, 0.1), [grey, grey, grey, grey, faceMat, paper], W / 2, 0, D - 0.05);
+  const rim = new MeshStandardMaterial({ color: '#d5d8db', roughness: 0.35 });
+  add(lid, new BoxGeometry(W, H, 0.1), [rim, rim, rim, rim, faceMat, paper], W / 2, 0, D - 0.05);
   const spineFace = add(lid, new PlaneGeometry(H - 0.3, D - 0.2), spineMat, -0.006, 0, D / 2); spineFace.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(new Vector3(0, 1, 0), new Vector3(0, 0, -1), new Vector3(-1, 0, 0)));
-  add(lid, new BoxGeometry(0.1, H, D - 0.1), grey, 0.05, 0, D / 2 - 0.05);
-  for (const e of [-1, 1]) add(lid, new BoxGeometry(W, 0.07, D * 0.5), grey, W / 2, e * (H / 2 - 0.035), D * 0.73);
+  add(lid, new BoxGeometry(0.1, H, D - 0.1), rim, 0.05, 0, D / 2 - 0.05);
+  for (const e of [-1, 1]) pane(lid, W * 0.3, 0.06, D - 0.1, W * 0.15, e * (H / 2 - 0.03), D / 2); // the pocket's two ends, at the hinge
   const lidGlass = glass(); add(lid, new PlaneGeometry(W, H), lidGlass, W / 2, 0, D + 0.015);
 
   // ---- The cassette: the site's photo on a real body, in the tape's colour. ----
@@ -94,7 +95,7 @@ export async function makeFlight() {
     g.setTransform(PX, 0, 0, PX, 0, 0); g.fillStyle = slant(g, 166, 262, 180, [[0, '#f5f6f7'], [1, '#e2e4e6']]); g.fillRect(0, 0, 166, 262);
     for (const [q, w, c] of [[0.5, 1, '#a7abb0'], [1.5, 1, '#fcfcfd'], [2.75, 1.5, '#d3d6d9']] as const) { g.strokeStyle = c; g.lineWidth = w; g.strokeRect(q, q, 166 - 2 * q, 262 - 2 * q); }
     g.fillStyle = 'rgba(255,255,255,.95)'; g.fillRect(0, 0, 166, 1); g.fillRect(165, 0, 1, 262); g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, 261, 166, 1); g.fillRect(0, 0, 1, 262);
-    g.fillStyle = card; g.fillRect(4, 9, 158, 245); g.fillStyle = '#d4d4d4'; g.fillRect(4, 9, 158, 161.1);
+    g.fillStyle = card; g.fillRect(4, 9, 158, 245);
     if (img.complete && img.naturalWidth && img.crossOrigin !== null) { const n = Math.max(158 / img.naturalWidth, 161.1 / img.naturalHeight), sw = 158 / n, sh = 161.1 / n; g.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, 4, 9, 158, 161.1); }
     g.textBaseline = 'alphabetic';
     for (const p of box.querySelectorAll<HTMLElement>('.lab .t,.lab .a')) {
@@ -149,7 +150,7 @@ export async function makeFlight() {
   };
   const nQ = new Quaternion(), X = new Vector3(1, 0, 0), Y = new Vector3(0, 1, 0), Z = new Vector3(0, 0, 1), n = new Vector3(), m4 = new Matrix4();
   /** How light a flat picture is: as on the page when it faces us, darker or lighter as it turns. */
-  const lit = (o: Mesh) => { n.copy(Z).applyQuaternion(o.getWorldQuaternion(nQ)); return 1 + (n.z - 1) * 0.5 + n.x * 0.16 + n.y * 0.14; };
+  const lit = (o: Mesh) => { n.copy(Z).applyQuaternion(o.getWorldQuaternion(nQ)); return Math.min(1.03, 1 + (n.z - 1) * 0.5 + n.x * 0.16 + n.y * 0.14); };
   const mix3 = (a: Vector3, b: Vector3, c: Vector3, t: number, out: Vector3) => out.set(0, 0, 0).addScaledVector(a, (1 - t) ** 2).addScaledVector(b, 2 * t * (1 - t)).addScaledVector(c, t * t);
 
   let raf = 0, slow = false, finish: (() => void) | null = null;
@@ -166,30 +167,30 @@ export async function makeFlight() {
     const end = pose(parts.box.getBoundingClientRect(), W, 0, (D / 2) * THIN), slot = pose(parts.cass.getBoundingClientRect(), CW);
     const lift = Y.clone(); if (from.spine) lift.copy(X).negate(); lift.applyQuaternion(q0); // out of the box: the way its spine points
     const mid = p0.clone().lerp(end.p, 0.25).addScaledVector(lift, from.spine ? 13 * s0.x : 0).add(new Vector3(0, 0.5, 6));
-    const tilt = new Quaternion(), roll = new Quaternion(), inCase = new Vector3(), a = new Vector3(), b = new Vector3(), c = new Vector3(), q = new Quaternion(), upright = new Quaternion().setFromAxisAngle(Z, -Math.PI / 2), tall = (parts.box.getBoundingClientRect().height / parts.box.getBoundingClientRect().width) * (W / H);
+    const tilt = new Quaternion(), roll = new Quaternion(), a = new Vector3(), q = new Quaternion(), upright = new Quaternion().setFromAxisAngle(Z, -Math.PI / 2), tall = (parts.box.getBoundingClientRect().height / parts.box.getBoundingClientRect().width) * (W / H);
     let t0 = 0, last = 0, t = 0, shown = false, frames = 0, began = 0;
     const draw = () => {
       // The case: out, round, and into its place beside the player.
-      const go = ease(t, 0, 0.85), turn = ease(t, 0.06, 0.82), open = ease(t, 0.6, 1.08) - ease(t, 1.45, 2.0), rest = ease(t, 1.5, 2.1);
+      const go = ease(t, 0, 0.85), turn = ease(t, 0.06, 0.82), open = ease(t, 0.62, 0.98) - ease(t, 1.3, 1.72), rest = ease(t, 1.55, 2.1);
       mix3(p0, mid, end.p, go, kase.position); kase.position.z += Math.sin(open * Math.PI / 2) * 1.2;
       const lean = (ease(t, 0.35, 0.9) - rest);
-      tilt.setFromAxisAngle(Y, 0.3 * lean).multiply(roll.setFromAxisAngle(X, -0.16 * lean));
-      kase.quaternion.slerpQuaternions(q0, end.q, turn).multiply(tilt); kase.scale.copy(s0).lerp(a.set(1, tall, 1), go); kase.scale.z *= 1 - (1 - THIN) * rest; lid.rotation.y = -1.95 * open; kase.updateMatrixWorld(true);
-      // The cassette: up out of the tray, over, and down into the player's window.
-      const out = ease(t, 0.86, 1.3), over = ease(t, 1.02, 2.02), press = ease(t, 1.72, LANDED);
-      inCase.set(0.15, 0, back + T + 0.98); a.copy(inCase).applyMatrix4(kase.matrixWorld);
-      kase.getWorldQuaternion(q).multiply(upright);
-      b.copy(inCase).add(c.set(0, 0, 6)).applyMatrix4(kase.matrixWorld); a.lerp(b, out);
+      tilt.setFromAxisAngle(Y, 0.4 * lean).multiply(roll.setFromAxisAngle(X, -0.04 * lean));
+      kase.quaternion.slerpQuaternions(q0, end.q, turn).multiply(tilt); kase.scale.copy(s0).lerp(a.set(1, tall, 1), go); kase.scale.z *= 1 - (1 - THIN) * rest; lid.rotation.y = -0.4 * open; kase.updateMatrixWorld(true);
+      // The cassette: out of the open side, between the lid and the tray, then over and down into the player's window.
+      const out = ease(t, 0.78, 1.32), over = ease(t, 1.14, 2.02), press = ease(t, 1.72, LANDED), tip = 0.2 * (ease(t, 0.62, 0.98) - over);
+      const far = W / 2 + 7.4 * out, up = T + 1.02; // from the hinge, tipped about it so it clears the tray's side
+      a.set(-W / 2 + far * Math.cos(tip) - up * Math.sin(tip), 0, back + far * Math.sin(tip) + up * Math.cos(tip)).applyMatrix4(kase.matrixWorld);
+      kase.getWorldQuaternion(q).multiply(roll.setFromAxisAngle(Y, -tip)).multiply(upright);
       tape.position.copy(a).lerp(slot.p, over); tape.position.z += 2.2 * Math.sin(Math.PI * over) + 2.4 * over * (1 - press);
       tape.quaternion.copy(q).slerp(slot.q, over).multiply(roll.setFromAxisAngle(X, -0.5 * Math.sin(Math.PI * over) * (1 - press))).multiply(tilt.setFromAxisAngle(Y, 0.35 * Math.sin(Math.PI * over)));
-      const s = kase.scale.x * 0.96 + (1 - kase.scale.x * 0.96) * over; tape.scale.setScalar(s); tape.visible = t > 0.55; tape.updateMatrixWorld(true);
+      const s = kase.scale.x * 0.96 + (1 - kase.scale.x * 0.96) * over; tape.scale.setScalar(s); tape.updateMatrixWorld(true);
       // Light and shadows.
       const warm = 0.72 + 0.28 * ease(t, 0, 0.5); // it leaves a warm, dim room
       const f = lit(faceMesh) * warm; faceMat.color.setRGB(f, f * (0.94 + 0.06 * warm), f * (0.85 + 0.15 * warm)); const sp = 0.8 * warm; spineMat.color.setRGB(sp, sp * 0.96, sp * 0.88);
       const tf = lit(tapeFace); skinMat.color.setRGB(tf, tf, tf);
-      lidGlass.opacity = 1 - ease(t, 1.75, 2.1); tapeGlass.opacity = 1 - ease(t, 1.7, LANDED);
+      lidGlass.opacity = 0.4 * (1 - ease(t, 1.75, 2.1)); tapeGlass.opacity = 0.5 * (1 - ease(t, 1.7, LANDED));
       const cast = (m: Mesh, at: Vector3, floor: number, wide: number, high: number, k: number) => { const up = Math.max(0, at.z - floor); m.position.set(at.x - 0.25 - up * 0.22, at.y - 0.3 - up * 0.3, floor - 0.6); m.scale.set(wide * 1.22 + up * 0.5, high * 1.22 + up * 0.5, 1); (m.material as MeshBasicMaterial).opacity = k / (1 + up * 0.16); };
-      cast(caseShade, kase.position, end.p.z - 1, W, H, 0.55 * ease(t, 0.45, 0.9)); cast(tapeShade, tape.position, slot.p.z, CW, CH, 0.75 * ease(t, 1.2, 1.7) * (1 - ease(t, 2.0, LANDED)));
+      cast(caseShade, kase.position, end.p.z - 1, W, H, 0.55 * ease(t, 0.45, 0.9)); cast(tapeShade, tape.position, slot.p.z, CW, CH, 0.75 * ease(t, 1.6, 1.9) * (1 - ease(t, 2.0, LANDED)));
       ren.render(scene, cam);
     };
     const stop = () => { if (finish !== stop) return; finish = null; cancelAnimationFrame(raf); parts.img.removeEventListener('load', late); removeEventListener('resize', cut); el.style.visibility = 'hidden'; el.style.opacity = ''; if (!shown) { shown = true; landed(); } };

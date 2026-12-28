@@ -170,7 +170,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
   --edge:-1px 1px 0 #c2c5c9,-2px 2px 0 #b9bdc1,-3px 3px 0 #b0b4b8,-4px 4px 0 #a7abb0,-4px 4px 2px rgb(0 0 0/.3);
   box-shadow:var(--bevel),var(--rim),var(--edge)}
 .plastic .box::before{content:"";position:absolute;inset:9px 4px 8px;background:var(--card);box-shadow:0 0 0 .5px rgb(0 0 0/.18)} /* the insert */
-.plastic .box img{left:4px;top:9px;width:calc(100% - 8px);height:61.5%}
+.plastic .box img{background:none;left:4px;top:9px;width:calc(100% - 8px);height:61.5%}
 .plastic .box .lab{left:14px;right:14px;top:172px;bottom:12px;text-align:left}
 .plastic .box .t{color:var(--ink);letter-spacing:0}
 .plastic .box .a{color:var(--ink);font-weight:500}
