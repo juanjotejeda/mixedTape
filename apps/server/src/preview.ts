@@ -53,7 +53,7 @@ export async function renderPreview(t: PreviewTape): Promise<Buffer> {
     <defs><filter id="hue" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="${t.hue ?? 0}"/></filter></defs>
     <rect width="1200" height="630" fill="#141312"/>
     <g transform="rotate(-4 ${X + W / 2} 315)">
-      ${pic(cass.in)}${hubs}${pic(cass.shell, `filter="url(#hue)" opacity="${look.shell}"`)}${look.solid > 0 ? pic(cass.solid, `filter="url(#hue)" opacity="${look.solid}"`) : ''}${pic(cass.glass, `opacity="${look.glass}"`)}${t.sticker === false ? '' : pic(cass.label, 'filter="url(#hue)"')}
+      ${pic(cass.in)}${hubs}${pic(cass.shell, `filter="url(#hue)" opacity="${look.shell}"`)}${look.solid > 0 ? pic(cass.solid, `filter="url(#hue)" opacity="${look.solid}"`) : ''}${look.glass > 0 ? pic(cass.glass, `opacity="${look.glass}"`) : ''}${t.sticker === false ? '' : pic(cass.label, 'filter="url(#hue)"')}
       ${inner(name, X, Y + H * 0.184 + W * 0.0164 - 30)}${stickers}
     </g>${text}</svg>`;
   return new Resvg(svg).render().asPng();

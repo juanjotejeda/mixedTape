@@ -86,7 +86,7 @@ export function PilePage() {
   useEffect(() => {
     let id = 0;
     const later = () => { id = window.setTimeout(() => {
-      for (const u of [deckImg, ...Object.values(TAPE).filter((u) => u !== TAPE.solid)]) { const i = new Image(); i.fetchPriority = 'low'; i.src = u; } // after the covers
+      for (const u of [deckImg, ...Object.values(TAPE).filter((u) => u !== TAPE.solid && u !== TAPE.glass)]) { const i = new Image(); i.fetchPriority = 'low'; i.src = u; } // after the covers
       void document.fonts?.load("700 12px 'Doto'", 'A').catch(() => {});
       primeSounds();
     }, 1500); };
