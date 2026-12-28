@@ -132,8 +132,25 @@ async function wheels(to) {
     for (const a of [1, -1, 2]) { g.save(); g.translate(0, LOW); g.rotate(a * Math.PI / 4); g.drawImage(side, -100, -100 - LOW, 200, 200); g.restore(); } g.drawImage(side, -100, -100, 200, 200);
     to.save(); to.scale(SS, SS); to.translate(x, y); to.fillStyle = '#000'; to.beginPath(); to.arc(0, 0, 58, 0, 7); to.fill();
     g.globalCompositeOperation = 'destination-in'; g.beginPath(); g.arc(0, LOW, 97.3, 0, 7); g.fill(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(0, 0, HOLE, 0, 7); g.fill(); // cut with fills: a clip leaves steps
-    to.drawImage(all, -100, -100, 200, 200); to.restore();
+    to.drawImage(all, -100, -100, 200, 200); rings(to); to.restore();
   }
+}
+/** The two outer rings, drawn: the photo's are a blur. The cream face, a sunk clear channel (its ribs turn, see hub), the white rim. x: at the wheel's centre, one unit a photo pixel. */
+function rings(x) {
+  const band = (a, b, fill) => { x.beginPath(); x.arc(0, 0, b, 0, 7); x.closePath(); x.moveTo(a, 0); x.arc(0, 0, a, 0, 7); x.fillStyle = fill; x.fill('evenodd'); };
+  const lit = (R, ...c) => { const g = x.createLinearGradient(-R * .35, -R, R * .35, R); c.forEach((k, i) => g.addColorStop(i / (c.length - 1), k)); return g; }; // light from above, a little from the left
+  const soft = x.createRadialGradient(0, 0, 95, 0, 0, 104); soft.addColorStop(0, 'rgba(0,0,0,.6)'); soft.addColorStop(1, 'rgba(0,0,0,0)'); band(95, 104, soft); // its shadow on the tape
+  band(77, 97.2, lit(97, '#a3978d', '#8f847b', '#b0a59b')); // the channel's floor
+  const deep = x.createRadialGradient(0, 0, 78, 0, 0, 88.5); [[0, .42], [.3, .1], [.75, .02], [1, .3]].forEach(([q, a]) => deep.addColorStop(q, `rgba(48,34,26,${a})`)); band(77.8, 88.6, deep);
+  band(88, 97.2, lit(97, '#fbf8f4', '#efe9e3', '#dcd3ca')); band(96.1, 97.2, lit(97, '#ffffff', '#d8cfc6', '#a3978c')); band(88, 89.1, lit(89, '#b5a99d', '#e6ddd4', '#ffffff')); // the rim, and its two edges
+  band(66.4, 78.4, lit(78, '#fdf7ef', '#f4eadf', '#ebdfd2')); band(77.2, 78.4, lit(78, '#ffffff', '#e6d9ca', '#bba998')); band(66.4, 67.5, lit(67, '#cbb8a5', '#eadfd2', '#ffffff')); // the cream face
+}
+/** The clear channel's twelve ribs, lit the same on both sides, as they turn. */
+function ribs(x) {
+  for (let k = 0; k < 12; k++) { x.save(); x.rotate(k * Math.PI / 6);
+    const w = .085, at = (v) => { x.beginPath(); x.arc(0, 0, 87.9, -v, v); x.arc(0, 0, 78.6, v, -v, true); x.closePath(); }, g = x.createLinearGradient(0, -w * 83, 0, w * 83);
+    for (const [q, c] of [[0, 'rgba(255,252,247,0)'], [.1, 'rgba(255,252,247,.95)'], [.2, 'rgba(246,239,231,.5)'], [.5, 'rgba(246,239,231,.72)'], [.8, 'rgba(246,239,231,.5)'], [.9, 'rgba(255,252,247,.95)'], [1, 'rgba(255,252,247,0)']]) g.addColorStop(q, c);
+    at(w); x.fillStyle = g; x.fill(); x.restore(); }
 }
 /** The six teeth, drawn larger than the photo: one clean shape, its surface the photo's (the mean of all six, so the light suits every position), its root fading into the slope it grows from. */
 async function hub() {
@@ -142,7 +159,7 @@ async function hub() {
   const [one, t] = sheet(), shape = (g) => { g.beginPath(); g.moveTo(-9.6, -60); g.lineTo(-8.5, -51); g.lineTo(-7.5, -41.4); g.quadraticCurveTo(-7.3, -39.8, -5.7, -39.8); g.lineTo(5.7, -39.8); g.quadraticCurveTo(7.3, -39.8, 7.5, -41.4); g.lineTo(8.5, -51); g.lineTo(9.6, -60); g.closePath(); };
   shape(t); t.fillStyle = '#f0e7da'; t.fill(); t.globalCompositeOperation = 'source-atop'; t.save(); t.translate(0, -47); t.scale(1.09, 1.09); t.translate(0, 47); t.drawImage(mean, -HUB, -HUB, HUB * 2, HUB * 2); t.restore(); // a touch larger, so no dark edge comes along
   t.globalCompositeOperation = 'destination-in'; const f = t.createRadialGradient(0, 0, 52.8, 0, 0, 58.5); f.addColorStop(0, '#000'); f.addColorStop(1, 'rgba(0,0,0,0)'); t.fillStyle = f; t.fillRect(-HUB, -HUB, HUB * 2, HUB * 2);
-  const [o, x] = sheet(); for (let k = 0; k < 6; k++) { x.save(); x.rotate(k * Math.PI / 3); x.drawImage(one, -HUB, -HUB, HUB * 2, HUB * 2); x.restore(); } return png(o);
+  const [o, x] = sheet(); ribs(x); for (let k = 0; k < 6; k++) { x.save(); x.rotate(k * Math.PI / 3); x.drawImage(one, -HUB, -HUB, HUB * 2, HUB * 2); x.restore(); } return png(o);
 }
 // Clear plastic to red plastic: the site's red cassette, read off against this photo, by brightness (every 24).
 const RED = [[40, 6], [52, 4], [111, 8], [146, 17], [175, 31], [204, 58], [224, 95], [236, 133], [247, 164], [250, 202], [254, 229], [255, 232]];
