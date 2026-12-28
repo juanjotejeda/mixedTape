@@ -199,6 +199,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .cass.photo .hub{position:absolute;width:19.44%;aspect-ratio:1;top:28.99%;background:url(./tape-hub.webp) center/100%}
 .cass.photo .lay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .cass.photo.bare .ct{color:#fff;text-shadow:0 0 .5cqw rgb(0 0 0/.75),0 .2cqw .4cqw rgb(0 0 0/.6)} /* no sticker: the name in white marker, on the plastic */
+.cass.photo.bare.white .ct{color:#1c1b19;text-shadow:none} /* white plastic: a black marker */
 .cass.photo .hub.l{left:19.16%}
 .cass.photo .hub.r{left:60.41%}
 /* The spindles (still): the spindle picture with its shadow; its disc (57px, centre 49,50 of 99x79) is set 124 photo px across on each hub centre. */

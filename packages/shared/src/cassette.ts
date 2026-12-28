@@ -54,6 +54,12 @@ export function cassetteSvg(id: string, colours?: ShellColors, label?: string): 
     + `</svg>`;
 }
 
+/** The two colours that are no hue: saved in the same place, just past the rainbow's 0-359. */
+export const BLACK = 360, WHITE = 361;
+/** Black and white plastic: the red one's light × gain + lift, as numbers (link picture) and as the same thing in CSS. Null: a hue. */
+export const greyOf = (hue?: number | null) => (hue === BLACK ? { gain: 0.6, lift: 0, css: 'grayscale(1) brightness(.6)' }
+  : hue === WHITE ? { gain: 0.8, lift: 0.7, css: 'grayscale(1) brightness(1.33) contrast(.3) brightness(2)' } : null);
+
 /** How see-through the plastic is, 0 (solid) to 100 (clear). Tapes that don't say wear this: tinted, the reels just showing. */
 export const CLEAR = 35;
 /** How strongly each plastic layer shows at `clear`: the see-through colour, the solid colour over it (gone at the usual tint), and from there on the clear plastic's own light. The site, the flight and the link picture all go by this. */

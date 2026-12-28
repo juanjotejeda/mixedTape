@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
 import satori from 'satori';
-import { plastic, type DecorItem } from '@mixedtape/shared';
+import { greyOf, plastic, WHITE, type DecorItem } from '@mixedtape/shared';
 
 const require = createRequire(import.meta.url);
 const font = (pkg: string, file: string) => readFileSync(require.resolve(`@fontsource/${pkg}/files/${file}`));
@@ -39,21 +39,21 @@ export async function renderPreview(t: PreviewTape): Promise<Buffer> {
       div({ marginTop: 10, fontSize: size(`from ${t.fromName}`, 44, 440), fontWeight: 500, color: '#fff' }, `from ${t.fromName}`),
     ]),
   ]) as never, { width: 1200, height: 630, fonts });
-  const name = await satori(div({ width: W, height: 60, justifyContent: 'center', alignItems: 'center', fontFamily: 'Hand', fontSize: size(label, 34, W * 0.72), color: t.sticker === false ? '#fff' : '#1c1b19', whiteSpace: 'nowrap' }, label) as never,
+  const name = await satori(div({ width: W, height: 60, justifyContent: 'center', alignItems: 'center', fontFamily: 'Hand', fontSize: size(label, 34, W * 0.72), color: t.sticker === false && !(t.hue === WHITE && plastic(t.clear ?? undefined).shell > 0.5) ? '#fff' : '#1c1b19', whiteSpace: 'nowrap' }, label) as never,
     { width: W, height: 60, fonts });
   const inner = (svg: string, x: number, y: number) => svg.replace('<svg ', `<svg x="${x}" y="${y}" `);
   const stickers = (t.decor ?? []).filter((d) => d.k === 's').map((d) => {
     const s = W * 0.18 * d.s, src = sticker(d.v);
     return src && `<image href="${src}" x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" transform="translate(${X + (d.x / 100) * W} ${Y + (d.y / 100) * H}) rotate(${d.r})"/>`;
   }).join('');
-  const look = plastic(t.clear ?? undefined);
+  const look = plastic(t.clear ?? undefined), grey = greyOf(t.hue);
   const pic = (href: string, more = '') => `<image href="${href}" x="${X}" y="${Y}" width="${W}" height="${H}" ${more}/>`;
   const hubs = [0.1916, 0.6041].map((x) => `<image href="${cass.hub}" x="${X + x * W}" y="${Y + 0.2899 * H}" width="${0.1944 * W}" height="${0.1944 * W}"/>`).join(''); // as in pile.css .hub
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-    <defs><filter id="hue" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="${t.hue ?? 0}"/></filter></defs>
+    <defs><filter id="hue" color-interpolation-filters="sRGB">${grey ? `<feColorMatrix type="matrix" values="${`${0.2126 * grey.gain} ${0.7152 * grey.gain} ${0.0722 * grey.gain} 0 ${grey.lift} `.repeat(3)}0 0 0 1 0"/>` : `<feColorMatrix type="hueRotate" values="${t.hue ?? 0}"/>`}</filter></defs>
     <rect width="1200" height="630" fill="#141312"/>
     <g transform="rotate(-4 ${X + W / 2} 315)">
-      ${pic(cass.in)}${hubs}${pic(cass.shell, `filter="url(#hue)" opacity="${look.shell}"`)}${look.solid > 0 ? pic(cass.solid, `filter="url(#hue)" opacity="${look.solid}"`) : ''}${look.glass > 0 ? pic(cass.glass, `opacity="${look.glass}"`) : ''}${t.sticker === false ? '' : pic(cass.label, 'filter="url(#hue)"')}
+      ${pic(cass.in)}${hubs}${pic(cass.shell, `filter="url(#hue)" opacity="${look.shell}"`)}${look.solid > 0 ? pic(cass.solid, `filter="url(#hue)" opacity="${look.solid}"`) : ''}${look.glass > 0 ? pic(cass.glass, `opacity="${look.glass}"`) : ''}${t.sticker === false ? '' : pic(cass.label, grey ? '' : 'filter="url(#hue)"')}
       ${inner(name, X, Y + H * 0.184 + W * 0.0164 - 30)}${stickers}
     </g>${text}</svg>`;
   return new Resvg(svg).render().asPng();
