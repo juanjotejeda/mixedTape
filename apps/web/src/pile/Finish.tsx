@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { NOTE_MAX, type DecorItem, type ShellColors } from '@mixedtape/shared';
+import { CLEAR, NOTE_MAX, type DecorItem, type ShellColors } from '@mixedtape/shared';
 import { copyText } from '../copy';
 import { rememberTape, sentTapes } from '../sentTapes';
 import type { Track } from './audius';
@@ -18,6 +18,8 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
   const d = { ...own, fromName: own.fromName ?? reply?.from ?? sentTapes()[0]?.from ?? '', toName: own.toName ?? reply?.to ?? '' };
   const phone = matchMedia('(max-width:600px)').matches;
   const [hue, setHue] = useState<number | null>(null); // null: the cover's colour, until the slider moves
+  const [clear, setClear] = useState(CLEAR); // how see-through the plastic is
+  const [sticker, setSticker] = useState(true); // the printed label
   const [id, setId] = useState('');
   const [copied, setCopied] = useState(false);
   const [refused, setRefused] = useState(false); // the browser wouldn't copy
@@ -37,7 +39,7 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
     if (!f.checkValidity()) { f.classList.add('tried'); (f.querySelector(':invalid') as HTMLElement | null)?.focus(); return; }
     setBusy(true); setErr('');
     const r = await fetch('/api/tapes', { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ trackId: t.id, sleeve: 'kraft', shell: 'cover', ...d, label: label || 'white', hue: hue ?? base ?? photoHue(t.art), replyTo: reply?.id, voice: take ? { data: await toBase64(take.blob), secs: take.secs } : undefined }) }).catch(() => null);
+      body: JSON.stringify({ trackId: t.id, sleeve: 'kraft', shell: 'cover', ...d, label: label || 'white', hue: hue ?? base ?? photoHue(t.art), clear, sticker, replyTo: reply?.id, voice: take ? { data: await toBase64(take.blob), secs: take.secs } : undefined }) }).catch(() => null);
     const body = await r?.json().catch(() => null);
     setBusy(false);
     if (r?.ok && body?.id) {
@@ -53,7 +55,7 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
 
   const first = { maxLength: 30, pattern: '[^\\s]+', title: 'First name only, no last name', required: true, autoComplete: 'off' };
   const panel = step === 3 ? (
-    <Deck shell="cover" art={t.art} colours={pal} hue={hue ?? base ?? photoHue(t.art)} onHue={setHue} photo labelColour={label} decor={d.decor} onChange={(decor) => setD({ ...d, decor })} />
+    <Deck shell="cover" art={t.art} colours={pal} hue={hue ?? base ?? photoHue(t.art)} onHue={setHue} clear={clear} onClear={setClear} sticker={sticker} onSticker={setSticker} words={d.words || t.title} photo labelColour={label} decor={d.decor} onChange={(decor) => setD({ ...d, decor })} />
   ) : step === 4 ? (
     <form id="tape-form" className="note-form" onSubmit={send} autoComplete="off" noValidate>
       <label className="f">Name your tape<input name="words" type="text" maxLength={30} autoComplete="off" placeholder={t.title.slice(0, 30)} value={d.words} onChange={set('words')} /></label>
@@ -68,7 +70,7 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
     </form>
   ) : (
     <div className="ready">
-      <div className="done-cass"><Cassette shell="cover" art={t.art} colours={pal} hue={hue ?? base} words={d.words || t.title} decor={d.decor} label={label} solo photo /></div>
+      <div className="done-cass"><Cassette shell="cover" art={t.art} colours={pal} hue={hue ?? base} clear={clear} sticker={sticker} words={d.words || t.title} decor={d.decor} label={label} solo photo /></div>
       <h2>Your tape for {d.toName} is ready</h2>
       <div className="link-row">
         <textarea ref={box} className="link-in msg-in" rows={4} value={text} aria-label="Message with the link to your tape" onChange={(e) => setMsg(e.target.value)} />
@@ -97,6 +99,6 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
         </>}
     </div>
   );
-  const touched = !!(d.words || d.note || d.decor.length || hue !== null); // something to lose
+  const touched = !!(d.words || d.note || d.decor.length || hue !== null || clear !== CLEAR || !sticker); // something to lose
   return { panel, button, links, touched };
 }

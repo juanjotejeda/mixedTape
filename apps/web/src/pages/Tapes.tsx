@@ -38,7 +38,7 @@ function Row({ s, onForget }: { s: Sent; onForget: () => void }) {
   const status = down ? 'Couldn’t check. Reload to try again.' : t === undefined ? 'Checking…' : !t ? 'This tape was deleted' : t.played ? `▶ ${s.to} played it` : 'Not played yet';
   return (
     <li>
-      <div className="my-cass">{t && <Cassette shell="cover" words={t.words || `For ${s.to}`} decor={t.decor} hue={t.hue ?? 0} solo photo />}</div>
+      <div className="my-cass">{t && <Cassette shell="cover" words={t.words || `For ${s.to}`} decor={t.decor} hue={t.hue ?? 0} clear={t.clear} sticker={t.sticker} solo photo />}</div>
       <div className="my-info">
         <h2>For {s.to}</h2>
         <p>{new Date(s.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p>

@@ -2,7 +2,8 @@
 // its cassette slides out of the side (the inside is never seen) and drops into the player. Drawn on a clear canvas over the page. It starts exactly where the tape was and ends
 // exactly where the page's own case and cassette are, which then take over (so the text stays sharp and the steps after it work as before).
 import { AdditiveBlending, BackSide, BoxGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, EdgesGeometry, ExtrudeGeometry, Group, HemisphereLight, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, Scene, Shape, SRGBColorSpace, Vector3, WebGLRenderer, type Material } from 'three';
-import cassettePhoto from './cassette-photo.webp';
+import { plastic } from '@mixedtape/shared';
+import { TAPE } from './tapeLayers';
 
 /** Where a tape is before it leaves: its place as the camera sees it, that camera, the picture of its spine, and its cover if that's in already. */
 export type From = { at: Matrix4; lens: Matrix4; spine?: HTMLCanvasElement; art?: HTMLImageElement };
@@ -32,7 +33,7 @@ export function hueTurn(px: Uint8ClampedArray, deg: number) {
 
 /** Throws when the browser has no WebGL, or draws it without a graphics card; the page then moves its flat pictures, as before. */
 export async function makeFlight() {
-  const photo = new Image(); photo.src = cassettePhoto; await photo.decode();
+  const load = async (src: string) => { const i = new Image(); i.src = src; await i.decode(); return i; }, [inside, shine, plate, printed] = await Promise.all([TAPE.in, TAPE.glass, TAPE.shell, TAPE.label].map(load)), layers = { in: inside, glass: shine, shell: plate, label: printed };
   const ren = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
   ren.setPixelRatio(Math.min(2, devicePixelRatio)); ren.setClearColor(0, 0);
   const el = ren.domElement; el.className = 'flight'; el.setAttribute('aria-hidden', 'true'); el.style.visibility = 'hidden'; document.body.append(el);
@@ -69,7 +70,7 @@ export async function makeFlight() {
   for (const e of [-1, 1]) pane(lid, W * 0.3, 0.06, D - 0.1, W * 0.15, e * (H / 2 - 0.03), D / 2); // the pocket's two ends, at the hinge
   const lidGlass = glass(); add(lid, new PlaneGeometry(W, H), lidGlass, W / 2, 0, D + 0.015);
 
-  // ---- The cassette: the site's photo on a real body, in the tape's colour. ----
+  // ---- The cassette: the page's cassette on a real body, in the tape's colour. ----
   const tape = new Group(); scene.add(tape);
   const skin = sheet(1060, Math.round((1060 * 976) / 1590), true), shell = new MeshStandardMaterial({ color: '#a3121b', roughness: 0.25 }), skinMat = flat({ map: skin.map, transparent: true });
   const body = (pts: [number, number][], d: number, z: number) => { const s = new Shape(); pts.forEach(([x, y], i) => (i ? s.lineTo((x - 0.5) * CW, (0.5 - y) * CH) : s.moveTo((x - 0.5) * CW, (0.5 - y) * CH))); s.closePath(); return add(tape, new ExtrudeGeometry(s, { depth: d - 0.12, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 3 }).translate(0, 0, -d / 2), shell, 0, 0, z); };
@@ -121,19 +122,25 @@ export async function makeFlight() {
     front.map.needsUpdate = true;
   };
   const drawSpine = (c: HTMLCanvasElement | undefined, card: string) => { spine.g.fillStyle = card; spine.g.fillRect(0, 0, 1024, 128); if (c) spine.g.drawImage(c, 0, 0, 1024, 128); spine.map.needsUpdate = true; };
-  let hueNow = NaN, plain: ImageData | undefined; // the cassette before its colour
+  // The page's layers (Case.tsx), in the same order, over the dark of the player's window. The coloured ones are kept before their colour.
+  let hueNow = NaN; const tinted: ImageData[] = [];
   const drawTape = (hue: number) => {
     if (hue === hueNow) return; hueNow = hue;
-    const { c, g } = skin, k = c.width / 1590;
-    if (!plain) {
-      g.drawImage(photo, 0, 0, c.width, c.height);
-      for (const x of [459, 1112]) { // the page's flat hubs (pile.css .hub)
-        g.setTransform(k * 0.928, 0, 0, k * 0.928, x * k, 439 * k); g.fillStyle = '#ebe4d8'; g.beginPath(); g.arc(0, 0, 125, 0, 7); g.fill(); g.fillStyle = '#171311'; g.beginPath(); g.arc(0, 0, 88, 0, 7); g.fill();
-        g.fillStyle = '#ebe4d8'; for (let i = 0; i < 6; i++) { g.rotate(Math.PI / 3); g.fillRect(-12.5, -90, 25, 20); }
-      }
-      g.setTransform(1, 0, 0, 1, 0, 0); plain = g.getImageData(0, 0, c.width, c.height);
+    const { c, g } = skin, k = c.width / 1590, look = plastic(), tmp = document.createElement('canvas'); tmp.width = c.width; tmp.height = c.height;
+    const q = tmp.getContext('2d', { willReadFrequently: true })!, put = (x: CanvasRenderingContext2D, i: HTMLImageElement, a = 1) => { x.globalAlpha = a; x.drawImage(i, 0, 0, c.width, c.height); x.globalAlpha = 1; };
+    if (!tinted.length) {
+      put(q, layers.shell, look.shell); tinted.push(q.getImageData(0, 0, c.width, c.height));
+      q.clearRect(0, 0, c.width, c.height); put(q, layers.label); tinted.push(q.getImageData(0, 0, c.width, c.height));
     }
-    const d = new ImageData(new Uint8ClampedArray(plain.data), c.width, c.height); hueTurn(d.data, hue); g.putImageData(d, 0, 0); skin.map.needsUpdate = true;
+    const [body, sticker] = tinted.map((d) => { const n = new ImageData(new Uint8ClampedArray(d.data), c.width, c.height); hueTurn(n.data, hue); return n; });
+    const lay = (d: ImageData) => { q.putImageData(d, 0, 0); g.drawImage(tmp, 0, 0); };
+    g.clearRect(0, 0, c.width, c.height); g.fillStyle = '#0b0b0c'; g.beginPath(); g.roundRect(c.width * 0.015, c.height * 0.012, c.width * 0.97, c.height * 0.972, c.width * 0.025); g.fill();
+    put(g, layers.in);
+    for (const x of [459, 1112]) { // the page's flat hubs (pile.css .hub)
+      g.setTransform(k * 0.928, 0, 0, k * 0.928, x * k, 439 * k); g.fillStyle = '#ebe4d8'; g.beginPath(); g.arc(0, 0, 125, 0, 7); g.fill(); g.fillStyle = '#171311'; g.beginPath(); g.arc(0, 0, 88, 0, 7); g.fill();
+      g.fillStyle = '#ebe4d8'; for (let i = 0; i < 6; i++) { g.rotate(Math.PI / 3); g.fillRect(-12.5, -90, 25, 20); }
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0); lay(body); put(g, layers.glass, look.glass); lay(sticker); skin.map.needsUpdate = true;
     const s = hueTurn(new Uint8ClampedArray([163, 18, 27, 255]), hue); shell.color.set(`rgb(${s[0]},${s[1]},${s[2]})`);
   };
 

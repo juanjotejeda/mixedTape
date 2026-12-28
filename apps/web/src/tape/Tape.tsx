@@ -85,7 +85,7 @@ function TapeView({ tape, t, player, back, phone, waiting }: { tape: Saved; t: T
     <TapeDeck t={t} playing={player.playing} wind={wind} first={first} className={`reels${player.sounding ? ' on' : ''}${wind ? ` ${wind}` : ''}`}
       onToggle={() => (player.playing ? player.stop() : void player.play())} onSkip={skip}
       say={waiting ? `TAP ANYWHERE TO PLAY ▶ A TAPE FROM ${name.toUpperCase()}` : player.ended ? `YOUR TURN! SEND ${name.toUpperCase()} A TAPE` : player.buffering ? 'LOADING…' : player.inIntro ? `A message from ${name}` : undefined} recTip={`Send a tape to ${name} with a message`}>
-      <div className="slot"><Cassette shell={look.sh} colours={pal} hue={tape.hue ?? undefined} art={t.art} words={look.tape} decor={look.decor} label={look.label ?? labelFor(pal)} solo photo /></div>
+      <div className="slot"><Cassette shell={look.sh} colours={pal} hue={tape.hue ?? undefined} clear={tape.clear} sticker={tape.sticker} art={t.art} words={look.tape} decor={look.decor} label={look.label ?? labelFor(pal)} solo photo /></div>
       <span className="dshade" aria-hidden="true" />
     </TapeDeck>
   ) : <p className="gone">This song is no longer available.</p>;

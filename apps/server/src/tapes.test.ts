@@ -49,6 +49,16 @@ describe('tapes', () => {
     expect((await make(app, { ...tape, hue: 400 })).statusCode).toBe(400);
   });
 
+  it('keeps how see-through the tape is and whether it has a label; the usual look when neither is said', async () => {
+    const app = buildApp({ db });
+    const { id } = (await make(app, { ...tape, clear: 80, sticker: false })).json();
+    expect((await app.inject(`/api/tapes/${id}`)).json()).toMatchObject({ clear: 80, sticker: false });
+    expect((await app.inject(`/api/tapes/${id}/preview.png`)).statusCode).toBe(200);
+    const { id: plain } = (await make(app)).json();
+    expect((await app.inject(`/api/tapes/${plain}`)).json()).toMatchObject({ clear: null, sticker: true });
+    expect((await make(app, { ...tape, clear: 101 })).statusCode).toBe(400);
+  });
+
   it('refuses a last name with the reason', async () => {
     const res = await make(buildApp({ db }), { ...tape, toName: 'Sam Smith' });
     expect(res.statusCode).toBe(400);

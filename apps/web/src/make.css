@@ -257,3 +257,11 @@ input.hue::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:
 .my-btns{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-top:8px}
 .my-btns .link{align-self:auto;margin:0;padding:4px 0;line-height:1.3;border:0;background:none;font:400 15px Inter,sans-serif;color:#1c1b19;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media (max-width:420px){.my-tapes li{grid-template-columns:120px 1fr;gap:16px}.my-tapes .my-cass{min-height:74px}}
+/* See-through plastic, and the label's switch: one row under the colour bar, the slider between its two ends. */
+.plast{display:flex;align-items:center;gap:10px;font:500 13px/1 Inter,sans-serif;color:#c9c5bc}
+.plast input.see{flex:1;min-width:0;background:linear-gradient(90deg,#d9d5cc,rgb(217 213 204/.12));box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.45)}
+.plast .switch{display:flex;align-items:center;gap:8px;margin-left:10px;min-height:28px;color:#fff;cursor:pointer}
+.plast .switch input{-webkit-appearance:none;appearance:none;flex:none;width:42px;height:24px;margin:0;border-radius:12px;background:#55524c;cursor:pointer;transition:background .15s}
+.plast .switch input::before{content:'';display:block;width:18px;height:18px;margin:3px;border-radius:50%;background:#fff;transition:translate .15s}
+.plast .switch input:checked{background:#ffc301}
+.plast .switch input:checked::before{translate:18px 0}
