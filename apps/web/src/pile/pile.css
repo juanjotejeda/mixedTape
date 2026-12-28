@@ -265,11 +265,12 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 /* The player's drive wheels in the reels' holes: their six wings sit between the reels' teeth, so both turn together. There once the cassette is in. */
 :is(.deckview,.m-deck) .cass .spindle{display:none}
 :is(.deckview,.m-deck) .cass.photo .hub::after{content:'';position:absolute;inset:0;animation:fade .15s 2.15s both;background:url(./tape-drive.webp) center/100%}
-/* Out of the case (as before), then on into the deck's window, bigger (283.2 wide). */
-.overlay .deckview .plastic.out .cass{translate:245.9px -11.6px;scale:1.3172;animation:todeck 1.6s .55s both}
+/* Out of the case (as before), then on into the deck's window, bigger. It is laid out at the size it ends at, and the whole player is zoomed, not scaled: Chrome draws a scaled layer small and stretches it, which blurs. */
+@supports (zoom:2){.overlay .deckview .lift{scale:none;zoom:var(--k)}}
+.overlay .deckview .plastic.out .cass{left:227.8px;top:25.5px;width:283.2px;translate:none;animation:todeck 1.6s .55s both}
 @keyframes todeck{
-  from{translate:-40px 8px;rotate:90deg;scale:1;animation-timing-function:cubic-bezier(.4,0,.6,1)}
-  40%{translate:43px 8px;rotate:90deg;scale:1;animation-timing-function:cubic-bezier(.4,0,.2,1)}}
+  from{translate:-285.9px 19.6px;rotate:90deg;scale:.7592;animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  40%{translate:-202.9px 19.6px;rotate:90deg;scale:.7592;animation-timing-function:cubic-bezier(.4,0,.2,1)}}
 /* In place, the deck's top lip shades the cassette's top (and a little its left side), as in the mockup; it fades in once the cassette has landed. */
 .dshade{position:absolute;left:227.8px;top:25.5px;z-index:3;width:283.2px;aspect-ratio:1590/976;pointer-events:none;
   border-radius:2.6%/4.2%;
