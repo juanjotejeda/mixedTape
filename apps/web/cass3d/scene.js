@@ -116,25 +116,33 @@ const pixels = (x, f) => { const c = x.canvas, d = x.getImageData(0, 0, c.width,
 const lum = (d, q) => (d[q] * 3 + d[q + 1] * 6 + d[q + 2]) / 10;
 const field = (x) => { x.beginPath(); [[57, 86], [82, 62], [918, 62], [942, 86], [942, 422], [932, 432], [67, 432], [57, 422]].forEach(([a, b], n) => (n ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); }; // the sticker's edge
 /** The wheels, from the photo: rim, slope and frosted ring, without the teeth. The window hides their top and bottom: those come from the sides, turned. */
+const HOLE = 51.8;
 async function wheels(to) {
-  const i = await load(), n = Math.round(200 * SS), c = n / 2;
+  const i = await load(), n = Math.round(200 * SS), c = n / 2, sheet = () => { const o = new OffscreenCanvas(n, n); return [o, o.getContext('2d')]; };
   for (const [x, y] of HUBS) {
-    const side = new OffscreenCanvas(n, n), s = side.getContext('2d'); s.drawImage(i, c - x * SS, c - y * SS, W * SS, H * SS);
-    const d = s.getImageData(0, 0, n, n), from = new Uint8ClampedArray(d.data); // where a tooth joins the slope: the slope on both sides of it
-    for (let Y = 0; Y < n; Y++) for (let X = 0; X < n; X++) { const R = Math.hypot(X - c, Y - c), r = R / SS; if (r < 50 || r > 61) continue;
-      const a = Math.atan2(Y - c, X - c), t = Math.round((a - Math.PI / 6) / (Math.PI / 3)) * Math.PI / 3 + Math.PI / 6, w = .24, u = (a - t + w) / (2 * w); if (u < 0 || u > 1) continue;
-      const px = (b) => (Math.round(c + R * Math.sin(b)) * n + Math.round(c + R * Math.cos(b))) * 4, l = px(t - w), q = px(t + w); for (let k = 0; k < 3; k++) d.data[(Y * n + X) * 4 + k] = from[l + k] * (1 - u) + from[q + k] * u; }
+    const [side, s] = sheet(); s.drawImage(i, c - x * SS, c - y * SS, W * SS, H * SS);
+    const d = s.getImageData(0, 0, n, n), from = new Uint8ClampedArray(d.data);
+    const px = (R, b, k) => { const X = c + R * Math.cos(b) - .5, Y = c + R * Math.sin(b) - .5, X0 = X | 0, Y0 = Y | 0, u = X - X0, v = Y - Y0, q = (Y0 * n + X0) * 4 + k; return (from[q] * (1 - u) + from[q + 4] * u) * (1 - v) + (from[q + n * 4] * (1 - u) + from[q + n * 4 + 4] * u) * v; };
+    for (let Y = 0; Y < n; Y++) for (let X = 0; X < n; X++) { const R = Math.hypot(X + .5 - c, Y + .5 - c), r = R / SS; if (r < 49 || r > 61) continue;
+      const a = Math.atan2(Y + .5 - c, X + .5 - c), t = Math.round((a - Math.PI / 6) / (Math.PI / 3)) * Math.PI / 3 + Math.PI / 6, w = .24, u = (a - t + w) / (2 * w), q = Math.max(R, 53.6 * SS); // up to the hole's edge the slope goes on: the photo's own edge is dark and uneven
+      for (let k = 0; k < 3; k++) d.data[(Y * n + X) * 4 + k] = u < 0 || u > 1 ? px(q, a, k) : px(q, t - w, k) * (1 - u) + px(q, t + w, k) * u; } // where a tooth joins the slope: the slope on both sides of it
     s.putImageData(d, 0, 0);
     s.globalCompositeOperation = 'destination-in'; const q = s.createLinearGradient(0, 24 * SS, 0, 170 * SS); for (const [p, a] of [[0, 0], [.09, 1], [.91, 1], [1, 0]]) q.addColorStop(p, `rgba(0,0,0,${a})`); s.fillStyle = q; s.fillRect(0, 0, n, n);
-    to.save(); to.scale(SS, SS); to.translate(x, y); to.beginPath(); to.arc(0, LOW, 97.3, 0, 7); to.closePath(); to.moveTo(52.3, 0); to.arc(0, 0, 52.3, 0, 7); to.clip('evenodd');
-    for (const a of [1, -1, 2]) { to.save(); to.translate(0, LOW); to.rotate(a * Math.PI / 4); to.drawImage(side, -100, -100 - LOW, 200, 200); to.restore(); } to.drawImage(side, -100, -100, 200, 200); to.restore();
+    const [all, g] = sheet(); g.translate(c, c); g.scale(SS, SS);
+    for (const a of [1, -1, 2]) { g.save(); g.translate(0, LOW); g.rotate(a * Math.PI / 4); g.drawImage(side, -100, -100 - LOW, 200, 200); g.restore(); } g.drawImage(side, -100, -100, 200, 200);
+    to.save(); to.scale(SS, SS); to.translate(x, y); to.fillStyle = '#000'; to.beginPath(); to.arc(0, 0, 58, 0, 7); to.fill();
+    g.globalCompositeOperation = 'destination-in'; g.beginPath(); g.arc(0, LOW, 97.3, 0, 7); g.fill(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(0, 0, HOLE, 0, 7); g.fill(); // cut with fills: a clip leaves steps
+    to.drawImage(all, -100, -100, 200, 200); to.restore();
   }
 }
-/** The six teeth, cut from the photo's left wheel, twice its size. */
+/** The six teeth, drawn larger than the photo: one clean shape, its surface the photo's (the mean of all six, so the light suits every position), its root fading into the slope it grows from. */
 async function hub() {
-  const i = await load(), n = HUB * 4, o = new OffscreenCanvas(n, n), x = o.getContext('2d'); x.imageSmoothingQuality = 'high'; x.scale(2, 2); x.translate(HUB, HUB);
-  x.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3, p = (u, v) => [u * Math.cos(a) - v * Math.sin(a), u * Math.sin(a) + v * Math.cos(a)]; [[-9.5, -55], [9.5, -55], [8, -40], [-8, -40]].forEach(([u, v], m) => (m ? x.lineTo(...p(u, v)) : x.moveTo(...p(u, v)))); x.closePath(); } x.clip();
-  x.drawImage(i, -hx, -hy, W, H); pixels(x, (d, q) => { const l = Math.max(0, Math.min(1, (d[q + 1] - 70) / 90)); d[q + 3] *= l; if (l < 1 && l > 0) for (let k = 0; k < 3; k++) d[q + k] = [232, 222, 208][k]; }); return png(o);
+  const i = await load(), n = HUB * 4, S = 2, sheet = () => { const o = new OffscreenCanvas(n, n), x = o.getContext('2d'); x.imageSmoothingQuality = 'high'; x.scale(S, S); x.translate(HUB, HUB); return [o, x]; };
+  const [mean, m] = sheet(); for (let k = 0; k < 6; k++) { m.save(); m.globalAlpha = 1 / (k + 1); m.rotate(k * Math.PI / 3); m.drawImage(i, -hx, -hy, W, H); m.restore(); }
+  const [one, t] = sheet(), shape = (g) => { g.beginPath(); g.moveTo(-9.6, -60); g.lineTo(-8.5, -51); g.lineTo(-7.5, -41.4); g.quadraticCurveTo(-7.3, -39.8, -5.7, -39.8); g.lineTo(5.7, -39.8); g.quadraticCurveTo(7.3, -39.8, 7.5, -41.4); g.lineTo(8.5, -51); g.lineTo(9.6, -60); g.closePath(); };
+  shape(t); t.fillStyle = '#f0e7da'; t.fill(); t.globalCompositeOperation = 'source-atop'; t.save(); t.translate(0, -47); t.scale(1.09, 1.09); t.translate(0, 47); t.drawImage(mean, -HUB, -HUB, HUB * 2, HUB * 2); t.restore(); // a touch larger, so no dark edge comes along
+  t.globalCompositeOperation = 'destination-in'; const f = t.createRadialGradient(0, 0, 52.8, 0, 0, 58.5); f.addColorStop(0, '#000'); f.addColorStop(1, 'rgba(0,0,0,0)'); t.fillStyle = f; t.fillRect(-HUB, -HUB, HUB * 2, HUB * 2);
+  const [o, x] = sheet(); for (let k = 0; k < 6; k++) { x.save(); x.rotate(k * Math.PI / 3); x.drawImage(one, -HUB, -HUB, HUB * 2, HUB * 2); x.restore(); } return png(o);
 }
 // Clear plastic to red plastic: the site's red cassette, read off against this photo, by brightness (every 24).
 const RED = [[40, 6], [52, 4], [111, 8], [146, 17], [175, 31], [204, 58], [224, 95], [236, 133], [247, 164], [250, 202], [254, 229], [255, 232]];
