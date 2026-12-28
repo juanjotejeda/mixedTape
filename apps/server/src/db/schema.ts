@@ -10,6 +10,9 @@ export const tapes = pgTable('tapes', {
   id: varchar('id', { length: 32 }).primaryKey(), // random, unguessable public id
   status: tapeStatus('status').notNull().default('finished'),
   trackId: varchar('track_id', { length: 64 }).notNull(), // Audius id only: no title or artwork
+  tracks: jsonb('tracks').$type<string[]>().notNull().default([]), // a mixtape's songs in order (trackId is the first); empty: a one-song tape
+  isPublic: boolean('is_public').notNull().default(false), // a mixtape anyone can find on the home page
+  keyHash: varchar('key_hash', { length: 64 }), // sha-256 of the key kept in the maker's browser: lets them take it off the home page or delete it
   sleeve: varchar('sleeve', { length: 16 }).notNull(),
   shell: varchar('shell', { length: 16 }).notNull(),
   words: varchar('words', { length: 40 }).notNull().default(''),
