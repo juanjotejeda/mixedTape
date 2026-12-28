@@ -6,6 +6,8 @@ import { Case, Cassette } from './Case';
 import logo from './logo.svg';
 import retro from './logo-retro.webp';
 import retroAvif from './logo-retro.avif';
+import loaderMoving from './loader.avif';
+import loaderStill from './loader-still.webp';
 import { SLOW } from './slow';
 import { watchSound, whenReady } from './sound';
 import { whirr } from '../tape/Player';
@@ -24,7 +26,7 @@ import { glide, releaseSpeed } from './fling';
 import xIcon from './x.svg';
 import { intoBoxes, PER_BOX } from './boxes';
 import { bounds, grid as gridOf, ITEM_H, layout, place } from './layout';
-import { lookOf, SHELLS } from './looks';
+import { lookOf } from './looks';
 import { labelFor, paletteFor, useCoverPalette } from './palette';
 
 // Phones get their own opened-song layout: big cover on top, cassette over it, buttons below.
@@ -463,7 +465,8 @@ export function PilePage() {
         </div>
       </div>}
       <div className="msg" aria-live="polite">
-        {said.startsWith('Pulling') && <div className="loader" aria-hidden="true"><Cassette shell={SHELLS[0][0]} words="Loading…" solo /></div>}
+        {said.startsWith('Pulling') && <picture className="loader">{/* tape spills out as a heart, a pencil winds it back; a still for slow connections, old browsers and reduced motion */}
+          {!SLOW && <source media="(prefers-reduced-motion: no-preference)" type="image/avif" srcSet={loaderMoving} />}<img src={loaderStill} alt="" width="320" height="320" /></picture>}
         {said}
         {msg && !msg.startsWith('Pulling') && <div className="msg-btns">
           {lists[view]?.failed && <button type="button" className="chip big sel" onClick={() => pick(view)}>Try again</button>}
