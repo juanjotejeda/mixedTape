@@ -56,5 +56,5 @@ export function cassetteSvg(id: string, colours?: ShellColors, label?: string): 
 
 /** How see-through the plastic is, 0 (solid) to 100 (clear). Tapes that don't say wear this: tinted, the reels just showing. */
 export const CLEAR = 35;
-/** How strongly each plastic layer shows at `clear`: the see-through colour, the solid colour over it (gone at the usual tint), the shine. The site, the flight and the link picture all go by this. */
-export const plastic = (clear = CLEAR) => ({ shell: Math.round(100 - clear ** 3 / 1e4) / 100, solid: Math.max(0, Math.round(100 - clear * 100 / CLEAR) / 100), glass: Math.round(8 + clear ** 2 * 0.0092) / 100 });
+/** How strongly each plastic layer shows at `clear`: the see-through colour, the solid colour over it (gone at the usual tint), and from there on the clear plastic's own light. The site, the flight and the link picture all go by this. */
+export const plastic = (clear = CLEAR) => ({ shell: Math.round(100 - clear ** 3 / 1e4) / 100, solid: Math.max(0, Math.round(100 - clear * 100 / CLEAR) / 100), glass: Math.max(0, Math.round((clear - CLEAR) * 100 / (100 - CLEAR)) / 100) });

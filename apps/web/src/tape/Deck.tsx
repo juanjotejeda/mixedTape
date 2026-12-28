@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { STICKER_NAMES, STICKERS, type DecorItem } from '@mixedtape/shared';
 import { stickerSrc } from '../stickers';
 import { Cassette, Piece } from '../pile/Case';
+import { TAPE } from '../pile/tapeLayers';
 import type { ShellColors } from '@mixedtape/shared';
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
@@ -10,6 +11,7 @@ const round = (n: number) => Math.round(n * 10) / 10;
 /** A big cassette to decorate: tap a sticker, then drag it anywhere. The selected one gets handles: turn (top), size (corner), remove (×).
  *  `children` come after the stickers. */
 export function Deck({ shell, art, name, onName, labelColour, decor, onChange, children, photo = false, colours, hue, onHue, clear, onClear, sticker, onSticker, words }: { hue?: number; onHue?: (h: number) => void; clear?: number; onClear?: (c: number) => void; sticker?: boolean; onSticker?: (on: boolean) => void; words?: string; shell: string; art?: string; name?: string; onName?: (v: string) => void; labelColour?: string; decor: DecorItem[]; onChange: (d: DecorItem[]) => void; children?: React.ReactNode; photo?: boolean; colours?: ShellColors }) {
+  useEffect(() => { if (onClear) for (const u of [TAPE.solid, TAPE.glass]) new Image().src = u; }, [!onClear]); // the slider's two ends, ready before it is moved
   const box = useRef<HTMLDivElement>(null);
   const tape = useRef<HTMLDivElement>(null);
   // A sticker can also be dragged from the tray onto the tape: a copy follows the pointer and lands where it's let go.
