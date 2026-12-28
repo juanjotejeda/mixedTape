@@ -106,9 +106,8 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .close:hover{opacity:.8}
 
 @media (prefers-reduced-motion: reduce){.pile,.item,.lift,.info,.close,.backdrop,.out .cass{animation:none}.case-btn,.cass{transition:none}}
-.loader{display:flex;justify-content:center;margin-bottom:16px;animation:breathe 1.6s ease-in-out infinite}
-@keyframes breathe{50%{opacity:.6}}
-@media (prefers-reduced-motion: reduce){.loader{animation:none}}
+.msg:has(.loader){translate:0 -50%}
+.loader img{display:block;width:260px;height:260px;margin:0 auto 8px}
 /* Phones: same pile, smaller chrome. */
 @media (max-width:600px){
   .bar{padding:10px;gap:8px}
