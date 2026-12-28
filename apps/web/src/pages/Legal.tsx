@@ -29,7 +29,7 @@ export const PrivacyPage = () => (
     <p>{OWNER.name} ({OWNER.business}), {OWNER.address.join(', ')}. Email: <Mail />.</p>
 
     <h2>When you make a tape</h2>
-    <p>We store the song’s Audius id, the colours, the words on the case, your note, your first name, your friend’s first name and the time.
+    <p>We store the song’s Audius id, the colours, the label, the handwriting you choose, anything you draw on the label, the words on the case, your note, your first name, your friend’s first name and the time.
       We need these so the link works. Legal basis: you asked us to make the tape (Art. 6(1)(b) GDPR).
       We keep a tape until you ask us to delete it, or until we remove it.</p>
     <p>For a mixtape we store the ids of its songs, its title, your nickname and the look of the cassette, and a friend’s first name and a note if you add them.

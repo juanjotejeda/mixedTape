@@ -245,3 +245,23 @@ describe('mixtapes', () => {
     expect((await app.inject(`/api/tapes/${id}`)).json()).toMatchObject({ tracks: [], public: false });
   });
 });
+
+describe('dressed tapes', () => {
+  const style = { design: 'sunset', hand: 'bold', pen: 'marker', ink: 'pink', title: true, paper: 'kraft', draw: [{ c: 'red', w: 'gel', p: [300, 620, 340, 640, 380, 610] }] };
+  it('keeps the label, the handwriting and the drawing, and draws them on the link picture', async () => {
+    const app = buildApp({ db }), { id } = (await make(app, { ...tape, style })).json();
+    expect((await app.inject(`/api/tapes/${id}`)).json().style).toEqual(style);
+    const pic = await app.inject(`/api/tapes/${id}/preview.png`), plain = await app.inject(`/api/tapes/${(await make(app)).json().id}/preview.png`);
+    expect(pic.statusCode).toBe(200);
+    expect(pic.rawPayload.equals(plain.rawPayload)).toBe(false);
+  }, 20_000); // two pictures, 2-3 s each
+  it('has none unless the sender dressed it', async () => {
+    const app = buildApp({ db });
+    expect((await app.inject(`/api/tapes/${(await make(app)).json().id}`)).json().style).toBeNull();
+  });
+  it('refuses unknown designs, colours and points, and too much drawing', async () => {
+    const app = buildApp({ db }), line = { c: 'red', w: 'gel', p: [1, 2, 3, 4] };
+    for (const bad of [{ design: '"/><script>' }, { hand: 'x' }, { paper: 'x' }, { draw: [{ ...line, c: 'url(#x)' }] }, { draw: [{ ...line, p: [1, 2, 3] }] }, { draw: [{ ...line, p: ['1"', 2] }] }, { draw: [{ ...line, p: [1, 9999] }] }, { draw: Array(81).fill(line) }, { draw: Array(6).fill({ ...line, p: Array(1200).fill(5) }) }])
+      expect((await make(app, { ...tape, style: { ...style, ...bad } })).statusCode).toBe(400);
+  });
+});

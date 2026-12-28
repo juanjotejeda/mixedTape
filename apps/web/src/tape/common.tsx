@@ -4,9 +4,9 @@ import { Case } from '../pile/Case';
 import { shellOf, type Look } from '../pile/looks';
 import { readable, useCoverPalette } from '../pile/palette';
 import { watchSound, whenReady } from '../pile/sound';
-import { labelColour, type DecorItem } from '@mixedtape/shared';
+import { labelColour, type DecorItem, type Style } from '@mixedtape/shared';
 
-export type SavedTape = { id: string; trackId: string; tracks?: string[]; public?: boolean; sleeve: string; shell: string; words: string; note: string; label?: string; hue?: number | null; clear?: number | null; sticker?: boolean; decor?: DecorItem[]; fromName: string; toName: string; played?: boolean; voice?: number | null };
+export type SavedTape = { id: string; trackId: string; tracks?: string[]; public?: boolean; sleeve: string; shell: string; words: string; note: string; label?: string; hue?: number | null; clear?: number | null; sticker?: boolean; style?: Style | null; decor?: DecorItem[]; fromName: string; toName: string; played?: boolean; voice?: number | null };
 
 /** The tape's name goes on the cassette label: the song's title until the sender names it. */
 export const lookOfTape = (t: Pick<SavedTape, 'shell' | 'words' | 'toName' | 'decor' | 'label'>, song?: string): Look =>

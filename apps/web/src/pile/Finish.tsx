@@ -1,18 +1,19 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { CLEAR, NOTE_MAX, type DecorItem, type ShellColors } from '@mixedtape/shared';
+import { CLEAR, NOTE_MAX, PLAIN, type DecorItem, type ShellColors, type Style } from '@mixedtape/shared';
 import { copyText } from '../copy';
 import { forgetStored, setDraft, songCount } from './mix';
 import { rememberTape, sentTapes } from '../sentTapes';
 import type { Track } from './audius';
 import { Cassette, photoHue } from './Case';
 import { Deck } from '../tape/Deck';
+import { CaseBack, Songs } from './Songs';
 import { toBase64, type VoiceTake } from '../tape/Voice';
 
 /** The tape being answered, with its names already swapped. */
 export type Reply = { id: string; to: string; from: string };
 
 /** A mixtape on its way out: its songs, title and nickname. */
-export type MixOut = { ids: string[]; title: string; nick: string };
+export type MixOut = { ids: string[]; songs: Track[]; title: string; nick: string };
 
 /** Steps 3 (customize) and 4 (note & send), then the link, in the opened song's dark view.
  *  `panel` takes the deck's place; `button` and `links` go under the case (desktop) or under the steps (phone). */
@@ -24,6 +25,9 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
   const [hue, setHue] = useState<number | null>(null); // null: the cover's colour, until the slider moves
   const [clear, setClear] = useState(CLEAR); // how see-through the plastic is
   const [sticker, setSticker] = useState(true); // the printed label
+  const [style, setStyle] = useState<Style | null>(null); // label design, handwriting, drawing, paper; null: the classic one
+  const [look, setLook] = useState<string>(); // the one-click look it was last given
+  const given = useRef<DecorItem[] | null>(null); // and that look's stickers: the next look may swap them, never the sender's own
   const [open, setOpen] = useState(false); // a mixtape everyone can find on the home page
   const [id, setId] = useState('');
   const [copied, setCopied] = useState(false);
@@ -43,7 +47,7 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
     const f = e.currentTarget as HTMLFormElement;
     if (!f.checkValidity()) { f.classList.add('tried'); (f.querySelector(':invalid') as HTMLElement | null)?.focus(); return; }
     setBusy(true); setErr('');
-    const look = { sleeve: 'kraft', shell: 'cover', decor: d.decor, label: label || 'white', hue: hue ?? base ?? photoHue(t.art), clear, sticker, ageConfirmed: d.ageConfirmed, voice: take && !(mix && open) ? { data: await toBase64(take.blob), secs: take.secs } : undefined };
+    const look = { sleeve: 'kraft', shell: 'cover', decor: d.decor, label: label || 'white', hue: hue ?? base ?? photoHue(t.art), clear, sticker, style: style ?? undefined, ageConfirmed: d.ageConfirmed, voice: take && !(mix && open) ? { data: await toBase64(take.blob), secs: take.secs } : undefined };
     const r = await fetch(mix ? '/api/mixtapes' : '/api/tapes', { method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify(mix ? { ...look, tracks: mix.ids, words: mix.title, fromName: mix.nick, public: open, toName: open ? '' : d.toName, note: open ? '' : d.note } : { ...look, ...d, trackId: t.id, replyTo: reply?.id }) }).catch(() => null);
     const body = await r?.json().catch(() => null);
@@ -63,7 +67,10 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
   const name = mix ? mix.title || 'My mixtape' : d.words || t.title;
   const first = { maxLength: 30, pattern: '[^\\s]+', title: 'First name only, no last name', required: true, autoComplete: 'off' };
   const panel = step === 3 ? (
-    <Deck shell="cover" art={t.art} colours={pal} hue={hue ?? base ?? photoHue(t.art)} onHue={setHue} clear={clear} onClear={setClear} sticker={sticker} onSticker={setSticker} words={name} photo labelColour={label} decor={d.decor} onChange={(decor) => setD({ ...d, decor })} />
+    <Deck shell="cover" art={t.art} colours={pal} hue={hue ?? base ?? photoHue(t.art)} onHue={setHue} clear={clear} onClear={setClear} sticker={sticker} onSticker={setSticker} dress={style} words={name}
+      rich={phone ? undefined : { style: style ?? PLAIN, onStyle: setStyle, look,
+        onLook: (l) => { setLook(l.name); setHue(l.hue); setClear(l.clear); setSticker(true); setStyle({ ...(style ?? PLAIN), ...l.style }); if (!d.decor.length || d.decor === given.current) { given.current = l.decor; setD({ ...d, decor: l.decor }); } },
+        back: mix && <CaseBack look={style ?? PLAIN} title={name} sub={mix.nick ? `by ${mix.nick}` : songCount(mix.ids.length)}><Songs ids={mix.ids} songs={mix.songs} playing={false} /></CaseBack> }} photo labelColour={label} decor={d.decor} onChange={(decor) => setD({ ...d, decor })} />
   ) : step === 4 && mix ? (
     <form id="tape-form" className="note-form" onSubmit={send} autoComplete="off" noValidate>
       <div className="row">
@@ -97,7 +104,7 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
     </form>
   ) : (
     <div className="ready">
-      <div className="done-cass"><Cassette shell="cover" art={t.art} colours={pal} hue={hue ?? base} clear={clear} sticker={sticker} words={name} decor={d.decor} label={label} solo photo /></div>
+      <div className="done-cass"><Cassette shell="cover" art={t.art} colours={pal} hue={hue ?? base} clear={clear} sticker={sticker} dress={style} words={name} decor={d.decor} label={label} solo photo /></div>
       <h2>{mix ? `“${mix.title}” is ready` : `Your tape for ${d.toName} is ready`}</h2>
       {mix && <p className="made">{songCount(mix.ids.length)} by {mix.nick}{open ? '. It’s in the Mixtapes box on the home page too.' : ''}</p>}
       <div className="link-row">
@@ -127,6 +134,6 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
         </>}
     </div>
   );
-  const touched = !!(d.words || d.note || d.decor.length || hue !== null || clear !== CLEAR || !sticker); // something to lose
+  const touched = !!(d.words || d.note || d.decor.length || hue !== null || clear !== CLEAR || !sticker || style); // something to lose
   return { panel, button, links, touched };
 }

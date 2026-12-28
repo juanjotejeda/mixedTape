@@ -567,7 +567,7 @@ export function PilePage() {
         </button>
         : <p className="mixbar none"><b>My mixtape</b><span>Click a tape to add your first song</span><button type="button" onClick={clearDraft} aria-label="Stop making a mixtape"><img src={xIcon} alt="" /></button></p>)}
       {open && <Opened key={mixing ? 'mix' : open.id} t={mixing ? mixSongs[0] ?? open : open} shot={shot.current} hue={mixing ? spineLook((mixSongs[0] ?? open).i).colours.h : openHue}
-        mix={mixing && now ? { ids: mixSongs.map((t) => t.id), title: draft.title.trim(), nick: draft.nick.trim(), now, secs: secsOf(mixSongs), panel: (
+        mix={mixing && now ? { ids: mixSongs.map((t) => t.id), songs: mixSongs, title: draft.title.trim(), nick: draft.nick.trim(), now, secs: secsOf(mixSongs), panel: (
           <section className="mixlist" aria-label="Your mixtape">
             <input type="text" maxLength={30} value={draft.title} placeholder="Title of your mixtape" aria-label="Title of your mixtape" autoComplete="off" onChange={(e) => setDraft({ title: e.target.value })} />
             <Songs ids={draft.songs} songs={mixTracks.songs} now={now.id} playing={playing} down={mixTracks.state === 'down'} onPick={playSong} onMove={(a, b) => setDraft({ songs: moved(draft.songs, a, b) })} onRemove={(i) => offTape(draft.songs[i])} />

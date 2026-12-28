@@ -4,7 +4,8 @@ import type { Track } from '../pile/audius';
 import { Cassette } from '../pile/Case';
 import { labelFor, useCoverPalette } from '../pile/palette';
 import { mins, secsOf, songCount, useTracks } from '../pile/mix';
-import { Songs } from '../pile/Songs';
+import { PLAIN } from '@mixedtape/shared';
+import { CaseBack, Songs } from '../pile/Songs';
 import { TapeDeck, usePhone, type Wind, insertAfter, primeSounds } from '../pile/Pile';
 import cork from './cork.webp';
 import { Credits, lookOfTape, Missing, usePlayer, useTape, useTrack } from './common';
@@ -104,7 +105,7 @@ function TapeView({ tape, t, player, back, phone, waiting, mix }: { mix?: Mix; t
     <TapeDeck t={t} songs={!!mix} playing={player.playing} wind={wind} first={first} className={`reels${player.sounding ? ' on' : ''}${wind ? ` ${wind}` : ''}`}
       onToggle={() => (player.playing ? player.stop() : void player.play())} onSkip={skip}
       say={waiting ? `TAP ANYWHERE TO PLAY ▶ A TAPE FROM ${name.toUpperCase()}` : player.ended ? (mix ? (phone ? 'YOUR TURN! SEND A FRIEND A SONG' : 'YOUR TURN! MAKE YOUR OWN MIXTAPE') : `YOUR TURN! SEND ${name.toUpperCase()} A TAPE`) : player.buffering ? 'LOADING…' : player.inIntro ? `A message from ${name}` : mix ? `${n}${t.title} – ${t.artist}` : undefined} recTip={mix ? own.text : `Send a tape to ${name} with a message`}>
-      <div className="slot"><Cassette shell={look.sh} colours={pal} hue={tape.hue ?? undefined} clear={tape.clear} sticker={tape.sticker} art={cover.art} words={look.tape} decor={look.decor} label={look.label ?? labelFor(pal)} solo photo /></div>
+      <div className="slot"><Cassette shell={look.sh} colours={pal} hue={tape.hue ?? undefined} clear={tape.clear} sticker={tape.sticker} dress={tape.style} art={cover.art} words={look.tape} decor={look.decor} label={look.label ?? labelFor(pal)} solo photo /></div>
       <span className="dshade" aria-hidden="true" />
     </TapeDeck>
   ) : <p className="gone">{!mix ? 'This song is no longer available.' : mix.state === 'down' ? <>Audius didn’t answer, so the songs can’t play right now. <button type="button" onClick={mix.retry}>Try again</button></> : 'These songs are no longer on Audius.'}</p>;
@@ -119,11 +120,9 @@ function TapeView({ tape, t, player, back, phone, waiting, mix }: { mix?: Mix; t
   );
   const have = mix?.songs.filter((s) => !!s) ?? [];
   const tracks = mix && (
-    <section className="mixlist" aria-label="The songs">
-      <h1>{tape.words}</h1>
-      <p>by {name}{tape.toName && `, for ${tape.toName}`} · {songCount(mix.ids.length)}{have.length > 0 && `, ${mins(secsOf(have))} min`}</p>
+    <CaseBack look={tape.style ?? PLAIN} title={tape.words} sub={<>by {name}{tape.toName && `, for ${tape.toName}`} · {songCount(mix.ids.length)}{have.length > 0 && `, ${mins(secsOf(have))} min`}</>}>
       <Songs ids={mix.ids} songs={mix.songs} now={player.inIntro ? undefined : t?.id} playing={player.playing} down={mix.state === 'down'} onPick={mix.pick} />
-    </section>
+    </CaseBack>
   );
   const foot = (<>
     <a className="btn solid send under-case" href={mix ? own.href : back}>{mix ? own.text : `Send ${name} a tape`}</a>
