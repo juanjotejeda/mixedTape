@@ -15,7 +15,7 @@ const fonts = [
   { name: 'Hand', data: font('indie-flower', 'indie-flower-latin-400-normal.woff'), weight: 400 as const },
 ];
 const layer = (n: string) => `data:image/png;base64,${readFileSync(new URL(`./tape-${n}.png`, import.meta.url)).toString('base64')}`; // the site's cassette layers, smaller (web/cass3d)
-const cass = { in: layer('in'), shell: layer('shell'), glass: layer('glass'), label: layer('label') };
+const cass = { in: layer('in'), hub: layer('hub'), shell: layer('shell'), glass: layer('glass'), label: layer('label') };
 const sticker = (id: string) => {
   const file = fileURLToPath(new URL(`../../web/src/stickers/${id}.svg`, import.meta.url));
   return existsSync(file) ? `data:image/svg+xml;base64,${readFileSync(file).toString('base64')}` : '';
@@ -48,8 +48,7 @@ export async function renderPreview(t: PreviewTape): Promise<Buffer> {
   }).join('');
   const look = plastic(t.clear ?? undefined);
   const pic = (href: string, more = '') => `<image href="${href}" x="${X}" y="${Y}" width="${W}" height="${H}" ${more}/>`;
-  const teeth = [0, 60, 120, 180, 240, 300].map((a) => `<rect x="-12.5" y="-90" width="25" height="20" transform="rotate(${a})"/>`).join('');
-  const hubs = [459, 1112].map((x) => `<g transform="translate(${X + (x / 1590) * W} ${Y + (439 / 976) * H}) scale(${(W / 1590) * 0.928})" fill="#ebe4d8"><circle r="125"/><circle r="88" fill="#171311"/>${teeth}</g>`).join(''); // as in pile.css .hub
+  const hubs = [0.1915, 0.6022].map((x) => `<image href="${cass.hub}" x="${X + x * W}" y="${Y + 0.2912 * H}" width="${0.1944 * W}" height="${0.1944 * W}"/>`).join(''); // as in pile.css .hub
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
     <defs><filter id="hue" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="${t.hue ?? 0}"/></filter></defs>
     <rect width="1200" height="630" fill="#141312"/>
