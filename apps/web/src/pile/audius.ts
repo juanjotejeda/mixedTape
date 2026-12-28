@@ -10,6 +10,7 @@ export { anyPile, API, EMOJI, FEELINGS, feelMoods, GENRES, MOODS, OCCASIONS, url
 export type Track = {
   id: string; i: number; title: string; artist: string; genre: string; mood?: string;
   art: string; mirrors: string[]; url: string; secs: number;
+  mix?: string; // a public mixtape in the home's box, not a song: its tape id
 };
 export type List = { tracks: Track[]; seen: Set<string>; failed: boolean; done?: boolean; part?: boolean };
 export type Raw = {
@@ -59,6 +60,15 @@ export async function getJSON(url: string, tries = 4, f: Fetch = fetch, wait = 1
     return getJSON(url, tries - 1, f, wait);
   }
   return r?.ok ? ((await r.json()).data as Raw[]) || [] : null;
+}
+
+/** Fetches the songs of a mixtape that aren't here yet, 50 at a time. False: Audius didn't answer. */
+export async function getTracks(store: Store, ids: string[], f: Fetch = fetch): Promise<boolean> {
+  const need = ids.filter((id) => !store.byId.has(id)), parts: string[][] = [];
+  for (let i = 0; i < need.length; i += 50) parts.push(need.slice(i, i + 50));
+  const got = await Promise.all(parts.map((p) => getJSON(`${API}/tracks?${p.map((id) => `id=${encodeURIComponent(id)}`).join('&')}&app_name=${APP}&api_key=${KEY}`, 2, f)));
+  got.forEach((raw) => raw && store.shape(raw, newList()));
+  return got.every(Boolean);
 }
 
 /** One track by id, e.g. for a saved tape. null = gone or unreachable. */

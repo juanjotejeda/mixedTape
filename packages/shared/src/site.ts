@@ -17,7 +17,7 @@ export const PAGES: Record<string, { title: string; description: string }> = {
   '/imprint': { title: 'Legal notice | mymixtape.fun', description: 'Who runs mymixtape.fun and how to contact us.' },
 };
 
-export const ABOUT = 'mymixtape.fun is a free website for sending a song to a friend on a digital cassette tape. You pick a song, add a voice message and a note, decorate the tape and share it as a link. There is no account and no app to install.';
+export const ABOUT = 'mymixtape.fun is a free website for sending a song to a friend on a digital cassette tape. You pick a song, add a voice message and a note, decorate the tape and share it as a link. You can also make a mixtape with up to 120 minutes of songs. There is no account and no app to install.';
 
 export const HOW: [name: string, text: string][] = [
   ['Pick a song you like', 'Browse the pile of tapes by genre, song mood, occasion or how you feel, or search for a song. Press Play to listen first.'],
@@ -29,14 +29,16 @@ export const HOW: [name: string, text: string][] = [
 export const FAQ: [question: string, answer: string][] = [
   ['Is mymixtape.fun free?', 'Yes. Making, sending and opening a tape is free, and there are no ads.'],
   ['Do I need an account or an app?', 'No. mymixtape.fun runs in the browser on phones and computers. Your friend doesn’t need an account either: they open the link and press Play.'],
-  ['How many songs fit on a tape?', 'One. Each tape carries one song, chosen for one person, with your message.'],
+  ['How many songs fit on a tape?', 'You choose. Send one song to one person, or make a mixtape with up to 120 minutes of music. Mixtapes are made on a computer for now and play on phones too.'],
+  ['Can other people hear my mixtape?', 'Only if you want. Keep it to people who have the link, or make it public so everyone can find it on the home page. You can take it off the home page again in “Your tapes”.'],
+  ['Can I change a mixtape later?', 'No. Once you have the link, the songs and their order stay as they are, like on a real tape. You can delete it in “Your tapes”.'],
   ['Where does the music come from?', 'The songs stream from Audius, a music platform where artists share their own music. mymixtape.fun doesn’t copy or store them.'],
   ['Can I send a Christmas song?', 'Yes. Search for Christmas or any other occasion, record your wishes and send the tape as a musical greeting card.'],
   ['Can I find a song for how I feel?', 'Yes. Open Filter and tap how you feel today, such as sad, stressed or in love. Then choose songs that stay with the feeling or songs that change it. We don’t save what you tap.'],
   ['Which occasions can I send a song for?', 'Birthdays, weddings, a thank you, a sorry, a good night or just “miss you”. Open Filter and look under “Say it with a song”.'],
   ['How do I know my friend played the tape?', 'Open “Your tapes” in the browser you made it in. It lists the tapes you sent and shows which ones were played.'],
   ['Can my friend send a tape back?', 'Yes. After opening your tape they can make one for you.'],
-  ['Who can open my tape?', 'Anyone who has its link. We ask search engines not to list tapes.'],
+  ['Who can open my tape?', 'Anyone who has its link. A public mixtape is also on our home page. We ask search engines not to list tapes.'],
   ['How long does a tape last?', 'We keep a tape until you ask us to delete it. Voice messages are deleted 60 days after they were recorded.'],
   ['How old do I have to be?', 'You must be 16 or older to make a tape.'],
 ];

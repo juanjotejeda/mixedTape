@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LABELS, WHITE, type LabelId } from './cassette';
-import { NOTE_MAX, STICKERS } from './limits';
+import { MIX_SONGS, NOTE_MAX, STICKERS } from './limits';
 
 // Palettes from the prototype (docs/prd.md, I-0).
 export const SLEEVES = ['kraft', 'chalk', 'ink', 'rose', 'sky', 'moss'] as const;
@@ -45,6 +45,17 @@ export const newTape = z.object({
   replyTo: z.string().max(32).optional(),
 });
 export type NewTape = z.infer<typeof newTape>;
+
+/** A tape with several songs, signed with a nickname. A friend's name, a note and a voice message are for one person: a public tape has none.
+ *  ponytail: the 120 minutes are kept by the page; here only a cap on the number of songs, as the server doesn't ask Audius for their lengths. */
+export const newMixtape = newTape.pick({ sleeve: true, shell: true, note: true, decor: true, label: true, hue: true, clear: true, sticker: true, ageConfirmed: true }).extend({
+  tracks: z.array(z.string().regex(/^[A-Za-z0-9]{1,64}$/)).min(2, 'A mixtape needs at least two songs').max(MIX_SONGS)
+    .refine((l) => new Set(l).size === l.length, 'A song can be on the tape only once'),
+  words: z.string().trim().min(1, 'Give your mixtape a title').max(40),
+  fromName: z.string().trim().min(1, 'Add your nickname').max(30),
+  toName: z.union([z.literal(''), firstName]).default(''),
+  public: z.boolean().default(false),
+});
 
 export * from './limits';
 export * from './audius';

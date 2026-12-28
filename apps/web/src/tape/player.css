@@ -95,3 +95,10 @@ body:has(.rcv) footer.legal-links,body:has(.rcv) footer.legal-links a{color:#8f8
 .rcv.desk .cork img{margin-top:-3.39cqw}
 .rcv.desk .cork::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 3px 8px rgb(0 0 0/.55),inset 0 0 0 1px rgb(0 0 0/.4)}
 .rcv.desk .paper{top:20.02cqw;bottom:6.1cqw}
+/* A mixtape's songs beside the player. */
+.rcv .mixlist{align-self:stretch;gap:12px}
+.rcv .mixlist h1{margin:0;font:700 32px/1.15 Inter,sans-serif;overflow-wrap:anywhere}
+.rcv .mixlist p{font-size:16px}
+.rcv.desk .songs{max-height:min(440px,46vh)}
+.rcv:not(.desk) .mixlist{padding:24px 24px 0}
+.rcv .gone button{padding:0;border:0;background:none;color:#fff;font:inherit;text-decoration:underline;cursor:pointer}

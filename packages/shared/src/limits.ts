@@ -8,3 +8,7 @@ export const STICKER_NAMES: Record<(typeof STICKERS)[number], string> = {
 
 /** A note fits the receiver's sticky note at a readable size. (Older tapes keep longer notes: the column holds 2000.) */
 export const NOTE_MAX = 300;
+
+/** A mixtape holds up to 120 minutes, like a C120. */
+export const MIX_SECS = 120 * 60;
+export const MIX_SONGS = 120;

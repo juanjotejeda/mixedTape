@@ -24,19 +24,20 @@ const sticker = (id: string) => {
 type El = { type: string; props: { style?: Record<string, unknown>; children?: unknown } };
 const div = (style: Record<string, unknown>, children?: unknown): El => ({ type: 'div', props: { style: { display: 'flex', ...style }, children } });
 
-export type PreviewTape = { label?: string; hue?: number | null; clear?: number | null; sticker?: boolean; words: string; fromName: string; toName: string; decor?: DecorItem[] };
+export type PreviewTape = { label?: string; hue?: number | null; clear?: number | null; sticker?: boolean; tracks?: string[]; words: string; fromName: string; toName: string; decor?: DecorItem[] };
 
 // The cassette on the picture, tilted a little. The label and stickers sit where the site puts them (pile.css .cass.photo).
 const W = 610, H = (W * 976) / 1590, X = 56, Y = (630 - H) / 2;
 
 export async function renderPreview(t: PreviewTape): Promise<Buffer> {
   const label = t.words || `For ${t.toName}`;
+  const n = t.tracks?.length, [top, name1, below] = n ? ['A mixtape by', t.fromName, `${n} songs`] : ['A tape for', t.toName, `from ${t.fromName}`];
   const size = (s: string, max: number, room: number) => Math.round(Math.min(max, (room / s.length) * 1.75)); // long names shrink to stay on one line
   const text = await satori(div({ width: 1200, height: 630, position: 'relative', fontFamily: 'Inter' }, [
     div({ position: 'absolute', left: 716, top: 0, width: 440, height: 630, flexDirection: 'column', justifyContent: 'center' }, [
-      div({ fontSize: 44, fontWeight: 500, color: '#c9c5bc' }, 'A tape for'),
-      div({ fontSize: size(t.toName, 104, 440), fontWeight: 800, lineHeight: 1.15, color: '#ffc301' }, t.toName),
-      div({ marginTop: 10, fontSize: size(`from ${t.fromName}`, 44, 440), fontWeight: 500, color: '#fff' }, `from ${t.fromName}`),
+      div({ fontSize: 44, fontWeight: 500, color: '#c9c5bc' }, top),
+      div({ fontSize: size(name1, 104, 440), fontWeight: 800, lineHeight: 1.15, color: '#ffc301' }, name1),
+      div({ marginTop: 10, fontSize: size(below, 44, 440), fontWeight: 500, color: '#fff' }, below),
     ]),
   ]) as never, { width: 1200, height: 630, fonts });
   const name = await satori(div({ width: W, height: 60, justifyContent: 'center', alignItems: 'center', fontFamily: 'Hand', fontSize: size(label, 34, W * 0.72), color: t.sticker === false && !(t.hue === WHITE && plastic(t.clear ?? undefined).shell > 0.5) ? '#fff' : '#1c1b19', whiteSpace: 'nowrap' }, label) as never,

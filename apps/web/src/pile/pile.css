@@ -375,7 +375,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .m-deck.later .m-foot{padding-top:24px}
 .m-deck.later .row{grid-template-columns:1fr 1fr}
 @media (max-width:360px){.m-deck.later .row{grid-template-columns:1fr}}
-.overlay:has(.deckview.later)>.backdrop{background:rgb(20 19 18/.88)}
+.overlay:has(.deckview:is(.later,.mixing))>.backdrop{background:rgb(20 19 18/.88)}
 .fin .row>*{min-width:0}
 .fin .f input,.fin .f textarea{width:100%;min-width:0;box-sizing:border-box}
 /* The link with its copy and share icons, same overall width as the link was. */
@@ -688,3 +688,51 @@ span+.pinch{margin-left:16px;padding-left:16px;border-left:1px solid rgb(255 255
 .overlay.flying .sleeve{visibility:hidden}
 .overlay.flying :is(.dshade,.deck .lcd>*),.overlay.flying .deck::before{display:none}
 .overlay.flying .deck .key svg{opacity:0}
+
+/* Making a mixtape (computers): two ways in on the welcome, the tape filling up in the corner, its songs beside the player. */
+.intro .ways{display:flex;gap:3cqw;width:100%;justify-content:center}
+.intro .ways .go{width:45cqw;font-size:4.6cqw}
+.intro .go.alt{background:#fff}
+.mixbar{position:fixed;right:24px;top:24px;z-index:52;box-sizing:border-box;width:264px;margin:0;padding:10px 16px 12px;border:0;border-radius:14px;background:#1c1b19;color:#fff;font:400 14px/1.35 Inter,sans-serif;text-align:left;box-shadow:0 6px 20px rgb(0 0 0/.3);display:grid;gap:2px}
+button.mixbar{cursor:pointer}
+button.mixbar:hover{background:#33312d}
+.mixbar b{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mixbar span{color:#d9d5cc}
+.mixbar.none{padding-right:44px}
+.mixbar.none button{position:absolute;right:8px;top:8px;width:28px;height:28px;padding:7px;border:0;background:none;cursor:pointer}
+.mixbar.none img{display:block;width:100%}
+.mixbar i,.mixlist .full{display:block;height:6px;margin-top:6px;border-radius:3px;background:linear-gradient(#ffc301,#ffc301) 0/calc(100% * var(--full)) 100% no-repeat,#55524c}
+.stage.deckview{transition:margin-right .4s cubic-bezier(.4,0,.2,1)}
+.overlay .stage.deckview.mixing{margin-right:380px}
+.deckview.mixing .close{right:-436px}
+.mixlist{box-sizing:border-box;display:flex;flex-direction:column;gap:10px;color:#fff;font:400 14px/1.35 Inter,sans-serif}
+.deckview .mixlist{position:absolute;left:calc(100% + 40px);top:0;width:340px;height:calc(340px * var(--k));pointer-events:auto;animation:fade .3s ease-out both}
+.mixlist input{height:46px;padding:0 14px;border:0;border-radius:8px;background:#fff;color:#1c1b19;font:700 17px Inter,sans-serif}
+.mixlist p{margin:0;color:#d9d5cc}
+.mixlist .full{flex:none;margin:0}
+.mixlist .lnk{align-self:flex-start;padding:4px 0;border:0;background:none;color:#fff;font:600 15px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.songs{flex:1;min-height:0;overflow-y:auto;margin:0;padding:0;list-style:none}
+.songs li{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;align-items:center;gap:8px;min-height:52px;border-bottom:1px solid rgb(255 255 255/.16)}
+.songs li[draggable=true]{cursor:grab}
+.songs .n{color:#a9a59c;font-variant-numeric:tabular-nums}
+.songs .song{display:grid;gap:1px;min-width:0;padding:7px 0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.songs button.song{cursor:pointer}
+.songs button.song:hover b{text-decoration:underline;text-underline-offset:3px}
+.songs .song>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.songs b{font-size:15px;font-weight:600}
+.songs .song span,.songs .len,.songs a{font-size:13px;color:#a9a59c}
+.songs [aria-current] :is(b,.n){color:#ffc301}
+.songs .lost b{font-weight:400;color:#a9a59c}
+.songs .tools{display:flex}
+.songs .tools button{display:grid;place-items:center;width:28px;height:36px;padding:0;border:0;border-radius:6px;background:none;cursor:pointer}
+.songs .tools button:hover:not(:disabled){background:rgb(255 255 255/.16)}
+.songs .tools button:disabled{opacity:.25;cursor:default}
+.songs .tools svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.songs :is(button,a):focus-visible,.mixbar:focus-visible,.mixlist .lnk:focus-visible{outline:2px solid #ffc301;outline-offset:-2px}
+.ready .made{margin:-12px 0 0;font-size:16px;color:#c9c5bc}
+.note-form .who{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0;padding:0;border:0}
+.note-form .who legend{margin-bottom:6px;padding:0}
+.who label{display:flex;gap:10px;padding:12px 14px;border:1.5px solid #6d6a64;border-radius:10px;color:#c9c5bc;font-size:13px;line-height:1.35;cursor:pointer}
+.who label:has(:checked){border-color:#ffc301}
+.who input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:#ffc301}
+.who b{display:block;color:#fff;font-size:15px}
