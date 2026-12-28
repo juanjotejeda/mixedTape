@@ -35,6 +35,8 @@ export const newTape = z.object({
   decor: z.array(decorItem).max(24).default([]),
   label: z.enum(Object.keys(LABELS) as [LabelId, ...LabelId[]]).default('cream'),
   hue: z.number().int().min(0).max(359).optional(), // the body colour the sender chose (none: the cover's)
+  clear: z.number().int().min(0).max(100).optional(), // how see-through its plastic is (none: CLEAR)
+  sticker: z.boolean().default(true), // the printed label; without it the name is written on the plastic
   fromName: firstName,
   toName: firstName,
   fromEmail: z.email().max(254).optional(),

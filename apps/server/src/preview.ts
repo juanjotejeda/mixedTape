@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
 import satori from 'satori';
-import type { DecorItem } from '@mixedtape/shared';
+import { plastic, type DecorItem } from '@mixedtape/shared';
 
 const require = createRequire(import.meta.url);
 const font = (pkg: string, file: string) => readFileSync(require.resolve(`@fontsource/${pkg}/files/${file}`));
@@ -14,7 +14,8 @@ const fonts = [
   { name: 'Inter', data: font('inter', 'inter-latin-800-normal.woff'), weight: 800 as const },
   { name: 'Hand', data: font('indie-flower', 'indie-flower-latin-400-normal.woff'), weight: 400 as const },
 ];
-const photo = `data:image/png;base64,${readFileSync(new URL('./cassette.png', import.meta.url)).toString('base64')}`; // the site's cassette-photo.webp, smaller
+const layer = (n: string) => `data:image/png;base64,${readFileSync(new URL(`./tape-${n}.png`, import.meta.url)).toString('base64')}`; // the site's cassette layers, smaller (web/cass3d)
+const cass = { in: layer('in'), shell: layer('shell'), glass: layer('glass'), label: layer('label') };
 const sticker = (id: string) => {
   const file = fileURLToPath(new URL(`../../web/src/stickers/${id}.svg`, import.meta.url));
   return existsSync(file) ? `data:image/svg+xml;base64,${readFileSync(file).toString('base64')}` : '';
@@ -23,7 +24,7 @@ const sticker = (id: string) => {
 type El = { type: string; props: { style?: Record<string, unknown>; children?: unknown } };
 const div = (style: Record<string, unknown>, children?: unknown): El => ({ type: 'div', props: { style: { display: 'flex', ...style }, children } });
 
-export type PreviewTape = { label?: string; hue?: number | null; words: string; fromName: string; toName: string; decor?: DecorItem[] };
+export type PreviewTape = { label?: string; hue?: number | null; clear?: number | null; sticker?: boolean; words: string; fromName: string; toName: string; decor?: DecorItem[] };
 
 // The cassette on the picture, tilted a little. The label and stickers sit where the site puts them (pile.css .cass.photo).
 const W = 610, H = (W * 976) / 1590, X = 56, Y = (630 - H) / 2;
@@ -38,18 +39,22 @@ export async function renderPreview(t: PreviewTape): Promise<Buffer> {
       div({ marginTop: 10, fontSize: size(`from ${t.fromName}`, 44, 440), fontWeight: 500, color: '#fff' }, `from ${t.fromName}`),
     ]),
   ]) as never, { width: 1200, height: 630, fonts });
-  const name = await satori(div({ width: W, height: 60, justifyContent: 'center', alignItems: 'center', fontFamily: 'Hand', fontSize: size(label, 34, W * 0.72), color: '#1c1b19', whiteSpace: 'nowrap' }, label) as never,
+  const name = await satori(div({ width: W, height: 60, justifyContent: 'center', alignItems: 'center', fontFamily: 'Hand', fontSize: size(label, 34, W * 0.72), color: t.sticker === false ? '#fff' : '#1c1b19', whiteSpace: 'nowrap' }, label) as never,
     { width: W, height: 60, fonts });
   const inner = (svg: string, x: number, y: number) => svg.replace('<svg ', `<svg x="${x}" y="${y}" `);
   const stickers = (t.decor ?? []).filter((d) => d.k === 's').map((d) => {
     const s = W * 0.18 * d.s, src = sticker(d.v);
     return src && `<image href="${src}" x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" transform="translate(${X + (d.x / 100) * W} ${Y + (d.y / 100) * H}) rotate(${d.r})"/>`;
   }).join('');
+  const look = plastic(t.clear ?? undefined);
+  const pic = (href: string, more = '') => `<image href="${href}" x="${X}" y="${Y}" width="${W}" height="${H}" ${more}/>`;
+  const teeth = [0, 60, 120, 180, 240, 300].map((a) => `<rect x="-12.5" y="-90" width="25" height="20" transform="rotate(${a})"/>`).join('');
+  const hubs = [459, 1112].map((x) => `<g transform="translate(${X + (x / 1590) * W} ${Y + (439 / 976) * H}) scale(${(W / 1590) * 0.928})" fill="#ebe4d8"><circle r="125"/><circle r="88" fill="#171311"/>${teeth}</g>`).join(''); // as in pile.css .hub
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
     <defs><filter id="hue" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="${t.hue ?? 0}"/></filter></defs>
     <rect width="1200" height="630" fill="#141312"/>
     <g transform="rotate(-4 ${X + W / 2} 315)">
-      <image href="${photo}" x="${X}" y="${Y}" width="${W}" height="${H}" filter="url(#hue)"/>
+      ${pic(cass.in)}${hubs}${pic(cass.shell, `filter="url(#hue)" opacity="${look.shell}"`)}${pic(cass.glass, `opacity="${look.glass}"`)}${t.sticker === false ? '' : pic(cass.label, 'filter="url(#hue)"')}
       ${inner(name, X, Y + H * 0.184 + W * 0.0164 - 30)}${stickers}
     </g>${text}</svg>`;
   return new Resvg(svg).render().asPng();

@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-vi.mock('./cassette-photo.webp', () => ({ default: '' }));
+vi.mock('./tapeLayers', () => ({ TAPE: {} }));
 import { ease, hueTurn } from './flight3d';
 
 it('moves start and stop gently and stay within 0 and 1', () => {
