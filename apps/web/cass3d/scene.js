@@ -1,5 +1,5 @@
 // The cassette in 3D, seen straight on, drawn as four see-through layers the page stacks (render.mjs, src/pile/Case.tsx):
-// in: reels, tape, rollers · shell: the coloured plastic, solid · glass: only the shine and edges of clear plastic · label: the printed sticker.
+// in: reels, tape, rollers (the wheels' rings too: round, so their light stays put) · hub: the wheels' teeth, the part that turns · drive: the player's wing wheel · shell: the coloured plastic, solid · glass: only the shine and edges of clear plastic · label: the printed sticker.
 // One unit is one pixel of the site's old cassette photo (998 wide), so everything sits where it did: hubs, label, screws.
 import * as T from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -23,7 +23,7 @@ const ring = (x, y, r, Kind = T.Path) => { const s = new Kind(), c = P(x, y); s.
 const slab = (g, shape, m, z0, z1, holes = [], bevel = 2.5) => { shape.holes.push(...holes); const b = Math.min(bevel, (z1 - z0) / 2), q = new T.Mesh(new T.ExtrudeGeometry(shape, { depth: z1 - z0 - 2 * b, bevelEnabled: b > 0, bevelSize: b, bevelOffset: -b, bevelThickness: b, bevelSegments: 5, curveSegments: 48 }).translate(0, 0, z0 + b), m); q.castShadow = q.receiveShadow = true; g.add(q); return q; };
 const wall = (g, make, m, z0, z1, t = 6) => slab(g, make(0), m, z0, z1, [make(t, T.Path)], 1.8); // an outline standing up: make(inset, Kind)
 
-const HUBS = [[289, 277], [702, 277]], WIN = [108, 187, 888, 362, 62], ROLL = [[114, 547], [883, 547]], SCREWS = [[42, 35], [957, 35], [40, 570], [957, 570], [498, 496]];
+const HUBS = [[288.1, 275.5], [698, 275.5]], WIN = [108, 187, 888, 362, 62], ROLL = [[114, 547], [883, 547]], SCREWS = [[42, 35], [957, 35], [40, 570], [957, 570], [498, 496]];
 const trap = (i = 0, K) => poly([[192 + i, 456 + i], [806 - i, 456 + i], [836 - i, 596 - i * .3], [162 + i, 596 - i * .3]], 14, K);
 const pads = () => [ring(263, 564, 26), ring(733, 564, 26), box(337, 527, 379, 569, 9, T.Path), box(616, 527, 658, 569, 9, T.Path), box(466, 556, 532, 584, 5, T.Path)];
 
@@ -57,16 +57,36 @@ for (const [a, b] of [[[60, 440], [150, 560]], [[937, 440], [847, 560]], [[186, 
 // ---- the inside ----
 const inside = G('in'), brown = std(0x1d0f09, .4, { clearcoat: .5, clearcoatRoughness: .25 }), cream = std(0xf4eee2, .8, { specularIntensity: .2 }), tapeM = std(0x4a3022, .3, { clearcoat: .7 });
 const smoke = std(0x24262a, .5, { transparent: true, opacity: .55 }); slab(inside, box(34, 26, 964, 446, 14), smoke, -34, -31, [], .5); // the grey slip sheet
+// a wheel's still parts, turned on a lathe: [radius, height] from the hole outwards. The slope down to the hole and the raised rim give it its depth.
+const turned = (g, x, y, m, pts) => { const q = new T.Mesh(new T.LatheGeometry(pts.map(([r, z]) => new T.Vector2(r, z)), 160).rotateX(Math.PI / 2), m), c = P(x, y); q.position.set(c.x, c.y, 0); q.castShadow = q.receiveShadow = true; g.add(q); };
+const ivory = std(0xf1e8da, .42, { side: T.DoubleSide, clearcoat: .35, clearcoatRoughness: .3 }), frost = std(0x8d8880, .4, { side: T.DoubleSide, clearcoat: .6 }), hole = std(0x020202, 1, { specularIntensity: 0 });
+const wheel = (g, x, y) => {
+  slab(g, ring(x, y, 60, T.Shape), hole, -44, -42, [], .5);
+  turned(g, x, y, ivory, [[51, -44], [51, -22], [52.5, -20], [57, -18.5], [63, -13], [66, 3], [67.5, 6], [70, 7], [76, 7], [78.5, 5.5], [79.5, 2], [79.5, -12]]);
+  turned(g, x, y, frost, [[79, -6.8], [90.5, -6.8]]);
+  turned(g, x, y, ivory, [[90, -12], [90, -4], [91.5, -2], [95.5, -2], [97, -4], [97, -20]]);
+};
 HUBS.forEach(([x, y]) => {
   slab(inside, ring(x, y, 176, T.Shape), brown, -28, -8, [ring(x, y, 74)], 1.5);
   for (let r = 84; r < 176; r += 2.1) { const t = new T.Mesh(new T.TorusGeometry(r, .55 + .35 * Math.sin(r * 7.3), 6, 160), brown); const c = P(x, y); t.position.set(c.x, c.y, -8); t.castShadow = false; t.receiveShadow = true; inside.add(t); } // the wound edges
-  slab(inside, ring(x, y, 98, T.Shape), cream, -29, -7.4, [ring(x, y, 60)], 1.5);
+  wheel(inside, x, y);
 });
 for (const [x, y] of ROLL) { slab(inside, ring(x, y, 32, T.Shape), cream, -28, -10, [ring(x, y, 11)], 3); slab(inside, ring(x, y, 9, T.Shape), steel, -28, -6, [], 2); }
 const strand = (pts, w = 3.4) => { for (let i = 1; i < pts.length; i++) { const a = P(...pts[i - 1]), b = P(...pts[i]), m = new T.Mesh(new T.BoxGeometry(a.distanceTo(b), w, 18), tapeM); m.position.set((a.x + b.x) / 2, (a.y + b.y) / 2, -18); m.rotation.z = Math.atan2(b.y - a.y, b.x - a.x); m.castShadow = m.receiveShadow = true; inside.add(m); } };
-strand([[113.5, 270], [81, 547]]); strand([[877.5, 270], [916, 547]]); strand([[114, 580], [883, 580]]);
+strand([[112.6, 270], [81, 547]]); strand([[873.5, 270], [916, 547]]); strand([[114, 580], [883, 580]]);
 slab(inside, box(388, 520, 610, 560, 5), std(0x55585c, .45, { metalness: .6 }), -32, -26, [], 1); // the shield, its spring and felt pad
 slab(inside, box(420, 566, 578, 571, 2), std(0xc98a4b, .3, { metalness: .85 }), -28, -12, [], 1); slab(inside, box(474, 566, 524, 578, 2), std(0x8a7a5e, .95), -28, -10, [], 1);
+
+// ---- what turns: lit from all round, so its light can turn with it. The still rings are there unseen, for their shade. ----
+const HUB = 97, [hx, hy] = HUBS[0], spun = (n, f, turn = 0) => { const g = G(n); wheel(g, hx, hy); g.traverse((o) => { if (o.material) { o.material = o.material.clone(); o.material.colorWrite = false; } }); const c = P(hx, hy); for (let i = 0; i < 6; i++) { const a = new T.Group(); a.position.set(c.x, c.y, 0); a.rotation.z = turn + i * Math.PI / 3; g.add(a); f(a); } return g; };
+const at = (x, y) => [x + W / 2, H / 2 - y]; // poly() from a wheel's own centre
+spun('hub', (a) => {
+  slab(a, poly([at(-8.6, 53), at(8.6, 53), at(6.8, 40.5), at(-6.8, 40.5)], 2), ivory, -40, -17, [], 2.5);
+  slab(a, poly([at(-5, 91), at(5, 91), at(4.5, 78), at(-4.5, 78)], 1), ivory, -12, -4, [], 1);
+});
+const black = std(0x303237, .45, { clearcoat: .4 }), dark = std(0x24262a, .5);
+const drive = spun('drive', (a) => slab(a, poly([at(-6, 39), at(6, 39), at(7, 20), at(-7, 20)], 2), black, -40, -24, [], 2.5), Math.PI / 6);
+turned(drive, hx, hy, dark, [[27, -40], [27, -20], [25.5, -18], [19, -17], [17, -14], [15.5, -12], [9, -11]]); turned(drive, hx, hy, steel, [[9.5, -13], [9, -9], [7.5, -7.5], [4.2, -8], [3.6, -10], [3.4, -20]]); slab(drive, ring(hx, hy, 5, T.Shape), hole, -22, -20, [], .5);
 
 const halton = (i, b) => { let f = 1, r = 0; while (i) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
 const png = async (o) => { const f = new FileReader(); f.readAsDataURL(await o.convertToBlob({ type: 'image/png' })); await new Promise((r) => { f.onload = r; }); return f.result.split(',')[1]; };
@@ -75,12 +95,13 @@ window.layer = async (name, N) => {
   if (name === 'label') return label();
   for (const k in layers) layers[k].visible = k === name;
   const shine = name === 'glass'; scene.environment = shine ? null : room; scene.environmentIntensity = .2; key.visible = dome.visible = true;
-  const gl = R.getContext(), w = W * SS, h = H * SS, buf = new Uint8Array(w * h * 4), sum = new Float32Array(w * h * 4);
+  const spin = name === 'hub' || name === 'drive', S = spin ? 2 : SS, w = spin ? HUB * 2 * S : W * SS, h = spin ? w : H * SS; R.setSize(w, h, false);
+  const gl = R.getContext(), buf = new Uint8Array(w * h * 4), sum = new Float32Array(w * h * 4);
   for (let n = 1; n <= N; n++) {
     const a = halton(n, 2), b = halton(n, 3), c = halton(n, 5), d = halton(n, 7), ph = c * 2 * Math.PI, r = Math.sqrt(d) * .94;
     key.position.set(-900 + a * 900, 900 + b * 700, 1300 + c * 400); dome.position.set(r * Math.cos(ph) * 1500, r * Math.sin(ph) * 1500, Math.sqrt(1 - r * r) * 1500);
-    key.intensity = shine ? .5 : 1.25; dome.intensity = shine ? .3 : 1.15;
-    cam.setViewOffset(w, h, a - .5, b - .5, w, h); R.render(scene, cam); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf); for (let q = 0; q < buf.length; q++) sum[q] += buf[q];
+    key.intensity = spin ? 0 : shine ? .5 : 1.25; dome.intensity = shine ? .3 : spin ? 2.6 : 1.15;
+    cam.setViewOffset(W * S, H * S, (spin ? (hx - HUB) * S : 0) + a - .5, (spin ? (hy - HUB) * S : 0) + b - .5, w, h); R.render(scene, cam); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf); for (let q = 0; q < buf.length; q++) sum[q] += buf[q];
   }
   const o = new OffscreenCanvas(w, h), x = o.getContext('2d'), id = x.createImageData(w, h);
   for (let y = 0; y < h; y++) for (let X = 0; X < w; X++) {

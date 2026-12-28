@@ -33,7 +33,7 @@ export function hueTurn(px: Uint8ClampedArray, deg: number) {
 
 /** Throws when the browser has no WebGL, or draws it without a graphics card; the page then moves its flat pictures, as before. */
 export async function makeFlight() {
-  const load = async (src: string) => { const i = new Image(); i.src = src; await i.decode(); return i; }, [inside, shine, plate, printed] = await Promise.all([TAPE.in, TAPE.glass, TAPE.shell, TAPE.label].map(load)), layers = { in: inside, glass: shine, shell: plate, label: printed };
+  const load = async (src: string) => { const i = new Image(); i.src = src; await i.decode(); return i; }, [inside, hub, shine, plate, printed] = await Promise.all([TAPE.in, TAPE.hub, TAPE.glass, TAPE.shell, TAPE.label].map(load)), layers = { in: inside, hub, glass: shine, shell: plate, label: printed };
   const ren = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
   ren.setPixelRatio(Math.min(2, devicePixelRatio)); ren.setClearColor(0, 0);
   const el = ren.domElement; el.className = 'flight'; el.setAttribute('aria-hidden', 'true'); el.style.visibility = 'hidden'; document.body.append(el);
@@ -126,7 +126,7 @@ export async function makeFlight() {
   let hueNow = NaN; const tinted: ImageData[] = [];
   const drawTape = (hue: number) => {
     if (hue === hueNow) return; hueNow = hue;
-    const { c, g } = skin, k = c.width / 1590, look = plastic(), tmp = document.createElement('canvas'); tmp.width = c.width; tmp.height = c.height;
+    const { c, g } = skin, look = plastic(), tmp = document.createElement('canvas'); tmp.width = c.width; tmp.height = c.height;
     const q = tmp.getContext('2d', { willReadFrequently: true })!, put = (x: CanvasRenderingContext2D, i: HTMLImageElement, a = 1) => { x.globalAlpha = a; x.drawImage(i, 0, 0, c.width, c.height); x.globalAlpha = 1; };
     if (!tinted.length) {
       put(q, layers.shell, look.shell); tinted.push(q.getImageData(0, 0, c.width, c.height));
@@ -136,11 +136,8 @@ export async function makeFlight() {
     const lay = (d: ImageData) => { q.putImageData(d, 0, 0); g.drawImage(tmp, 0, 0); };
     g.clearRect(0, 0, c.width, c.height); g.fillStyle = '#0b0b0c'; g.beginPath(); g.roundRect(c.width * 0.015, c.height * 0.012, c.width * 0.97, c.height * 0.972, c.width * 0.025); g.fill();
     put(g, layers.in);
-    for (const x of [459, 1112]) { // the page's flat hubs (pile.css .hub)
-      g.setTransform(k * 0.928, 0, 0, k * 0.928, x * k, 439 * k); g.fillStyle = '#ebe4d8'; g.beginPath(); g.arc(0, 0, 125, 0, 7); g.fill(); g.fillStyle = '#171311'; g.beginPath(); g.arc(0, 0, 88, 0, 7); g.fill();
-      g.fillStyle = '#ebe4d8'; for (let i = 0; i < 6; i++) { g.rotate(Math.PI / 3); g.fillRect(-12.5, -90, 25, 20); }
-    }
-    g.setTransform(1, 0, 0, 1, 0, 0); lay(body); put(g, layers.glass, look.glass); lay(sticker); skin.map.needsUpdate = true;
+    for (const x of [0.1915, 0.6022]) g.drawImage(layers.hub, x * c.width, 0.2912 * c.height, 0.1944 * c.width, 0.1944 * c.width); // pile.css .hub
+    lay(body); put(g, layers.glass, look.glass); lay(sticker); skin.map.needsUpdate = true;
     const s = hueTurn(new Uint8ClampedArray([163, 18, 27, 255]), hue); shell.color.set(`rgb(${s[0]},${s[1]},${s[2]})`);
   };
 

@@ -29,7 +29,7 @@ export function Cassette({ shell, colours, art, words = '', solo = false, decor 
   return (
     <div className={`cass${solo ? ' solo' : ''}${photo ? ' photo' : ''}${photo && !sticker ? ' bare' : ''}`}>
       {photo ? <>{layer(TAPE.in, undefined, true)}
-        {/* the two hubs, drawn flat (baked-in shadows would turn with them), so they can turn like the drawn reels */}
+        {/* the wheels' teeth, which turn; their rings are in the picture below, so the light on them stays still */}
         {['l', 'r'].map(s => <span key={s} className={`reel hub ${s}`} />)}
         {/* the deck's drive spindles in the hub holes: they stay still while the reels turn round them */}
         {['l', 'r'].map(s => <span key={s} className={`spindle ${s}`} />)}
