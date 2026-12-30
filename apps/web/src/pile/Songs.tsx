@@ -14,7 +14,7 @@ export function Songs({ ids, songs, now, playing, down, onPick, onMove, onRemove
         <li key={ids[i]} aria-current={t && t.id === now ? 'true' : undefined} className={t ? undefined : 'lost'} draggable={!!onMove}
           onDragStart={(e) => { drag.current = i; e.dataTransfer.effectAllowed = 'move'; }} onDragEnd={() => { drag.current = null; }}
           onDragOver={(e) => { if (drag.current === null || !onMove) return; e.preventDefault(); if (drag.current !== i) { onMove(drag.current, i); drag.current = i; } }}>
-          <span className="n" aria-hidden="true">{t && t.id === now && playing ? '▶' : i + 1}</span>
+          <span className="n" aria-hidden="true">{t && t.id === now && playing ? '▶\uFE0E' : i + 1}</span>
           {t && !onPick ? <span className="song"><b>{t.title}</b><span>{t.artist}</span></span> : t && onPick ? <button type="button" className="song" onClick={() => onPick(t)} aria-label={`Play ${t.title} by ${t.artist}`}><b>{t.title}</b><span>{t.artist}</span></button>
             : <span className="song"><b>{down ? 'Couldn’t load this song' : 'This song is no longer on Audius'}</b></span>}
           {t && <span className="len">{len(t.secs)}</span>}

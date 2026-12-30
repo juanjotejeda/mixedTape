@@ -9,7 +9,7 @@ import retroAvif from './logo-retro.avif';
 import loaderMoving from './loader.avif';
 import loaderStill from './loader-still.webp';
 import { SLOW } from './slow';
-import { watchSound, whenReady } from './sound';
+import { watchLoad, watchSound, whenReady } from './sound';
 import { whirr } from '../tape/Player';
 import { MAX, useRecorder, type VoiceTake } from '../tape/Voice';
 import { useFinish, type MixOut, type Reply } from './Finish';
@@ -290,19 +290,31 @@ export function PilePage() {
   const zoomBtn = (f: number) => zoomAt(f, innerWidth / 2, (topEdge() + bottomEdge()) / 2);
 
   // ---- Listening. The click that opens a case counts as the go-ahead, so the browser lets it play. ----
+  // PLAY lights up at once. A song that is slow or fails to load says so and is tried again (watchLoad), instead of falling silent.
+  const wanted = useRef(false);
+  wanted.current = playing;
+  const [trouble, setTrouble] = useState<'slow' | 'failed' | null>(null);
+  useEffect(() => {
+    if (!playing) return;
+    setTrouble(null);
+    return watchLoad(audio.current!, (on) => setTrouble((was) => (on ? 'slow' : was === 'slow' ? null : was)), (failed) => { audio.current!.pause(); setPlaying(false); if (failed) setTrouble('failed'); });
+  }, [playing]);
+  function start() {
+    setPlaying(true); wanted.current = true;
+    void audio.current!.play().catch((e) => { if (e?.name === 'NotAllowedError') setPlaying(false); });
+  }
   function play(t: Track) {
     const a = audio.current!;
     a.src = streamUrl(t.id);
-    a.play().then(() => setPlaying(true), () => setPlaying(false));
-    setPlaying(true);
+    start();
   }
-  function stop() { resume.current = false; const a = audio.current!; a.pause(); a.removeAttribute('src'); setPlaying(false); }
+  function stop() { resume.current = false; const a = audio.current!; a.pause(); a.removeAttribute('src'); setPlaying(false); setTrouble(null); }
   // Play/pause keeps the place in the song; +15 s skips ahead (to the end at most).
   function toggle(t: Track) {
     hold();
     const a = audio.current!;
     if (playing) { resume.current = false; a.pause(); setPlaying(false); }
-    else if (a.getAttribute('src')) a.play().then(() => setPlaying(true), () => setPlaying(false));
+    else if (a.getAttribute('src') && !a.error) start();
     else play(t);
   }
   // FF / REW skip 15 s like a deck: the music stops, the tape whirrs and the reels race, then the music carries on.
@@ -320,7 +332,7 @@ export function PilePage() {
     setWind(dir); clearTimeout(windTimer.current);
     windTimer.current = window.setTimeout(() => {
       setWind(null);
-      if (resume.current && a.getAttribute('src')) { resume.current = false; void a.play().catch(() => setPlaying(false)); }
+      if (resume.current && a.getAttribute('src')) { resume.current = false; start(); }
     }, 700);
   }
   // The music waits until the cassette is in the deck. `wait` holds that pending start, so closing or pressing PLAY ends it.
@@ -388,7 +400,9 @@ export function PilePage() {
     const go = () => {
       if (!wait.current) return;
       wait.current(); wait.current = null;
-      void whenReady(a).then(() => a.play()).then(() => setPlaying(true), () => setPlaying(false));
+      const src = a.src;
+      setPlaying(true); wanted.current = true;
+      void whenReady(a).then(() => { if (wanted.current && a.src === src) start(); }); // not if it was stopped, closed or changed meanwhile
     };
     const fx = insertAfter(landed, go, true);
     const backup = window.setTimeout(go, landed + 2500); // the insert sound never ended (no Web Audio): start the music anyway
@@ -566,7 +580,7 @@ export function PilePage() {
           <i style={{ '--full': secsOf(mixSongs) / MIX_SECS } as React.CSSProperties} />
         </button>
         : <p className="mixbar none"><b>My mixtape</b><span>Click a tape to add your first song</span><button type="button" onClick={clearDraft} aria-label="Stop making a mixtape"><img src={xIcon} alt="" /></button></p>)}
-      {open && <Opened key={mixing ? 'mix' : open.id} t={mixing ? mixSongs[0] ?? open : open} shot={shot.current} hue={mixing ? spineLook((mixSongs[0] ?? open).i).colours.h : openHue}
+      {open && <Opened trouble={trouble} key={mixing ? 'mix' : open.id} t={mixing ? mixSongs[0] ?? open : open} shot={shot.current} hue={mixing ? spineLook((mixSongs[0] ?? open).i).colours.h : openHue}
         mix={mixing && now ? { ids: mixSongs.map((t) => t.id), songs: mixSongs, title: draft.title.trim(), nick: draft.nick.trim(), now, secs: secsOf(mixSongs), panel: (
           <section className="mixlist" aria-label="Your mixtape">
             <input type="text" maxLength={30} value={draft.title} placeholder="Title of your mixtape" aria-label="Title of your mixtape" autoComplete="off" onChange={(e) => setDraft({ title: e.target.value })} />
@@ -713,7 +727,7 @@ function Ask({ onKeep, onThrow, mix }: { mix: boolean; onKeep: () => void; onThr
 
 type InMix = MixOut & { now: Track; secs: number; panel: React.ReactNode };
 type Add = { making: boolean; on: boolean; room: boolean; busy: boolean; put: () => void; off: () => void; open: () => void };
-function Opened({ t, shot, hue, mix, add, playing, sounding, wind, onToggle, onSkip, onShut, onQuiet, step, setStep, reply, onSent, dirty }: { mix?: InMix; add?: Add; shot: Shot | null; step: number; setStep: (n: number) => void; reply: Reply | null; onSent: () => void; dirty: React.RefObject<boolean>; t: Track; hue?: number; playing: boolean; sounding: boolean; wind: Wind; onToggle: () => void; onSkip: (dir: 'ff' | 'rw') => void; onShut: () => void; onQuiet: () => void }) {
+function Opened({ trouble, t, shot, hue, mix, add, playing, sounding, wind, onToggle, onSkip, onShut, onQuiet, step, setStep, reply, onSent, dirty }: { trouble: 'slow' | 'failed' | null; mix?: InMix; add?: Add; shot: Shot | null; step: number; setStep: (n: number) => void; reply: Reply | null; onSent: () => void; dirty: React.RefObject<boolean>; t: Track; hue?: number; playing: boolean; sounding: boolean; wind: Wind; onToggle: () => void; onSkip: (dir: 'ff' | 'rw') => void; onShut: () => void; onQuiet: () => void }) {
   const first = useRef<HTMLButtonElement>(null);
   // Step 1 listens to the song; step 2 records a message on the deck (the song stops, so the microphone doesn't hear it).
   const [take, setTake] = useState<VoiceTake | null>(null);
@@ -748,7 +762,7 @@ function Opened({ t, shot, hue, mix, add, playing, sounding, wind, onToggle, onS
   dirty.current = step < 5 && (!!take || r.recording || fin.touched);
   const shut = later ? undefined : onShut;
   const reels = rec2 ? `reels${r.recording || listening ? ' on' : ''}` : `reels${sounding ? ' on' : ''}${wind ? ` ${wind}` : ''}`;
-  const deck = { t: mix?.now ?? t, playing, wind, onToggle, onSkip, first, rec2, songs: !!mix, say: mix && `${mix.ids.indexOf(mix.now.id) + 1}/${mix.ids.length} ${mix.now.title} – ${mix.now.artist}` };
+  const deck = { t: mix?.now ?? t, playing, wind, onToggle, onSkip, first, rec2, songs: !!mix, say: trouble === 'slow' ? 'LOADING…' : trouble ? 'THIS SONG WON’T LOAD. PRESS PLAY TO TRY AGAIN, OR PICK ANOTHER' : mix && `${mix.ids.indexOf(mix.now.id) + 1}/${mix.ids.length} ${mix.now.title} – ${mix.now.artist}` };
   const toSend = () => { onQuiet(); setStep(2); };
   const send = later ? fin.button
     : !rec2 && mix ? <button type="button" className="btn solid send under-case" onClick={mix.ids.length > 1 ? toSend : onShut}>{mix.ids.length > 1 ? 'Finish my mixtape →' : 'Add another song'}</button>

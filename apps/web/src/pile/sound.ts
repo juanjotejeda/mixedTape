@@ -67,3 +67,23 @@ export function whenReady(a: HTMLAudioElement, ms = 8000) {
     a.addEventListener('canplaythrough', end); a.addEventListener('error', end);
   });
 }
+
+/** Runs while a song should be playing. Not moving for 2 s: `slow(true)`. Failed, or stuck for 10 s (then 20, then 30, for very slow
+ *  phones): it loads again from the same second. After 3 times: `stop(true)`. `stop(false)`: the phone paused it itself. Returns a cleanup. */
+export function watchLoad(a: HTMLAudioElement, slow: (on: boolean) => void, stop: (failed: boolean) => void): () => void {
+  let last = a.currentTime, still = 0, tries = 0;
+  const timer = setInterval(() => {
+    if (a.currentTime !== last && !a.error) { last = a.currentTime; if (last > 0) { still = tries = 0; slow(false); } return; }
+    if (++still < 2) return;
+    if (a.paused && !a.error && a.currentTime > 0) { clearInterval(timer); return stop(false); }
+    slow(true);
+    if (!a.error && still < 10 * (tries + 1)) return;
+    if (tries++ >= 3) { clearInterval(timer); return stop(true); }
+    const at = a.currentTime || last;
+    still = 0;
+    a.load();
+    if (at) a.addEventListener('loadedmetadata', () => { a.currentTime = at; }, { once: true });
+    void a.play().catch(() => { /* the next look finds out why */ });
+  }, 1000);
+  return () => { clearInterval(timer); slow(false); };
+}
