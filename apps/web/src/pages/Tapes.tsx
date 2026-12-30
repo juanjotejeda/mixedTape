@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { copyText } from '../copy';
+import { usePages } from '../Paged';
 import { Cassette } from '../pile/Case';
 import { songCount } from '../pile/mix';
 import { forgetTape, sentTapes, type Sent } from '../sentTapes';
@@ -7,7 +8,7 @@ import type { SavedTape } from '../tape/common';
 
 /** The tapes made in this browser: their links, and whether the friend has played them. */
 export function TapesPage() {
-  const [list, setList] = useState(sentTapes);
+  const [list, setList] = useState(sentTapes), { shown, numbers } = usePages(list);
   if (!list.length) return (
     <section className="wrap mine">
       <h1>Your tapes</h1>
@@ -19,7 +20,8 @@ export function TapesPage() {
     <section className="wrap mine">
       <h1>Your tapes</h1>
       <p className="lede">Only this browser keeps this list. The links work even if you clear it, but you can’t hide or delete a mixtape from here afterwards.</p>
-      <ul className="my-tapes">{list.map((s) => <Row key={s.id} s={s} onForget={() => setList(forgetTape(s.id))} />)}</ul>
+      <ul className="my-tapes">{shown.map((s) => <Row key={s.id} s={s} onForget={() => setList(forgetTape(s.id))} />)}</ul>
+      {numbers}
       <div className="actions">
         <a className="btn solid" href="/songs?send=1">Send another one</a>
         <button type="button" className="btn ghost" onClick={() => setList(forgetTape())}>Clear the list</button>

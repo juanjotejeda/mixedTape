@@ -1,3 +1,4 @@
+import { usePages } from '../Paged';
 import { useEffect, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { Columns, Funnel, HBars, Meter, Tile, type Pair } from './charts';
 
@@ -30,6 +31,7 @@ export function AdminPage() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [reports, setReports] = useState<Report[]>([]);
   const [wishes, setWishes] = useState<Wish[]>([]);
+  const someReports = usePages(reports), someWishes = usePages(wishes);
   const [ga, setGa] = useState<Ga | null>(null);
   const [tab, setTab] = useState<Tab>(() => (location.hash === '#marketing' ? 'marketing' : 'usage'));
   const go = (t: Tab) => { setTab(t); history.replaceState(null, '', `#${t}`); };
@@ -137,7 +139,7 @@ export function AdminPage() {
       <h2>Reports</h2>
       <table className="adm">
         <thead><tr><th>When</th><th>Reason</th><th>Tape</th><th>Status</th><th /></tr></thead>
-        <tbody>{reports.length ? reports.map((r) => (
+        <tbody>{reports.length ? someReports.shown.map((r) => (
           <tr key={r.id} className={r.handled ? 'done' : ''}>
             <td>{new Date(r.at).toLocaleString()}</td>
             <td>{r.reason}</td>
@@ -152,6 +154,7 @@ export function AdminPage() {
           </tr>
         )) : <tr><td colSpan={5}>No reports.</td></tr>}</tbody>
       </table>
+      {someReports.numbers}
 
       <h2>Delete a tape</h2>
       <form className="linkbox" onSubmit={deleteTape}>
@@ -189,10 +192,11 @@ export function AdminPage() {
       <p><button type="button" className="btn ghost" onClick={csv} disabled={!wishes.length}>Download CSV</button></p>
       <table className="adm">
         <thead><tr><th>When</th><th>First name</th><th>Wish</th><th>Why</th><th>Device</th></tr></thead>
-        <tbody>{wishes.length ? wishes.map((w) => (
+        <tbody>{wishes.length ? someWishes.shown.map((w) => (
           <tr key={w.id}><td>{new Date(w.at).toLocaleString()}</td><td>{w.name}</td><td>{w.wish}</td><td>{w.why}</td><td>{w.device}</td></tr>
         )) : <tr><td colSpan={5}>No wishes yet.</td></tr>}</tbody>
       </table>
+      {someWishes.numbers}
     </>
   );
 

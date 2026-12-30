@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { pagesOf, readLikes, shelves, support, webUrl, type Mix, type User } from './data';
+import { GENRES } from '@mixedtape/shared';
+import { pagesOf } from '../Paged';
+import type { Track } from '../pile/audius';
+import { kindOf, kindsOf, readLikes, shelves, support, webUrl, type Mix, type User } from './data';
 
 const mix = (i: number, plays = 0) => ({ id: `m${i}`, plays, sent: 0 }) as Mix;
 const user = (o: Partial<User>) => ({ id: 'a', name: 'A', handle: 'a b', ...o }) as User;
@@ -29,4 +32,9 @@ it('shows at most seven page numbers, always the first, the last and the one you
   expect(pagesOf(1, 3)).toEqual([1, 2, 3]);
   expect(pagesOf(5, 10)).toEqual([1, 0, 4, 5, 6, 0, 10]);
   for (let all = 1; all < 13; all++) for (let n = 1; n <= all; n++) { const l = pagesOf(n, all); expect(l.length).toBeLessThanOrEqual(7); for (const k of [1, n, all]) expect(l).toContain(k); }
+});
+it('puts every genre in a kind, and an artist in each kind they make', () => {
+  expect(GENRES.filter((g) => kindOf(g) === 'Other')).toEqual(['Experimental']);
+  const song = (genre: string, id: string) => ({ genre, by: { id } }) as Track, m = kindsOf([song('House', 'a'), song('Techno', 'a'), song('Jazz', 'a'), song('Never heard of', 'b')]);
+  expect([...m].map(([k, s]) => [k, ...s])).toEqual([['Electronic', 'a'], ['Jazz and classical', 'a'], ['Other', 'b']]);
 });

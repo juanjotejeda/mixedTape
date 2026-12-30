@@ -69,10 +69,17 @@ export function useLikes() {
   return { likes, flip };
 }
 
-/** The page numbers to show, seven places at most so they fit a phone. 0: a gap. */
-export const pagesOf = (n: number, all: number): number[] => {
-  if (all <= 7) return Array.from({ length: all }, (_, i) => i + 1);
-  if (n <= 4) return [1, 2, 3, 4, 5, 0, all];
-  if (n >= all - 3) return [1, 0, all - 4, all - 3, all - 2, all - 1, all];
-  return [1, 0, n - 1, n, n + 1, 0, all];
+/** Audius has some fifty genres; for finding an artist these few are enough. */
+const GENRES_OF: Record<string, string[]> = {
+  Electronic: ['Ambient', 'Deep House', 'Disco', 'Downtempo', 'Drum & Bass', 'Dubstep', 'Electro', 'Electronic', 'Future Bass', 'Future House', 'Glitch Hop', 'Hardstyle', 'House', 'Hyperpop', 'Jersey Club', 'Jungle', 'Moombahton', 'Progressive House', 'Tech House', 'Techno', 'Trance', 'Tropical House', 'Vaporwave'],
+  'Hip-hop': ['Hip-Hop/Rap', 'Trap', 'Lo-Fi'], Pop: ['Pop'], 'R&B and soul': ['R&B/Soul', 'Funk'], 'Rock and metal': ['Rock', 'Metal', 'Punk', 'Alternative'],
+  'Folk and acoustic': ['Acoustic', 'Folk', 'Country', 'Blues'], 'Jazz and classical': ['Jazz', 'Classical', 'Soundtrack'], 'Latin and reggae': ['Latin', 'Reggae', 'Dancehall'], World: ['World', 'Devotional'], Other: ['Experimental'],
 };
+export const KINDS = Object.keys(GENRES_OF);
+export const kindOf = (genre: string) => KINDS.find((k) => GENRES_OF[k].includes(genre)) ?? 'Other';
+/** Which artists make which kind of music, going by these songs. Someone can be in several. */
+export function kindsOf(songs: Track[]) {
+  const m = new Map<string, Set<string>>();
+  for (const t of songs) if (t.by) { const k = kindOf(t.genre); m.set(k, (m.get(k) ?? new Set()).add(t.by.id)); }
+  return m;
+}
