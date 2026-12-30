@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readLikes, shelves, support, webUrl, type Mix, type User } from './data';
+import { pagesOf, readLikes, shelves, support, webUrl, type Mix, type User } from './data';
 
 const mix = (i: number, plays = 0) => ({ id: `m${i}`, plays, sent: 0 }) as Mix;
 const user = (o: Partial<User>) => ({ id: 'a', name: 'A', handle: 'a b', ...o }) as User;
@@ -25,3 +25,8 @@ describe('support button', () => {
   });
 });
 it('reads back only artist ids', () => { expect(readLikes('["WgjyZZk",3,"a/b"]')).toEqual(['WgjyZZk']); expect(readLikes('{')).toEqual([]); });
+it('shows at most seven page numbers, always the first, the last and the one you are on', () => {
+  expect(pagesOf(1, 3)).toEqual([1, 2, 3]);
+  expect(pagesOf(5, 10)).toEqual([1, 0, 4, 5, 6, 0, 10]);
+  for (let all = 1; all < 13; all++) for (let n = 1; n <= all; n++) { const l = pagesOf(n, all); expect(l.length).toBeLessThanOrEqual(7); for (const k of [1, n, all]) expect(l).toContain(k); }
+});

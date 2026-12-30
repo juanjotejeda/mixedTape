@@ -26,7 +26,7 @@ body:has(.hm){background:#fff}
 .hm-deck,.hm-rack{background:#29292a repeating-linear-gradient(0deg,#ffffff07 0 1px,#00000010 1px 3px);color:#fff}
 .hm-deck{flex:0 1 440px;align-self:flex-start;min-width:0;box-sizing:border-box;max-width:100%;margin:16px 0 24px;padding:28px 26px 30px;border-radius:22px;box-shadow:0 24px 50px #0004,inset 0 1px 0 #ffffff40}
 .hm-by{margin:0 0 4px;font-size:15px;line-height:22px;color:#d8d8d8}
-.hm-deck h1{margin:0 0 22px;color:#fff;font-size:30px;font-weight:400;line-height:38px;letter-spacing:-.01em;overflow-wrap:anywhere}
+.hm-deck h1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:0 0 20px;color:#fff;font-size:20px;font-weight:500;line-height:28px;letter-spacing:-.01em;overflow-wrap:anywhere}
 .hm-deck .deck .slot{animation:hm-in .5s cubic-bezier(.3,.7,.3,1) both}
 .hm-deck .deck::before,.hm-deck .dshade,.hm-deck .cass.photo .hub::after{animation:none}
 @keyframes hm-in{from{translate:0 -12%;opacity:0}}
@@ -75,7 +75,12 @@ body:has(.hm){background:#fff}
 .hm .fpanel :is(.chip.sel,.chip.big.sel,.feel .sel,.feel .sel b){border-color:#ff4400;background:#ff4400;color:#fff;font-weight:400}
 .hm .feel button:hover{background:#f3f3f3}
 .hm .feel .sel:hover{background:#ff4400}
-.hm-list+.see{margin-top:12px}
+/* Page numbers under the songs; the first number lines up with the round buttons */
+.hm-songs{scroll-margin-top:124px}
+.hm-pages{display:flex;flex-wrap:nowrap;gap:6px;margin-top:24px}
+.hm-pages>*{display:grid;place-items:center;flex:0 1 44px;min-width:0;aspect-ratio:1;border-radius:50%;font-variant-numeric:tabular-nums}
+.hm-pages a:hover{opacity:1;background:#f3f3f3}
+.hm .hm-pages a[aria-current]{background:#1a1a1a;color:#fff}
 .hm-you{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#f3f3f3}
 .hm-head{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;margin-bottom:18px}
 .hm-head>a,.hm .see{padding:10px 0;border:0;background:none;font-size:15px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
