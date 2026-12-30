@@ -66,10 +66,12 @@ body:has(.hm){background:#fff}
 .hm-find input::placeholder{color:#636363;opacity:1}
 /* The filter: its panel opens down, under the search, in line with its left edge. */
 .hm-top{position:relative}
-.hm .fbtn{height:48px;padding:0 20px;border:0;background:#f3f3f3;box-shadow:none;color:#1a1a1a;font-size:16px;font-weight:400}
+.hm .fbtn{zoom:1;gap:8px;height:48px;padding:0 20px;border:0;background:#f3f3f3;box-shadow:none;color:#1a1a1a;font-size:16px;font-weight:400}
+.hm .fbtn:not(:focus-visible){outline:0}
+.hm .fbtn svg{width:18px;height:18px}
 .hm .fbtn:hover{background:#e4e4e4}
 .hm .fbtn[aria-expanded=true]{background:#1a1a1a;color:#fff}
-.hm .fpanel{top:82px;bottom:auto;left:0;box-sizing:border-box;width:min(620px,100%);max-height:min(560px,calc(100vh - 120px));padding:4px 20px 20px;overscroll-behavior:contain}
+.hm .fpanel{top:84px;bottom:auto;left:0;box-sizing:border-box;width:min(620px,100%);max-height:min(560px,calc(100vh - 120px));padding:4px 20px 20px;overscroll-behavior:contain}
 .hm .fpanel :is(.chip.sel,.chip.big.sel,.feel .sel,.feel .sel b){border-color:#ff4400;background:#ff4400;color:#fff;font-weight:400}
 .hm .feel button:hover{background:#f3f3f3}
 .hm .feel .sel:hover{background:#ff4400}
