@@ -42,11 +42,11 @@ body:has(.hm){background:#fff}
 
 /* Songs and tapes in rows: the whole row plays, the artist's name is a link on top of it */
 .hm-row{position:relative;display:flex;align-items:center;gap:16px;min-height:60px;padding:6px 0;box-sizing:border-box}
-.hm-row .dot{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:#f3f3f3;color:#1a1a1a}
+:is(.hm-row,.hm-case) .dot{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:#f3f3f3;color:#1a1a1a}
 .hm-row .dot::after{content:'';position:absolute;inset:0}
-.hm-row:hover .dot{background:#e4e4e4}
+:is(.hm-row:hover .dot,.hm-case .dot:hover){background:#e4e4e4}
 .hm-deck .hm-row .dot{background:#fff}
-.hm .hm-row .dot[aria-pressed=true]{background:#ff4400;color:#fff}
+.hm :is(.hm-row,.hm-case) .dot[aria-pressed=true]{background:#ff4400;color:#fff}
 .hm-row>span:not(.time){flex:1;min-width:0}
 .hm-row :is(b,i){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hm-row b{font-weight:500;line-height:22px}
@@ -82,6 +82,7 @@ body:has(.hm){background:#fff}
 .hm-two{display:flex;flex-wrap:wrap;gap:52px 56px;margin-top:56px}
 .hm-two:empty{display:none}
 .hm-two>section{flex:1 1 320px;min-width:0}
+.hm-case .dot{margin-top:10px}
 .hm-cases{display:grid;gap:24px}
 .hm-cases.wide{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:36px 32px}
 .hm-case{display:flex;align-items:center;gap:20px;min-width:0}
@@ -95,12 +96,6 @@ body:has(.hm){background:#fff}
 .pull .box-in{position:absolute;left:0;top:0;width:166px;transform:scale(.524);transform-origin:0 0;text-align:left}
 .pull .sleeve{margin:0;filter:drop-shadow(4px 11px 13px #0004)}
 .pull .sleeve .cass{display:none}
-.hm .prev{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0;border:0;background:none;font-size:15px;font-weight:500;white-space:nowrap}
-.prev span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#ff4400;color:#fff;transition:background-color .15s}
-.prev:hover span{background:#e03c00}
-.prev[aria-pressed=true] span{position:relative;background:#1a1a1a}
-.prev[aria-pressed=true] span::before{content:'';position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(#ff4400 var(--part),#e4e4e4 0);-webkit-mask:radial-gradient(#0000 14px,#000 14.5px);mask:radial-gradient(#0000 14px,#000 14.5px)}
-.prev time{font-variant-numeric:tabular-nums}
 .hm-artists{margin-top:52px}
 .hm-artists:first-child{margin-top:0}
 .hm-faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(116px,28%),1fr));gap:28px 26px}
