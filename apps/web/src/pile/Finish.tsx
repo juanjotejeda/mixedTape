@@ -18,7 +18,7 @@ export type MixOut = { ids: string[]; songs: Track[]; title: string; nick: strin
 
 /** A mixtape's cassette as its maker dressed it. */
 export const Dressed = ({ m, art, pal }: { m: Mix; art?: string; pal?: ShellColors }) =>
-  <Cassette shell={m.shell} art={art} colours={pal} hue={m.hue ?? undefined} clear={m.clear} sticker={m.sticker} dress={m.style} words={m.title} decor={m.decor} label={m.label} solo photo />;
+  <Cassette shell={m.shell} art={art} colours={pal} hue={m.hue ?? undefined} clear={m.clear} sticker={m.sticker} dress={m.style} by={m.by} words={m.title} decor={m.decor} label={m.label} solo photo />;
 
 /** Steps 3 (customize) and 4 (note & send), then the link, in the opened song's dark view.
  *  `on`: someone's public mixtape sent on to a friend, as it is (no step 3).
@@ -73,7 +73,7 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
   const name = mix ? mix.title || 'My mixtape' : d.words || t.title;
   const first = { maxLength: 30, pattern: '[^\\s]+', title: 'First name only, no last name', required: true, autoComplete: 'off' };
   const panel = step === 3 ? (
-    <Deck shell="cover" art={t.art} colours={pal} hue={hue ?? base ?? photoHue(t.art)} onHue={setHue} clear={clear} onClear={setClear} sticker={sticker} onSticker={setSticker} dress={style} words={name}
+    <Deck shell="cover" art={t.art} colours={pal} hue={hue ?? base ?? photoHue(t.art)} onHue={setHue} clear={clear} onClear={setClear} sticker={sticker} onSticker={setSticker} dress={style} by={mix?.nick} words={name}
       rich={phone ? undefined : { style: style ?? PLAIN, onStyle: setStyle, look,
         onLook: (l) => { setLook(l.name); setHue(l.hue); setClear(l.clear); setSticker(true); setStyle({ ...(style ?? PLAIN), ...l.style }); if (!d.decor.length || d.decor === given.current) { given.current = l.decor; setD({ ...d, decor: l.decor }); } },
         back: mix && <CaseBack look={style ?? PLAIN} title={name} sub={mix.nick ? `by ${mix.nick}` : songCount(mix.ids.length)}><Songs ids={mix.ids} songs={mix.songs} playing={false} /></CaseBack> }} photo labelColour={label} decor={d.decor} onChange={(decor) => setD({ ...d, decor })} />
@@ -110,7 +110,7 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
     </form>
   ) : (
     <div className="ready">
-      <div className="done-cass">{on ? <Dressed m={on} art={t.art} pal={pal} /> : <Cassette shell="cover" art={t.art} colours={pal} hue={hue ?? base} clear={clear} sticker={sticker} dress={style} words={name} decor={d.decor} label={label} solo photo />}</div>
+      <div className="done-cass">{on ? <Dressed m={on} art={t.art} pal={pal} /> : <Cassette shell="cover" art={t.art} colours={pal} hue={hue ?? base} clear={clear} sticker={sticker} dress={style} by={mix?.nick} words={name} decor={d.decor} label={label} solo photo />}</div>
       <h2>{mix ? `“${mix.title}” is ready` : `Your tape for ${d.toName} is ready`}</h2>
       {mix && <p className="made">{songCount(mix.ids.length)} by {mix.nick}{open ? '. It’s in the Mixtapes box on the home page too.' : ''}</p>}
       <div className="link-row">

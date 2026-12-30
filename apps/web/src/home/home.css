@@ -32,7 +32,8 @@ body:has(.hm){background:#fff}
 @keyframes hm-in{from{translate:0 -12%;opacity:0}}
 .hm-meters{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:22px}
 .hm-meters svg{display:block;width:100%}
-.hm-send{margin-top:24px}
+.hm-send{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(174px,1fr));gap:8px}
+.hm-send .pill:only-child{justify-self:start}
 .hm-deck h2{margin:32px 0 8px;font-size:18px}
 .hm-small{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:18px;font-size:14px;line-height:32px;color:#cfcfcf}
 .hm-small .report[open]{flex-basis:100%}
@@ -75,12 +76,10 @@ body:has(.hm){background:#fff}
 .hm .fpanel :is(.chip.sel,.chip.big.sel,.feel .sel,.feel .sel b){border-color:#ff4400;background:#ff4400;color:#fff;font-weight:400}
 .hm .feel button:hover{background:#f3f3f3}
 .hm .feel .sel:hover{background:#ff4400}
-.hm-kinds{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:24px}
-.hm .hm-kinds .chip{display:inline-flex;align-items:center;box-sizing:border-box;color:#1a1a1a}
-.hm .hm-kinds .chip:hover{opacity:1}
-.hm .hm-kinds .chip[aria-current]{border-color:#ff4400;background:#ff4400;color:#fff}
 .hm-you{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#f3f3f3}
 .hm-head{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;margin-bottom:18px}
+.hm-head:has(.fbtn){position:relative}
+.hm .hm-head .fpanel{top:58px;left:auto;right:0}
 .hm-head>a,.hm .see{padding:10px 0;border:0;background:none;font-size:15px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
 .hm-arrows{display:flex;gap:8px}
 .hm-arrows button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#f3f3f3}

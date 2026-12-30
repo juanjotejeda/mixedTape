@@ -64,11 +64,15 @@ const ART: Record<Exclude<LabelDesign, 'classic'>, () => [print: string, field: 
   kraft: () => [box(80, 90, 1430, 610, '#c39a68') + many(60, (i) => line(`M${95 + ((i * 251) % 1390)} ${105 + ((i * 97) % 575)}l${10 + (i % 5) * 5} ${(i % 7) - 3}`, i % 2 ? '#a57d4d' : '#dcb88a', 3)) + line('M112 172L146 116H1444L1480 164V668H112Z', '#6e4726', 5, 'stroke-dasharray="20 13"'), '#f2e2c6', '#6e4726'],
 };
 
+/** The strip to write on: one line or, for a mixtape, a taller one with room for its maker under the line. */
+const strip = (field: string, rule: string, two: boolean) => box(184, 127, 1223, two ? 157 : 142, field, 'rx="26"') + line(two ? 'M225 204H1352' : 'M225 236H1352', rule, 5);
+/** The same strip over the classic label, which is a picture. */
+export const CLASSIC_STRIP = strip('#f4f2f8', '#4a4650', true);
 /** A printed label as SVG (inside a 1590 x 976 picture). Classic is a picture of its own: nothing here. */
-export function labelArt(id: string): string {
+export function labelArt(id: string, two = false): string {
   if (!Object.hasOwn(ART, id)) return '';
   const [print, field, rule] = ART[id as keyof typeof ART]();
-  return `<clipPath id="ls-cut"><path clip-rule="evenodd" d="${SHEET}${HOLE}"/></clipPath><g clip-path="url(#ls-cut)">${print}${box(184, 127, 1223, 142, field, 'rx="26"')}${line('M225 236H1352', rule, 5)}</g>`
+  return `<clipPath id="ls-cut"><path clip-rule="evenodd" d="${SHEET}${HOLE}"/></clipPath><g clip-path="url(#ls-cut)">${print}${strip(field, rule, two)}</g>`
     + line(HOLE, '#2b292e', 13) + line(HOLE, '#c9c6cc', 2.5, 'opacity=".75"') + line(SHEET, '#000', 3, 'opacity=".35"');
 }
 
@@ -86,5 +90,11 @@ export function drawing(strokes: Stroke[]): string {
 
 /** The title's size on the label: smaller when it's long, so it always fits between the ends of the line. */
 export const titleSize = (text: string, hand: Hand) => Math.min(73 * HANDS[hand].size, 1150 / Math.max(1, text.length * HANDS[hand].w));
+/** What's written on the label, and where: the title on its line or, on a mixtape, the title with its maker under it. */
+export function labelLines(title: string, hand: Hand, by?: string): { text: string; y: number; size: number }[] {
+  if (!by) return [{ text: title, y: 226, size: titleSize(title, hand) }];
+  const maker = `compiled by ${by}`;
+  return [{ text: title, y: 194, size: Math.min(64 * HANDS[hand].size, titleSize(title, hand)) }, { text: maker, y: 257, size: Math.min(50 * HANDS[hand].size, titleSize(maker, hand)) }];
+}
 /** The ink on a dark ground or bare plastic: black turns white, the others stay. */
 export const inkOn = (ink: Ink, dark: boolean) => (dark && ink === 'black' ? '#f7f4ec' : INKS[ink][1]);
