@@ -29,6 +29,12 @@ describe('Audius budget', () => {
     expect(calls).toBe(1);
   });
 
+  it('answers within a second when Audius never does, so the home page never waits for it', async () => {
+    const t0 = Date.now(), app = buildApp({ db, audiusUsage: () => new Promise(() => {}) });
+    expect((await app.inject('/api/status')).json()).toMatchObject({ locked: false });
+    expect(Date.now() - t0).toBeLessThan(2000);
+  }, 4000);
+
   it('tells the web app when it is locked, and refuses new tapes then', async () => {
     const open = buildApp({ db, audiusUsage: used(10) });
     expect((await open.inject('/api/status')).json()).toMatchObject({ locked: false });

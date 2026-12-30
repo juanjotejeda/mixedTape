@@ -52,14 +52,15 @@ export class Store {
 export const store = new Store();
 
 type Fetch = typeof fetch;
-/** Audius rate-limits bursts: wait and retry on 429. null = no answer. */
-export async function getJSON(url: string, tries = 4, f: Fetch = fetch, wait = 1200): Promise<Raw[] | null> {
-  const r = await f(url).catch(() => null);
+/** Audius rate-limits bursts: wait and retry on 429. null = no answer, or none within `patience`. */
+export async function getJSON(url: string, tries = 4, f: Fetch = fetch, wait = 1200, patience = 15000): Promise<Raw[] | null> {
+  const r = await f(url, { signal: AbortSignal.timeout?.(patience) }).catch(() => null);
   if (r?.status === 429 && tries) {
     await new Promise((ok) => setTimeout(ok, wait));
-    return getJSON(url, tries - 1, f, wait);
+    return getJSON(url, tries - 1, f, wait, patience);
   }
-  return r?.ok ? ((await r.json()).data as Raw[]) || [] : null;
+  const d = r?.ok ? await r.json().catch(() => null) : null;
+  return d && ((d.data as Raw[]) || []);
 }
 
 /** Fetches the songs of a mixtape that aren't here yet, 50 at a time. False: Audius didn't answer. */
