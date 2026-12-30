@@ -2,7 +2,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { and, count, desc, eq, gt, inArray, isNull, lt, or } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
-import { newMixtape, newTape } from '@mixedtape/shared';
+import { newMixtape, newTape, sendOn } from '@mixedtape/shared';
 import { schema, type Db } from './db';
 import type { budget } from './budget';
 import { renderPreview } from './preview';
@@ -34,7 +34,7 @@ async function publicTape(db: Db, id: string) {
   const [t] = await db.select().from(tapes).where(eq(tapes.id, id)).limit(1);
   if (!t || t.status !== 'finished') return null;
   const [v] = await db.select({ secs: voices.secs }).from(voices).where(and(eq(voices.tapeId, id), gt(voices.createdAt, fresh()))).limit(1);
-  return { voice: v ? Math.round(v.secs * 10) / 10 : null, id: t.id, trackId: t.trackId, tracks: t.tracks, public: t.isPublic, sleeve: t.sleeve, shell: t.shell, words: t.words, note: t.note, label: t.label, hue: t.hue, clear: t.clear, sticker: t.sticker, style: t.style, decor: t.decor, fromName: t.fromName, toName: t.toName, played: t.firstPlayedAt !== null };
+  return { voice: v ? Math.round(v.secs * 10) / 10 : null, id: t.id, trackId: t.trackId, tracks: t.tracks, public: t.isPublic, sleeve: t.sleeve, shell: t.shell, words: t.words, note: t.note, label: t.label, hue: t.hue, clear: t.clear, sticker: t.sticker, style: t.style, decor: t.decor, fromName: t.fromName, toName: t.toName, madeBy: t.madeBy, played: t.firstPlayedAt !== null };
 }
 
 export async function tapeRoutes(app: FastifyInstance, { db, check, indexHtml }: { db: Db; check?: ReturnType<typeof budget>; indexHtml?: string }) {
@@ -72,6 +72,23 @@ export async function tapeRoutes(app: FastifyInstance, { db, check, indexHtml }:
     const id = randomBytes(12).toString('base64url'), key = randomBytes(24).toString('base64url');
     await db.insert(tapes).values({ ...v, ...(isPublic ? { toName: '', note: '' } : {}), id, trackId: v.tracks[0], isPublic, keyHash: sha(key) });
     if (voice) await db.insert(voices).values({ tapeId: id, ...voice });
+    return reply.status(201).send({ id, key });
+  });
+
+  // A public mixtape sent on to a friend: a private copy of it, with the sender's own message. The original counts one more send.
+  app.post<{ Params: { id: string } }>('/api/mixtapes/:id/send', { bodyLimit: 1_500_000, config: { rateLimit: { max: 20, timeWindow: '1 hour' } } }, async (req, reply) => {
+    if (check && (await check()).level === 'locked') return reply.status(503).send({ error: 'We’re taking a short break. Try again next month.' });
+    const parsed = sendOn.safeParse(req.body);
+    if (!parsed.success) return reply.status(400).send({ error: parsed.error.issues[0].message, field: parsed.error.issues[0].path.join('.') });
+    const voice = readVoice((req.body as { voice?: unknown }).voice);
+    if (typeof voice === 'string') return reply.status(400).send({ error: voice, field: 'voice' });
+    const [t] = ID.test(req.params.id) ? await db.select().from(tapes).where(and(eq(tapes.id, req.params.id), eq(tapes.isPublic, true), eq(tapes.status, 'finished'))).limit(1) : [];
+    if (!t) return reply.status(404).send({ error: 'This mixtape isn’t public anymore.' });
+    const { trackId, tracks, sleeve, shell, words, label, hue, clear, sticker, style, decor } = t, { fromName, toName, note } = parsed.data;
+    const id = randomBytes(12).toString('base64url'), key = randomBytes(24).toString('base64url');
+    await db.insert(tapes).values({ trackId, tracks, sleeve, shell, words, label, hue, clear, sticker, style, decor, fromName, toName, note, id, madeBy: t.fromName, keyHash: sha(key) });
+    if (voice) await db.insert(voices).values({ tapeId: id, ...voice });
+    await db.insert(tapeEvents).values({ tapeId: t.id, type: 'delivered' });
     return reply.status(201).send({ id, key });
   });
 
@@ -128,12 +145,12 @@ export async function tapeRoutes(app: FastifyInstance, { db, check, indexHtml }:
     return reply.status(206).header('content-range', `bytes ${start}-${end}/${all}`).send(v.audio.subarray(start, end + 1));
   });
 
-  // What the friend did with the tape, and a public tape sent on ('delivered'). No IP, no device: just the kind and the time.
+  // What the friend did with the tape. No IP, no device: just the kind and the time.
   app.post<{ Params: { id: string }; Body: { type?: string } }>('/api/tapes/:id/events', { config: { rateLimit: { max: 60, timeWindow: '1 hour' } } }, async (req, reply) => {
     const type = req.body?.type;
-    if (type !== 'opened' && type !== 'played' && type !== 'delivered') return reply.status(400).send({ error: 'Unknown event' });
+    if (type !== 'opened' && type !== 'played') return reply.status(400).send({ error: 'Unknown event' });
     const t = await publicTape(db, req.params.id);
-    if (!t || (type === 'delivered' && !t.public)) return reply.status(404).send({ error: 'Not found' });
+    if (!t) return reply.status(404).send({ error: 'Not found' });
     await db.insert(tapeEvents).values({ tapeId: t.id, type });
     if (type === 'played') await db.update(tapes).set({ firstPlayedAt: new Date() }).where(and(eq(tapes.id, t.id), isNull(tapes.firstPlayedAt)));
     return reply.status(204).send();
@@ -176,7 +193,7 @@ export async function tapeRoutes(app: FastifyInstance, { db, check, indexHtml }:
     if (!t) return reply.status(404).type('text/html').send(indexHtml);
     const base = `${req.protocol}://${req.host}`;
     const mix = t.tracks.length;
-    const title = esc(mix ? `${t.words}, a mixtape by ${t.fromName}` : `A tape for ${t.toName}, from ${t.fromName}`);
+    const title = esc(mix ? `${t.words}, a mixtape by ${t.madeBy ?? t.fromName}` : `A tape for ${t.toName}, from ${t.fromName}`);
     const tags = `<meta property="og:title" content="${title}">
     <meta property="og:description" content="${mix ? `${mix} songs. Open it to play the tape.` : 'Open it to play the song.'}">
     <meta property="og:image" content="${base}/api/tapes/${t.id}/preview.png?v=9">

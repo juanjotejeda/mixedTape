@@ -52,7 +52,6 @@
 
 /* Phone: what the friend sees. The deck edge to edge (pile.css .m-deck rules), the note pinned on cork, then black. */
 body:has(.rcv){background:#000}
-body:has(.rcv) footer.legal-links,body:has(.rcv) footer.legal-links a{color:#8f8a80}
 .rcv{display:flex;flex-direction:column;min-height:100dvh;background:#000}
 .rcv .gone{margin:0;padding:40px 24px;color:#c9c5bc;text-align:center}
 .rcv .cork{position:relative;container-type:inline-size}

@@ -29,9 +29,12 @@ export function watchSound(a: HTMLAudioElement, set: (on: boolean) => void, leve
  *  the first 'playing', i.e. once a CORS-approved stream loaded, so the music is never muted.
  *  ponytail: a later song from a server without CORS would fail to load; all 30 streams tested had it. */
 const meters = new WeakMap<HTMLAudioElement, () => number | null>(); // one per element: Web Audio allows only one
+const sides = new WeakMap<HTMLAudioElement, () => [number, number] | null>();
+/** Loudness of the left and the right side, for the needles. Null: it can't be measured here (phones). */
+export const levels = (a: HTMLAudioElement) => sides.get(a)?.() ?? null;
 function meter(a: HTMLAudioElement): () => number | null {
   const known = meters.get(a); if (known) return known;
-  let an: AnalyserNode | null = null, buf: Uint8Array<ArrayBuffer> | null = null, state: 'pending' | 'on' | 'off' = 'pending';
+  let an: AnalyserNode | null = null, pair: AnalyserNode[] = [], buf: Uint8Array<ArrayBuffer> | null = null, state: 'pending' | 'on' | 'off' = 'pending';
   a.addEventListener('playing', async () => {
     if (state !== 'pending') return;
     // Phones: never. Once routed, the song only sounds while Web Audio runs, and iPhones pause it (after the
@@ -43,16 +46,21 @@ function meter(a: HTMLAudioElement): () => number | null {
       if (ctx.state !== 'running') { ctx.close(); state = 'off'; return; }
       const node = ctx.createAnalyser(); node.fftSize = 1024;
       ctx.createMediaElementSource(a).connect(node).connect(ctx.destination);
+      // The two sides apart. A song with one channel counts for both.
+      const both = ctx.createGain(); both.channelCount = 2; both.channelCountMode = 'explicit';
+      const split = ctx.createChannelSplitter(2); node.connect(both).connect(split);
+      pair = [0, 1].map((i) => { const n = ctx.createAnalyser(); n.fftSize = 1024; split.connect(n, i); return n; });
       an = node; buf = new Uint8Array(node.fftSize); state = 'on';
     } catch { state = 'off'; }
   });
-  const read = () => {
-    if (state === 'off' || a.crossOrigin !== 'anonymous') return null;
-    if (!an || !buf) return 0;
-    an.getByteTimeDomainData(buf);
+  const loud = (an: AnalyserNode) => {
+    buf ??= new Uint8Array(an.fftSize); an.getByteTimeDomainData(buf);
     let s = 0; for (const v of buf) { const x = (v - 128) / 128; s += x * x; }
     return Math.sqrt(s / buf.length);
   };
+  const off = () => state === 'off' || a.crossOrigin !== 'anonymous';
+  const read = () => (off() ? null : an ? loud(an) : 0);
+  sides.set(a, () => (off() ? null : pair.length ? [loud(pair[0]), loud(pair[1])] : [0, 0]));
   meters.set(a, read);
   return read;
 }

@@ -24,8 +24,6 @@ legend{padding:0;margin-bottom:12px;font-weight:700;font-size:20px}
 .letter .hand{font-size:26px;font-weight:700}
 .letter p{margin:12px 0;white-space:pre-wrap}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
-footer{margin-top:64px;font-size:13px;color:#77736b;text-align:center}
-footer a{color:#55524c}
 .wrap{max-width:1280px;margin:0 auto;padding:32px 32px 140px}
 .lede{margin:0 0 32px;font-size:17px;color:#55524c}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4}
@@ -68,7 +66,6 @@ footer a{color:#55524c}
 .late *{font-family:inherit}
 #root:empty::before,#root:has(>.late)::before{content:'Loading…';position:fixed;inset:0;display:grid;place-items:center;font:600 18px system-ui,sans-serif;animation:late 0s .6s both} /* something to see while the app is on its way; both in the device's own font, so no font competes with the app */ /* the server's words: seen only when the app is slow to start or can't */
 @keyframes late{from{visibility:hidden}}
-footer.legal-links{margin:0 0 32px}
 .linkbox input{min-width:0}
 
 /* The cassette editor: drag stickers and words anywhere on it */

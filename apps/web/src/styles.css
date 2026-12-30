@@ -40,31 +40,12 @@ body[style*="--shell"] .home-ic .wall{fill:color-mix(in oklab,var(--shell) 70%,#
 body{text-wrap:pretty}
 h1,h2,h3,legend,.box .t{text-wrap:balance}
 .success .heart{width:1em;height:1em;vertical-align:-0.12em}
-/* The footer on every other page: the same white strip as on home, at the end of the page. */
-footer.credit.page-foot{position:static;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 4px;min-height:60px;margin:48px 0 0;padding:10px 16px;border:0;background:#fff;font-size:16px;line-height:1.5;color:#5f5c56;text-align:center}
-footer.credit.page-foot a{color:#3d3b37}
-footer.credit.page-foot .wide,footer.credit.page-foot br{display:none}
-footer.credit.page-foot .dot{display:inline}
-@media (max-width:600px){footer.credit.page-foot{font-size:12px;margin-top:32px}}
-#root:has(> footer.page-foot){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
-#root > footer.credit.page-foot{margin-top:auto}
-#root > footer.credit.page-foot:not(:first-child){border-top:0}
-#root:has(> footer.page-foot) > :nth-last-child(2){margin-bottom:48px}
-/* Every page: the footer stays pinned to the bottom of the screen while the page scrolls, as on the home page. */
-#root > footer.credit.page-foot{position:fixed;left:0;right:0;bottom:0;z-index:50}
-#root:has(> footer.page-foot){padding-bottom:60px}
 /* Cookie banner: a dark card above the footer; Accept is the main yellow button. */
-.consent{position:fixed;left:50%;bottom:76px;translate:-50% 0;z-index:60;display:flex;align-items:center;gap:16px;width:min(680px,calc(100vw - 32px));box-sizing:border-box;padding:14px 16px;border-radius:14px;background:#1c1b19;color:#fff;font:400 14px/1.4 Inter,sans-serif;box-shadow:0 8px 24px rgb(0 0 0/.35)}
+.consent{position:fixed;left:50%;bottom:16px;translate:-50% 0;z-index:60;display:flex;align-items:center;gap:16px;width:min(680px,calc(100vw - 32px));box-sizing:border-box;padding:14px 16px;border-radius:14px;background:#1c1b19;color:#fff;font:400 14px/1.4 Inter,sans-serif;box-shadow:0 8px 24px rgb(0 0 0/.35)}
 .consent p{margin:0;flex:1}
 .consent a{color:#fff}
 .consent-btns{display:flex;gap:8px}
 .consent button{padding:10px 18px;border:0;border-radius:999px;font:600 14px Inter,sans-serif;cursor:pointer}
 .consent .yes{background:#ffc301;color:#000}
 .consent .no{background:#3d3b37;color:#fff}
-@media (max-width:600px){.consent{flex-direction:column;align-items:stretch;bottom:68px}.consent-btns>button{flex:1}}
-footer.credit .cookie-link{padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
-/* Phones: three lines of links pinned to the bottom covered the button above them, so there the footer ends the page instead. */
-@media (max-width:600px){
-  #root > footer.credit.page-foot{position:static}
-  #root:has(> footer.page-foot){padding-bottom:0}
-}
+@media (max-width:600px){.consent{flex-direction:column;align-items:stretch;bottom:16px}.consent-btns>button{flex:1}}

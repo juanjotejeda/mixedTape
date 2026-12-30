@@ -26,7 +26,7 @@ export function Shelf({ label, tracks, onOpen, filters, xmas = false, locked = f
         <ul className="spines">
           {tracks.map((t, i) => <Spine key={`${t.id}:${i}`} t={t} width={width} onOpen={(hue) => onOpen(t, hue)} xmas={xmas} />)}
         </ul>
-        {tracks.length > 0 && <Footer page />}{/* not while a list is still loading: only the loader then */}
+        {tracks.length > 0 && <Footer />}{/* not while a list is still loading: only the loader then */}
       </div>
       {sheet && <div className={`sheet ${sheet}`} role="dialog" aria-modal="true" aria-label="Filter the tapes">{filters(close)}</div>}
       <button type="button" disabled={locked} className={`fab${sheet === 'in' ? ' x' : ''}`} aria-label={sheet === 'in' ? 'Close the filters' : 'Filter the tapes'}

@@ -1,16 +1,32 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cookieSettings } from './Consent';
-import { sentTapes } from './sentTapes';
+import { usePhone } from './phone';
+import logo from './pile/logo-retro.webp';
+import './footer.css';
 
-/** The legal line, a white strip along the bottom of every page: Home, then the Audius credit and the legal links. */
-export function Footer({ page }: { page?: boolean }) {
-  return (
-    <footer className={`credit${page ? ' page-foot' : ''}`}>
-      <a href="/">Home</a> · <a href="/how-it-works">How it works</a> · {sentTapes().length > 0 && <><a href="/tapes">Your tapes</a> · </>}<span><a href="/wishes">Wishes</a> ·</span>{' '}
-      <span className="wide">Pinch or ⌘ + scroll to zoom · </span>Tracks and artwork live from <a href="https://audius.co" target="_blank" rel="noopener">Audius</a><span className="dot"> · </span><br className="narrow" />
-      <a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">API Terms</a> ·{' '}
-      <a href="https://audius.co/legal/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> ·{' '}
-      <a href="/privacy">Our privacy policy</a> · <a href="/terms">Terms</a> · <a href="/imprint">Legal notice</a> ·{' '}
-      <button type="button" className="cookie-link" onClick={cookieSettings}>Cookie settings</button>
-    </footer>
-  );
+const LIVE = /(^|\.)mymixtape\.fun$/.test(location.hostname);
+
+/** The black footer at the end of every page. `peek`: the page is a full screen of tapes, so only the footer's top edge shows until it's opened. */
+export function Footer({ peek, inert }: { peek?: boolean; inert?: boolean }) {
+  // Mixtapes are made on computers for now; a phone offers a song instead.
+  const phone = usePhone(), box = useRef<HTMLElement>(null), [up, setUp] = useState(false);
+  useEffect(() => {
+    if (!peek) return;
+    const f = () => setUp(scrollY > 40); addEventListener('scroll', f, { passive: true });
+    return () => removeEventListener('scroll', f);
+  }, [peek]);
+  const col = (name: string, l: [string, string][], extra?: ReactNode) => <nav aria-label={name}><h2>{name}</h2><ul>{l.map(([t, href]) => <li key={t}><a href={href}>{t}</a></li>)}{extra}</ul></nav>;
+  return <footer ref={box} className={`foot${peek ? ' peek' : ''}`} inert={inert}>
+    {peek && <button type="button" className="more" aria-expanded={up} onClick={() => scrollTo({ top: up ? 0 : document.documentElement.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>
+      {up ? 'Back to the tapes' : 'About, help and legal'}<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 15l7-7 7 7" /></svg></button>}
+    <div className="in">
+      <div className="cols"><div className="lead"><a href="/" aria-label="mymixtape.fun, home"><img src={logo} alt="" /></a><p>Make a tape of songs your friends have never heard.</p>
+        <a className="pill" href={phone ? '/songs?send=1' : '/songs?make=1'}>{phone ? 'Send a song' : 'Make a mixtape'}<span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17L17 7M8.500 7H17v8.500" /></svg></span></a></div>
+        <div className="lists">{col('Listen', ([['Mixtapes', '/?see=mixtapes'], ['Trending', '/?see=trending'], ['Worth a listen', '/?see=worth'], ['Artists', '/?see=artists']] as [string, string][]).filter(([, h]) => !LIVE || !/trending|worth/.test(h)))}
+          {col('Make', [...(phone ? [] : [['Make a mixtape', '/songs?make=1'] as [string, string]]), ['Send one song', '/songs?send=1'], ['Your tapes', '/tapes']])}
+          {col('About', [['How it works', '/how-it-works'], ['Wishes', '/wishes'], ['Audius', 'https://audius.co']])}
+          {col('Legal', [['Privacy', '/privacy'], ['Terms', '/terms'], ['Legal notice', '/imprint']], <li><button type="button" onClick={cookieSettings}>Cookie settings</button></li>)}</div></div>
+      <div className="end"><span>Songs and artwork come live from Audius. The music belongs to the artists.</span><span><a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">Audius API Terms</a><a href="https://audius.co/legal/privacy-policy" target="_blank" rel="noopener">Audius privacy policy</a></span></div>
+    </div>
+  </footer>;
 }

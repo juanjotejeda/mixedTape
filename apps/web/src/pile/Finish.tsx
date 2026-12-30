@@ -8,6 +8,7 @@ import { Cassette, photoHue } from './Case';
 import { Deck } from '../tape/Deck';
 import { CaseBack, Songs } from './Songs';
 import { toBase64, type VoiceTake } from '../tape/Voice';
+import type { Mix } from '../home/data';
 
 /** The tape being answered, with its names already swapped. */
 export type Reply = { id: string; to: string; from: string };
@@ -15,9 +16,14 @@ export type Reply = { id: string; to: string; from: string };
 /** A mixtape on its way out: its songs, title and nickname. */
 export type MixOut = { ids: string[]; songs: Track[]; title: string; nick: string };
 
+/** A mixtape's cassette as its maker dressed it. */
+export const Dressed = ({ m, art, pal }: { m: Mix; art?: string; pal?: ShellColors }) =>
+  <Cassette shell={m.shell} art={art} colours={pal} hue={m.hue ?? undefined} clear={m.clear} sticker={m.sticker} dress={m.style} words={m.title} decor={m.decor} label={m.label} solo photo />;
+
 /** Steps 3 (customize) and 4 (note & send), then the link, in the opened song's dark view.
+ *  `on`: someone's public mixtape sent on to a friend, as it is (no step 3).
  *  `panel` takes the deck's place; `button` and `links` go under the case (desktop) or under the steps (phone). */
-export function useFinish(t: Track, label: string, pal: ShellColors | undefined, take: VoiceTake | null, step: number, go: (n: number) => void, onDone: () => void, base?: number, reply?: Reply | null, onSent?: () => void, mix?: MixOut) {
+export function useFinish(t: Track, label: string, pal: ShellColors | undefined, take: VoiceTake | null, step: number, go: (n: number) => void, onDone: () => void, base?: number, reply?: Reply | null, onSent?: () => void, mix?: MixOut, on?: Mix) {
   const [own, setD] = useState({ words: '', note: '', decor: [] as DecorItem[], fromName: null as string | null, toName: null as string | null, ageConfirmed: false });
   // Until they're typed: answering a tape swaps its names; else "From" is the name used last time in this browser.
   const d = { ...own, fromName: own.fromName ?? reply?.from ?? sentTapes().find((s) => !s.title)?.from ?? '', toName: own.toName ?? reply?.to ?? '' };
@@ -48,13 +54,13 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
     if (!f.checkValidity()) { f.classList.add('tried'); (f.querySelector(':invalid') as HTMLElement | null)?.focus(); return; }
     setBusy(true); setErr('');
     const look = { sleeve: 'kraft', shell: 'cover', decor: d.decor, label: label || 'white', hue: hue ?? base ?? photoHue(t.art), clear, sticker, style: style ?? undefined, ageConfirmed: d.ageConfirmed, voice: take && !(mix && open) ? { data: await toBase64(take.blob), secs: take.secs } : undefined };
-    const r = await fetch(mix ? '/api/mixtapes' : '/api/tapes', { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(mix ? { ...look, tracks: mix.ids, words: mix.title, fromName: mix.nick, public: open, toName: open ? '' : d.toName, note: open ? '' : d.note } : { ...look, ...d, trackId: t.id, replyTo: reply?.id }) }).catch(() => null);
+    const r = await fetch(on ? `/api/mixtapes/${on.id}/send` : mix ? '/api/mixtapes' : '/api/tapes', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(on ? { fromName: d.fromName, toName: d.toName, note: d.note, ageConfirmed: d.ageConfirmed, voice: look.voice } : mix ? { ...look, tracks: mix.ids, words: mix.title, fromName: mix.nick, public: open, toName: open ? '' : d.toName, note: open ? '' : d.note } : { ...look, ...d, trackId: t.id, replyTo: reply?.id }) }).catch(() => null);
     const body = await r?.json().catch(() => null);
     setBusy(false);
     if (r?.ok && body?.id) {
       setD(d); // the names stay on the page once the reply is over
-      rememberTape(mix ? { id: body.id, to: open ? '' : d.toName, from: mix.nick, at: Date.now(), title: mix.title, key: body.key } : { id: body.id, to: d.toName, from: d.fromName, at: Date.now() });
+      rememberTape(mix ? { id: body.id, to: open ? '' : d.toName, from: mix.nick, at: Date.now(), title: mix.title, key: body.key } : on ? { id: body.id, to: d.toName, from: d.fromName, at: Date.now(), title: on.title, key: body.key } : { id: body.id, to: d.toName, from: d.fromName, at: Date.now() });
       if (mix) forgetStored();
       setId(body.id); setMsg(null); setCopied(false); setRefused(false); onSent?.(); go(5); return;
     }
@@ -92,19 +98,19 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
     </form>
   ) : step === 4 ? (
     <form id="tape-form" className="note-form" onSubmit={send} autoComplete="off" noValidate>
-      <label className="f">Name your tape<input name="words" type="text" maxLength={30} autoComplete="off" placeholder={t.title.slice(0, 30)} value={d.words} onChange={set('words')} /></label>
+      {on ? <p className="made">“{on.title}”, a mixtape by {on.by}. {songCount(on.tracks.length)}.</p> : <label className="f">Name your tape<input name="words" type="text" maxLength={30} autoComplete="off" placeholder={t.title.slice(0, 30)} value={d.words} onChange={set('words')} /></label>}
       <div className="row">
-        <label className="f">From<input name="fromName" {...first} placeholder="Your first name" value={d.fromName} onChange={set('fromName')} /></label>
-        <label className="f">To<input name="toName" {...first} placeholder="Their first name" value={d.toName} onChange={set('toName')} /></label>
+        <label className="f">From<input name="fromName" {...first} {...(on && { maxLength: 30, pattern: '.*\\S.*', title: undefined })} placeholder={on ? 'Your nickname' : 'Your first name'} value={d.fromName} onChange={set('fromName')} /></label>
+        <label className="f">To<input name="toName" {...first} placeholder={on ? 'Their nickname' : 'Their first name'} value={d.toName} onChange={set('toName')} /></label>
       </div>
       <label className="f">Write something (optional)<textarea name="note" rows={3} maxLength={NOTE_MAX} value={d.note} onChange={set('note')} placeholder={`Hi ${d.toName || 'there'},`} /><span className="count">{d.note.length} / {NOTE_MAX}</span></label>
       <label className="check"><input type="checkbox" required checked={d.ageConfirmed} onChange={(e) => setD({ ...d, ageConfirmed: e.target.checked })} /> I’m 16 or older.</label>
-      <p className="fine">We keep the song, your cassette, your note{take ? ', your voice message (for 60 days)' : ''} and the two first names so the link works. No emails, no accounts. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>
+      <p className="fine">We keep {on ? 'the tape' : 'the song, your cassette'}, your note{take ? ', your voice message (for 60 days)' : ''} and the two names so the link works. No emails, no accounts. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>
       {err && <p className="err" role="alert">{err}</p>}
     </form>
   ) : (
     <div className="ready">
-      <div className="done-cass"><Cassette shell="cover" art={t.art} colours={pal} hue={hue ?? base} clear={clear} sticker={sticker} dress={style} words={name} decor={d.decor} label={label} solo photo /></div>
+      <div className="done-cass">{on ? <Dressed m={on} art={t.art} pal={pal} /> : <Cassette shell="cover" art={t.art} colours={pal} hue={hue ?? base} clear={clear} sticker={sticker} dress={style} words={name} decor={d.decor} label={label} solo photo />}</div>
       <h2>{mix ? `“${mix.title}” is ready` : `Your tape for ${d.toName} is ready`}</h2>
       {mix && <p className="made">{songCount(mix.ids.length)} by {mix.nick}{open ? '. It’s in the Mixtapes box on the home page too.' : ''}</p>}
       <div className="link-row">
@@ -124,7 +130,7 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
     : <button type="button" className="btn solid send under-case" onClick={phone ? share : copy}>{phone ? 'Send it' : 'Copy message'}</button>;
   const links = (
     <div className="rec-links">
-      {step < 5 ? <button type="button" className="lnk" onClick={() => go(step - 1)}>← Back</button>
+      {step < 5 ? <button type="button" className="lnk" onClick={() => go(on && step === 4 ? 2 : step - 1)}>← Back</button>
         : <>
           {refused ? <span className="err" role="alert">Your browser blocked copying. The message is selected: copy it from there.</span>
             : copied ? <span role="status">{phone ? 'Done!' : 'Copied! Paste it in your favorite messaging app.'}{(!mix || (d.toName && !open)) && ` ${d.toName} is going to love it.`}</span>

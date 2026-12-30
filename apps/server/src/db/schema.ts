@@ -26,6 +26,7 @@ export const tapes = pgTable('tapes', {
   decor: jsonb('decor').$type<{ k: 's' | 't'; v: string; x: number; y: number; r: number; s: number }[]>().notNull().default([]), // stickers and words on the cassette
   fromName: varchar('from_name', { length: 30 }).notNull(),
   toName: varchar('to_name', { length: 30 }).notNull(),
+  madeBy: varchar('made_by', { length: 30 }), // a public mixtape sent on to a friend: the nickname of whoever made it (fromName is the sender)
   fromEmail: varchar('from_email', { length: 254 }), // erased 30 days after sending
   toEmail: varchar('to_email', { length: 254 }), // only if emailed; erased 30 days after sending
   emailed: boolean('emailed').notNull().default(false),

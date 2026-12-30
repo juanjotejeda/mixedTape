@@ -67,6 +67,9 @@ export const newMixtape = newTape.pick({ sleeve: true, shell: true, note: true, 
   public: z.boolean().default(false),
 });
 
+/** A public mixtape sent on to one friend: who it's from and for. Its songs and look are copied from the original, never taken from the request. */
+export const sendOn = newTape.pick({ note: true, ageConfirmed: true, toName: true }).extend({ fromName: newMixtape.shape.fromName });
+
 export * from './limits';
 export * from './audius';
 export * from './site';

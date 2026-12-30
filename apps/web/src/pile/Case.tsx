@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type SyntheticEvent } from 'react';
+import { memo, useEffect, useRef, useState, type SyntheticEvent, type ReactNode } from 'react';
 import { NO_COVER, type Track } from './audius';
 import { cassetteSvg, drawing, greyOf, HANDS, inkOn, labelArt, PENS, titleSize, type Style, plastic, WHITE, type DecorItem, type ShellColors } from '@mixedtape/shared';
 import { stickerSrc } from '../stickers';
@@ -62,7 +62,8 @@ function tryNext(img: HTMLImageElement, hung = false) {
 
 /** The case (References/case.svg) with the cover art masked into its top, the words below, cassette tucked in from the right. `out` slides the cassette out.
  *  Without a `look` (boxes, pile, grid, player) the case wears its tape's own colour and type, the same as its spine; a sent tape keeps the sender's colour. */
-export function Case({ t, look, out = false }: { t: Track; look?: Look; out?: boolean }) {
+/** `tape`: another cassette in place of its own (a mixtape's, as its maker dressed it). */
+export function Case({ t, look, out = false, tape }: { t: Track; look?: Look; out?: boolean; tape?: ReactNode }) {
   const [colours, setColours] = useState(() => (look ? undefined : paletteFor(t.art)));
   const l = look ?? lookOf(t);
   const title = noWidow(l.words || t.title), own = look ? undefined : caseLook(t.i, title);
@@ -84,7 +85,7 @@ export function Case({ t, look, out = false }: { t: Track; look?: Look; out?: bo
   }, [t.art, out, go]);
   return (
     <div className={`sleeve${out ? ' out' : ''}${look ? '' : ' plastic'}`} style={own && { '--card': own.card, '--ink': own.ink } as React.CSSProperties}>
-      <Cassette photo={!look} hue={own?.h} lazy={!out} shell={l.sh} colours={colours} art={t.art} words={l.tape} decor={l.decor} label={l.label ?? (look ? undefined : labelFor(colours))} />
+      {tape ?? <Cassette photo={!look} hue={own?.h} lazy={!out} shell={l.sh} colours={colours} art={t.art} words={l.tape} decor={l.decor} label={l.label ?? (look ? undefined : labelFor(colours))} />}
       <div className="box">
         <img ref={img} src={go ? t.art : undefined} alt="" crossOrigin={look ? undefined : 'anonymous'}
           onLoad={look || colours ? undefined : (e) => setColours(readPalette(e.currentTarget, t.art))}

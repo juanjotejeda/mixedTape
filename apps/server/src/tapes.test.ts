@@ -221,12 +221,17 @@ describe('mixtapes', () => {
     expect(await listed(app, id)).toEqual({ id, title: 'Late drive', by: 'DJ Nobody', trackId: 'aaa', tracks: ['aaa', 'bbb', 'ccc'], shell: 'cover', label: 'cream', hue: null, clear: null, sticker: true, style: null, decor: [], sent: 0, plays: 0 });
     expect((await app.inject(`/api/tapes/${id}`)).json()).toMatchObject({ toName: '', note: '', voice: null });
   });
-  it('counts plays and sends of a public one, and sends only of a public one', async () => {
+  it('sends a public one on as a private copy for one friend, and counts it', async () => {
     const app = buildApp({ db }), pub = (await post(app, { ...mix, public: true })).json().id, own = (await post(app, mix)).json().id;
-    const say = (id: string, type: string) => app.inject({ method: 'POST', url: `/api/tapes/${id}/events`, payload: { type } });
-    for (const type of ['delivered', 'delivered', 'played', 'opened']) expect((await say(pub, type)).statusCode).toBe(204);
-    expect(await listed(app, pub)).toMatchObject({ sent: 2, plays: 1 });
-    expect((await say(own, 'delivered')).statusCode).toBe(404);
+    const send = (id: string, body = {}) => app.inject({ method: 'POST', url: `/api/mixtapes/${id}/send`, payload: { fromName: 'Etanislao', toName: 'Sam', note: 'For the drive', ageConfirmed: true, tracks: ['X9'], words: 'Mine', ...body } });
+    const r = await send(pub); expect(r.statusCode).toBe(201);
+    const t = (await app.inject({ url: `/api/tapes/${r.json().id}` })).json(), was = (await app.inject({ url: `/api/tapes/${pub}` })).json();
+    expect(t).toMatchObject({ tracks: was.tracks, words: was.words, hue: was.hue, public: false, madeBy: was.fromName, fromName: 'Etanislao', toName: 'Sam', note: 'For the drive' });
+    expect(await listed(app, r.json().id)).toBeUndefined();
+    await app.inject({ method: 'POST', url: `/api/tapes/${pub}/events`, payload: { type: 'played' } });
+    expect(await listed(app, pub)).toMatchObject({ sent: 1, plays: 1 });
+    expect((await send(own)).statusCode).toBe(404); // a private one can't be passed on
+    expect((await send(pub, { toName: '' })).statusCode).toBe(400);
   });
   it('only its key can publish, hide or delete it', async () => {
     const app = buildApp({ db }), { id, key } = (await post(app, mix)).json();

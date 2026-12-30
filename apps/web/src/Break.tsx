@@ -24,7 +24,7 @@ export function Break({ children }: { children: ReactNode }) {
         <p className="lede">So many tapes were made this month that we’ve used up our music for now. New tapes are back on {back}.</p>
         <p className="lede">Got a tape from a friend? Open its link: it still plays.</p>
       </section>
-      <Footer page />
+      <Footer />
     </>
   );
 }
