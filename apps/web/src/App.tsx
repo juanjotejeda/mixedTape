@@ -31,7 +31,7 @@ export function App() {
   return (
     <>
       <Suspense fallback={<section className="wrap" />}>{body}</Suspense>
-      <Footer page />
+      <Footer />
     </>
   );
 }

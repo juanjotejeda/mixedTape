@@ -6,11 +6,13 @@ import { labelFor, useCoverPalette } from '../pile/palette';
 import { mins, secsOf, songCount, useTracks } from '../pile/mix';
 import { PLAIN } from '@mixedtape/shared';
 import { CaseBack, Songs } from '../pile/Songs';
-import { TapeDeck, usePhone, type Wind } from '../pile/Pile';
+import { TapeDeck, type Wind } from '../pile/Pile';
+import { usePhone } from '../phone';
 import { insertAfter, primeSounds } from '../pile/insert';
 import cork from './cork.webp';
 import { Credits, lookOfTape, Missing, usePlayer, useTape, useTrack } from './common';
 import { whirr } from './Player';
+import { windMs } from './wind';
 
 const NONE: string[] = [];
 const counted = new Set<string>(); // one "opened" and one "played" per page load
@@ -28,6 +30,7 @@ export function TapePage({ id }: { id: string }) {
   const ids = tape?.tracks?.length ? tape.tracks : NONE, mix = ids.length > 0;
   const list = useTracks(ids), songs = list.songs.filter((s) => !!s);
   const [nowId, setNow] = useState<string>();
+  const winding = useRef(false); // a song was clicked: the tape starts after the winding
   const one = useTrack(tape && !mix ? tape.trackId : null);
   const now = songs.find((s) => s.id === nowId) ?? songs[0];
   const t = mix ? now ?? (list.state === 'loading' ? undefined : null) : one;
@@ -52,7 +55,7 @@ export function TapePage({ id }: { id: string }) {
     function begin() {
       return player.probe().then((ok) => {
         if (ok && !gone) {
-          insertAfter(0, () => { if (!gone) void player.playReady(); });
+          insertAfter(0, () => { if (!gone && !winding.current) void player.playReady(); });
         }
         return ok;
       });
@@ -68,11 +71,11 @@ export function TapePage({ id }: { id: string }) {
   if (!tape) return <Missing what="This tape isn’t here anymore" />;
   const back = `/songs?${new URLSearchParams({ reply: tape.id })}`;
   return <TapeView tape={tape} t={t} player={player} back={back} phone={phone} waiting={waiting}
-    mix={mix ? { ids, songs: list.songs, cover: songs[0], state: list.state, retry: list.retry, pick: (s) => { setNow(s.id); player.load(s.id, true); }, step } : undefined} />;
+    mix={mix ? { ids, songs: list.songs, cover: songs[0], state: list.state, retry: list.retry, at: setNow, step, winding } : undefined} />;
 }
 
 type Saved = NonNullable<ReturnType<typeof useTape>>;
-type Mix = { ids: string[]; songs: (Track | undefined)[]; cover?: Track; state: 'ok' | 'loading' | 'down'; retry: () => void; pick: (t: Track) => void; step: (by: number) => string | undefined };
+type Mix = { ids: string[]; songs: (Track | undefined)[]; cover?: Track; state: 'ok' | 'loading' | 'down'; retry: () => void; at: (id: string) => void; winding: React.RefObject<boolean>; step: (by: number) => string | undefined };
 type Player = ReturnType<typeof usePlayer>;
 
 /** The deck with the sender's own cassette in it, the note pinned on cork, then the way to send one back.
@@ -91,17 +94,29 @@ function TapeView({ tape, t, player, back, phone, waiting, mix }: { mix?: Mix; t
     // A mixtape winds to the next or the previous song; back from the first one starts it over, forward from the voice message goes to it.
     if (mix) { const to = dir === 'ff' && player.inIntro ? t?.id : mix.step(dir === 'ff' ? 1 : -1) ?? (dir === 'rw' ? t?.id : undefined); if (to) player.load(to, false); }
     else player.seek(player.time + (dir === 'ff' ? 15 : -15));
-    try { whirr(dir === 'ff'); } catch { /* no Web Audio: skip silently */ }
+    turn(dir, 700);
+  };
+  const hush = useRef<(() => void) | undefined>(undefined);
+  const turn = (dir: 'ff' | 'rw', ms: number) => {
+    hush.current?.(); try { hush.current = whirr(dir === 'ff', ms); } catch { /* no Web Audio: skip silently */ }
     setWind(dir); clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => { setWind(null); if (resume.current) { resume.current = false; void live.current.play(); } }, 700);
+    timer.current = window.setTimeout(() => { setWind(null); if (mix) mix.winding.current = false; if (resume.current) { resume.current = false; void live.current.playReady(); } }, ms);
+  };
+  // A song clicked in the list: the tape winds to it, further for a song further along, then it plays.
+  const pick = (s: Track) => {
+    const from = player.inIntro ? -1 : mix!.ids.indexOf(t!.id), n = mix!.ids.indexOf(s.id) - from;
+    if (!n) return void player.play();
+    resume.current = true; player.stop(); mix!.at(s.id);
+    player.load(s.id, false); void player.probe(); // started, and held, inside the tap: iPhones then let it play after the winding
+    mix!.winding.current = true; turn(n > 0 ? 'ff' : 'rw', windMs(n));
   };
   const name = tape.fromName;
   const n = mix && t ? `${mix.ids.indexOf(t.id) + 1}/${mix.ids.length} ` : '';
   // Mixtapes are made on computers for now; a phone offers a song instead.
   const own = phone ? { href: '/songs?send=1', text: 'Send a friend a song' } : { href: '/songs?make=1', text: 'Make your own mixtape' };
   const deck = t && cover ? (
-    <TapeDeck t={t} songs={!!mix} playing={player.playing} wind={wind} first={first} className={`reels${player.sounding ? ' on' : ''}${wind ? ` ${wind}` : ''}`}
-      onToggle={() => (player.playing ? player.stop() : void player.play())} onSkip={skip}
+    <TapeDeck t={t} songs={!!mix} playing={player.playing || !!wind} wind={wind} first={first} className={`reels${player.sounding ? ' on' : ''}${wind ? ` ${wind}` : ''}`}
+      onToggle={() => { if (wind) { hush.current?.(); clearTimeout(timer.current); setWind(null); if (mix) mix.winding.current = false; resume.current = false; } if (player.playing) player.stop(); else if (!wind) void player.play(); }} onSkip={skip}
       say={waiting ? `TAP ANYWHERE TO PLAY ▶ A TAPE FROM ${name.toUpperCase()}` : player.ended ? (mix ? (phone ? 'YOUR TURN! SEND A FRIEND A SONG' : 'YOUR TURN! MAKE YOUR OWN MIXTAPE') : `YOUR TURN! SEND ${name.toUpperCase()} A TAPE`) : player.buffering ? 'LOADING…' : player.inIntro ? `A message from ${name}` : mix ? `${n}${t.title} – ${t.artist}` : undefined} recTip={mix ? own.text : `Send a tape to ${name} with a message`}>
       <div className="slot"><Cassette shell={look.sh} colours={pal} hue={tape.hue ?? undefined} clear={tape.clear} sticker={tape.sticker} dress={tape.style} art={cover.art} words={look.tape} decor={look.decor} label={look.label ?? labelFor(pal)} solo photo /></div>
       <span className="dshade" aria-hidden="true" />
@@ -118,8 +133,8 @@ function TapeView({ tape, t, player, back, phone, waiting, mix }: { mix?: Mix; t
   );
   const have = mix?.songs.filter((s) => !!s) ?? [];
   const tracks = mix && (
-    <CaseBack look={tape.style ?? PLAIN} title={tape.words} sub={<>by {name}{tape.toName && `, for ${tape.toName}`} · {songCount(mix.ids.length)}{have.length > 0 && `, ${mins(secsOf(have))} min`}</>}>
-      <Songs ids={mix.ids} songs={mix.songs} now={player.inIntro ? undefined : t?.id} playing={player.playing} down={mix.state === 'down'} onPick={mix.pick} />
+    <CaseBack look={tape.style ?? PLAIN} title={tape.words} sub={<>by {tape.madeBy ?? name}{tape.toName && `, for ${tape.toName}`}{tape.madeBy && `, sent by ${name}`} · {songCount(mix.ids.length)}{have.length > 0 && `, ${mins(secsOf(have))} min`}</>}>
+      <Songs ids={mix.ids} songs={mix.songs} now={player.inIntro ? undefined : t?.id} playing={player.playing || !!wind} down={mix.state === 'down'} onPick={pick} />
     </CaseBack>
   );
   const foot = (<>

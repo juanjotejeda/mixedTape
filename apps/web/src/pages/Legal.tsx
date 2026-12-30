@@ -35,7 +35,7 @@ export const PrivacyPage = () => (
     <p>For a mixtape we store the ids of its songs, its title, your nickname and the look of the cassette, and a friend’s first name and a note if you add them.
       If you make it public, everyone can see the title, the nickname, the songs and the cassette on our home page. A public mixtape has no friend’s name, note or voice message.
       Your browser keeps a mixtape you haven’t finished, and a key that lets you take it off the home page or delete it under “Your tapes”.
-      If you like artists, your browser keeps their Audius ids, so the hearts are still there next time. When you send on a public mixtape from the home page, we count it, without who or to whom.</p>
+      If you like artists, your browser keeps their Audius ids, so the hearts are still there next time. When you send on a public mixtape from the home page, we store a private copy of it with your nickname, your friend’s name, your note and your voice message, and count on the original that it was sent, without who or to whom.</p>
 
     <h2>Voice messages</h2>
     <p>If you record a voice message for a tape, we store the recording with the tape so your friend can hear it. We only record after you agree and press Record,

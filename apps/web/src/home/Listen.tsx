@@ -1,21 +1,23 @@
 // The home page and the artist pages. One player for both: going from one to the other keeps the tape playing.
 import { useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from 'react';
 import { MOODS } from '@mixedtape/shared';
-import { cookieSettings } from '../Consent';
-import { copyText } from '../copy';
-import { getJSON, newList, NO_COVER, store, urlFor, type Artist, type Track } from '../pile/audius';
+import { Footer } from '../Footer';
+import { usePhone } from '../phone';
+import { getJSON, newList, NO_COVER, store, streamUrl, urlFor, type Artist, type Track } from '../pile/audius';
 import { Case, Cassette, nextMirror } from '../pile/Case';
 import { insertAfter, primeSounds } from '../pile/insert';
 import { mins, secsOf, songCount, useTracks } from '../pile/mix';
 import { labelFor, useCoverPalette } from '../pile/palette';
-import { TapeDeck, Ticker, usePhone, type Wind } from '../pile/Pile';
+import { TapeDeck, Ticker, type Wind } from '../pile/Pile';
 import { spineLook } from '../pile/spines';
 import logo from '../pile/logo-retro.webp';
 import { lookOfTape, usePlayer } from '../tape/common';
 import { whirr } from '../tape/Player';
+import { windMs } from '../tape/wind';
 import { count, Report } from '../tape/Tape';
 import { getUsers, shelves, support, useArtist, useLikes, webUrl, type Mix, type User } from './data';
-import meter from './meter.webp';
+import { Meters } from './Meters';
+import { Send } from './Send';
 import './home.css';
 
 const LIVE = /(^|\.)mymixtape\.fun$/.test(location.hostname);
@@ -79,21 +81,34 @@ export function Listen() {
   const tape = useTracks(now?.ids ?? NONE), songs = tape.songs.filter((t) => !!t);
   const [at, setAt] = useState<string>();
   const song = songs.find((t) => t.id === at) ?? songs[0];
-  const [preview, setPreview] = useState(false), [going, setGoing] = useState(false), [wind, setWind] = useState<Wind>(null);
+  const [going, setGoing] = useState(false), [wind, setWind] = useState<Wind>(null);
   const near = (by: number) => { const to = songs[songs.indexOf(song!) + by]; if (to) setAt(to.id); return to?.id; };
-  const player = usePlayer(song?.id ?? now?.ids[0], undefined, undefined, () => (preview ? undefined : near(1)));
+  const player = usePlayer(song?.id ?? now?.ids[0], undefined, undefined, () => near(1));
   const live = useRef(player); live.current = player;
   const insert = useRef<(() => void) | null>(null), timer = useRef(0), resume = useRef(false), deck = useRef<HTMLElement>(null), first = useRef<HTMLButtonElement>(null);
-  const halt = () => { insert.current?.(); insert.current = null; clearTimeout(timer.current); resume.current = false; setWind(null); setGoing(false); player.stop(); setPreview(false); };
-  useEffect(() => { primeSounds(); return () => { insert.current?.(); clearTimeout(timer.current); }; }, []);
+  const hush = useRef<(() => void) | undefined>(undefined);
+  const halt = () => { insert.current?.(); insert.current = null; hush.current?.(); clearTimeout(timer.current); resume.current = false; setWind(null); setGoing(false); player.stop(); };
+  useEffect(() => { primeSounds(); return () => { insert.current?.(); hush.current?.(); clearTimeout(timer.current); }; }, []);
+  /** Winds the tape: the reels race with their sound. Then, if it was playing or a song was picked, it plays. */
+  const windOn = (dir: 'ff' | 'rw', ms: number) => {
+    hush.current?.(); try { hush.current = whirr(dir === 'ff', ms); } catch { /* no Web Audio: skip silently */ }
+    setWind(dir); clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => { setWind(null); setGoing(false); if (resume.current) { resume.current = false; void live.current.playReady(); } }, ms);
+  };
   /** Puts a tape in: the cassette's clunk, then the music. The sound is started, and held, inside the click, so iPhones let it play. */
-  const put = (n: Now, id = n.ids.find((x) => store.byId.has(x)) ?? n.ids[0], short = false) => {
-    halt(); setPicked(n); setAt(id); setPreview(short); setGoing(true);
+  const put = (n: Now, id = n.ids.find((x) => store.byId.has(x)) ?? n.ids[0]) => {
+    halt(); setPicked(n); setAt(id); setGoing(true);
     player.load(id, false); void player.probe();
     insert.current = insertAfter(reduced() ? 0 : 350, () => { insert.current = null; setGoing(false); void live.current.playReady(); });
     if (innerWidth <= 820 && !loc.artist) deck.current?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' }); // the player is further up
   };
-  const pick = (t: Track) => { if (on && t.id === song?.id && !preview) return halt(); halt(); setPicked(now); setAt(t.id); player.load(t.id, true); };
+  /** A song clicked on the list: the tape winds to it, further for a song further along, and then it plays. */
+  const pick = (t: Track) => {
+    const n = songs.indexOf(t) - songs.indexOf(song!);
+    if (!n) return toggle();
+    halt(); setPicked(now); setAt(t.id); setGoing(true); resume.current = true;
+    player.load(t.id, false); void player.probe(); windOn(n > 0 ? 'ff' : 'rw', windMs(n));
+  };
   const on = player.playing || going;
   const is = (key: string) => on && now?.key === key;
   const toggle = () => { if (on) halt(); else if (now) { setPicked(now); void player.play(); } };
@@ -101,39 +116,46 @@ export function Listen() {
   const skip = (dir: 'ff' | 'rw') => {
     if (insert.current) halt();
     if (player.playing) { resume.current = true; player.stop(); }
-    setPicked(now); setPreview(false);
+    setPicked(now);
     if (songs.length > 1) { const to = near(dir === 'ff' ? 1 : -1) ?? (dir === 'rw' ? song?.id : undefined); if (to) player.load(to, false); } else player.seek(player.time + (dir === 'ff' ? 15 : -15));
-    try { whirr(dir === 'ff'); } catch { /* no Web Audio: skip silently */ }
-    setWind(dir); clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => { setWind(null); if (resume.current) { resume.current = false; void live.current.play(); } }, 700);
+    windOn(dir, 700);
   };
-  useEffect(() => { if (preview && player.playing && player.time >= 30) halt(); }, [preview, player.playing, player.time]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (now?.mix && player.playing && !preview && player.time > 3) count(now.mix.id, 'played'); }, [now?.key, player.playing, preview, player.time > 3]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (now?.mix && player.playing && player.time > 3) count(now.mix.id, 'played'); }, [now?.key, player.playing, player.time > 3]); // eslint-disable-line react-hooks/exhaustive-deps
   // Audius didn't answer: ask again by itself.
   const down = tape.state === 'down' || known.state === 'down';
   useEffect(() => { if (!down) return; const id = setTimeout(() => { if (tape.state === 'down') tape.retry(); if (known.state === 'down') known.retry(); }, 15000); return () => clearTimeout(id); }, [down]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const say = !now ? 'mymixtape.fun' : tape.state === 'down' ? 'THE MUSIC IS TAKING A BREAK. WE KEEP TRYING' : tape.state === 'ok' && !songs.length ? 'THESE SONGS ARE NO LONGER ON AUDIUS'
-    : player.buffering ? 'LOADING…' : !on || !song ? `${now.title} – press play` : preview ? `Preview 0:30 – ${song.title}` : `${songs.length > 1 ? `${songs.indexOf(song) + 1}/${songs.length} ` : ''}${song.title} – ${song.artist}`;
+    : player.buffering ? 'LOADING…' : wind && song ? `${wind === 'ff' ? '▶▶' : '◀◀'} ${song.title}` : !on || !song ? `${now.title} – press play` : `${songs.length > 1 ? `${songs.indexOf(song) + 1}/${songs.length} ` : ''}${song.title} – ${song.artist}`;
   const reels = `reels${player.sounding ? ' on' : ''}${wind ? ` ${wind}` : ''}`;
 
-  // ---- Sending the tape on: its link, copied (phones: their own share sheet) ----
-  const [sent, setSent] = useState('');
-  const share = async (m: Mix) => {
-    const url = `${location.origin}/t/${m.id}`;
-    try { if (phone && navigator.share) await navigator.share({ title: `${m.title}, a mixtape by ${m.by}`, url }); else if (await copyText(url)) { setSent(m.id); setTimeout(() => setSent(''), 4000); } else prompt('Copy this link and send it to a friend', url); }
-    catch { return; } // they closed the share sheet
-    void fetch(`/api/tapes/${m.id}/events`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"type":"delivered"}' }).catch(() => {});
+  // ---- A taste of a tape: 30 seconds from its own button. The player and what's in it stay as they are. ----
+  const [taste, setTaste] = useState<{ key: string; at: number }>(), ear = useRef<HTMLAudioElement | null>(null);
+  const quiet = () => { ear.current?.pause(); setTaste(undefined); };
+  const sample = (m: Mix) => {
+    if (taste?.key === m.id) return quiet();
+    if (on) halt();
+    const a = (ear.current ??= new Audio());
+    a.ontimeupdate = () => { if (a.currentTime >= 30) quiet(); else if (!a.paused) setTaste({ key: m.id, at: a.currentTime }); };
+    a.onended = a.onerror = quiet;
+    a.src = streamUrl(m.tracks.find((id) => store.byId.has(id)) ?? m.trackId); setTaste({ key: m.id, at: 0 });
+    void a.play().catch((e) => { if (e?.name !== 'AbortError') quiet(); });
   };
+  useEffect(() => { if (on) quiet(); }, [on]);
+  useEffect(() => () => ear.current?.pause(), []);
+
+  // ---- Sending what's in the player, right here ----
+  const [sending, setSending] = useState<Now>();
+  const send = () => { halt(); quiet(); history.pushState({ send: 2 }, ''); setSending(now); };
 
   // Mixtapes are made on computers for now; a phone offers a song instead.
   const make = phone ? { href: '/songs?send=1', children: 'Send a song' } : { href: '/songs?make=1', children: 'Make a mixtape' };
-  const p: Shelf = { is, preview, put, likes, flip, stop: halt };
+  const p: Shelf = { is, put, likes, flip, stop: halt, sample, taste };
   const find = <Search key={loc.q} q={loc.q} go={go} />;
-  const player2 = { reels, say, on, toggle, skip, wind };
-  return (
-    <div className="hm" onClick={follow}>
-      <div className="hm-page">
+  const player2 = { player, reels, say, on, toggle, skip };
+  return (<>
+    <div className="hm" inert={!!sending}>
+      <div className="hm-page" onClick={follow}>
         <a href="/" className="hm-mlogo" aria-label="mymixtape.fun, home"><img src={logo} alt="" /></a>
         <Rail loc={loc} phone={phone} />
         {loc.artist ? <ArtistPage key={loc.artist} id={loc.artist} mixes={list ?? []} find={find} make={make} p={p} playSong={(t) => (is(`s:${t.id}`) || (on && song?.id === t.id) ? halt() : put(ofSong(t)))} nowSong={on ? song?.id : undefined}>
@@ -148,9 +170,8 @@ export function Listen() {
                 {now && <span className="dshade" aria-hidden="true" />}
               </TapeDeck>
             </div>
-            <div className="hm-meters" aria-hidden="true"><img src={meter} alt="" /><img src={meter} alt="" /></div>
-            {now && <div className="hm-send">{now.mix ? <button type="button" className="pill" onClick={() => void share(now.mix!)}><b aria-live="polite">{sent === now.key ? 'Link copied' : 'Send this tape'}</b><span><Ic n="go" s={20} /></span></button>
-              : <Pill href={`/songs?song=${now.ids[0]}`}>Send this song</Pill>}</div>}
+            <Meters player={player} />
+            {now && song && <div className="hm-send"><button type="button" className="pill" onClick={send}>{now.mix ? 'Send this tape' : 'Send this song'}<span><Ic n="go" s={20} /></span></button></div>}
             {now?.mix && <><h2>On this tape</h2>
               <ol>{tape.songs.map((t, i) => t ? <Row key={t.id} t={t} on={on && t.id === song?.id} play={() => pick(t)} /> : <li key={now.ids[i]} className="hm-row gone"><span>{tape.state === 'ok' ? 'This song is no longer on Audius' : tape.state === 'down' ? 'Waiting for the music…' : '\u00a0'}</span></li>)}</ol></>}
             {now && <div className="hm-small">{song && <a href={song.url} target="_blank" rel="noopener">View this song on Audius</a>}{now.mix && <Report key={now.key} id={now.mix.id} />}</div>}
@@ -165,12 +186,13 @@ export function Listen() {
           </main>
         </>}
       </div>
-      <Foot make={make} />
     </div>
-  );
+    <div onClick={follow} inert={!!sending}><Footer /></div>
+    {sending && store.byId.get(sending.ids[0]) && <Send t={store.byId.get(sending.ids[0])!} mix={sending.mix} hue={sending.mix ? undefined : spineLook(store.byId.get(sending.ids[0])!.i).colours.h} onClose={() => setSending(undefined)} />}
+  </>);
 }
 const NONE: string[] = [], BLANK = { id: '', title: '', artist: '' } as Track;
-type Shelf = { is: (key: string) => boolean; preview: boolean; put: (n: Now, id?: string, short?: boolean) => void; likes: string[]; flip: (id: string) => void; stop: () => void };
+type Shelf = { is: (key: string) => boolean; put: (n: Now, id?: string) => void; sample: (m: Mix) => void; taste?: { key: string; at: number }; likes: string[]; flip: (id: string) => void; stop: () => void };
 
 function Rail({ loc, phone }: { loc: Loc; phone: boolean }) {
   const home = !loc.artist && !loc.see && !loc.q;
@@ -201,10 +223,10 @@ const times = (n: number) => `Sent ${n} ${n === 1 ? 'time' : 'times'}`;
 const Tile = ({ m, p }: { m: Mix; p: Shelf }) => <button type="button" className="hm-tile" aria-label={`Play ${m.title}, a mixtape by ${m.by}`} onClick={() => p.put(ofMix(m))}><Tape now={ofMix(m)} wait /><b>{m.title}</b><i>{m.by}, {long(m)}</i></button>;
 /** The box with its tape half out. */
 function Box({ m, p, i }: { m: Mix; p: Shelf; i: number }) {
-  const cover = store.byId.get(m.trackId), playing = p.is(m.id) && p.preview;
+  const cover = store.byId.get(m.trackId), at = p.taste?.key === m.id ? p.taste.at : undefined;
   const c = { ...(cover ?? { ...BLANK, i, art: NO_COVER, mirrors: [], url: '', secs: 0, genre: '' }), title: m.title, artist: m.by };
   return <li className="hm-case"><button type="button" className="pull" aria-label={`Play ${m.title}`} onClick={() => p.put(ofMix(m))}><span className="peek"><Tape now={ofMix(m)} /></span><span className="box-in"><Case key={c.art} t={c} /></span></button>
-    <div><b>{m.title}</b><i><span>{m.by}</span>{m.sent > 0 ? times(m.sent) : long(m)}</i><button type="button" className="prev" onClick={() => (playing ? p.stop() : p.put(ofMix(m), undefined, true))}><span><Tri s={12} /></span>{playing ? 'Stop preview' : 'Preview 30 sec'}</button></div></li>;
+    <div><b>{m.title}</b><i><span>{m.by}</span>{m.sent > 0 ? times(m.sent) : long(m)}</i><button type="button" className="prev" aria-pressed={at !== undefined} aria-label={at === undefined ? `Preview 30 seconds of ${m.title}` : 'Stop the preview'} style={at === undefined ? undefined : { '--part': `${(at / 30) * 100}%` } as React.CSSProperties} onClick={() => p.sample(m)}><span>{at === undefined ? <Tri s={12} /> : <svg aria-hidden="true" width="9" height="9" viewBox="0 0 10 10" fill="currentColor"><path d="M0 0h10v10H0z" /></svg>}</span>{at === undefined ? 'Preview 30 sec' : <time>{len(Math.ceil(30 - at))} left</time>}</button></div></li>;
 }
 const Face = ({ a, p }: { a: Artist; p: Shelf }) => { const liked = p.likes.includes(a.id); return <li><a href={`/artist/${a.id}`}><img src={a.pic || NO_COVER} data-mirrors={a.mirrors.join(' ')} onError={nextMirror} alt="" loading="lazy" /><b>{a.name}</b></a>
   <button type="button" className="heart" aria-pressed={liked} aria-label={`Like ${a.name}`} onClick={() => p.flip(a.id)}><span><Ic n="heart" s={17} /></span></button></li>; };
@@ -259,14 +281,14 @@ function Results({ q, list, p }: { q: string; list?: Mix[]; p: Shelf }) {
   </>;
 }
 
-type Bar = { now: Now; reels: string; say: string; on: boolean; toggle: () => void; skip: (d: 'ff' | 'rw') => void; ref: React.Ref<HTMLElement> };
+type Bar = { now: Now; player: ReturnType<typeof usePlayer>; reels: string; say: string; on: boolean; toggle: () => void; skip: (d: 'ff' | 'rw') => void; ref: React.Ref<HTMLElement> };
 /** The slim player along the bottom of an artist's page. */
-function Rack({ now, reels, say, on, toggle, skip, ref }: Bar) {
+function Rack({ now, player, reels, say, on, toggle, skip, ref }: Bar) {
   const key = (name: string, d: string, act: () => void, pressed?: boolean) => <button type="button" aria-label={name} aria-pressed={pressed} onClick={act}><svg aria-hidden="true" height="13" viewBox="0 0 30 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d={d} /></svg></button>;
   return <section aria-label="Player" className="hm-rack" ref={ref}>
     <span className={`t ${reels}`}><Tape now={now} /></span>
     <div className="words"><p className="strip"><Ticker text={say} /></p><p>{now.title}, by {now.by}</p></div>
-    <div className="hm-meters" aria-hidden="true"><img src={meter} alt="" /><img src={meter} alt="" /></div>
+    <Meters player={player} />
     <div className="keys">{key('Back', 'M14 2 3 8l11 6zM26 2 15 8l11 6z', () => skip('rw'))}{key('Stop', 'M9 2h12v12H9z', () => on && toggle())}{key('Play', 'M9 2l13 6-13 6z', () => !on && toggle(), on)}{key('Next', 'M4 2l11 6-11 6zM16 2l11 6-11 6z', () => skip('ff'))}</div>
   </section>;
 }
@@ -301,16 +323,4 @@ function ArtistPage({ id, mixes, find, make, p, playSong, nowSong, children }: {
       {children}
     </main>
   );
-}
-
-function Foot({ make }: { make: { href: string; children: string } }) {
-  const col = (name: string, l: [string, string][], extra?: ReactNode) => <nav aria-label={name}><h2>{name}</h2><ul>{l.map(([t, href]) => <li key={t}><a href={href}>{t}</a></li>)}{extra}</ul></nav>;
-  return <footer className="hm-foot"><div>
-    <div className="cols"><div className="lead"><a href="/" aria-label="mymixtape.fun, home"><img src={logo} alt="" /></a><p>Make a tape of songs your friends have never heard.</p><Pill {...make} /></div>
-      <div className="lists">{col('Listen', [['Mixtapes', '/?see=mixtapes'], ['Trending', '/?see=trending'], ['Worth a listen', '/?see=worth'], ['Artists', '/?see=artists']].filter(([, h]) => !LIVE || !/trending|worth/.test(h)) as [string, string][])}
-        {col('Make', [...(make.children === 'Make a mixtape' ? [['Make a mixtape', '/songs?make=1'] as [string, string]] : []), ['Send one song', '/songs?send=1'], ['Your tapes', '/tapes']])}
-        {col('About', [['How it works', '/how-it-works'], ['Wishes', '/wishes'], ['Audius', 'https://audius.co']])}
-        {col('Legal', [['Privacy', '/privacy'], ['Terms', '/terms'], ['Legal notice', '/imprint']], <li><button type="button" onClick={cookieSettings}>Cookie settings</button></li>)}</div></div>
-    <div className="end"><span>Songs and artwork come live from Audius. The music belongs to the artists.</span><span><a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">Audius API Terms</a><a href="https://audius.co/legal/privacy-policy" target="_blank" rel="noopener">Audius privacy policy</a></span></div>
-  </div></footer>;
 }
