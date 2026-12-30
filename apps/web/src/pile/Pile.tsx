@@ -16,6 +16,7 @@ import { MAX, useRecorder, type VoiceTake } from '../tape/Voice';
 import { useFinish, type Reply } from './Finish';
 import deckImg from './deck.webp';
 import { TAPE } from './tapeLayers';
+import keyDown from './key-down.webp';
 import { Footer } from '../Footer';
 import { Shelf } from './Shelf';
 import type { CratesHandle } from './Crates';
@@ -85,7 +86,7 @@ export function PilePage() {
   useEffect(() => {
     let id = 0;
     const later = () => { id = window.setTimeout(() => {
-      for (const u of [deckImg, ...Object.values(TAPE).filter((u) => u !== TAPE.solid && u !== TAPE.glass)]) { const i = new Image(); i.fetchPriority = 'low'; i.src = u; } // after the covers
+      for (const u of [deckImg, keyDown, ...Object.values(TAPE).filter((u) => u !== TAPE.solid && u !== TAPE.glass)]) { const i = new Image(); i.fetchPriority = 'low'; i.src = u; } // after the covers
       void document.fonts?.load("700 12px 'Doto'", 'A').catch(() => {});
       primeSounds();
     }, 1500); };
@@ -538,10 +539,9 @@ const M_STEPS = ['Pick a song you like', 'Record a message', 'Customize your tap
 // The ring round the key in focus is for people on a keyboard: opening a tape with a click focuses PLAY too, without the ring.
 if (typeof document !== 'undefined') for (const [e, by] of [['keydown', 'keys'], ['pointerdown', 'pointer']]) addEventListener(e, () => { document.documentElement.dataset.by = by; }, true);
 
-/** The cassette player (deck3d/, seen straight on): the song on its ticker; the light behind a key's icon is on while the key is down.
+/** The cassette deck (References/tapePlayer.psd, 988 x 1029): the song on its display, PLAY / STOP / FF work, REW and REC are only the picture.
  *  `children` go over the deck's window (the phone's cassette). */
-const light = (d: string) => <svg viewBox="-14 -14 28 28" aria-hidden="true"><path d={d} /></svg>;
-const LIGHT = { play: light('M-4.6-5.4 4.6 0-4.6 5.4Z'), rw: light('M-.4-5.4-9.6 0-.4 5.4ZM9.6-5.4.4 0 9.6 5.4Z'), ff: light('M.4-5.4 9.6 0 .4 5.4ZM-9.6-5.4-.4 0-9.6 5.4Z'), stop: light('M-5-5H5V5H-5Z'), rec: light('M-5.8 0a5.8 5.8 0 1 0 11.6 0a5.8 5.8 0 1 0-11.6 0') };
+const icon = (d: string, w: number, h: number) => <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true"><path d={d} /></svg>;
 /** Step 2: the deck records. REC records, STOP stops, PLAY plays the message back; the display says what's happening. */
 type Rec2 = { phase: 'ready' | 'rec' | 'done'; secs: number; level: number; take: number; heard: number; listening: boolean; onRec: () => void; onStop: () => void; onPlay: () => void };
 const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -587,18 +587,19 @@ export function TapeDeck({ t, playing, wind, onToggle, onSkip, first, rec2, say,
       {children}
       <p className={`lcd${rec2 ? ' two' : ''}`} aria-live={rec2 ? 'off' : undefined}>{rec2 ? lcd2(rec2) : <Ticker text={say ?? `${t.title} – ${t.artist}`} />}</p>
       {rec2 ? (<>
-        <button type="button" className="key play" aria-label="Play your message" aria-pressed={rec2.listening} aria-disabled={rec2.phase !== 'done'} onClick={rec2.onPlay}>{LIGHT.play}</button>
-        <button type="button" className="key rw" aria-label="Back 15 seconds" aria-disabled="true">{LIGHT.rw}</button>
-        <button type="button" className="key ff" aria-label="Skip ahead 15 seconds" aria-disabled="true">{LIGHT.ff}</button>
-        <button type="button" className="key stop" aria-label="Stop" onClick={rec2.onStop}>{LIGHT.stop}</button>
-        <button ref={first} type="button" className={`key rec on${rec2.phase === 'ready' ? ' glow' : ''}`} aria-label="Record your message" aria-pressed={rec2.phase === 'rec'} onClick={rec2.onRec}>{LIGHT.rec}</button>
+        <button type="button" className="key rw" aria-label="Back 15 seconds" aria-disabled="true">{icon('M52.5 1.5 27 14.5 52.5 27.5ZM27 1.5 1.5 14.5 27 27.5Z', 54, 29)}</button>
+        <button type="button" className="key ff" aria-label="Skip ahead 15 seconds" aria-disabled="true">{icon('M1.5 1.5 27 14.5 1.5 27.5ZM27 1.5 52.5 14.5 27 27.5Z', 54, 29)}</button>
+        <button type="button" className="key stop" aria-label="Stop" onClick={rec2.onStop}>{icon('M1.5 1.5h33v25h-33Z', 36, 28)}</button>
+        <button type="button" className="key play" aria-label="Play your message" aria-pressed={rec2.listening} aria-disabled={rec2.phase !== 'done'} onClick={rec2.onPlay}>{icon('M1.5 1.5 39.5 15 1.5 28.5Z', 41, 30)}</button>
+        <button ref={first} type="button" className="key rec on" aria-label="Record your message" aria-pressed={rec2.phase === 'rec'} onClick={rec2.onRec}>
+          <span className={`dot${rec2.phase === 'ready' ? ' glow' : ''}`} hidden={rec2.phase === 'done'} /></button>
         {rec2.phase === 'ready' && <span className="rec-tip">Press REC and say hi</span>}
       </>) : (<>
-      <button ref={first} type="button" className="key play" aria-label="Play" aria-pressed={playing} onClick={() => !playing && onToggle()}>{LIGHT.play}</button>
-      <button type="button" className="key rw" aria-label="Back 15 seconds" aria-pressed={wind === 'rw'} onClick={() => onSkip('rw')}>{LIGHT.rw}</button>
-      <button type="button" className="key ff" aria-label="Skip ahead 15 seconds" aria-pressed={wind === 'ff'} onClick={() => onSkip('ff')}>{LIGHT.ff}</button>
-      <button type="button" className="key stop" aria-label="Stop" onClick={() => playing && onToggle()}>{LIGHT.stop}</button>
-      <button type="button" className="key rec" aria-label="Record" aria-disabled="true" aria-describedby={rec ? 'rec-tip' : undefined} onClick={sayRec}>{LIGHT.rec}</button>
+      <button type="button" className="key rw" aria-label="Back 15 seconds" aria-pressed={wind === 'rw'} onClick={() => onSkip('rw')}>{icon('M52.5 1.5 27 14.5 52.5 27.5ZM27 1.5 1.5 14.5 27 27.5Z', 54, 29)}</button>
+      <button type="button" className="key ff" aria-label="Skip ahead 15 seconds" aria-pressed={wind === 'ff'} onClick={() => onSkip('ff')}>{icon('M1.5 1.5 27 14.5 1.5 27.5ZM27 1.5 52.5 14.5 27 27.5Z', 54, 29)}</button>
+      <button type="button" className="key stop" aria-label="Stop" onClick={() => playing && onToggle()}>{icon('M1.5 1.5h33v25h-33Z', 36, 28)}</button>
+      <button ref={first} type="button" className="key play" aria-label="Play" aria-pressed={playing} onClick={() => !playing && onToggle()}>{icon('M1.5 1.5 39.5 15 1.5 28.5Z', 41, 30)}</button>
+      <button type="button" className="key rec" aria-label="Record" aria-disabled="true" aria-describedby={rec ? 'rec-tip' : undefined} onClick={sayRec} />
       {rec && <span id="rec-tip" className="rec-tip" role="status">{recTip}</span>}
       </>)}
     </div>
@@ -706,9 +707,9 @@ function Opened({ trouble, t, shot, hue, playing, sounding, wind, onToggle, onSk
     </div>
   );
   // Desktop: the case beside the deck; the cassette leaves the case for the deck's window.
-  // Sizes in deck units: case 166 wide, 34 gap, deck 340 x 340, then the steps and the Audius line under the deck (66 units + 42 px, pile.css).
+  // Sizes in deck units: case 166 wide, 34 gap, deck 326 x 340, then the steps and the Audius line under the deck (66 units + 42 px, pile.css).
   // As big as fits.
-  const k = Math.max(0.6, Math.min(1.6, (innerHeight - 176) / 406, (innerWidth - 64) / 540)).toFixed(2);
+  const k = Math.max(0.6, Math.min(1.6, (innerHeight - 176) / 406, (innerWidth - 64) / 526)).toFixed(2);
   return (
     <div className={`overlay${by3d ? ' by3d' : ''}${flying ? ' flying' : ''}`} role="dialog" aria-modal="true" aria-label={t.title}>
       <button type="button" className="backdrop" aria-label="Put the tape back" onClick={shut} tabIndex={later ? -1 : undefined} />
