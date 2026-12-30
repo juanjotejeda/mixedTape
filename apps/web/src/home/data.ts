@@ -69,19 +69,25 @@ export function useLikes() {
   return { likes, flip };
 }
 
-/** Audius has some fifty genres; for finding an artist these few are enough. */
-const GENRES_OF: Record<string, string[]> = {
-  Electronic: ['Ambient', 'Deep House', 'Disco', 'Downtempo', 'Drum & Bass', 'Dubstep', 'Electro', 'Electronic', 'Future Bass', 'Future House', 'Glitch Hop', 'Hardstyle', 'House', 'Hyperpop', 'Jersey Club', 'Jungle', 'Moombahton', 'Progressive House', 'Tech House', 'Techno', 'Trance', 'Tropical House', 'Vaporwave'],
-  'Hip-hop': ['Hip-Hop/Rap', 'Trap', 'Lo-Fi'], Pop: ['Pop'], 'R&B and soul': ['R&B/Soul', 'Funk'], 'Rock and metal': ['Rock', 'Metal', 'Punk', 'Alternative'],
-  'Folk and acoustic': ['Acoustic', 'Folk', 'Country', 'Blues'], 'Jazz and classical': ['Jazz', 'Classical', 'Soundtrack'], 'Latin and reggae': ['Latin', 'Reggae', 'Dancehall'], World: ['World', 'Devotional'], Other: ['Experimental'],
-};
-export const KINDS = Object.keys(GENRES_OF);
-export const kindOf = (genre: string) => KINDS.find((k) => GENRES_OF[k].includes(genre)) ?? 'Other';
-/** Which artists make which kind of music, going by these songs. Someone can be in several. */
-export function kindsOf(songs: Track[]) {
-  const m = new Map<string, Set<string>>();
-  for (const t of songs) if (t.by) { const k = kindOf(t.genre); m.set(k, (m.get(k) ?? new Set()).add(t.by.id)); }
-  return m;
+/** The songs of a genre played most this month, or ever. Null: no answer. */
+async function heard(genre: string, time: 'month' | 'allTime', limit: number): Promise<Track[] | null> {
+  const raw = await ask(`/tracks/trending?${new URLSearchParams({ genre, time, limit: String(limit) })}`), L = newList();
+  store.shape(raw ?? [], L); return raw && L.tracks;
+}
+/** Artists on Audius who make this kind of music: the ones played most this month, then the most played ever,
+ *  added behind as they come in. Undefined: loading. Null: no answer.
+ *  ponytail: about a hundred per genre; Audius gives songs by genre, not a list of all its artists. */
+export function useKind(genre?: string) {
+  const [got, set] = useState<{ genre: string; artists: Artist[] | null }>();
+  useEffect(() => {
+    if (!genre) return;
+    let gone = false;
+    const month = heard(genre, 'month', 100), ever = heard(genre, 'allTime', 100);
+    void month.then((l) => { if (!gone && l) set({ genre, artists: inTurn([l], 200) }); });
+    void Promise.all([month, ever]).then(([a, b]) => { if (!gone) set({ genre, artists: a || b ? inTurn([[...(a ?? []), ...(b ?? [])]], 200) : null }); });
+    return () => { gone = true; };
+  }, [genre]);
+  return got?.genre === genre ? got?.artists : undefined;
 }
 
 /** The genres these artists make most, at most three. `songs`: a list per artist. Each artist counts the same, however many songs they have. */
@@ -107,7 +113,7 @@ export function useSimilar(likes: string[], on: boolean) {
     let gone = false; const from = now.current;
     void (async () => {
       const songs = await Promise.all(from.slice(0, 6).map((id) => ask(`/users/${encodeURIComponent(id)}/tracks?limit=50&sort=plays`)));
-      const lists = await Promise.all(tasteOf(songs.map((l) => l ?? [])).map(async (genre) => { const L = newList(); store.shape((await ask(`/tracks/trending?${new URLSearchParams({ genre, time: 'month', limit: '50' })}`)) ?? [], L); return L.tracks; }));
+      const lists = await Promise.all(tasteOf(songs.map((l) => l ?? [])).map(async (g) => (await heard(g, 'month', 50)) ?? []));
       if (!gone) set(inTurn(lists.map((l) => l.filter((t) => !from.includes(t.by?.id ?? ''))), 36));
     })();
     return () => { gone = true; set(undefined); };

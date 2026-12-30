@@ -11,7 +11,7 @@ const round = (n: number) => Math.round(n * 10) / 10;
 
 /** A big cassette to decorate: tap a sticker, then drag it anywhere. The selected one gets handles: turn (top), size (corner), remove (×).
  *  `children` come after the stickers. */
-export function Deck({ shell, art, name, onName, labelColour, decor, onChange, children, photo = false, colours, hue, onHue, clear, onClear, sticker, onSticker, words, dress, rich }: { dress?: Style | null; rich?: Rich; hue?: number; onHue?: (h: number) => void; clear?: number; onClear?: (c: number) => void; sticker?: boolean; onSticker?: (on: boolean) => void; words?: string; shell: string; art?: string; name?: string; onName?: (v: string) => void; labelColour?: string; decor: DecorItem[]; onChange: (d: DecorItem[]) => void; children?: React.ReactNode; photo?: boolean; colours?: ShellColors }) {
+export function Deck({ shell, art, name, onName, labelColour, decor, onChange, children, photo = false, colours, hue, onHue, clear, onClear, sticker, onSticker, words, dress, by, rich }: { by?: string; dress?: Style | null; rich?: Rich; hue?: number; onHue?: (h: number) => void; clear?: number; onClear?: (c: number) => void; sticker?: boolean; onSticker?: (on: boolean) => void; words?: string; shell: string; art?: string; name?: string; onName?: (v: string) => void; labelColour?: string; decor: DecorItem[]; onChange: (d: DecorItem[]) => void; children?: React.ReactNode; photo?: boolean; colours?: ShellColors }) {
   useEffect(() => { if (onClear) for (const u of [TAPE.solid, TAPE.glass]) new Image().src = u; }, [!onClear]); // the slider's two ends, ready before it is moved
   const box = useRef<HTMLDivElement>(null);
   const tape = useRef<HTMLDivElement>(null);
@@ -95,7 +95,7 @@ export function Deck({ shell, art, name, onName, labelColour, decor, onChange, c
     <div className="editor">
       {rich && tab === 'Case' ? rich.back : <div ref={box} onPointerDown={(e) => { if (e.target === e.currentTarget || !(e.target as HTMLElement).closest('.piece')) setSel(null); }}>
         <div ref={tape} style={{ position: 'relative', maxWidth: 460 }}>
-          <Cassette shell={shell} art={art} label={labelColour} colours={colours} photo={photo} hue={hue} clear={clear} sticker={sticker} dress={dress} words={words} solo />
+          <Cassette shell={shell} art={art} label={labelColour} colours={colours} photo={photo} hue={hue} clear={clear} sticker={sticker} dress={dress} by={by} words={words} solo />
           {rich && drawing && <Draw style={rich.style} onStyle={rich.onStyle} />}
           <div className={photo ? 'on-photo' : undefined} style={{ position: 'absolute', inset: 0, zIndex: 2, containerType: 'inline-size' }}>
             {/* The tape's name is typed straight onto the label (unless it's asked for elsewhere). */}

@@ -51,7 +51,7 @@ function Row({ s, onForget }: { s: Sent; onForget: () => void }) {
   const name = s.title ?? `the tape for ${s.to}`;
   return (
     <li>
-      <div className="my-cass">{t && <Cassette shell="cover" words={t.words || s.title || `For ${s.to}`} decor={t.decor} hue={t.hue ?? 0} clear={t.clear} sticker={t.sticker} dress={t.style} solo photo />}</div>
+      <div className="my-cass">{t && <Cassette shell="cover" words={t.words || s.title || `For ${s.to}`} decor={t.decor} hue={t.hue ?? 0} clear={t.clear} sticker={t.sticker} dress={t.style} by={t.tracks ? t.madeBy ?? t.fromName : undefined} solo photo />}</div>
       <div className="my-info">
         <h2>{s.title ?? `For ${s.to}`}</h2>
         {t?.tracks?.length ? <p>{songCount(t.tracks.length)}{s.to && `, for ${s.to}`}. {t.public ? 'On the home page for everyone.' : 'Only with the link.'}</p> : null}
