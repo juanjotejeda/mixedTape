@@ -16,7 +16,7 @@ function facts(path: string) {
 /** The page's words, for readers that don't run the app (most AI crawlers). The app replaces them as soon as it starts. */
 function words(path: string) {
   const how = `<h2>How it works</h2><ol>${HOW.map(([n, t]) => `<li><b>${esc(n)}.</b> ${esc(t)}</li>`).join('')}</ol>`;
-  const body = path === '/' ? `<h1>Send a song to a friend on a digital mixtape</h1><p>${esc(ABOUT)}</p>${how}`
+  const body = path === '/' ? `<h1>Mixtapes of songs your friends have never heard</h1><p>${esc(ABOUT)}</p>${how}`
     : path === '/how-it-works' ? `<h1>How to send a digital mixtape</h1><p>${esc(ABOUT)}</p>${how}<h2>Questions</h2>${FAQ.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}`
     : `<h1>${esc(PAGES[path].title.split(' | ')[0])}</h1><p>${esc(PAGES[path].description)}</p>`;
   return `<section class="wrap legal late">${body}<p><a href="/">Home</a> · <a href="/how-it-works">How it works</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms</a> · <a href="/imprint">Legal notice</a></p></section>`;

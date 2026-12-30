@@ -12,7 +12,7 @@ export function TapesPage() {
     <section className="wrap mine">
       <h1>Your tapes</h1>
       <p className="lede">Tapes you send from this browser show up here, so you can find the link again and see when your friend plays it.</p>
-      <div className="actions"><a className="btn solid" href="/">Pick a song</a></div>
+      <div className="actions"><a className="btn solid" href="/songs?send=1">Pick a song</a></div>
     </section>
   );
   return (
@@ -21,7 +21,7 @@ export function TapesPage() {
       <p className="lede">Only this browser keeps this list. The links work even if you clear it, but you can’t hide or delete a mixtape from here afterwards.</p>
       <ul className="my-tapes">{list.map((s) => <Row key={s.id} s={s} onForget={() => setList(forgetTape(s.id))} />)}</ul>
       <div className="actions">
-        <a className="btn solid" href="/">Send another one</a>
+        <a className="btn solid" href="/songs?send=1">Send another one</a>
         <button type="button" className="btn ghost" onClick={() => setList(forgetTape())}>Clear the list</button>
       </div>
     </section>

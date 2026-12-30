@@ -50,7 +50,7 @@ export function Cassette({ shell, colours, art, words = '', solo = false, decor 
 
 // A content node can be down: fall back to the artwork mirrors Audius lists.
 // A node without CORS refuses the cover when asked for it readably: show it anyway, without cover colours.
-function nextMirror(e: SyntheticEvent<HTMLImageElement>) { tryNext(e.currentTarget); }
+export function nextMirror(e: SyntheticEvent<HTMLImageElement>) { tryNext(e.currentTarget); }
 function tryNext(img: HTMLImageElement, hung = false) {
   // A failed load may just be missing CORS: retry the same node plainly. A hung node gets nothing from a retry.
   if (img.crossOrigin !== null && !hung) { img.removeAttribute('crossorigin'); img.src = img.src; return; }

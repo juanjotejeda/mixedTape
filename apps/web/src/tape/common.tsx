@@ -136,7 +136,7 @@ export function usePlayer(trackId?: string, onFirstPlay?: () => void, intro?: { 
   /** Asks the browser whether sound may start, without a note of it playing (resolves false: needs a tap first). Then loads the music. */
   const probe = () => {
     const a = audio.current!;
-    if (!trackId) return Promise.resolve(false);
+    if (!live.current.trackId) return Promise.resolve(false);
     if (!a.src) a.src = srcOf(part.current);
     const p = a.play(); a.pause();
     return p.then(() => true, (e) => e?.name !== 'NotAllowedError').then((ok) => { if (ok) void whenReady(a, 0); return ok; });
@@ -183,7 +183,7 @@ export function Credits({ t }: { t: Track }) {
 }
 
 export const Missing = ({ what }: { what: string }) => (
-  <section className="wrap"><h1>{what}</h1><p className="lede"><a href="/">Go to the pile</a></p></section>
+  <section className="wrap"><h1>{what}</h1><p className="lede"><a href="/">Go to the home page</a></p></section>
 );
 
 /** The page takes the colour of the tape's label (no label: the usual grey, which also comes back on leaving). */

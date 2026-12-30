@@ -14,7 +14,7 @@ import { whirr } from './Player';
 
 const NONE: string[] = [];
 const counted = new Set<string>(); // one "opened" and one "played" per page load
-const count = (id: string, type: 'opened' | 'played') => {
+export const count = (id: string, type: 'opened' | 'played') => {
   if (counted.has(id + type)) return;
   counted.add(id + type);
   if (sentTapes().some((t) => t.id === id)) return; // its sender having a look isn't the friend playing it
@@ -66,7 +66,7 @@ export function TapePage({ id }: { id: string }) {
   const phone = usePhone();
   if (tape === undefined || (tape && t === undefined)) return <section className="wrap"><p className="lede">Loading your tape…</p></section>;
   if (!tape) return <Missing what="This tape isn’t here anymore" />;
-  const back = `/?${new URLSearchParams({ reply: tape.id })}`;
+  const back = `/songs?${new URLSearchParams({ reply: tape.id })}`;
   return <TapeView tape={tape} t={t} player={player} back={back} phone={phone} waiting={waiting}
     mix={mix ? { ids, songs: list.songs, cover: songs[0], state: list.state, retry: list.retry, pick: (s) => { setNow(s.id); player.load(s.id, true); }, step } : undefined} />;
 }
@@ -98,7 +98,7 @@ function TapeView({ tape, t, player, back, phone, waiting, mix }: { mix?: Mix; t
   const name = tape.fromName;
   const n = mix && t ? `${mix.ids.indexOf(t.id) + 1}/${mix.ids.length} ` : '';
   // Mixtapes are made on computers for now; a phone offers a song instead.
-  const own = phone ? { href: '/', text: 'Send a friend a song' } : { href: '/?make=1', text: 'Make your own mixtape' };
+  const own = phone ? { href: '/songs?send=1', text: 'Send a friend a song' } : { href: '/songs?make=1', text: 'Make your own mixtape' };
   const deck = t && cover ? (
     <TapeDeck t={t} songs={!!mix} playing={player.playing} wind={wind} first={first} className={`reels${player.sounding ? ' on' : ''}${wind ? ` ${wind}` : ''}`}
       onToggle={() => (player.playing ? player.stop() : void player.play())} onSkip={skip}
@@ -151,7 +151,7 @@ function Fit({ text }: { text: string }) {
   return <p ref={p} className="hand">{text}</p>;
 }
 
-function Report({ id }: { id: string }) {
+export function Report({ id }: { id: string }) {
   const [reason, setReason] = useState('');
   const [state, setState] = useState<'idle' | 'busy' | 'sent' | 'error'>('idle');
   async function send(e: FormEvent) {

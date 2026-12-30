@@ -218,8 +218,15 @@ describe('mixtapes', () => {
   });
   it('a public one is listed, without anything meant for one person', async () => {
     const app = buildApp({ db }), { id } = (await post(app, { ...mix, public: true, toName: 'Sam', note: 'only for you', voice: { data: 'x', secs: 5 } })).json();
-    expect(await listed(app, id)).toEqual({ id, title: 'Late drive', by: 'DJ Nobody', trackId: 'aaa', songs: 3 });
+    expect(await listed(app, id)).toEqual({ id, title: 'Late drive', by: 'DJ Nobody', trackId: 'aaa', tracks: ['aaa', 'bbb', 'ccc'], shell: 'cover', label: 'cream', hue: null, clear: null, sticker: true, style: null, decor: [], sent: 0, plays: 0 });
     expect((await app.inject(`/api/tapes/${id}`)).json()).toMatchObject({ toName: '', note: '', voice: null });
+  });
+  it('counts plays and sends of a public one, and sends only of a public one', async () => {
+    const app = buildApp({ db }), pub = (await post(app, { ...mix, public: true })).json().id, own = (await post(app, mix)).json().id;
+    const say = (id: string, type: string) => app.inject({ method: 'POST', url: `/api/tapes/${id}/events`, payload: { type } });
+    for (const type of ['delivered', 'delivered', 'played', 'opened']) expect((await say(pub, type)).statusCode).toBe(204);
+    expect(await listed(app, pub)).toMatchObject({ sent: 2, plays: 1 });
+    expect((await say(own, 'delivered')).statusCode).toBe(404);
   });
   it('only its key can publish, hide or delete it', async () => {
     const app = buildApp({ db }), { id, key } = (await post(app, mix)).json();

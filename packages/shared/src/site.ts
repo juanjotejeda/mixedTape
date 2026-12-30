@@ -4,6 +4,10 @@ export const ORIGIN = 'https://www.mymixtape.fun';
 /** The pages search engines should list. Everything else (tapes above all: they carry people's names) stays out. */
 export const PAGES: Record<string, { title: string; description: string }> = {
   '/': {
+    title: 'Mixtapes of songs your friends have never heard | mymixtape.fun',
+    description: 'Play mixtapes full of independent artists in a real cassette player, make your own and send it to a friend. Free, no account and no app needed.',
+  },
+  '/songs': {
     title: 'Send a song to a friend on a digital mixtape | mymixtape.fun',
     description: 'Pick a song, record a voice message, decorate the cassette and send it to a friend as a link. Free, no account and no app needed.',
   },

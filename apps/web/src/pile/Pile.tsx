@@ -1,7 +1,7 @@
 import { caseLook, spineLook } from './spines';
 import { layFloor } from './floor';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { anyPile, belongs, EMOJI, FEELINGS, feelMoods, GENRES, getJSON, getTracks, inSeason, labelOf, MOODS, newList, newYear, OCCASIONS, START, store, streamUrl, urlFor, type List, type Track } from './audius';
+import { anyPile, belongs, EMOJI, FEELINGS, feelMoods, GENRES, getJSON, getTrack, getTracks, inSeason, labelOf, MOODS, newList, newYear, OCCASIONS, START, store, streamUrl, urlFor, type List, type Track } from './audius';
 import { Case, Cassette } from './Case';
 import logo from './logo.svg';
 import retro from './logo-retro.webp';
@@ -65,7 +65,7 @@ export function PilePage() {
   const [open, setOpen] = useState<Track | null>(null);
   const [openHue, setOpenHue] = useState<number>(); // the tape's own colour, so the cassette matches its case
   const flight = useRef<Flight | null>(null), shot = useRef<Shot | null>(null);
-  const [intro, setIntro] = useState(() => !new URLSearchParams(location.search).has('make')); // the welcome (logo, steps, button) over the dimmed pile; any click puts it away
+  const [intro, setIntro] = useState(() => !/[?&](make|send|song)=/.test(location.search)); // the welcome (logo, steps, button) over the dimmed pile; any click puts it away
   const [look, setLook] = useState<'crates' | 'pile' | 'grid'>('crates'); // the tapes in boxes, scattered, or in tidy rows (computers; phones and slow connections always have the stack)
   const phone = usePhone();
   const stack = phone || SLOW; // the lightest view: no covers, no 3D
@@ -94,8 +94,10 @@ export function PilePage() {
   const [mixing, setMixing] = useState(false), [nowId, setNow] = useState<string>();
   const now = mixSongs.find((t) => t.id === nowId) ?? mixSongs[0];
   const mixSent = useRef(false); // finished: closing it starts a new one
-  useEffect(() => { if (new URLSearchParams(location.search).has('make')) { setDraft({ on: true }); history.replaceState(history.state, '', '/'); } }, []);
-  const answered = () => { setReply(null); history.replaceState(history.state, '', '/'); };
+  useEffect(() => { if (new URLSearchParams(location.search).has('make')) { setDraft({ on: true }); history.replaceState(history.state, '', '/songs'); } }, []);
+  // "Send this song" on the home and artist pages: opens it here, ready to send.
+  useEffect(() => { const id = new URLSearchParams(location.search).get('song'); if (id) { history.replaceState(null, '', '/songs'); void getTrack(store, id).then((t) => (t ? openCase(t) : setMsg('That song is no longer on Audius.'))); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const answered = () => { setReply(null); history.replaceState(history.state, '', '/songs'); };
   const [playing, setPlaying] = useState(false);
   const [sounding, setSounding] = useState(false); // audio actually coming out: drives the reels
   useEffect(() => watchSound(audio.current!, setSounding), []);
@@ -407,7 +409,7 @@ export function PilePage() {
     wait.current = insertAfter(landed, go, true);
   };
   const put = () => {
-    if (!reply && location.search.includes('reply=')) history.replaceState(null, '', '/'); // answered: a reload starts fresh
+    if (!reply && location.search.includes('reply=')) history.replaceState(null, '', '/songs'); // answered: a reload starts fresh
     shot.current?.back(); shot.current = null;
     if (mixSent.current) { mixSent.current = false; clearDraft(); }
     hold(); stop(); setOpen(null); setMixing(false); setAsking(false); dirty.current = false; setTimeout(() => openedFrom.current?.focus());
@@ -523,7 +525,7 @@ export function PilePage() {
       )}
       {!stack && <div className={`dock${intro ? ' welcome' : ''}${open ? ' behind' : ''}`} inert={intro || !!open}>
         <div className="bar" ref={bar}>
-          <img className="logo" src={logo} alt="mymixtape.fun" />
+          <a href="/" aria-label="mymixtape.fun, home"><img className="logo" src={logo} alt="" /></a>
           <div className="views" role="group" aria-label="Show the tapes">
             <button type="button" aria-label="Boxes" aria-pressed={crates} onClick={() => setLook('crates')}>{BOXES}</button>
             <button type="button" aria-label="Scattered" aria-pressed={look === 'pile'} onClick={() => setLook('pile')}>
@@ -612,7 +614,7 @@ const icon = (d: string, w: number, h: number) => <svg viewBox={`0 0 ${w} ${h}`}
 type Rec2 = { phase: 'ready' | 'rec' | 'done'; secs: number; level: number; take: number; heard: number; listening: boolean; onRec: () => void; onStop: () => void; onPlay: () => void };
 const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 /** The display's line. Text too long for it runs past like a ticker: a short hold, then it scrolls left and comes round again. */
-function Ticker({ text }: { text: string }) {
+export function Ticker({ text }: { text: string }) {
   const box = useRef<HTMLSpanElement>(null);
   const [secs, setSecs] = useState(0); // 0: it fits, no scrolling
   useLayoutEffect(() => {
