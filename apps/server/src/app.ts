@@ -17,7 +17,7 @@ const webDist = fileURLToPath(new URL('../../web/dist', import.meta.url));
 /** The home page with its list picked. The address must match the page's own request exactly, or the browser asks twice. */
 export function withStart(html: string, key: string) {
   const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-  return html.replace('<head>', () => `<head>\n    <meta name="start" content="${esc(key)}">\n    <link rel="preload" as="fetch" crossorigin="anonymous" href="${esc(urlFor(key))}">`);
+  return html.replace('<head>', () => `<head>\n    <meta name="start" content="${esc(key)}">${key && `\n    <link rel="preload" as="fetch" crossorigin="anonymous" href="${esc(urlFor(key))}">`}`);
 }
 
 type Options = { logger?: boolean; db?: Db; adminPassword?: string; sitePassword?: string; audiusUsage?: typeof audiusUsage };
@@ -79,16 +79,16 @@ export function buildApp({ logger = false, db, adminPassword, sitePassword, audi
     app.register(fastifyStatic, { root: webDist, preCompressed: true, setHeaders: (reply, path) => {
       if (path.startsWith(`${webDist}/assets/`)) reply.header('cache-control', 'public, max-age=31536000, immutable');
     } });
-    // Home: while the site is open, the page arrives with its genre picked and the browser already fetching that list.
+    // While the site is open, the song picker arrives with its genre picked and the browser already fetching that list; the home page only learns it's open.
     // Audius slow to say how much budget is left: send the plain page, which asks by itself.
-    const index = readIndex(`${webDist}/index.html`)!, home = withPage(index, '/');
-    app.get('/', async (_req, reply) => {
+    const index = readIndex(`${webDist}/index.html`)!, start = { '/': () => '', '/songs': anyPile };
+    for (const [path, pick] of Object.entries(start)) { const html = withPage(index, path); app.get(path, async (_req, reply) => {
       const open = (await Promise.race([check(), new Promise<null>((ok) => setTimeout(ok, 300, null))]))?.level;
-      return reply.type('text/html').header('cache-control', 'no-cache').send(open && open !== 'locked' ? withStart(home, anyPile()) : home);
-    });
+      return reply.type('text/html').header('cache-control', 'no-cache').send(open && open !== 'locked' ? withStart(html, pick()) : html);
+    }); }
     // The home page's link preview: chat apps show it from their own site.
     app.get('/og.jpg', (_req, reply) => reply.header('cross-origin-resource-policy', 'cross-origin').header('cache-control', 'public, max-age=86400').sendFile('og.jpg'));
-    for (const path of Object.keys(PAGES)) if (path !== '/') {
+    for (const path of Object.keys(PAGES)) if (!(path in start)) {
       const html = withPage(index, path);
       app.get(path, (_req, reply) => reply.type('text/html').header('cache-control', 'no-cache').send(html));
     }
@@ -99,7 +99,7 @@ export function buildApp({ logger = false, db, adminPassword, sitePassword, audi
     app.setNotFoundHandler((req, reply) => {
       const path = req.url.split('?')[0].replace(/(.)\/+$/, '$1');
       if (path in PAGES) return reply.redirect(path, 301);
-      return reply.status(/^\/(make|sent|tapes|admin|t\/[\w-]{1,32})$/.test(path) ? 200 : 404)
+      return reply.status(/^\/(make|sent|tapes|admin|t\/[\w-]{1,32}|artist\/\w{1,32})$/.test(path) ? 200 : 404)
         .type('text/html').header('cache-control', 'no-cache').header('x-robots-tag', 'noindex').send(index);
     });
   }

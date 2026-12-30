@@ -4,9 +4,9 @@ import { Case } from '../pile/Case';
 import { shellOf, type Look } from '../pile/looks';
 import { readable, useCoverPalette } from '../pile/palette';
 import { watchSound, whenReady } from '../pile/sound';
-import { labelColour, type DecorItem } from '@mixedtape/shared';
+import { labelColour, type DecorItem, type Style } from '@mixedtape/shared';
 
-export type SavedTape = { id: string; trackId: string; sleeve: string; shell: string; words: string; note: string; label?: string; hue?: number | null; clear?: number | null; sticker?: boolean; decor?: DecorItem[]; fromName: string; toName: string; played?: boolean; voice?: number | null };
+export type SavedTape = { id: string; trackId: string; tracks?: string[]; public?: boolean; sleeve: string; shell: string; words: string; note: string; label?: string; hue?: number | null; clear?: number | null; sticker?: boolean; style?: Style | null; decor?: DecorItem[]; fromName: string; toName: string; played?: boolean; voice?: number | null };
 
 /** The tape's name goes on the cassette label: the song's title until the sender names it. */
 export const lookOfTape = (t: Pick<SavedTape, 'shell' | 'words' | 'toName' | 'decor' | 'label'>, song?: string): Look =>
@@ -31,11 +31,14 @@ export function useTape(id: string | null) {
 /** One audio element per page. The click on Play counts as the go-ahead, so the browser lets it play.
  *  `sounding` is true only while sound actually comes out (not while loading), for the turning reels.
  *  With an `intro` (a voice message), the tape is the voice then the song, with one clock: the same
- *  audio element switches from one to the other, so phones keep playing without another tap. */
-export function usePlayer(trackId?: string, onFirstPlay?: () => void, intro?: { url: string; secs: number }) {
+ *  audio element switches from one to the other, so phones keep playing without another tap.
+ *  On a mixtape, `onEnd` moves on to the next song and gives its id (none: the tape is over). */
+export function usePlayer(trackId?: string, onFirstPlay?: () => void, intro?: { url: string; secs: number }, onEnd?: () => string | undefined) {
   const audio = useRef<HTMLAudioElement | null>(null);
   const first = useRef(onFirstPlay);
   first.current = onFirstPlay;
+  const over = useRef(onEnd);
+  over.current = onEnd;
   const lead = intro?.secs ?? 0; // seconds of voice before the song
   const live = useRef({ trackId, intro, lead, playing: false });
   const part = useRef<'intro' | 'song'>(intro ? 'intro' : 'song');
@@ -74,13 +77,18 @@ export function usePlayer(trackId?: string, onFirstPlay?: () => void, intro?: { 
     // skips to the song). Checked by the clock, since browsers don't always say when they're stuck on a first load.
     let tries = 0, retry = 0, last = -1, still = 0;
     const calm = () => { clearTimeout(retry); still = 0; setBuffering(false); };
+    const next = () => {
+      const id = over.current?.();
+      if (id) { live.current.trackId = id; a.src = srcOf('song'); void a.play().catch(failed); }
+      return !!id;
+    };
     const reload = () => {
       calm();
       if (!live.current.playing) return;
       if (++tries > 3) {
         tries = 0;
         if (part.current === 'intro' && live.current.trackId) { go('song'); a.src = srcOf('song'); void a.play().catch(failed); }
-        else setPlaying(false);
+        else if (!next()) setPlaying(false);
         return;
       }
       const at = a.currentTime;
@@ -102,6 +110,7 @@ export function usePlayer(trackId?: string, onFirstPlay?: () => void, intro?: { 
     };
     a.onended = () => {
       if (part.current === 'intro' && live.current.trackId) { go('song'); a.src = srcOf('song'); void a.play().catch(failed); return; }
+      if (next()) return;
       setPlaying(false); setEnded(true);
     };
     const unwatch = watchSound(a, setSounding);
@@ -116,11 +125,18 @@ export function usePlayer(trackId?: string, onFirstPlay?: () => void, intro?: { 
     setPlaying(true);
     return a.play().then(() => { setPlaying(true); return true; }, (e) => { failed(e); return e?.name === 'AbortError'; });
   };
+  /** Another song of the mixtape, from its start; `on`: playing (else it waits, wound to there). */
+  const load = (id: string, on: boolean) => {
+    const a = audio.current!;
+    live.current.trackId = id; go('song'); setTime(0); setEnded(false);
+    a.src = srcOf('song');
+    if (on) { setPlaying(true); void a.play().catch(failed); }
+  };
   const stop = () => { audio.current?.pause(); setPlaying(false); };
   /** Asks the browser whether sound may start, without a note of it playing (resolves false: needs a tap first). Then loads the music. */
   const probe = () => {
     const a = audio.current!;
-    if (!trackId) return Promise.resolve(false);
+    if (!live.current.trackId) return Promise.resolve(false);
     if (!a.src) a.src = srcOf(part.current);
     const p = a.play(); a.pause();
     return p.then(() => true, (e) => e?.name !== 'NotAllowedError').then((ok) => { if (ok) void whenReady(a, 0); return ok; });
@@ -150,7 +166,7 @@ export function usePlayer(trackId?: string, onFirstPlay?: () => void, intro?: { 
     a.currentTime = at;
   };
   const dur = songDur ? lead + songDur : 0;
-  return { playing, sounding, buffering, ended, progress: dur ? time / dur : 0, time, dur, lead, inIntro, toggle, stop, play, seek, probe, playReady };
+  return { playing, sounding, buffering, ended, progress: dur ? time / dur : 0, time, dur, lead, inIntro, toggle, stop, play, seek, load, probe, playReady };
 }
 
 export function Preview({ t, look, spin }: { t: Track; look: Look; spin?: boolean }) {
@@ -167,7 +183,7 @@ export function Credits({ t }: { t: Track }) {
 }
 
 export const Missing = ({ what }: { what: string }) => (
-  <section className="wrap"><h1>{what}</h1><p className="lede"><a href="/">Go to the pile</a></p></section>
+  <section className="wrap"><h1>{what}</h1><p className="lede"><a href="/">Go to the home page</a></p></section>
 );
 
 /** The page takes the colour of the tape's label (no label: the usual grey, which also comes back on leaving). */

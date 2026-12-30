@@ -8,9 +8,9 @@ type Status = { locked: boolean; back: string };
 /** Asks the server whether new tapes are paused (Audius budget used up) before the pile loads any music.
  *  If the server can't say, the site just opens. */
 export function Break({ children }: { children: ReactNode }) {
-  const [s, setS] = useState<Status | null | undefined>(START ? null : undefined); // START: the server already said it's open
+  const [s, setS] = useState<Status | null | undefined>(START !== undefined ? null : undefined); // START: the server already said it's open
   useEffect(() => {
-    if (START) return;
+    if (START !== undefined) return;
     fetch('/api/status', { signal: AbortSignal.timeout?.(3000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then(setS);
   }, []);
   if (s === undefined) return null; // a blink: one small request

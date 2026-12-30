@@ -378,7 +378,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .m-deck.later .m-foot{padding-top:24px}
 .m-deck.later .row{grid-template-columns:1fr 1fr}
 @media (max-width:360px){.m-deck.later .row{grid-template-columns:1fr}}
-.overlay:has(.deckview.later)>.backdrop{background:rgb(20 19 18/.88)}
+.overlay:has(.deckview:is(.later,.mixing))>.backdrop{background:rgb(20 19 18/.88)}
 .fin .row>*{min-width:0}
 .fin .f input,.fin .f textarea{width:100%;min-width:0;box-sizing:border-box}
 /* The link with its copy and share icons, same overall width as the link was. */
@@ -690,3 +690,107 @@ span+.pinch{margin-left:16px;padding-left:16px;border-left:1px solid rgb(255 255
 .overlay.by3d .deck::before,.overlay.by3d .deckview .cass.photo .hub::after{animation-delay:0s}
 .overlay.flying .sleeve{visibility:hidden}
 .overlay.flying .dshade,.overlay.flying .deck::before{display:none}
+
+/* Making a mixtape (computers): two ways in on the welcome, the tape filling up in the corner, its songs beside the player. */
+.intro .ways{display:flex;gap:3cqw;width:100%;justify-content:center}
+.intro .ways .go{width:45cqw;font-size:4.6cqw}
+.intro .go.alt{background:#fff}
+.mixbar{position:fixed;right:24px;top:24px;z-index:52;box-sizing:border-box;width:264px;margin:0;padding:10px 16px 12px;border:0;border-radius:14px;background:#1c1b19;color:#fff;font:400 14px/1.35 Inter,sans-serif;text-align:left;box-shadow:0 6px 20px rgb(0 0 0/.3);display:grid;gap:2px}
+button.mixbar{cursor:pointer}
+button.mixbar:hover{background:#33312d}
+.mixbar b{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mixbar span{color:#d9d5cc}
+.mixbar.none{padding-right:44px}
+.mixbar.none button{position:absolute;right:8px;top:8px;width:28px;height:28px;padding:7px;border:0;background:none;cursor:pointer}
+.mixbar.none img{display:block;width:100%}
+.mixbar i,.mixlist .full{display:block;height:6px;margin-top:6px;border-radius:3px;background:linear-gradient(#ffc301,#ffc301) 0/calc(100% * var(--full)) 100% no-repeat,#55524c}
+.stage.deckview{transition:margin-right .4s cubic-bezier(.4,0,.2,1)}
+.overlay .stage.deckview.mixing{margin-right:380px}
+.deckview.mixing .close{right:-436px}
+.mixlist{box-sizing:border-box;display:flex;flex-direction:column;gap:10px;color:#fff;font:400 14px/1.35 Inter,sans-serif}
+.deckview .mixlist{position:absolute;left:calc(100% + 40px);top:0;width:340px;height:calc(340px * var(--k));pointer-events:auto;animation:fade .3s ease-out both}
+.mixlist input{height:46px;padding:0 14px;border:0;border-radius:8px;background:#fff;color:#1c1b19;font:700 17px Inter,sans-serif}
+.mixlist p{margin:0;color:#d9d5cc}
+.mixlist .full{flex:none;margin:0}
+.mixlist .lnk{align-self:flex-start;padding:4px 0;border:0;background:none;color:#fff;font:600 15px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.songs{flex:1;min-height:0;overflow-y:auto;margin:0;padding:0;list-style:none}
+.songs li{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;align-items:center;gap:8px;min-height:52px;border-bottom:1px solid rgb(255 255 255/.16)}
+.songs li[draggable=true]{cursor:grab}
+.songs .n{color:#a9a59c;font-variant-numeric:tabular-nums}
+.songs .song{display:grid;gap:1px;min-width:0;padding:7px 0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.songs button.song{cursor:pointer}
+.songs button.song:hover b{text-decoration:underline;text-underline-offset:3px}
+.songs .song>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.songs b{font-size:15px;font-weight:600}
+.songs .song span,.songs .len,.songs a{font-size:13px;color:#a9a59c}
+.songs [aria-current] :is(b,.n){color:#ffc301}
+.songs .lost b{font-weight:400;color:#a9a59c}
+.songs .tools{display:flex}
+.songs .tools button{display:grid;place-items:center;width:28px;height:36px;padding:0;border:0;border-radius:6px;background:none;cursor:pointer}
+.songs .tools button:hover:not(:disabled){background:rgb(255 255 255/.16)}
+.songs .tools button:disabled{opacity:.25;cursor:default}
+.songs .tools svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.songs :is(button,a):focus-visible,.mixbar:focus-visible,.mixlist .lnk:focus-visible{outline:2px solid #ffc301;outline-offset:-2px}
+.ready .made{margin:-12px 0 0;font-size:16px;color:#c9c5bc}
+.note-form .who{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0;padding:0;border:0}
+.note-form .who legend{margin-bottom:6px;padding:0}
+.who label{display:flex;gap:10px;padding:12px 14px;border:1.5px solid #6d6a64;border-radius:10px;color:#c9c5bc;font-size:13px;line-height:1.35;cursor:pointer}
+.who label:has(:checked){border-color:#ffc301}
+.who input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:#ffc301}
+.who b{display:block;color:#fff;font-size:15px}
+
+/* Customizing on a computer: tabs under the cassette, then that tab's controls. */
+.editor .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-bottom:1px solid #6d6a64}
+.editor .tabs button{height:34px;padding:0;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:none;color:#c9c5bc;font:600 14px Inter,sans-serif;cursor:pointer}
+.editor .tabs button:hover{color:#fff}
+.editor .tabs [aria-selected=true]{border-color:#ffc301;color:#fff}
+.editor .hint{font-size:13px;line-height:1.35}
+.looks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.looks button{display:flex;align-items:center;gap:8px;min-width:0;height:42px;padding:0 6px;border:1.5px solid #6d6a64;border-radius:8px;background:none;color:#fff;font:500 12px/1.15 Inter,sans-serif;text-align:left;cursor:pointer}
+.looks .mini{flex:none;width:46px;pointer-events:none}
+.designs{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.designs{flex:none}
+.designs button{display:block;min-width:0;padding:2px;border:1.5px solid transparent;border-radius:6px;background:none;cursor:pointer}
+.designs :is(svg,span){display:block;width:100%;height:28px;border-radius:3px;background:#57534b}
+.designs span{background:#57534b 50% 25.4%/113% 165.4% no-repeat}
+.write{display:flex;align-items:center;gap:8px;min-height:32px;color:#fff;font:500 13px Inter,sans-serif}
+.hands{display:flex;gap:6px;flex:1}
+.hands button{flex:1;height:32px;padding:0;border:1.5px solid #6d6a64;border-radius:8px;background:#fbf6e6;color:#1c1b19;line-height:1;cursor:pointer}
+.write .switch{display:flex;align-items:center;gap:8px;cursor:pointer}
+.write .switch input{-webkit-appearance:none;appearance:none;flex:none;width:42px;height:24px;margin:0;border-radius:12px;background:#55524c;cursor:pointer}
+.write .switch input::before{content:'';display:block;width:18px;height:18px;margin:3px;border-radius:50%;background:#fff;transition:translate .15s}
+.write .switch input:checked{background:#ffc301}
+.write .switch input:checked::before{translate:18px 0}
+.pens{display:flex;gap:5px}
+.pens button{display:grid;place-items:center;width:30px;height:32px;padding:0;border:1.5px solid #6d6a64;border-radius:8px;background:none;cursor:pointer}
+.pens i{display:block;width:18px;border-radius:9px;background:#fff}
+.inks{display:flex;gap:7px;flex:1;margin-left:4px}
+.inks .tone{width:24px;height:24px}
+.tool{height:32px;padding:0 9px;border:1.5px solid #6d6a64;border-radius:8px;background:none;color:#fff;font:600 13px Inter,sans-serif;cursor:pointer}
+.papers{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.papers button{display:grid;gap:5px;justify-items:center;padding:6px 4px;border:1.5px solid #6d6a64;border-radius:8px;background:none;color:#fff;font:500 12px Inter,sans-serif;cursor:pointer}
+.papers i{display:block;width:100%;height:26px;padding:0;border-radius:3px;box-shadow:none}
+.editor :is(.looks,.designs,.hands,.pens,.papers) button:hover{border-color:#fff}
+.editor :is(.looks,.designs,.hands,.pens,.papers) [aria-pressed=true],.tool[aria-pressed=true]{border-color:#ffc301;box-shadow:0 0 0 1px #ffc301}
+.editor :is(.tabs,.looks,.designs,.write,.papers) :is(button,input):focus-visible{outline:2px solid #ffc301;outline-offset:2px}
+.sheet-draw{position:absolute;inset:0;z-index:5;width:100%;height:100%;cursor:crosshair;touch-action:none}
+/* The back of the case: paper behind clear plastic, written by hand. */
+.caseback{--rule:rgb(40 60 110/.2);--dim:rgb(28 27 25/.68);box-sizing:border-box;align-self:stretch;display:flex;flex-direction:column;padding:20px 24px 16px;border-radius:5px;color:var(--ink);background:var(--paper);box-shadow:inset 0 0 0 1px rgb(255 255 255/.5),0 0 0 6px rgb(255 255 255/.13),0 0 0 7px rgb(255 255 255/.3),0 12px 30px rgb(0 0 0/.45)}
+.caseback.grid{background:linear-gradient(rgb(60 120 180/.16) 1px,transparent 1px) 0 0/14px 14px,linear-gradient(90deg,rgb(60 120 180/.16) 1px,transparent 1px) 0 0/14px 14px,var(--paper)}
+.caseback.lined{border-left:0;background:linear-gradient(90deg,transparent 47px,rgb(214 70 70/.4) 47px 48.5px,transparent 48.5px),var(--paper)}
+.papers i.lined{background:repeating-linear-gradient(transparent 0 6px,rgb(40 60 110/.35) 6px 7px),var(--paper)}
+.caseback.kraft{--rule:rgb(70 40 15/.3)}
+.caseback.night{--rule:rgb(255 255 255/.2);--dim:rgb(255 255 255/.72)}
+.caseback h1{margin:0;padding:0 0 2px 36px;font:400 calc(28px*var(--hs))/1.25 var(--hand);overflow-wrap:anywhere}
+.caseback p{margin:0;padding:0 0 6px 36px;font:400 14px/1.4 Inter,sans-serif;color:var(--dim)}
+.caseback .songs li{grid-template-columns:28px minmax(0,1fr) auto auto;min-height:46px;border-color:var(--rule)}
+.caseback .songs b{font:400 calc(20px*var(--hs))/1.25 var(--hand);color:var(--ink)}
+.caseback .songs .n{font:400 calc(18px*var(--hs))/1 var(--hand);color:var(--ink)}
+.caseback .songs .song{padding:4px 0}
+.caseback .songs :is(.song span,.len,a){color:var(--dim)}
+.caseback .songs [aria-current] b{justify-self:start;max-width:100%;color:#1c1b19;background:linear-gradient(transparent 12%,#ffd84a 12% 90%,transparent 90%);padding:0 4px;margin-left:-4px}
+.caseback .songs [aria-current] .n{color:var(--ink)}
+.editor .caseback{flex:none;aspect-ratio:1590/976;min-height:0;overflow:hidden;padding:14px 20px 10px}
+.editor .caseback .songs li{min-height:40px}
+.deckview .fin:has(.tabs){justify-content:flex-start} /* the cassette stays put from tab to tab */
+@media (max-height:725px){.editor:has(.tabs)>:first-child{width:84%;align-self:center}}

@@ -3,7 +3,8 @@ import { route } from './routes';
 
 describe('route', () => {
   it('finds each page', () => {
-    expect(route('/').title).toBe('The pile');
+    expect(route('/songs').title).toBe('The pile');
+    expect(route('/artist/WgjyZZk').name).toBe('/'); // the home page's component shows it
     expect(route('/make/').title).toBe('Make the tape');
   });
   it('reads the tape id from a smart link', () => {

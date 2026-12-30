@@ -6,7 +6,7 @@ export const HowPage = () => (
     <p>{ABOUT}</p>
     <h2>How it works</h2>
     <ol>{HOW.map(([name, text]) => <li key={name}><b>{name}.</b> {text}</li>)}</ol>
-    <div className="actions"><a className="btn solid" href="/">Pick a song</a></div>
+    <div className="actions"><a className="btn solid" href="/songs?send=1">Pick a song</a></div>
     <h2>Questions</h2>
     {FAQ.map(([q, a]) => <div key={q}><h3>{q}</h3><p>{a}</p></div>)}
   </section>
