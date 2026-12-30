@@ -9,12 +9,13 @@ export const level = (u: Usage): Level => {
   return used >= 0.95 ? 'locked' : used >= 0.8 ? 'warn' : 'ok';
 };
 
-/** Asks Audius at most once per 10 minutes (each ask costs one request), only when someone needs the answer. */
+/** Asks Audius at most once per 10 minutes (each ask costs one request), only when someone needs the answer.
+ *  Audius silent for a second: unknown for now. The home page waits for this, and Audius has hung for minutes. */
 export function budget(usage: () => Promise<Usage>, ttl = 600_000) {
   let at = 0, last: Promise<Usage> = Promise.resolve(null);
   return async () => {
     if (Date.now() - at > ttl) { at = Date.now(); last = usage().catch(() => null); }
-    const u = await last;
+    const u = await Promise.race([last, new Promise<Usage>((ok) => setTimeout(ok, 1000, null))]);
     return { usage: u, level: level(u) };
   };
 }
