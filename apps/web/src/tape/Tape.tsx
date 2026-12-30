@@ -6,7 +6,8 @@ import { labelFor, useCoverPalette } from '../pile/palette';
 import { mins, secsOf, songCount, useTracks } from '../pile/mix';
 import { PLAIN } from '@mixedtape/shared';
 import { CaseBack, Songs } from '../pile/Songs';
-import { TapeDeck, usePhone, type Wind, insertAfter, primeSounds } from '../pile/Pile';
+import { TapeDeck, usePhone, type Wind } from '../pile/Pile';
+import { insertAfter, primeSounds } from '../pile/insert';
 import cork from './cork.webp';
 import { Credits, lookOfTape, Missing, usePlayer, useTape, useTrack } from './common';
 import { whirr } from './Player';
@@ -51,10 +52,7 @@ export function TapePage({ id }: { id: string }) {
     function begin() {
       return player.probe().then((ok) => {
         if (ok && !gone) {
-          let done = false;
-          const go = () => { if (!done && !gone) { done = true; clearTimeout(backup); void player.playReady(); } };
-          const backup = window.setTimeout(go, 2500); // the clunk never ended (no Web Audio): play anyway
-          insertAfter(0, go);
+          insertAfter(0, () => { if (!gone) void player.playReady(); });
         }
         return ok;
       });

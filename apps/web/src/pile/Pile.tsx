@@ -10,6 +10,7 @@ import loaderMoving from './loader.avif';
 import loaderStill from './loader-still.webp';
 import { SLOW } from './slow';
 import { watchLoad, watchSound, whenReady } from './sound';
+import { insertAfter, primeSounds } from './insert';
 import { whirr } from '../tape/Player';
 import { MAX, useRecorder, type VoiceTake } from '../tape/Voice';
 import { useFinish, type MixOut, type Reply } from './Finish';
@@ -17,8 +18,6 @@ import { clearDraft, fits, getDraft, mins, moved, secsOf, setDraft, songCount, u
 import { Songs } from './Songs';
 import deckImg from './deck.webp';
 import { TAPE } from './tapeLayers';
-import insertSound from './cassette-in.m4a?url'; // the user's 'Vhs Player Inserting Cassette Starting2'
-import caseSound from './case-open.m4a?url'; // Stormwave Audio, 'Closing Plastic Cassette Box 2'
 import { Footer } from '../Footer';
 import { Shelf } from './Shelf';
 import type { CratesHandle } from './Crates';
@@ -404,9 +403,7 @@ export function PilePage() {
       setPlaying(true); wanted.current = true;
       void whenReady(a).then(() => { if (wanted.current && a.src === src) start(); }); // not if it was stopped, closed or changed meanwhile
     };
-    const fx = insertAfter(landed, go, true);
-    const backup = window.setTimeout(go, landed + 2500); // the insert sound never ended (no Web Audio): start the music anyway
-    wait.current = () => { fx(); clearTimeout(backup); };
+    wait.current = insertAfter(landed, go, true);
   };
   const put = () => {
     if (!reply && location.search.includes('reply=')) history.replaceState(null, '', '/'); // answered: a reload starts fresh
@@ -599,44 +596,6 @@ export function PilePage() {
 
 const line = { width: 26, height: 26, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.1, strokeLinejoin: 'round', strokeLinecap: 'round', 'aria-hidden': true } as const;
 const BOXES = <svg {...line}><path d="M3 9h18v10H3zM5.5 9V5.5h3V9M10.5 9V4.5h3V9M15.500 9V5.500h3V9" /></svg>;
-
-let fx: AudioContext | undefined;
-const bufs = new Map<string, Promise<AudioBuffer>>();
-function load(c: AudioContext, url: string) {
-  let b = bufs.get(url);
-  if (!b) { bufs.set(url, b = fetch(url).then((r) => r.arrayBuffer()).then((d) => c.decodeAudioData(d))); b.catch(() => bufs.delete(url)); }
-  return b;
-}
-/** Fetches and decodes both sounds ahead of the first tap. The context starts paused; the tap resumes it. */
-export function primeSounds() {
-  try { fx ??= new AudioContext(); void load(fx, insertSound); void load(fx, caseSound); } catch { /* no Web Audio */ }
-}
-/** An iPhone on silent plays songs but mutes Web Audio, unless the page says it's playing media. Only while the sounds
- *  last: left on 'playback', the microphone is refused. */
-const session = (type: 'playback' | 'auto') => { const n = navigator as { audioSession?: { type: string } }; if (n.audioSession) n.audioSession.type = type; };
-
-/** Plays the insert sound `ms` after now and calls `done` when it ends; returns a cancel. With `click`, the plastic case clicks
- *  open first (0.1 s in). Call it inside the tap, so iPhones let the audio start. */
-export function insertAfter(ms: number, done: () => void, click = false): () => void {
-  const srcs: AudioBufferSourceNode[] = [];
-  let off = false;
-  const end = () => { if (!off) { off = true; session('auto'); done(); } };
-  try {
-    session('playback');
-    fx ??= new AudioContext(); void fx.resume();
-    const c = fx, t0 = c.currentTime;
-    const at = (url: string, s: number, vol: number, ended?: () => void) => load(c, url).then((buf) => {
-      if (off) return;
-      const src = c.createBufferSource(), g = c.createGain();
-      src.buffer = buf; g.gain.value = vol; src.connect(g).connect(c.destination);
-      if (ended) src.onended = ended;
-      src.start(Math.max(t0 + s, c.currentTime)); srcs.push(src);
-    });
-    if (click) at(caseSound, 0.1, 0.7).catch(() => { /* no click */ });
-    at(insertSound, ms / 1000, 1, end).catch(() => setTimeout(end, ms));
-  } catch { setTimeout(end, ms); }
-  return () => { if (off) return; off = true; session('auto'); srcs.forEach((s) => s.stop()); };
-}
 
 export type Wind = 'ff' | 'rw' | null; // which way the tape is winding
 const MIX_STEPS = ['Pick your songs', 'Record a message', 'Customize your tape', 'Name it & share'];
