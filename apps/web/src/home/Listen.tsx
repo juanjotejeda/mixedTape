@@ -17,7 +17,7 @@ import { lookOfTape, usePlayer } from '../tape/common';
 import { whirr } from '../tape/Player';
 import { windMs } from '../tape/wind';
 import { count, Report } from '../tape/Tape';
-import { getUsers, KINDS, kindsOf, shelves, support, useArtist, useLikes, webUrl, type Mix, type User } from './data';
+import { getUsers, KINDS, kindsOf, shelves, support, useArtist, useLikes, useSimilar, webUrl, type Mix, type User } from './data';
 import { Meters } from './Meters';
 import { Send } from './Send';
 import './home.css';
@@ -299,8 +299,10 @@ function All({ see, kind, list, trending, worth, p }: { see: string; kind: strin
   const people = useTracks(useMemo(() => (see === 'artists' ? [...new Set((list ?? []).slice(0, 24).flatMap((m) => m.tracks))] : NONE), [see, list]));
   const [liked, setLiked] = useState<User[] | null>(), ids = p.likes.join();
   useEffect(() => { if (see === 'likes') void (ids ? getUsers(`/users?${ids.split(',').map((id) => `id=${id}`).join('&')}`) : Promise.resolve([])).then(setLiked); }, [see, ids]);
+  const similar = useSimilar(p.likes, see === 'likes')?.filter((a) => !p.likes.includes(a.id));
   if (see === 'likes') return <><Head title="Artists you like" />{liked?.length ? <Paged className="hm-faces" rows={3} items={liked.filter((u) => p.likes.includes(u.id))} row={(u) => <Face key={u.id} a={toArtist(u)} p={p} />} />
-    : <p className="hm-say">{liked === undefined ? 'Loading…' : liked === null ? 'Audius didn’t answer. Try again in a moment.' : 'Tap the heart on an artist and they show up here. The list stays in this browser.'}</p>}</>;
+    : <p className="hm-say">{liked === undefined ? 'Loading…' : liked === null ? 'Audius didn’t answer. Try again in a moment.' : 'Tap the heart on an artist and they show up here. The list stays in this browser.'}</p>}
+    {!!similar?.length && ids && <section className="hm-artists"><Head title="Artists you might like" /><Paged name="artists" className="hm-faces" rows={2} items={similar} row={(a) => <Face key={a.id} a={a} p={p} />} /></section>}</>;
   if (see === 'artists') {
     // Their kinds of music: the genres of their songs on our tapes.
     const kinds = kindsOf((list ?? []).flatMap((m) => m.tracks).flatMap((id) => store.byId.get(id) ?? [])), at = KINDS.find((k) => k === kind && kinds.has(k));

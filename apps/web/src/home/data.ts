@@ -1,7 +1,7 @@
 // What the home and artist pages show. Audius details stay in memory (API Terms): only liked artists' ids are kept, in this browser.
-import { useEffect, useState } from 'react';
-import { API, APP, AUDIUS_KEY, type DecorItem, type Style } from '@mixedtape/shared';
-import { getJSON, newList, store, type Raw, type Track } from '../pile/audius';
+import { useEffect, useRef, useState } from 'react';
+import { API, APP, AUDIUS_KEY, GENRES, type DecorItem, type Style } from '@mixedtape/shared';
+import { getJSON, newList, store, type Artist, type Raw, type Track } from '../pile/audius';
 
 /** A public mixtape, as the server lists it. `sent` and `plays` (the last 7 days) are counted by us. */
 export type Mix = { id: string; title: string; by: string; trackId: string; tracks: string[]; shell: string; label: string; hue: number | null; clear: number | null; sticker: boolean; style: Style | null; decor: DecorItem[]; sent: number; plays: number };
@@ -82,4 +82,35 @@ export function kindsOf(songs: Track[]) {
   const m = new Map<string, Set<string>>();
   for (const t of songs) if (t.by) { const k = kindOf(t.genre); m.set(k, (m.get(k) ?? new Set()).add(t.by.id)); }
   return m;
+}
+
+/** The genres these artists make most, at most three. `songs`: a list per artist. Each artist counts the same, however many songs they have. */
+export function tasteOf(songs: { genre?: string }[][]): string[] {
+  const m = new Map<string, number>();
+  for (const l of songs) for (const t of l) if (GENRES.includes(t.genre ?? '')) m.set(t.genre!, (m.get(t.genre!) ?? 0) + 1 / l.length);
+  return [...m].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([g]) => g);
+}
+/** The artists behind these lists of songs, one list after the other in turn, nobody twice. */
+export function inTurn(lists: Track[][], max: number): Artist[] {
+  const m = new Map<string, Artist>();
+  for (let i = 0; i < Math.max(0, ...lists.map((l) => l.length)); i++) for (const l of lists) { const a = l[i]?.by; if (a && !m.has(a.id)) m.set(a.id, a); }
+  return [...m.values()].slice(0, max);
+}
+/** Artists like the ones someone likes: whose songs are played most this month, in the genres of the liked ones.
+ *  Audius' own "related" list isn't used: half of the people on it have no songs. Chosen once per visit to the page, so nothing jumps
+ *  when one of them gets a heart. Undefined: loading. ponytail: only the six newest likes count. */
+export function useSimilar(likes: string[], on: boolean) {
+  const [got, set] = useState<Artist[]>(), any = on && likes.length > 0, now = useRef(likes);
+  now.current = likes;
+  useEffect(() => {
+    if (!any) return;
+    let gone = false; const from = now.current;
+    void (async () => {
+      const songs = await Promise.all(from.slice(0, 6).map((id) => ask(`/users/${encodeURIComponent(id)}/tracks?limit=50&sort=plays`)));
+      const lists = await Promise.all(tasteOf(songs.map((l) => l ?? [])).map(async (genre) => { const L = newList(); store.shape((await ask(`/tracks/trending?${new URLSearchParams({ genre, time: 'month', limit: '50' })}`)) ?? [], L); return L.tracks; }));
+      if (!gone) set(inTurn(lists.map((l) => l.filter((t) => !from.includes(t.by?.id ?? ''))), 36));
+    })();
+    return () => { gone = true; set(undefined); };
+  }, [any]);
+  return got;
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GENRES } from '@mixedtape/shared';
 import { pagesOf } from '../Paged';
 import type { Track } from '../pile/audius';
-import { kindOf, kindsOf, readLikes, shelves, support, webUrl, type Mix, type User } from './data';
+import { inTurn, kindOf, kindsOf, tasteOf, readLikes, shelves, support, webUrl, type Mix, type User } from './data';
 
 const mix = (i: number, plays = 0) => ({ id: `m${i}`, plays, sent: 0 }) as Mix;
 const user = (o: Partial<User>) => ({ id: 'a', name: 'A', handle: 'a b', ...o }) as User;
@@ -37,4 +37,11 @@ it('puts every genre in a kind, and an artist in each kind they make', () => {
   expect(GENRES.filter((g) => kindOf(g) === 'Other')).toEqual(['Experimental']);
   const song = (genre: string, id: string) => ({ genre, by: { id } }) as Track, m = kindsOf([song('House', 'a'), song('Techno', 'a'), song('Jazz', 'a'), song('Never heard of', 'b')]);
   expect([...m].map(([k, s]) => [k, ...s])).toEqual([['Electronic', 'a'], ['Jazz and classical', 'a'], ['Other', 'b']]);
+});
+it('finds the genres of the artists someone likes, and other artists in them', () => {
+  const l = (...g: string[]) => g.map((genre) => ({ genre }));
+  expect(tasteOf([l('Folk', 'Folk', 'Folk', 'Folk', 'Rock'), l('Metal'), l('Indie Rock', 'Rock'), []])).toEqual(['Metal', 'Folk', 'Rock']); // a genre Audius has no list for is left out
+  const by = (...ids: string[]) => ids.map((id) => ({ by: { id } }) as Track);
+  expect(inTurn([by('a', 'a', 'b'), by('c', 'b')], 9).map((x) => x.id)).toEqual(['a', 'c', 'b']);
+  expect(inTurn([], 9)).toEqual([]);
 });
