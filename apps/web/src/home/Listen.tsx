@@ -3,8 +3,9 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent, 
 import { MOODS } from '@mixedtape/shared';
 import { Footer } from '../Footer';
 import { usePhone } from '../phone';
-import { getJSON, newList, NO_COVER, store, streamUrl, urlFor, type Artist, type Track } from '../pile/audius';
+import { anyPile, belongs, getJSON, labelOf, newList, NO_COVER, store, streamUrl, urlFor, type Artist, type Track } from '../pile/audius';
 import { Case, Cassette, nextMirror } from '../pile/Case';
+import { Filters, isPick, MIXES } from '../pile/Filters';
 import { insertAfter, primeSounds } from '../pile/insert';
 import { mins, secsOf, songCount, useTracks } from '../pile/mix';
 import { labelFor, useCoverPalette } from '../pile/palette';
@@ -39,8 +40,8 @@ type Now = { key: string; title: string; by: string; ids: string[]; mix?: Mix };
 const ofMix = (m: Mix): Now => ({ key: m.id, title: m.title, by: m.by, ids: m.tracks, mix: m });
 const ofSong = (t: Track): Now => ({ key: `s:${t.id}`, title: t.title, by: t.artist, ids: [t.id] });
 
-type Loc = { artist?: string; see: string; q: string };
-const where = (): Loc => { const p = new URLSearchParams(location.search); return { artist: /^\/artist\/(\w{1,32})\/?$/.exec(location.pathname)?.[1], see: p.get('see') ?? '', q: p.get('q') ?? '' }; };
+type Loc = { artist?: string; see: string; q: string; pick: string };
+const where = (): Loc => { const p = new URLSearchParams(location.search), pick = p.get('pick') ?? ''; return { artist: /^\/artist\/(\w{1,32})\/?$/.exec(location.pathname)?.[1], see: p.get('see') ?? '', q: p.get('q') ?? '', pick: isPick(pick) ? pick : '' }; };
 
 /** A cassette as its maker dressed it. Empty until its cover's colours are known, so it never changes colour on screen. */
 function Tape({ now, wait }: { now: Now; wait?: boolean }) {
@@ -61,7 +62,7 @@ export function Listen() {
   /** Links to these pages change the page without stopping the music. */
   const follow = (e: MouseEvent) => {
     const a = (e.target as Element).closest?.('a'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const href = a.getAttribute('href')!; if (/^\/(\?(see|q)=|artist\/|$)/.test(href)) { e.preventDefault(); go(href); }
+    const href = a.getAttribute('href')!; if (/^\/(\?(see|q|pick)=|artist\/|$)/.test(href)) { e.preventDefault(); go(href); }
   };
 
   // ---- The public mixtapes ----
@@ -151,7 +152,7 @@ export function Listen() {
   // Mixtapes are made on computers for now; a phone offers a song instead.
   const make = phone ? { href: '/songs?send=1', children: 'Send a song' } : { href: '/songs?make=1', children: 'Make a mixtape' };
   const p: Shelf = { is, put, likes, flip, stop: halt, sample, taste };
-  const find = <Search key={loc.q} q={loc.q} go={go} />;
+  const find = <div className="hm-seek"><Search key={loc.q} q={loc.q} go={go} /><Filter view={loc.see === 'mixtapes' ? MIXES : loc.pick} mixes={!!list?.length} go={go} /></div>;
   const player2 = { player, reels, say, on, toggle, skip };
   return (<>
     <div className="hm" inert={!!sending}>
@@ -180,6 +181,7 @@ export function Listen() {
             <div className="hm-top">{find}<div><Pill {...make} /><a className="hm-you" href="/tapes" aria-label="Your tapes" title="Your tapes"><Ic n="user" /></a></div></div>
             {list === null ? <p className="hm-say">The mixtapes didn’t load. <button type="button" onClick={load}>Try again</button></p>
               : loc.q ? <Results key={loc.q} q={loc.q} list={list} p={p} />
+              : loc.pick ? <Picked key={loc.pick} pick={loc.pick} p={p} />
               : loc.see ? <All see={loc.see} list={list} trending={trending} worth={worth} p={p} />
               : list && !list.length ? <p className="hm-say">No public mixtapes yet. <a href={make.href}>{make.children}</a></p>
               : <Shelves today={today} trending={trending} worth={worth} p={p} />}
@@ -195,7 +197,7 @@ const NONE: string[] = [], BLANK = { id: '', title: '', artist: '' } as Track;
 type Shelf = { is: (key: string) => boolean; put: (n: Now, id?: string) => void; sample: (m: Mix) => void; taste?: { key: string; at: number }; likes: string[]; flip: (id: string) => void; stop: () => void };
 
 function Rail({ loc, phone }: { loc: Loc; phone: boolean }) {
-  const home = !loc.artist && !loc.see && !loc.q;
+  const home = !loc.artist && !loc.see && !loc.q && !loc.pick;
   const all: [keyof typeof ICONS, string, string, boolean][] = [['home', 'Home', '/', home], ['tape', 'Mixtapes', '/?see=mixtapes', loc.see === 'mixtapes'], ['heart', 'Artists you like', '/?see=likes', loc.see === 'likes'],
     ...(phone ? [] : [['plus', 'Make a mixtape', '/songs?make=1', false] as [keyof typeof ICONS, string, string, boolean]]), ['send', 'Send a song', '/songs?send=1', false]];
   return <nav aria-label="Main" className="hm-rail"><a href="/" aria-label="mymixtape.fun, home" className="mark"><img src={logo} alt="" /></a>
@@ -205,6 +207,39 @@ function Rail({ loc, phone }: { loc: Loc; phone: boolean }) {
 function Search({ q, go }: { q: string; go: (href: string) => void }) {
   const find = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const v = String(new FormData(e.currentTarget).get('find') ?? '').trim(); go(v ? `/?${new URLSearchParams({ q: v })}` : '/'); };
   return <form role="search" className="hm-find" onSubmit={find}><Ic n="find" s={20} /><input name="find" type="search" maxLength={80} defaultValue={q} placeholder="Mood, artist or mixtape" aria-label="Search for a mood, artist or mixtape" autoComplete="off" /></form>;
+}
+
+/** The filters, opening down from their button. The search sits right beside it, so the panel has none of its own. */
+function Filter({ view, mixes, go }: { view: string; mixes: boolean; go: (href: string) => void }) {
+  const [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); btn.current?.focus(); } };
+    const away = (e: Event) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    addEventListener('keydown', key); addEventListener('pointerdown', away); addEventListener('focusin', away);
+    return () => { removeEventListener('keydown', key); removeEventListener('pointerdown', away); removeEventListener('focusin', away); };
+  }, [open]);
+  const pick = (key: string) => { setOpen(false); btn.current?.focus({ preventScroll: true }); go(key === MIXES ? '/?see=mixtapes' : `/?${new URLSearchParams({ pick: key })}`); };
+  return <div className="hm-filter" ref={box}>
+    <button type="button" className="fbtn" ref={btn} aria-expanded={open} onClick={() => setOpen(!open)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5Z" /></svg>Filter</button>
+    {open && <div className="fpanel" role="dialog" aria-label="Filter the songs"><Filters view={view} mixes={mixes} pick={pick} random={() => pick(anyPile(view))} /></div>}
+  </div>;
+}
+
+/** The songs of a filter. */
+function Picked({ pick, p }: { pick: string; p: Shelf }) {
+  const [songs, set] = useState<Track[] | null>(), [n, setN] = useState(20), [again, setAgain] = useState(0), name = labelOf(pick);
+  useEffect(() => {
+    let gone = false; set(undefined);
+    void getJSON(urlFor(pick), 2).then((raw) => { const L = newList(); store.shape((raw ?? []).filter((t) => belongs(pick, t.title)), L); if (!gone) set(raw && L.tracks); });
+    return () => { gone = true; };
+  }, [pick, again]);
+  return <>
+    <Head title={/^(genre|mood|trend):/.test(pick) ? `${name} songs` : name}><a href="/">Clear filter</a></Head>
+    {songs?.length ? <ol className="hm-list">{songs.slice(0, n).map((t) => <Row key={t.id} t={t} on={p.is(`s:${t.id}`)} play={() => (p.is(`s:${t.id}`) ? p.stop() : p.put(ofSong(t)))} />)}</ol>
+      : <p className="hm-say">{songs === undefined ? 'Loading…' : songs ? 'Audius has no songs for this one right now. Try another filter.' : <>Audius didn’t answer. <button type="button" onClick={() => setAgain(again + 1)}>Try again</button></>}</p>}
+    {!!songs && songs.length > n && <button type="button" className="see" onClick={() => setN(n + 20)}>Show more songs</button>}
+  </>;
 }
 
 /** A song: the round button and the row play it, the artist's name goes to their page. */

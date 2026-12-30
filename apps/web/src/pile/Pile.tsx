@@ -1,7 +1,7 @@
 import { caseLook, spineLook } from './spines';
 import { layFloor } from './floor';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { anyPile, belongs, EMOJI, FEELINGS, feelMoods, GENRES, getJSON, getTrack, getTracks, inSeason, labelOf, MOODS, newList, newYear, OCCASIONS, START, store, streamUrl, urlFor, type List, type Track } from './audius';
+import { anyPile, belongs, EMOJI, getJSON, getTrack, getTracks, labelOf, newList, START, store, streamUrl, urlFor, type List, type Track } from './audius';
 import { Case, Cassette } from './Case';
 import logo from './logo.svg';
 import retro from './logo-retro.webp';
@@ -10,6 +10,7 @@ import loaderMoving from './loader.avif';
 import loaderStill from './loader-still.webp';
 import { SLOW } from './slow';
 import { watchLoad, watchSound, whenReady } from './sound';
+import { Filters, MIXES } from './Filters';
 import { insertAfter, primeSounds } from './insert';
 import { whirr } from '../tape/Player';
 import { MAX, useRecorder, type VoiceTake } from '../tape/Voice';
@@ -38,7 +39,6 @@ import { labelFor, paletteFor, useCoverPalette } from './palette';
 
 const lists: Record<string, List> = {};
 const MAX_K = 2;
-const MIXES = 'mixes:Mixtapes'; // the public mixtapes, as a list like any other
 /** The public mixtapes, each wearing the cover of its first song. Null: no answer. */
 async function loadMixes(): Promise<Track[] | null> {
   const rows = await fetch('/api/mixtapes').then((r) => (r.ok ? r.json() : null), () => null) as { id: string; title: string; by: string; trackId: string }[] | null;
@@ -55,13 +55,10 @@ const trioOf = (first: string) => { const t = [first]; while (t.length < 3) { co
 export function PilePage() {
   // The pile you land on is a random genre or mood; "Clear filter" and Reset come back to it.
   const [HOME] = useState(() => START ?? anyPile());
-  const [hk, hv] = HOME.split(/:(.*)/);
   const [view, setView] = useState(HOME);
   const [, bump] = useState(0); // re-render when a list finishes loading
   const [msg, setMsg] = useState('');
   const [menu, setMenu] = useState<'genre' | 'mood' | 'filter' | null>(null);
-  const [filter, setFilter] = useState<{ genre?: string; mood?: string }>({ [hk]: hv });
-  const [feel, setFeel] = useState(''); // the feeling tapped in the filter, waiting for "stay with it" or "change it"
   const [open, setOpen] = useState<Track | null>(null);
   const [openHue, setOpenHue] = useState<number>(); // the tape's own colour, so the cassette matches its case
   const flight = useRef<Flight | null>(null), shot = useRef<Shot | null>(null);
@@ -153,13 +150,10 @@ export function PilePage() {
   }
   /** A surprise: any genre or mood, never the one already showing. */
   function random() {
-    const key = anyPile(view), [k, v] = key.split(/:(.*)/);
-    setFilter({ [k]: v }); pick(key, true);
+    pick(anyPile(view), true);
   }
-  const xmas = () => { setFilter({}); pick('xmas:Xmas songs'); };
-  const trending = () => { setFilter({}); pick('trend:Trending'); };
-  const search = (text: string) => { const t = text.trim(); if (t) { setFilter({}); pick(`q:${t}`); } };
-  const clearAll = () => { setFilter({ [hk]: hv }); pick(HOME); };
+  const search = (text: string) => { const t = text.trim(); if (t) pick(`q:${t}`); };
+  const clearAll = () => pick(HOME);
 
   // ---- Camera: drag or scroll to move; pinch, ⌘/Ctrl + scroll or the buttons to zoom ----
   const cam = useRef({ x: 0, y: 0, k: 1, minK: 0.05 }).current;
@@ -459,27 +453,7 @@ export function PilePage() {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
         <input name="tapesearch" type="search" autoComplete="off" autoFocus={focus} placeholder="Search songs or artists" aria-label="Search songs or artists on Audius" defaultValue={view.startsWith('q:') ? view.slice(2) : ''} />
       </form>
-      <p className="flabel">How do you feel today?</p>
-      <div className="chips">{Object.entries(FEELINGS).map(([v, [emoji]]) => <button key={v} type="button" className={`chip ${feel === v ? 'sel' : ''}`} aria-expanded={feel === v} onClick={() => setFeel(feel === v ? '' : v)}>{emoji} {v}</button>)}</div>
-      {feel && <div className="feel" role="group" aria-label={`You feel ${feel.toLowerCase()}`}>
-        {(['Stay with it', 'Change it'] as const).map((way) => {
-          const v = `${feel}: ${way.toLowerCase()}`;
-          return <button key={v} type="button" className={view === `feel:${v}` ? 'sel' : ''} aria-pressed={view === `feel:${v}`} onClick={() => { done(); setFilter({}); pick(`feel:${v}`); }}><b>{way}</b>{feelMoods(v).join(' and ').toLowerCase()} songs</button>;
-        })}
-      </div>}
-      <p className="flabel">Quick picks</p>
-      <div className="chips">
-        {!!lists[MIXES]?.tracks.length && <button type="button" className={`chip big ${view === MIXES ? 'sel' : ''}`} onClick={() => { done(); setFilter({}); pick(MIXES); }}>📼 Mixtapes</button>}
-        <button type="button" className={`chip big ${view === 'trend:Trending' ? 'sel' : ''}`} onClick={() => { done(); trending(); }}>🔥 Trending</button>
-        {inSeason() && <button type="button" className={`chip big ${view.startsWith('xmas:') ? 'sel' : ''}`} onClick={() => { done(); xmas(); }}>🎄 Christmas</button>}
-        <button type="button" className="chip big" onClick={() => { done(); random(); }}>🎲 Random</button>
-      </div>
-      <p className="flabel">Say it with a song</p>
-      <div className="chips">{Object.entries(OCCASIONS).filter(([v]) => v !== 'New Year' || newYear()).map(([v, [emoji]]) => <button key={v} type="button" className={`chip ${view === `for:${v}` ? 'sel' : ''}`} aria-pressed={view === `for:${v}`} onClick={() => { done(); setFilter({}); pick(`for:${v}`); }}>{emoji} {v}</button>)}</div>
-      <p className="flabel">Genre</p>
-      <div className="chips">{GENRES.map((v) => <button key={v} type="button" className={`chip ${view === `genre:${v}` ? 'sel' : ''}`} aria-pressed={view === `genre:${v}`} onClick={() => { done(); setFilter({ genre: v }); pick(`genre:${v}`); }}>{v}</button>)}</div>
-      <p className="flabel">Song mood</p>
-      <div className="chips">{MOODS.map((v) => <button key={v} type="button" className={`chip ${view === `mood:${v}` ? 'sel' : ''}`} aria-pressed={view === `mood:${v}`} onClick={() => { done(); setFilter({ mood: v }); pick(`mood:${v}`); }}>{EMOJI[v]} {v}</button>)}</div>
+      <Filters view={view} mixes={!!lists[MIXES]?.tracks.length} pick={(k) => { done(); pick(k); }} random={() => { done(); random(); }} />
     </>
   );
 
@@ -578,7 +552,7 @@ export function PilePage() {
         {msg && !msg.startsWith('Pulling') && <div className="msg-btns">
           {lists[view]?.failed && <button type="button" className="chip big sel" onClick={() => pick(view)}>Try again</button>}
           <button type="button" className="chip big" onClick={random}>🎲 Surprise me</button>
-          <button type="button" className="chip big" onClick={trending}>🔥 Trending</button>
+          <button type="button" className="chip big" onClick={() => pick('trend:Trending')}>🔥 Trending</button>
         </div>}
       </div>
       {!phone && !intro && !reply && draft.on && !mixing && (!open || step === 1) && (draft.songs.length

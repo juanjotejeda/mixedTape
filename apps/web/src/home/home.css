@@ -60,9 +60,20 @@ body:has(.hm){background:#fff}
 .hm main{flex:1 1 0;min-width:0;max-width:none;margin:0;padding:0 clamp(20px,3vw,44px)}
 .hm-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;padding:24px 0 40px}
 .hm-top>div{display:flex;align-items:center;gap:24px}
-.hm-find{flex:1 1 220px;min-width:0;max-width:420px;display:flex;flex-direction:row;margin:0;align-items:center;gap:12px;box-sizing:border-box;height:48px;padding:0 18px;border-radius:24px;background:#f3f3f3}
+.hm-seek{flex:1 1 340px;display:flex;align-items:center;gap:12px;min-width:0}
+.hm-find{flex:1 1 0;min-width:0;max-width:420px;display:flex;flex-direction:row;margin:0;align-items:center;gap:12px;box-sizing:border-box;height:48px;padding:0 18px;border-radius:24px;background:#f3f3f3}
 .hm-find input{flex:1;width:auto;height:auto;min-width:0;padding:0;border:0;outline:0;background:none;color:inherit;font:400 16px Inter,sans-serif}
 .hm-find input::placeholder{color:#636363;opacity:1}
+/* The filter: its panel opens down, under the search, in line with its left edge. */
+.hm-top{position:relative}
+.hm .fbtn{height:48px;padding:0 20px;border:0;background:#f3f3f3;box-shadow:none;color:#1a1a1a;font-size:16px;font-weight:400}
+.hm .fbtn:hover{background:#e4e4e4}
+.hm .fbtn[aria-expanded=true]{background:#1a1a1a;color:#fff}
+.hm .fpanel{top:82px;bottom:auto;left:0;box-sizing:border-box;width:min(620px,100%);max-height:min(560px,calc(100vh - 120px));padding:4px 20px 20px;overscroll-behavior:contain}
+.hm .fpanel :is(.chip.sel,.chip.big.sel,.feel .sel,.feel .sel b){border-color:#ff4400;background:#ff4400;color:#fff;font-weight:400}
+.hm .feel button:hover{background:#f3f3f3}
+.hm .feel .sel:hover{background:#ff4400}
+.hm-list+.see{margin-top:12px}
 .hm-you{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#f3f3f3}
 .hm-head{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;margin-bottom:18px}
 .hm-head>a,.hm .see{padding:10px 0;border:0;background:none;font-size:15px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
@@ -119,9 +130,12 @@ body:has(.hm){background:#fff}
 .hm main.hm-art{padding:16px clamp(16px,2.5vw,36px) 0}
 .hm-art .banner{position:relative}
 .hm-art .banner>img{display:block;width:100%;height:clamp(180px,25vw,340px);object-fit:cover;border-radius:22px;background:#f3f3f3}
-.hm-art .hm-find{position:absolute;left:20px;top:20px;width:min(420px,calc(100% - 40px));background:#fff}
+.hm-art .hm-seek{position:absolute;z-index:5;left:20px;top:20px;width:min(620px,calc(100% - 40px))}
+.hm-art .hm-find,.hm-art .fbtn{background:#fff}
+.hm-art .fpanel{top:58px}
 .hm-art .banner.none{padding-bottom:76px}
-.hm-art .banner.none .hm-find{position:static;width:auto;background:#f3f3f3}
+.hm-art .banner.none .hm-seek{position:relative;left:0;top:0;width:min(620px,100%)}
+.hm-art .banner.none :is(.hm-find,.fbtn:not([aria-expanded=true])){background:#f3f3f3}
 .hm-art .who{display:flex;flex-wrap:wrap;align-items:flex-end;gap:20px 32px;padding:0 clamp(8px,3vw,44px)}
 .hm-art .pic{position:relative;width:clamp(130px,15vw,196px);aspect-ratio:1;box-sizing:border-box;object-fit:cover;margin-top:-76px;border:6px solid #fff;border-radius:8px;background:#f3f3f3}
 .hm-art .banner.none+.who .pic{margin-top:-24px;border:0}
@@ -162,6 +176,7 @@ body:has(.hm){background:#fff}
   .hm-deck{flex-basis:auto;width:calc(100% - 24px);margin:12px 12px 24px;scroll-margin-top:12px}
   .hm main{width:100%;box-sizing:border-box}
   .hm-top{padding-top:8px}
+  .hm-top .fpanel{top:66px}
   .hm-case{gap:14px}
   .hm-rack{bottom:82px}
   .hm-rack .keys{flex:1 0 100%;box-sizing:border-box}
