@@ -1,8 +1,9 @@
+/* Every pill-shaped button is at most 48px high, with 16px regular lettering, like the Filter button. Small choices (.chip) may be lower. */
 /* The black footer at the end of every page, and the orange pill button it shares with the home page */
-.pill{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;height:56px;padding:0 7px 0 22px;border:0;border-radius:28px;background:#ff4400;color:#fff;font:400 16px/1.4 Inter,system-ui,sans-serif;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .15s}
+.pill{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;height:48px;padding:0 6px 0 20px;border:0;border-radius:24px;background:#ff4400;color:#fff;font:400 16px/1.4 Inter,system-ui,sans-serif;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .15s}
 .pill:hover{background:#e03c00}
 .pill b{font-weight:400}
-.pill>span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#1a1a1a}
+.pill>span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#1a1a1a}
 .foot{position:relative;margin:72px 0 0;background:#1a1a1a;color:#fff;font:400 16px/1.4 Inter,system-ui,sans-serif}
 .foot .in{padding:60px clamp(20px,3vw,44px) 32px 104px}
 .foot a:not(.pill){color:inherit;text-decoration:none;transition:opacity .15s}

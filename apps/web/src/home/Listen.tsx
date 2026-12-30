@@ -32,7 +32,7 @@ const ICONS = {
 };
 const Ic = ({ n, s = 22 }: { n: keyof typeof ICONS; s?: number }) => <svg aria-hidden="true" width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[n]} /></svg>;
 const Tri = ({ s = 15 }) => <svg aria-hidden="true" width={s} height={s} viewBox="0 0 20 20" fill="currentColor"><path d="M6 3.5l10 6.500-10 6.500z" /></svg>;
-const Pill = ({ children, ...a }: { children: ReactNode } & React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a className="pill" {...a}>{children}<span><Ic n="go" s={20} /></span></a>;
+const Pill = ({ children, ...a }: { children: ReactNode } & React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a className="pill" {...a}>{children}<span><Ic n="go" s={18} /></span></a>;
 const len = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -181,7 +181,7 @@ export function Listen() {
               </TapeDeck>
             </div>
             <Meters player={player} />
-            {now && song && <div className="hm-send"><button type="button" className="pill" onClick={send}>{now.mix ? 'Send this tape' : 'Send this song'}<span><Ic n="go" s={20} /></span></button></div>}
+            {now && song && <div className="hm-send"><button type="button" className="pill" onClick={send}>{now.mix ? 'Send this tape' : 'Send this song'}<span><Ic n="go" s={18} /></span></button></div>}
             {now?.mix && <><h2>On this tape</h2>
               <ol>{tape.songs.map((t, i) => t ? <Row key={t.id} t={t} on={on && t.id === song?.id} play={() => pick(t)} /> : <li key={now.ids[i]} className="hm-row gone"><span>{tape.state === 'ok' ? 'This song is no longer on Audius' : tape.state === 'down' ? 'Waiting for the music…' : '\u00a0'}</span></li>)}</ol></>}
             {now && <div className="hm-small">{song && <a href={song.url} target="_blank" rel="noopener">View this song on Audius</a>}{now.mix && <Report key={now.key} id={now.mix.id} />}</div>}

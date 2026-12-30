@@ -38,7 +38,7 @@ body:has(.hm){background:#fff}
 .hm-small .report[open]{flex-basis:100%}
 .hm .hm-small summary{font-size:14px;color:#cfcfcf}
 .hm-small textarea{color:#1a1a1a}
-.hm-small .btn{border-radius:28px;background:#fff;color:#1a1a1a}
+.hm-small .btn{font-size:16px;background:#fff;color:#1a1a1a}
 
 /* Songs and tapes in rows: the whole row plays, the artist's name is a link on top of it */
 .hm-row{position:relative;display:flex;align-items:center;gap:16px;min-height:60px;padding:6px 0;box-sizing:border-box}
@@ -148,7 +148,7 @@ body:has(.hm){background:#fff}
 .hm-art h1{margin:0;color:inherit;font-size:clamp(36px,4vw,56px);font-weight:300;line-height:1.1;letter-spacing:-.03em;overflow-wrap:anywhere}
 .hm-art .name p{margin:6px 0 0;line-height:24px;color:#636363}
 .hm-art .acts{display:flex;flex-wrap:wrap;gap:12px;padding-bottom:8px}
-.hm .like{display:flex;align-items:center;gap:10px;height:56px;padding:0 24px;border:0;border-radius:28px;background:#f3f3f3}
+.hm .like{display:flex;align-items:center;gap:8px;height:48px;padding:0 20px;border:0;border-radius:24px;background:#f3f3f3}
 .hm .like:hover{background:#e4e4e4}
 .hm-art .hm-two{gap:52px 72px;margin-top:52px;padding:0 clamp(8px,3vw,44px)}
 .hm-art .hm-two>section{flex:1 1 300px}
@@ -194,7 +194,7 @@ body:has(.hm){background:#fff}
 body:has(.hm-over){overflow:hidden}
 .hm-over .overlay:not(.m-open)>.backdrop{background:rgb(20 20 20/.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .hm-over :is(.lift,.box,.cass,.slot,.dshade,.deck),.hm-over .deck::before,.hm-over .sleeve::before,.hm-over .sleeve::after,.hm-over .hub::after{animation:none!important}
-.hm-over .overlay .send.under-case:not(.stop){background:#ff4400;color:#fff;font-weight:400;font-size:16px}
+.hm-over .overlay .send.under-case:not(.stop){background:#ff4400;color:#fff}
 .hm-over .overlay .send.under-case:not(.stop):hover{background:#e03c00}
 .hm-over .overlay .send.under-case .rd{background:#fff}
 .hm-over .m-steps::after{background:#ff4400}
