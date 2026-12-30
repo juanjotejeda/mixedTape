@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { LABELS, WHITE, type LabelId } from './cassette';
-import { DRAW_LINES, DRAW_NUMBERS, HANDS, INKS, LABEL_DESIGNS, PAPERS, PENS } from './look';
-import { MIX_SONGS, NOTE_MAX, STICKERS } from './limits';
+import { NOTE_MAX, STICKERS } from './limits';
 
 // Palettes from the prototype (docs/prd.md, I-0).
 export const SLEEVES = ['kraft', 'chalk', 'ink', 'rose', 'sky', 'moss'] as const;
@@ -26,14 +25,6 @@ export const decorItem = z.object({
 }).refine((d) => d.k === 't' || (STICKERS as readonly string[]).includes(d.v), 'Unknown sticker');
 export type DecorItem = z.infer<typeof decorItem>;
 
-const oneOf = <T extends object>(o: T) => z.enum(Object.keys(o) as [Extract<keyof T, string>, ...Extract<keyof T, string>[]]);
-/** The printed label, the handwriting, the drawing and the song list's paper (look.ts). */
-export const styleShape = z.object({
-  design: oneOf(LABEL_DESIGNS), hand: oneOf(HANDS), pen: oneOf(PENS), ink: oneOf(INKS), title: z.boolean(), paper: oneOf(PAPERS),
-  draw: z.array(z.object({ c: oneOf(INKS), w: oneOf(PENS), p: z.array(z.number().int().min(0).max(1590)).min(2).max(1200).refine((p) => p.length % 2 === 0) })).max(DRAW_LINES)
-    .refine((l) => l.reduce((n, k) => n + k.p.length, 0) <= DRAW_NUMBERS, 'That’s too much drawing for one label'),
-});
-
 /** What the browser sends to make a tape. Emails are optional (PRD I-2). */
 export const newTape = z.object({
   trackId: z.string().min(1).max(64),
@@ -46,7 +37,6 @@ export const newTape = z.object({
   hue: z.number().int().min(0).max(WHITE).optional(), // the body colour the sender chose: a hue, BLACK or WHITE (none: the cover's)
   clear: z.number().int().min(0).max(100).optional(), // how see-through its plastic is (none: CLEAR)
   sticker: z.boolean().default(true), // the printed label; without it the name is written on the plastic
-  style: styleShape.optional(), // none: the classic label in the usual handwriting
   fromName: firstName,
   toName: firstName,
   fromEmail: z.email().max(254).optional(),
@@ -56,19 +46,7 @@ export const newTape = z.object({
 });
 export type NewTape = z.infer<typeof newTape>;
 
-/** A tape with several songs, signed with a nickname. A friend's name, a note and a voice message are for one person: a public tape has none.
- *  ponytail: the 120 minutes are kept by the page; here only a cap on the number of songs, as the server doesn't ask Audius for their lengths. */
-export const newMixtape = newTape.pick({ sleeve: true, shell: true, note: true, decor: true, label: true, hue: true, clear: true, sticker: true, style: true, ageConfirmed: true }).extend({
-  tracks: z.array(z.string().regex(/^[A-Za-z0-9]{1,64}$/)).min(2, 'A mixtape needs at least two songs').max(MIX_SONGS)
-    .refine((l) => new Set(l).size === l.length, 'A song can be on the tape only once'),
-  words: z.string().trim().min(1, 'Give your mixtape a title').max(40),
-  fromName: z.string().trim().min(1, 'Add your nickname').max(30),
-  toName: z.union([z.literal(''), firstName]).default(''),
-  public: z.boolean().default(false),
-});
-
 export * from './limits';
 export * from './audius';
 export * from './site';
 export * from './cassette';
-export * from './look';

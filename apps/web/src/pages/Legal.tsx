@@ -6,7 +6,7 @@ const OWNER = {
   address: ['Winsstr. 14', '10405 Berlin', 'Germany'],
   email: 'hello@mymixtape.fun',
 };
-const UPDATED = '28 December 2026';
+const UPDATED = '27 December 2026';
 
 const Mail = () => <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>;
 const Page = ({ title, children }: { title: string; children: React.ReactNode }) => (
@@ -29,12 +29,9 @@ export const PrivacyPage = () => (
     <p>{OWNER.name} ({OWNER.business}), {OWNER.address.join(', ')}. Email: <Mail />.</p>
 
     <h2>When you make a tape</h2>
-    <p>We store the song’s Audius id, the colours, the label, the handwriting you choose, anything you draw on the label, the words on the case, your note, your first name, your friend’s first name and the time.
+    <p>We store the song’s Audius id, the colours, the words on the case, your note, your first name, your friend’s first name and the time.
       We need these so the link works. Legal basis: you asked us to make the tape (Art. 6(1)(b) GDPR).
       We keep a tape until you ask us to delete it, or until we remove it.</p>
-    <p>For a mixtape we store the ids of its songs, its title, your nickname and the look of the cassette, and a friend’s first name and a note if you add them.
-      If you make it public, everyone can see the title, the nickname, the songs and the cassette on our home page. A public mixtape has no friend’s name, note or voice message.
-      Your browser keeps a mixtape you haven’t finished, and a key that lets you take it off the home page or delete it under “Your tapes”.</p>
 
     <h2>Voice messages</h2>
     <p>If you record a voice message for a tape, we store the recording with the tape so your friend can hear it. We only record after you agree and press Record,
@@ -97,12 +94,11 @@ export const PrivacyPage = () => (
 export const TermsPage = () => (
   <Page title="Terms">
     <h2>What mymixtape.fun is</h2>
-    <p>A free website to send one song with a note to a friend as a link, or to make a mixtape with several songs. Anyone who has the link can open the tape.
-      Everyone can find a mixtape you make public.</p>
+    <p>A free website to send one song with a note to a friend as a link. Anyone who has the link can open the tape.</p>
 
     <h2>Your part</h2>
     <p>You must be 16 or older to make a tape. Don’t write anything unlawful, hateful or harassing, and don’t send tapes to people who
-      don’t want them. Use first names only, or a nickname for a mixtape. Don’t put anyone’s personal details in a title.</p>
+      don’t want them. Use first names only.</p>
 
     <h2>Our part</h2>
     <p>We may switch off or delete a tape that breaks these terms or is reported. mymixtape.fun is free and comes without a guarantee:

@@ -3,16 +3,12 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent }
 import type { Track } from '../pile/audius';
 import { Cassette } from '../pile/Case';
 import { labelFor, useCoverPalette } from '../pile/palette';
-import { mins, secsOf, songCount, useTracks } from '../pile/mix';
-import { PLAIN } from '@mixedtape/shared';
-import { CaseBack, Songs } from '../pile/Songs';
 import { TapeDeck, usePhone, type Wind } from '../pile/Pile';
 import { insertAfter, primeSounds } from '../pile/insert';
 import cork from './cork.webp';
 import { Credits, lookOfTape, Missing, usePlayer, useTape, useTrack } from './common';
 import { whirr } from './Player';
 
-const NONE: string[] = [];
 const counted = new Set<string>(); // one "opened" and one "played" per page load
 const count = (id: string, type: 'opened' | 'played') => {
   if (counted.has(id + type)) return;
@@ -24,17 +20,9 @@ const count = (id: string, type: 'opened' | 'played') => {
 // What the friend sees. Phone first.
 export function TapePage({ id }: { id: string }) {
   const tape = useTape(id);
-  // A mixtape: its songs, and the one in the player. The cassette wears the first one's cover.
-  const ids = tape?.tracks?.length ? tape.tracks : NONE, mix = ids.length > 0;
-  const list = useTracks(ids), songs = list.songs.filter((s) => !!s);
-  const [nowId, setNow] = useState<string>();
-  const one = useTrack(tape && !mix ? tape.trackId : null);
-  const now = songs.find((s) => s.id === nowId) ?? songs[0];
-  const t = mix ? now ?? (list.state === 'loading' ? undefined : null) : one;
-  const start1 = (mix ? songs[0] : t)?.id; // what the page starts with
-  const step = (by: number) => { const to = songs[songs.indexOf(now) + by]; if (to) setNow(to.id); return to?.id; };
+  const t = useTrack(tape?.trackId ?? null);
   const intro = useMemo(() => (tape?.voice ? { url: `/api/tapes/${encodeURIComponent(tape.id)}/voice`, secs: tape.voice } : undefined), [tape?.id, tape?.voice]);
-  const player = usePlayer(t?.id, () => count(id, 'played'), intro, mix ? () => step(1) : undefined);
+  const player = usePlayer(t?.id, () => count(id, 'played'), intro);
   useEffect(() => { if (tape) count(tape.id, 'opened'); }, [tape]);
   useEffect(() => primeSounds(), []); // the insert sound is ready before the first tap
   // Play as soon as the page opens. Browsers (iPhones always) refuse sound before the first tap: then the display asks for
@@ -62,25 +50,22 @@ export function TapePage({ id }: { id: string }) {
     on();
     void begin().then((ok) => { if (gone) return; if (ok) off(); else setWaiting(true); });
     return () => { gone = true; off(); };
-  }, [start1]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [t?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const phone = usePhone();
   if (tape === undefined || (tape && t === undefined)) return <section className="wrap"><p className="lede">Loading your tape…</p></section>;
   if (!tape) return <Missing what="This tape isn’t here anymore" />;
   const back = `/?${new URLSearchParams({ reply: tape.id })}`;
-  return <TapeView tape={tape} t={t} player={player} back={back} phone={phone} waiting={waiting}
-    mix={mix ? { ids, songs: list.songs, cover: songs[0], state: list.state, retry: list.retry, pick: (s) => { setNow(s.id); player.load(s.id, true); }, step } : undefined} />;
+  return <TapeView tape={tape} t={t} player={player} back={back} phone={phone} waiting={waiting} />;
 }
 
 type Saved = NonNullable<ReturnType<typeof useTape>>;
-type Mix = { ids: string[]; songs: (Track | undefined)[]; cover?: Track; state: 'ok' | 'loading' | 'down'; retry: () => void; pick: (t: Track) => void; step: (by: number) => string | undefined };
 type Player = ReturnType<typeof usePlayer>;
 
 /** The deck with the sender's own cassette in it, the note pinned on cork, then the way to send one back.
  *  Phone: stacked, the deck edge to edge. Desktop: the deck beside the cork, the button and report under the cork. */
-function TapeView({ tape, t, player, back, phone, waiting, mix }: { mix?: Mix; tape: Saved; t: Track | null | undefined; player: Player; back: string; phone: boolean; waiting: boolean }) {
-  const cover = mix ? mix.cover : t;
-  const pal = useCoverPalette(cover?.art);
-  const look = lookOfTape(tape, cover?.title);
+function TapeView({ tape, t, player, back, phone, waiting }: { tape: Saved; t: Track | null | undefined; player: Player; back: string; phone: boolean; waiting: boolean }) {
+  const pal = useCoverPalette(t?.art);
+  const look = lookOfTape(tape, t?.title);
   const first = useRef<HTMLButtonElement>(null);
   const [wind, setWind] = useState<Wind>(null);
   const timer = useRef(0), resume = useRef(false), live = useRef(player);
@@ -88,52 +73,40 @@ function TapeView({ tape, t, player, back, phone, waiting, mix }: { mix?: Mix; t
   // FF / REW skip 15 s like the deck at home: the music stops, the tape whirrs, then carries on.
   const skip = (dir: 'ff' | 'rw') => {
     if (player.playing) { resume.current = true; player.stop(); }
-    // A mixtape winds to the next or the previous song; back from the first one starts it over, forward from the voice message goes to it.
-    if (mix) { const to = dir === 'ff' && player.inIntro ? t?.id : mix.step(dir === 'ff' ? 1 : -1) ?? (dir === 'rw' ? t?.id : undefined); if (to) player.load(to, false); }
-    else player.seek(player.time + (dir === 'ff' ? 15 : -15));
+    player.seek(player.time + (dir === 'ff' ? 15 : -15));
     try { whirr(dir === 'ff'); } catch { /* no Web Audio: skip silently */ }
     setWind(dir); clearTimeout(timer.current);
     timer.current = window.setTimeout(() => { setWind(null); if (resume.current) { resume.current = false; void live.current.play(); } }, 700);
   };
   const name = tape.fromName;
-  const n = mix && t ? `${mix.ids.indexOf(t.id) + 1}/${mix.ids.length} ` : '';
-  // Mixtapes are made on computers for now; a phone offers a song instead.
-  const own = phone ? { href: '/', text: 'Send a friend a song' } : { href: '/?make=1', text: 'Make your own mixtape' };
-  const deck = t && cover ? (
-    <TapeDeck t={t} songs={!!mix} playing={player.playing} wind={wind} first={first} className={`reels${player.sounding ? ' on' : ''}${wind ? ` ${wind}` : ''}`}
+  const deck = t ? (
+    <TapeDeck t={t} playing={player.playing} wind={wind} first={first} className={`reels${player.sounding ? ' on' : ''}${wind ? ` ${wind}` : ''}`}
       onToggle={() => (player.playing ? player.stop() : void player.play())} onSkip={skip}
-      say={waiting ? `TAP ANYWHERE TO PLAY ▶ A TAPE FROM ${name.toUpperCase()}` : player.ended ? (mix ? (phone ? 'YOUR TURN! SEND A FRIEND A SONG' : 'YOUR TURN! MAKE YOUR OWN MIXTAPE') : `YOUR TURN! SEND ${name.toUpperCase()} A TAPE`) : player.buffering ? 'LOADING…' : player.inIntro ? `A message from ${name}` : mix ? `${n}${t.title} – ${t.artist}` : undefined} recTip={mix ? own.text : `Send a tape to ${name} with a message`}>
-      <div className="slot"><Cassette shell={look.sh} colours={pal} hue={tape.hue ?? undefined} clear={tape.clear} sticker={tape.sticker} dress={tape.style} art={cover.art} words={look.tape} decor={look.decor} label={look.label ?? labelFor(pal)} solo photo /></div>
+      say={waiting ? `TAP ANYWHERE TO PLAY ▶ A TAPE FROM ${name.toUpperCase()}` : player.ended ? `YOUR TURN! SEND ${name.toUpperCase()} A TAPE` : player.buffering ? 'LOADING…' : player.inIntro ? `A message from ${name}` : undefined} recTip={`Send a tape to ${name} with a message`}>
+      <div className="slot"><Cassette shell={look.sh} colours={pal} hue={tape.hue ?? undefined} clear={tape.clear} sticker={tape.sticker} art={t.art} words={look.tape} decor={look.decor} label={look.label ?? labelFor(pal)} solo photo /></div>
       <span className="dshade" aria-hidden="true" />
     </TapeDeck>
-  ) : <p className="gone">{!mix ? 'This song is no longer available.' : mix.state === 'down' ? <>Audius didn’t answer, so the songs can’t play right now. <button type="button" onClick={mix.retry}>Try again</button></> : 'These songs are no longer on Audius.'}</p>;
+  ) : <p className="gone">This song is no longer available.</p>;
   const note = tape.note && (
     <div className="cork">
       <img src={cork} alt="" />
       <div className="paper">
         <Fit text={tape.note} />
-        {t && !mix && <p className="aud">“{t.title}” by {t.artist} · <a href={t.url} target="_blank" rel="noopener">View on Audius</a> · <a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">API Terms</a> · <a href="https://audius.co/legal/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a></p>}
+        {t && <p className="aud">“{t.title}” by {t.artist} · <a href={t.url} target="_blank" rel="noopener">View on Audius</a> · <a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">API Terms</a> · <a href="https://audius.co/legal/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a></p>}
       </div>
     </div>
   );
-  const have = mix?.songs.filter((s) => !!s) ?? [];
-  const tracks = mix && (
-    <CaseBack look={tape.style ?? PLAIN} title={tape.words} sub={<>by {name}{tape.toName && `, for ${tape.toName}`} · {songCount(mix.ids.length)}{have.length > 0 && `, ${mins(secsOf(have))} min`}</>}>
-      <Songs ids={mix.ids} songs={mix.songs} now={player.inIntro ? undefined : t?.id} playing={player.playing} down={mix.state === 'down'} onPick={mix.pick} />
-    </CaseBack>
-  );
   const foot = (<>
-    <a className="btn solid send under-case" href={mix ? own.href : back}>{mix ? own.text : `Send ${name} a tape`}</a>
-    {mix && <p className="credits">Music streams from Audius under the Open Music License. <a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">API Terms</a> · <a href="https://audius.co/legal/privacy-policy" target="_blank" rel="noopener">Audius Privacy Policy</a></p>}
-    {!mix && !tape.note && t && <Credits t={t} />}
+    <a className="btn solid send under-case" href={back}>Send {name} a tape</a>
+    {!tape.note && t && <Credits t={t} />}
     <Report id={tape.id} />
   </>);
-  const h1 = !mix && <h1 className="sr">A tape for {tape.toName}, from {name}</h1>;
-  if (phone) return <div className="rcv m-deck">{h1}{deck}{note}{tracks}<div className="m-foot">{foot}</div></div>;
+  const h1 = <h1 className="sr">A tape for {tape.toName}, from {name}</h1>;
+  if (phone) return <div className="rcv m-deck">{h1}{deck}{note}<div className="m-foot">{foot}</div></div>;
   return (
     <div className="rcv m-deck desk">
       {h1}
-      <div className="row"><div className="dcol">{deck}</div><div className="side">{note}{tracks}{foot}</div></div>
+      <div className="row"><div className="dcol">{deck}</div><div className="side">{note}{foot}</div></div>
     </div>
   );
 }

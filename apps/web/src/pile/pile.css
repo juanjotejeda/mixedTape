@@ -229,50 +229,50 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
   clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);background:linear-gradient(#8c9095,#6e7277)}
 .overlay .sleeve.plastic::after{scale:.92;transform-origin:100% 0} /* follows the opened case's .92 scale (its bottom-right corner stays put) */
 
-/* Desktop opened song: the case beside the cassette player. In deck units: case 166 wide at x 0, deck 340 x 340 at x 200.
-   The player is a picture of a 3D model (apps/web/deck3d: 593 units square, from x 134, y 94); its parts are placed in % of that square.
-   The cassette leaves the case into its window (494 wide at x 182.5, y 138.4). */
+/* Desktop opened song: the case beside the cassette deck (References/tapePlayer.psd, 988 x 1029). In deck units: case 166 wide at x 0, deck 326 x 340 at x 200.
+   The deck's parts are placed in % of that picture. The cassette leaves the case into the deck's window (x 126, y 128, 760 wide in the picture). */
 @font-face{font-family:'Doto';src:url(../fonts/doto-latin.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Doto';src:url(../fonts/doto-latin-ext.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-.overlay .stage.deckview{width:calc(540px * var(--k));height:calc(340px * var(--k))}
-.deck{position:absolute;left:200px;top:0;z-index:0;width:340px;aspect-ratio:1;container-type:inline-size}
-.deck .body{display:block;width:101.18%;max-width:none;height:100%;margin-left:-1.18%} /* the knob on its left sticks out */
-.deck::before{content:'';position:absolute;left:7.76%;top:7.25%;width:84.15%;height:51.6%;border-radius:.3cqw;background:rgb(6 6 7/.9);animation:fade .15s 2.15s both} /* a cassette in the window keeps the light out behind it */
-.deck .lcd{position:absolute;left:7.76%;width:84.15%;top:62.9%;height:7.76%;margin:0;padding:0 2.7cqw;display:flex;align-items:center;
-  font:700 4.2cqw/1.2 'Doto',monospace;color:#ffb21f;text-shadow:0 0 1cqw rgb(242 169 29/.6);white-space:nowrap;overflow:hidden}
-.overlay .deck .lcd>*{animation:fade .15s 2.15s both} /* it lights up when the tape is in */
-.overlay.m-deck .deck .lcd>*{animation-delay:1.15s}
+.overlay .stage.deckview{width:calc(526px * var(--k));height:calc(340px * var(--k))}
+.deck{position:absolute;left:200px;top:0;z-index:0;width:326px;aspect-ratio:988/1029;container-type:inline-size}
+.deck .body{display:block;width:100%;height:100%}
+.deck .lcd{position:absolute;left:11.94%;right:10.73%;top:4.28%;height:4.57%;margin:0;padding:0 2cqw;display:flex;align-items:center;
+  font:700 3.3cqw/1 'Doto',monospace;color:#f2a91d;text-shadow:0 0 .8cqw rgb(242 169 29/.55);white-space:nowrap;overflow:hidden}
 .deck .lcd span{overflow:hidden;text-overflow:ellipsis}
-.deck .key{position:absolute;top:74.9%;height:25.1%;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
-.deck .key.play{left:8.68%;width:20.15%}
-.deck .key.rw{left:29.34%;width:13.24%}
-.deck .key.ff{left:43.09%;width:13.32%}
-.deck .key.stop{left:56.91%;width:20.15%}
-.deck .key.rec{left:77.57%;width:13.49%;cursor:default}
-/* The light behind a key's icon: the picture has it off; on, the icon shines and lights the metal around it. */
-.deck .key svg{position:absolute;left:50%;top:49.7%;width:12.5cqw;aspect-ratio:1;translate:-50% -50%;padding:3.89cqw;box-sizing:border-box;fill:#7dffa6;opacity:0;transition:opacity .12s;
-  background:radial-gradient(closest-side,rgb(70 255 140/.75),rgb(70 255 140/.42) 22%,rgb(70 255 140/.12) 50%,transparent)}
-.deck .key.rec svg{fill:#ff5a48;background:radial-gradient(closest-side,rgb(255 60 40/.75),rgb(255 60 40/.42) 22%,rgb(255 60 40/.12) 50%,transparent)}
-.deck .key[aria-pressed=true] svg,.deck .key:active:not([aria-disabled=true]) svg{opacity:1}
-/* Down: the key sits lower, in the shade of the body above it and the keys beside it. */
-.deck .key[aria-pressed=true],.deck .key:active:not([aria-disabled=true]){background:linear-gradient(rgb(0 0 0/.42),transparent 11%),linear-gradient(90deg,rgb(0 0 0/.4),transparent 5% 96%,rgb(0 0 0/.3)),rgb(0 0 0/.1)}
+.deck .key{position:absolute;top:79.49%;height:15.45%;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto}
+.deck .key.rw{left:8.4%;width:14.78%}
+.deck .key.ff{left:24.49%;width:14.37%}
+.deck .key.stop{left:43.12%;width:16.09%}
+.deck .key.play{left:60.53%;width:14.57%}
+.deck .key.rec{left:79.86%;width:14.17%;cursor:default}
+.deck .key.rec:active{background:none}
+/* Tooltip above the REC key: its right edge on the key's right edge (5.97% from the deck's), its arrow on the key's centre. */
+.deck .rec-tip{position:absolute;right:5.97%;bottom:calc(20.51% + 10px);z-index:5;padding:8px 12px;border-radius:8px;background:#fff;color:#1c1b19;
+  font:600 13px/1.25 Inter,sans-serif;white-space:nowrap;box-shadow:0 6px 18px rgb(0 0 0/.35);animation:fade .15s ease-out both;pointer-events:none}
+.deck .rec-tip::after{content:'';position:absolute;top:100%;right:calc(7.085cqw - 6px);border:6px solid transparent;border-top-color:#fff}
+.deck .key svg{position:absolute;top:69.8%;fill:none;stroke:#141414;stroke-width:2.6;stroke-linejoin:round;overflow:visible}
+.deck .key.ff svg{left:35.2%;width:37.3%}
+.deck .key.rw svg{left:29.5%;width:34.9%;visibility:hidden} /* the picture keeps its own REW arrows; ours show only on the pressed key */
+.deck .key.rw[aria-pressed=true] svg,.deck .key.rw:active svg{visibility:visible}
+.deck .key.stop svg{left:39%;width:22.6%}
+.deck .key.play svg{left:38.2%;width:28.5%}
+.deck .key[aria-pressed=true],.deck .key:active{background:url(./key-down.webp) 0 0/100% 100%}
+.deck .key[aria-pressed=true] svg,.deck .key:active svg{stroke:#e2e2e2}
 .deck .key:focus-visible{outline:none}
 :root[data-by=keys] .deck .key:focus-visible{outline:2px solid #f2a91d;outline-offset:-2px}
-/* Tooltip at the top of the REC key: its right edge on the key's right edge (8.94% from the deck's), its arrow on the key's centre, above the light. */
-.deck .rec-tip{position:absolute;right:8.94%;bottom:calc(14.6% + 8px);z-index:5;padding:7px 12px;border-radius:8px;background:#fff;color:#1c1b19;
-  font:600 13px/1.25 Inter,sans-serif;white-space:nowrap;box-shadow:0 6px 18px rgb(0 0 0/.35);animation:fade .15s ease-out both;pointer-events:none}
-.deck .rec-tip::after{content:'';position:absolute;top:100%;right:calc(6.75cqw - 6px);border:6px solid transparent;border-top-color:#fff}
+/* Behind the see-through cassette, once it is in: dark, so the deck's insides don't show through it. */
+.deck::before{content:'';position:absolute;left:13.9%;top:13%;width:74.7%;height:44.1%;border-radius:1cqw;background:rgb(6 6 7/.9);animation:fade .15s 2.15s both}
 /* The player's drive wheels in the reels' holes: their six wings sit between the reels' teeth, so both turn together. There once the cassette is in. */
 :is(.deckview,.m-deck) .cass .spindle{display:none}
 :is(.deckview,.m-deck) .cass.photo .hub::after{content:'';position:absolute;inset:0;animation:fade .15s 2.15s both;background:url(./tape-drive.webp) center/100%}
-/* Out of the case (as before), then on into the deck's window, bigger. It is laid out at the size it ends at, and the whole player is zoomed, not scaled: Chrome draws a scaled layer small and stretches it, which blurs. */
+/* Out of the case (as before), then on into the deck's window, a little bigger (251 wide). It is laid out at the size it ends at, and the whole player is zoomed, not scaled: Chrome draws a scaled layer small and stretches it, which blurs. */
 @supports (zoom:2){.overlay .deckview .lift{scale:none;zoom:var(--k)}}
-.overlay .deckview .plastic.out .cass{left:227.8px;top:25.5px;width:283.2px;translate:none;animation:todeck 1.6s .55s both}
+.overlay .deckview .plastic.out .cass{left:241.6px;top:42.2px;width:251px;translate:none;animation:todeck 1.6s .55s both}
 @keyframes todeck{
-  from{translate:-285.9px 19.6px;rotate:90deg;scale:.7592;animation-timing-function:cubic-bezier(.4,0,.6,1)}
-  40%{translate:-202.9px 19.6px;rotate:90deg;scale:.7592;animation-timing-function:cubic-bezier(.4,0,.2,1)}}
+  from{translate:-283.6px 13px;rotate:90deg;scale:.8566;animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  40%{translate:-200.6px 13px;rotate:90deg;scale:.8566;animation-timing-function:cubic-bezier(.4,0,.2,1)}}
 /* In place, the deck's top lip shades the cassette's top (and a little its left side), as in the mockup; it fades in once the cassette has landed. */
-.dshade{position:absolute;left:227.8px;top:25.5px;z-index:3;width:283.2px;aspect-ratio:1590/976;pointer-events:none;
+.dshade{position:absolute;left:241.6px;top:42.2px;z-index:3;width:251px;aspect-ratio:1590/976;pointer-events:none;
   border-radius:2.6%/4.2%;
   background:linear-gradient(rgb(0 0 0/.75),rgb(0 0 0/.35) 8.6%,rgb(0 0 0/.2) 13%,rgb(0 0 0/.05) 17%,transparent 22%),
     linear-gradient(90deg,rgb(0 0 0/.3),rgb(0 0 0/.2) 5%,transparent 11%);animation:fade .4s 2.1s both}
@@ -286,16 +286,16 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 /* Phone opened song: the cover fills what the deck and the send strip leave; the deck edge to edge; the cassette comes up from the bottom into its window. */
 .m-deck .backdrop{background:#000}
 .m-deck>.deck{position:relative;left:auto;width:100%;z-index:1}
-.m-deck .deck .slot{position:absolute;left:8.18%;top:7.49%;width:83.3%;z-index:1;animation:deck-up .9s .25s cubic-bezier(.2,.8,.2,1) both}
+.m-deck .deck .slot{position:absolute;left:12.75%;top:12.44%;width:76.92%;z-index:1;animation:deck-up .9s .25s cubic-bezier(.2,.8,.2,1) both}
 .m-deck .deck .slot .cass{width:100%}
 @keyframes deck-up{from{translate:0 100vh}}
-.m-deck .deck .dshade{left:8.18%;top:7.49%;width:83.3%;animation-delay:1.15s}
+.m-deck .deck .dshade{left:12.75%;top:12.44%;width:76.92%;animation-delay:1.15s}
 .m-deck .deck::before,.m-deck .cass.photo .hub::after{animation-delay:1.15s}
 .m-foot{align-self:stretch;flex:1 0 auto;z-index:2;display:flex;flex-direction:column;align-items:center;gap:20px;padding:28px 24px calc(16px + env(safe-area-inset-bottom));background:#000}
 .m-foot .send.under-case{width:100%;height:56px;border-radius:28px;font-size:19px;font-weight:700;background:#ffc301;color:#000;border:0}
 .m-foot .sub{font-size:13px;color:#c9c5bc;text-align:center}
 .m-foot .sub a{color:#c9c5bc}
-@media (prefers-reduced-motion: reduce){.m-deck .deck .slot,.deck::before,.overlay .deck .lcd>*,:is(.deckview,.m-deck) .cass.photo .hub::after{animation:none}}
+@media (prefers-reduced-motion: reduce){.m-deck .deck .slot,.deck::before,:is(.deckview,.m-deck) .cass.photo .hub::after{animation:none}}
 /* Phone: the four steps as a line of numbered dots, step 1 lit (in the send button's yellow). */
 .m-steps{position:relative;align-self:stretch;display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:0;list-style:none;color:#fff;font:400 13px/1.2 Inter,sans-serif;text-align:center}
 .m-steps::before{content:'';position:absolute;top:17px;left:12.5%;right:12.5%;height:6px;background:#fff}
@@ -313,17 +313,20 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .deckview .m-steps li{gap:calc(6px * var(--k))}
 .deckview .m-steps b{width:calc(30px * var(--k));height:calc(30px * var(--k));font-size:calc(13px * var(--k))}
 /* Step 2, record a message: the deck records. The display in red while recording, a level meter; REC lit and pulsing until you press it. */
-.deck .lcd.two{gap:2.2cqw;font-size:3.5cqw}
+.deck .lcd.two{gap:2.2cqw}
 .deck .lcd .r{color:#ff4a3d;text-shadow:0 0 .9cqw rgb(255 74 61/.7)}
 .deck .lcd .blink{animation:blink 1s steps(1) infinite}
-.deck .lcd .vu{display:block;height:auto;margin:0;font-size:2.6cqw;letter-spacing:-.2cqw} /* make.css has another .vu */
+.deck .lcd .vu{display:block;height:auto;margin:0;letter-spacing:-.2cqw} /* make.css has another .vu */
 .deck .lcd .vu i{display:inline;height:auto;background:none;font-style:normal;opacity:.25}
 .deck .lcd .end{margin-left:auto}
 @keyframes blink{50%{opacity:0}}
 .deck .key.rec.on{cursor:pointer}
+.deck .key.rec.on[aria-pressed=true]{background:url(./key-down.webp) 0 0/100% 100%}
 .deck .key[aria-disabled=true]{cursor:default}
-.deck .key.rec.glow svg{animation:glow 1.4s ease-in-out infinite}
-@keyframes glow{0%,100%{opacity:1}50%{opacity:.25}}
+.deck .key[aria-disabled=true]:active{background:none}
+.deck .key.rec .dot{position:absolute;left:38.5%;top:68.5%;width:23%;aspect-ratio:1;border-radius:50%;background:#e5352b;box-shadow:0 0 0 .25cqw #141414}
+.deck .key.rec .dot.glow{animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 .25cqw #141414,0 0 0 2.2cqw rgb(229 53 43/0)}0%,100%{box-shadow:0 0 0 .25cqw #141414,0 0 0 0 rgb(229 53 43/.6)}}
 .send.under-case .rd{width:14px;height:14px;border-radius:50%;background:#e5352b;margin-right:10px}
 .send.under-case .sq{width:13px;height:13px;border-radius:2px;background:#fff;margin-right:10px}
 .send.under-case .rd,.send.under-case .sq{display:inline-block;vertical-align:-1px}
@@ -339,17 +342,17 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .m-foot .rec-links{margin-top:-4px}
 /* Recorded: the cassette's label says so, by hand. Desktop: over the cassette in the deck (lift units); phone: on the cassette in its slot. */
 .msg-label{position:absolute;z-index:4;margin:0;translate:-50% -50%;font:400 10.5px/1 Inter,sans-serif;color:#1c1b19;white-space:nowrap;rotate:-2deg;pointer-events:none;animation:fade .4s ease-out both}
-.deckview .msg-label{left:369.4px;top:57.5px} /* the label's middle, above its line (cassette at 227.8, 25.5, 283.2 wide) */
+.deckview .msg-label{left:367.1px;top:70.6px} /* the label's middle, above its line (cassette at 241.6, 42.2, 251 wide) */
 .m-deck .slot .msg-label{left:50%;top:18.4%;font-size:2.9cqw}
 /* Steps done get a tick; the line is yellow up to the step you're on. */
 .m-steps::after{content:'';position:absolute;top:17px;left:12.5%;width:calc(25% * var(--at,0));height:6px;background:#ffc301}
 .deckview .m-steps::after{top:calc(12.5px * var(--k));height:calc(5px * var(--k))}
 .m-steps li{z-index:1}
 .m-steps li.done{color:#fff}
-@media (prefers-reduced-motion: reduce){.deck .key.rec.glow svg,.deck .lcd .blink{animation:none}.deck .key.rec.glow svg{opacity:1}}
+@media (prefers-reduced-motion: reduce){.deck .key.rec .dot.glow,.deck .lcd .blink{animation:none}}
 /* Steps 3, 4 and the link: a panel takes the deck's place (desktop: the deck's box; phone: the top, on black). Text light on the dark. */
 .deckview.later .plastic.out .cass{display:none} /* the cassette is out being decorated, not in a deck */
-.deckview .fin{position:absolute;left:calc(200px * var(--k));top:0;width:calc(340px * var(--k));height:calc(340px * var(--k));display:flex;flex-direction:column;justify-content:center;pointer-events:auto;animation:fade .3s ease-out both}
+.deckview .fin{position:absolute;left:calc(200px * var(--k));top:0;width:calc(326px * var(--k));height:calc(340px * var(--k));display:flex;flex-direction:column;justify-content:center;pointer-events:auto;animation:fade .3s ease-out both}
 .fin{color:#fff}
 .fin .hint{color:#c9c5bc}
 .fin .f{color:#fff}
@@ -375,7 +378,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .m-deck.later .m-foot{padding-top:24px}
 .m-deck.later .row{grid-template-columns:1fr 1fr}
 @media (max-width:360px){.m-deck.later .row{grid-template-columns:1fr}}
-.overlay:has(.deckview:is(.later,.mixing))>.backdrop{background:rgb(20 19 18/.88)}
+.overlay:has(.deckview.later)>.backdrop{background:rgb(20 19 18/.88)}
 .fin .row>*{min-width:0}
 .fin .f input,.fin .f textarea{width:100%;min-width:0;box-sizing:border-box}
 /* The link with its copy and share icons, same overall width as the link was. */
@@ -684,111 +687,6 @@ span+.pinch{margin-left:16px;padding-left:16px;border-left:1px solid rgb(255 255
 .overlay.by3d :is(.lift,.plastic.out .box,.plastic.out .cass){animation:none}
 .overlay.by3d .deck{animation:fade .45s ease-out both}
 .overlay.by3d .dshade{animation:fade .4s both}
-.overlay.by3d .deck::before,.overlay.by3d .deck .lcd>*,.overlay.by3d .deckview .cass.photo .hub::after{animation-delay:0s}
+.overlay.by3d .deck::before,.overlay.by3d .deckview .cass.photo .hub::after{animation-delay:0s}
 .overlay.flying .sleeve{visibility:hidden}
-.overlay.flying :is(.dshade,.deck .lcd>*),.overlay.flying .deck::before{display:none}
-.overlay.flying .deck .key svg{opacity:0}
-
-/* Making a mixtape (computers): two ways in on the welcome, the tape filling up in the corner, its songs beside the player. */
-.intro .ways{display:flex;gap:3cqw;width:100%;justify-content:center}
-.intro .ways .go{width:45cqw;font-size:4.6cqw}
-.intro .go.alt{background:#fff}
-.mixbar{position:fixed;right:24px;top:24px;z-index:52;box-sizing:border-box;width:264px;margin:0;padding:10px 16px 12px;border:0;border-radius:14px;background:#1c1b19;color:#fff;font:400 14px/1.35 Inter,sans-serif;text-align:left;box-shadow:0 6px 20px rgb(0 0 0/.3);display:grid;gap:2px}
-button.mixbar{cursor:pointer}
-button.mixbar:hover{background:#33312d}
-.mixbar b{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mixbar span{color:#d9d5cc}
-.mixbar.none{padding-right:44px}
-.mixbar.none button{position:absolute;right:8px;top:8px;width:28px;height:28px;padding:7px;border:0;background:none;cursor:pointer}
-.mixbar.none img{display:block;width:100%}
-.mixbar i,.mixlist .full{display:block;height:6px;margin-top:6px;border-radius:3px;background:linear-gradient(#ffc301,#ffc301) 0/calc(100% * var(--full)) 100% no-repeat,#55524c}
-.stage.deckview{transition:margin-right .4s cubic-bezier(.4,0,.2,1)}
-.overlay .stage.deckview.mixing{margin-right:380px}
-.deckview.mixing .close{right:-436px}
-.mixlist{box-sizing:border-box;display:flex;flex-direction:column;gap:10px;color:#fff;font:400 14px/1.35 Inter,sans-serif}
-.deckview .mixlist{position:absolute;left:calc(100% + 40px);top:0;width:340px;height:calc(340px * var(--k));pointer-events:auto;animation:fade .3s ease-out both}
-.mixlist input{height:46px;padding:0 14px;border:0;border-radius:8px;background:#fff;color:#1c1b19;font:700 17px Inter,sans-serif}
-.mixlist p{margin:0;color:#d9d5cc}
-.mixlist .full{flex:none;margin:0}
-.mixlist .lnk{align-self:flex-start;padding:4px 0;border:0;background:none;color:#fff;font:600 15px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.songs{flex:1;min-height:0;overflow-y:auto;margin:0;padding:0;list-style:none}
-.songs li{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;align-items:center;gap:8px;min-height:52px;border-bottom:1px solid rgb(255 255 255/.16)}
-.songs li[draggable=true]{cursor:grab}
-.songs .n{color:#a9a59c;font-variant-numeric:tabular-nums}
-.songs .song{display:grid;gap:1px;min-width:0;padding:7px 0;border:0;background:none;color:inherit;font:inherit;text-align:left}
-.songs button.song{cursor:pointer}
-.songs button.song:hover b{text-decoration:underline;text-underline-offset:3px}
-.songs .song>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.songs b{font-size:15px;font-weight:600}
-.songs .song span,.songs .len,.songs a{font-size:13px;color:#a9a59c}
-.songs [aria-current] :is(b,.n){color:#ffc301}
-.songs .lost b{font-weight:400;color:#a9a59c}
-.songs .tools{display:flex}
-.songs .tools button{display:grid;place-items:center;width:28px;height:36px;padding:0;border:0;border-radius:6px;background:none;cursor:pointer}
-.songs .tools button:hover:not(:disabled){background:rgb(255 255 255/.16)}
-.songs .tools button:disabled{opacity:.25;cursor:default}
-.songs .tools svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.songs :is(button,a):focus-visible,.mixbar:focus-visible,.mixlist .lnk:focus-visible{outline:2px solid #ffc301;outline-offset:-2px}
-.ready .made{margin:-12px 0 0;font-size:16px;color:#c9c5bc}
-.note-form .who{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0;padding:0;border:0}
-.note-form .who legend{margin-bottom:6px;padding:0}
-.who label{display:flex;gap:10px;padding:12px 14px;border:1.5px solid #6d6a64;border-radius:10px;color:#c9c5bc;font-size:13px;line-height:1.35;cursor:pointer}
-.who label:has(:checked){border-color:#ffc301}
-.who input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:#ffc301}
-.who b{display:block;color:#fff;font-size:15px}
-
-/* Customizing on a computer: tabs under the cassette, then that tab's controls. */
-.editor .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-bottom:1px solid #6d6a64}
-.editor .tabs button{height:34px;padding:0;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:none;color:#c9c5bc;font:600 14px Inter,sans-serif;cursor:pointer}
-.editor .tabs button:hover{color:#fff}
-.editor .tabs [aria-selected=true]{border-color:#ffc301;color:#fff}
-.editor .hint{font-size:13px;line-height:1.35}
-.looks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.looks button{display:flex;align-items:center;gap:8px;min-width:0;height:42px;padding:0 6px;border:1.5px solid #6d6a64;border-radius:8px;background:none;color:#fff;font:500 12px/1.15 Inter,sans-serif;text-align:left;cursor:pointer}
-.looks .mini{flex:none;width:46px;pointer-events:none}
-.designs{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
-.designs{flex:none}
-.designs button{display:block;min-width:0;padding:2px;border:1.5px solid transparent;border-radius:6px;background:none;cursor:pointer}
-.designs :is(svg,span){display:block;width:100%;height:28px;border-radius:3px;background:#57534b}
-.designs span{background:#57534b 50% 25.4%/113% 165.4% no-repeat}
-.write{display:flex;align-items:center;gap:8px;min-height:32px;color:#fff;font:500 13px Inter,sans-serif}
-.hands{display:flex;gap:6px;flex:1}
-.hands button{flex:1;height:32px;padding:0;border:1.5px solid #6d6a64;border-radius:8px;background:#fbf6e6;color:#1c1b19;line-height:1;cursor:pointer}
-.write .switch{display:flex;align-items:center;gap:8px;cursor:pointer}
-.write .switch input{-webkit-appearance:none;appearance:none;flex:none;width:42px;height:24px;margin:0;border-radius:12px;background:#55524c;cursor:pointer}
-.write .switch input::before{content:'';display:block;width:18px;height:18px;margin:3px;border-radius:50%;background:#fff;transition:translate .15s}
-.write .switch input:checked{background:#ffc301}
-.write .switch input:checked::before{translate:18px 0}
-.pens{display:flex;gap:5px}
-.pens button{display:grid;place-items:center;width:30px;height:32px;padding:0;border:1.5px solid #6d6a64;border-radius:8px;background:none;cursor:pointer}
-.pens i{display:block;width:18px;border-radius:9px;background:#fff}
-.inks{display:flex;gap:7px;flex:1;margin-left:4px}
-.inks .tone{width:24px;height:24px}
-.tool{height:32px;padding:0 9px;border:1.5px solid #6d6a64;border-radius:8px;background:none;color:#fff;font:600 13px Inter,sans-serif;cursor:pointer}
-.papers{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.papers button{display:grid;gap:5px;justify-items:center;padding:6px 4px;border:1.5px solid #6d6a64;border-radius:8px;background:none;color:#fff;font:500 12px Inter,sans-serif;cursor:pointer}
-.papers i{display:block;width:100%;height:26px;padding:0;border-radius:3px;box-shadow:none}
-.editor :is(.looks,.designs,.hands,.pens,.papers) button:hover{border-color:#fff}
-.editor :is(.looks,.designs,.hands,.pens,.papers) [aria-pressed=true],.tool[aria-pressed=true]{border-color:#ffc301;box-shadow:0 0 0 1px #ffc301}
-.editor :is(.tabs,.looks,.designs,.write,.papers) :is(button,input):focus-visible{outline:2px solid #ffc301;outline-offset:2px}
-.sheet-draw{position:absolute;inset:0;z-index:5;width:100%;height:100%;cursor:crosshair;touch-action:none}
-/* The back of the case: paper behind clear plastic, written by hand. */
-.caseback{--rule:rgb(40 60 110/.2);--dim:rgb(28 27 25/.68);box-sizing:border-box;align-self:stretch;display:flex;flex-direction:column;padding:20px 24px 16px;border-radius:5px;color:var(--ink);background:var(--paper);box-shadow:inset 0 0 0 1px rgb(255 255 255/.5),0 0 0 6px rgb(255 255 255/.13),0 0 0 7px rgb(255 255 255/.3),0 12px 30px rgb(0 0 0/.45)}
-.caseback.grid{background:linear-gradient(rgb(60 120 180/.16) 1px,transparent 1px) 0 0/14px 14px,linear-gradient(90deg,rgb(60 120 180/.16) 1px,transparent 1px) 0 0/14px 14px,var(--paper)}
-.caseback.lined{border-left:0;background:linear-gradient(90deg,transparent 47px,rgb(214 70 70/.4) 47px 48.5px,transparent 48.5px),var(--paper)}
-.papers i.lined{background:repeating-linear-gradient(transparent 0 6px,rgb(40 60 110/.35) 6px 7px),var(--paper)}
-.caseback.kraft{--rule:rgb(70 40 15/.3)}
-.caseback.night{--rule:rgb(255 255 255/.2);--dim:rgb(255 255 255/.72)}
-.caseback h1{margin:0;padding:0 0 2px 36px;font:400 calc(28px*var(--hs))/1.25 var(--hand);overflow-wrap:anywhere}
-.caseback p{margin:0;padding:0 0 6px 36px;font:400 14px/1.4 Inter,sans-serif;color:var(--dim)}
-.caseback .songs li{grid-template-columns:28px minmax(0,1fr) auto auto;min-height:46px;border-color:var(--rule)}
-.caseback .songs b{font:400 calc(20px*var(--hs))/1.25 var(--hand);color:var(--ink)}
-.caseback .songs .n{font:400 calc(18px*var(--hs))/1 var(--hand);color:var(--ink)}
-.caseback .songs .song{padding:4px 0}
-.caseback .songs :is(.song span,.len,a){color:var(--dim)}
-.caseback .songs [aria-current] b{justify-self:start;max-width:100%;color:#1c1b19;background:linear-gradient(transparent 12%,#ffd84a 12% 90%,transparent 90%);padding:0 4px;margin-left:-4px}
-.caseback .songs [aria-current] .n{color:var(--ink)}
-.editor .caseback{flex:none;aspect-ratio:1590/976;min-height:0;overflow:hidden;padding:14px 20px 10px}
-.editor .caseback .songs li{min-height:40px}
-.deckview .fin:has(.tabs){justify-content:flex-start} /* the cassette stays put from tab to tab */
-@media (max-height:725px){.editor:has(.tabs)>:first-child{width:84%;align-self:center}}
+.overlay.flying .dshade,.overlay.flying .deck::before{display:none}

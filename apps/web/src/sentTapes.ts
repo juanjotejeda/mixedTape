@@ -1,6 +1,6 @@
 // The tapes made in this browser, so their sender can find the links again and see if they were played.
-// Kept in this browser only: the tape's id, the names, the day, and a mixtape's title and key. No song details (Audius terms).
-export type Sent = { id: string; to: string; from: string; at: number; title?: string; key?: string }; // title and key: a mixtape, and what lets its maker hide or delete it
+// Kept in this browser only: the tape's id, the two first names and the day. No song details (Audius terms).
+export type Sent = { id: string; to: string; from: string; at: number };
 const KEY = 'mt-tapes', MAX = 50;
 
 export function sentTapes(): Sent[] {

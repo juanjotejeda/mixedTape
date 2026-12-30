@@ -1,1 +1,0 @@
-ALTER TABLE "tapes" ADD COLUMN "style" jsonb;
