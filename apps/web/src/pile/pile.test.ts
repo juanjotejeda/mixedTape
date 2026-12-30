@@ -38,6 +38,8 @@ describe('getJSON', () => {
   it('returns null when Audius does not answer', async () => {
     const f = (async () => { throw new Error('offline'); }) as typeof fetch;
     expect(await getJSON('u', 4, f, 0)).toBeNull();
+    const silent = ((_u: string, o?: RequestInit) => new Promise((_, no) => o?.signal?.addEventListener('abort', () => no(o.signal!.reason)))) as never;
+    expect(await getJSON('u', 4, silent, 0, 50)).toBeNull(); // connected, but never answers
   });
 });
 
