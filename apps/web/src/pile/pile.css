@@ -229,50 +229,50 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
   clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);background:linear-gradient(#8c9095,#6e7277)}
 .overlay .sleeve.plastic::after{scale:.92;transform-origin:100% 0} /* follows the opened case's .92 scale (its bottom-right corner stays put) */
 
-/* Desktop opened song: the case beside the cassette player. In deck units: case 166 wide at x 0, deck 340 x 340 at x 200.
-   The player is a picture of a 3D model (apps/web/deck3d: 593 units square, from x 134, y 94); its parts are placed in % of that square.
-   The cassette leaves the case into its window (494 wide at x 182.5, y 138.4). */
+/* Desktop opened song: the case beside the cassette deck (References/tapePlayer.psd, 988 x 1029). In deck units: case 166 wide at x 0, deck 326 x 340 at x 200.
+   The deck's parts are placed in % of that picture. The cassette leaves the case into the deck's window (x 126, y 128, 760 wide in the picture). */
 @font-face{font-family:'Doto';src:url(../fonts/doto-latin.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Doto';src:url(../fonts/doto-latin-ext.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-.overlay .stage.deckview{width:calc(540px * var(--k));height:calc(340px * var(--k))}
-.deck{position:absolute;left:200px;top:0;z-index:0;width:340px;aspect-ratio:1;container-type:inline-size}
-.deck .body{display:block;width:101.18%;max-width:none;height:100%;margin-left:-1.18%} /* the knob on its left sticks out */
-.deck::before{content:'';position:absolute;left:7.76%;top:7.25%;width:84.15%;height:51.6%;border-radius:.3cqw;background:rgb(6 6 7/.9);animation:fade .15s 2.15s both} /* a cassette in the window keeps the light out behind it */
-.deck .lcd{position:absolute;left:7.76%;width:84.15%;top:62.9%;height:7.76%;margin:0;padding:0 2.7cqw;display:flex;align-items:center;
-  font:700 4.2cqw/1.2 'Doto',monospace;color:#ffb21f;text-shadow:0 0 1cqw rgb(242 169 29/.6);white-space:nowrap;overflow:hidden}
-.overlay .deck .lcd>*{animation:fade .15s 2.15s both} /* it lights up when the tape is in */
-.overlay.m-deck .deck .lcd>*{animation-delay:1.15s}
+.overlay .stage.deckview{width:calc(526px * var(--k));height:calc(340px * var(--k))}
+.deck{position:absolute;left:200px;top:0;z-index:0;width:326px;aspect-ratio:988/1029;container-type:inline-size}
+.deck .body{display:block;width:100%;height:100%}
+.deck .lcd{position:absolute;left:11.94%;right:10.73%;top:4.28%;height:4.57%;margin:0;padding:0 2cqw;display:flex;align-items:center;
+  font:700 3.3cqw/1 'Doto',monospace;color:#f2a91d;text-shadow:0 0 .8cqw rgb(242 169 29/.55);white-space:nowrap;overflow:hidden}
 .deck .lcd span{overflow:hidden;text-overflow:ellipsis}
-.deck .key{position:absolute;top:74.9%;height:25.1%;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
-.deck .key.play{left:8.68%;width:20.15%}
-.deck .key.rw{left:29.34%;width:13.24%}
-.deck .key.ff{left:43.09%;width:13.32%}
-.deck .key.stop{left:56.91%;width:20.15%}
-.deck .key.rec{left:77.57%;width:13.49%;cursor:default}
-/* The light behind a key's icon: the picture has it off; on, the icon shines and lights the metal around it. */
-.deck .key svg{position:absolute;left:50%;top:49.7%;width:12.5cqw;aspect-ratio:1;translate:-50% -50%;padding:3.89cqw;box-sizing:border-box;fill:#7dffa6;opacity:0;transition:opacity .12s;
-  background:radial-gradient(closest-side,rgb(70 255 140/.75),rgb(70 255 140/.42) 22%,rgb(70 255 140/.12) 50%,transparent)}
-.deck .key.rec svg{fill:#ff5a48;background:radial-gradient(closest-side,rgb(255 60 40/.75),rgb(255 60 40/.42) 22%,rgb(255 60 40/.12) 50%,transparent)}
-.deck .key[aria-pressed=true] svg,.deck .key:active:not([aria-disabled=true]) svg{opacity:1}
-/* Down: the key sits lower, in the shade of the body above it and the keys beside it. */
-.deck .key[aria-pressed=true],.deck .key:active:not([aria-disabled=true]){background:linear-gradient(rgb(0 0 0/.42),transparent 11%),linear-gradient(90deg,rgb(0 0 0/.4),transparent 5% 96%,rgb(0 0 0/.3)),rgb(0 0 0/.1)}
+.deck .key{position:absolute;top:79.49%;height:15.45%;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto}
+.deck .key.rw{left:8.4%;width:14.78%}
+.deck .key.ff{left:24.49%;width:14.37%}
+.deck .key.stop{left:43.12%;width:16.09%}
+.deck .key.play{left:60.53%;width:14.57%}
+.deck .key.rec{left:79.86%;width:14.17%;cursor:default}
+.deck .key.rec:active{background:none}
+/* Tooltip above the REC key: its right edge on the key's right edge (5.97% from the deck's), its arrow on the key's centre. */
+.deck .rec-tip{position:absolute;right:5.97%;bottom:calc(20.51% + 10px);z-index:5;padding:8px 12px;border-radius:8px;background:#fff;color:#1c1b19;
+  font:600 13px/1.25 Inter,sans-serif;white-space:nowrap;box-shadow:0 6px 18px rgb(0 0 0/.35);animation:fade .15s ease-out both;pointer-events:none}
+.deck .rec-tip::after{content:'';position:absolute;top:100%;right:calc(7.085cqw - 6px);border:6px solid transparent;border-top-color:#fff}
+.deck .key svg{position:absolute;top:69.8%;fill:none;stroke:#141414;stroke-width:2.6;stroke-linejoin:round;overflow:visible}
+.deck .key.ff svg{left:35.2%;width:37.3%}
+.deck .key.rw svg{left:29.5%;width:34.9%;visibility:hidden} /* the picture keeps its own REW arrows; ours show only on the pressed key */
+.deck .key.rw[aria-pressed=true] svg,.deck .key.rw:active svg{visibility:visible}
+.deck .key.stop svg{left:39%;width:22.6%}
+.deck .key.play svg{left:38.2%;width:28.5%}
+.deck .key[aria-pressed=true],.deck .key:active{background:url(./key-down.webp) 0 0/100% 100%}
+.deck .key[aria-pressed=true] svg,.deck .key:active svg{stroke:#e2e2e2}
 .deck .key:focus-visible{outline:none}
 :root[data-by=keys] .deck .key:focus-visible{outline:2px solid #f2a91d;outline-offset:-2px}
-/* Tooltip at the top of the REC key: its right edge on the key's right edge (8.94% from the deck's), its arrow on the key's centre, above the light. */
-.deck .rec-tip{position:absolute;right:8.94%;bottom:calc(14.6% + 8px);z-index:5;padding:7px 12px;border-radius:8px;background:#fff;color:#1c1b19;
-  font:600 13px/1.25 Inter,sans-serif;white-space:nowrap;box-shadow:0 6px 18px rgb(0 0 0/.35);animation:fade .15s ease-out both;pointer-events:none}
-.deck .rec-tip::after{content:'';position:absolute;top:100%;right:calc(6.75cqw - 6px);border:6px solid transparent;border-top-color:#fff}
+/* Behind the see-through cassette, once it is in: dark, so the deck's insides don't show through it. */
+.deck::before{content:'';position:absolute;left:13.9%;top:13%;width:74.7%;height:44.1%;border-radius:1cqw;background:rgb(6 6 7/.9);animation:fade .15s 2.15s both}
 /* The player's drive wheels in the reels' holes: their six wings sit between the reels' teeth, so both turn together. There once the cassette is in. */
 :is(.deckview,.m-deck) .cass .spindle{display:none}
 :is(.deckview,.m-deck) .cass.photo .hub::after{content:'';position:absolute;inset:0;animation:fade .15s 2.15s both;background:url(./tape-drive.webp) center/100%}
-/* Out of the case (as before), then on into the deck's window, bigger. It is laid out at the size it ends at, and the whole player is zoomed, not scaled: Chrome draws a scaled layer small and stretches it, which blurs. */
+/* Out of the case (as before), then on into the deck's window, a little bigger (251 wide). It is laid out at the size it ends at, and the whole player is zoomed, not scaled: Chrome draws a scaled layer small and stretches it, which blurs. */
 @supports (zoom:2){.overlay .deckview .lift{scale:none;zoom:var(--k)}}
-.overlay .deckview .plastic.out .cass{left:227.8px;top:25.5px;width:283.2px;translate:none;animation:todeck 1.6s .55s both}
+.overlay .deckview .plastic.out .cass{left:241.6px;top:42.2px;width:251px;translate:none;animation:todeck 1.6s .55s both}
 @keyframes todeck{
-  from{translate:-285.9px 19.6px;rotate:90deg;scale:.7592;animation-timing-function:cubic-bezier(.4,0,.6,1)}
-  40%{translate:-202.9px 19.6px;rotate:90deg;scale:.7592;animation-timing-function:cubic-bezier(.4,0,.2,1)}}
+  from{translate:-283.6px 13px;rotate:90deg;scale:.8566;animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  40%{translate:-200.6px 13px;rotate:90deg;scale:.8566;animation-timing-function:cubic-bezier(.4,0,.2,1)}}
 /* In place, the deck's top lip shades the cassette's top (and a little its left side), as in the mockup; it fades in once the cassette has landed. */
-.dshade{position:absolute;left:227.8px;top:25.5px;z-index:3;width:283.2px;aspect-ratio:1590/976;pointer-events:none;
+.dshade{position:absolute;left:241.6px;top:42.2px;z-index:3;width:251px;aspect-ratio:1590/976;pointer-events:none;
   border-radius:2.6%/4.2%;
   background:linear-gradient(rgb(0 0 0/.75),rgb(0 0 0/.35) 8.6%,rgb(0 0 0/.2) 13%,rgb(0 0 0/.05) 17%,transparent 22%),
     linear-gradient(90deg,rgb(0 0 0/.3),rgb(0 0 0/.2) 5%,transparent 11%);animation:fade .4s 2.1s both}
@@ -286,16 +286,16 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 /* Phone opened song: the cover fills what the deck and the send strip leave; the deck edge to edge; the cassette comes up from the bottom into its window. */
 .m-deck .backdrop{background:#000}
 .m-deck>.deck{position:relative;left:auto;width:100%;z-index:1}
-.m-deck .deck .slot{position:absolute;left:8.18%;top:7.49%;width:83.3%;z-index:1;animation:deck-up .9s .25s cubic-bezier(.2,.8,.2,1) both}
+.m-deck .deck .slot{position:absolute;left:12.75%;top:12.44%;width:76.92%;z-index:1;animation:deck-up .9s .25s cubic-bezier(.2,.8,.2,1) both}
 .m-deck .deck .slot .cass{width:100%}
 @keyframes deck-up{from{translate:0 100vh}}
-.m-deck .deck .dshade{left:8.18%;top:7.49%;width:83.3%;animation-delay:1.15s}
+.m-deck .deck .dshade{left:12.75%;top:12.44%;width:76.92%;animation-delay:1.15s}
 .m-deck .deck::before,.m-deck .cass.photo .hub::after{animation-delay:1.15s}
 .m-foot{align-self:stretch;flex:1 0 auto;z-index:2;display:flex;flex-direction:column;align-items:center;gap:20px;padding:28px 24px calc(16px + env(safe-area-inset-bottom));background:#000}
 .m-foot .send.under-case{width:100%;height:56px;border-radius:28px;font-size:19px;font-weight:700;background:#ffc301;color:#000;border:0}
 .m-foot .sub{font-size:13px;color:#c9c5bc;text-align:center}
 .m-foot .sub a{color:#c9c5bc}
-@media (prefers-reduced-motion: reduce){.m-deck .deck .slot,.deck::before,.overlay .deck .lcd>*,:is(.deckview,.m-deck) .cass.photo .hub::after{animation:none}}
+@media (prefers-reduced-motion: reduce){.m-deck .deck .slot,.deck::before,:is(.deckview,.m-deck) .cass.photo .hub::after{animation:none}}
 /* Phone: the four steps as a line of numbered dots, step 1 lit (in the send button's yellow). */
 .m-steps{position:relative;align-self:stretch;display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:0;list-style:none;color:#fff;font:400 13px/1.2 Inter,sans-serif;text-align:center}
 .m-steps::before{content:'';position:absolute;top:17px;left:12.5%;right:12.5%;height:6px;background:#fff}
@@ -313,17 +313,20 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .deckview .m-steps li{gap:calc(6px * var(--k))}
 .deckview .m-steps b{width:calc(30px * var(--k));height:calc(30px * var(--k));font-size:calc(13px * var(--k))}
 /* Step 2, record a message: the deck records. The display in red while recording, a level meter; REC lit and pulsing until you press it. */
-.deck .lcd.two{gap:2.2cqw;font-size:3.5cqw}
+.deck .lcd.two{gap:2.2cqw}
 .deck .lcd .r{color:#ff4a3d;text-shadow:0 0 .9cqw rgb(255 74 61/.7)}
 .deck .lcd .blink{animation:blink 1s steps(1) infinite}
-.deck .lcd .vu{display:block;height:auto;margin:0;font-size:2.6cqw;letter-spacing:-.2cqw} /* make.css has another .vu */
+.deck .lcd .vu{display:block;height:auto;margin:0;letter-spacing:-.2cqw} /* make.css has another .vu */
 .deck .lcd .vu i{display:inline;height:auto;background:none;font-style:normal;opacity:.25}
 .deck .lcd .end{margin-left:auto}
 @keyframes blink{50%{opacity:0}}
 .deck .key.rec.on{cursor:pointer}
+.deck .key.rec.on[aria-pressed=true]{background:url(./key-down.webp) 0 0/100% 100%}
 .deck .key[aria-disabled=true]{cursor:default}
-.deck .key.rec.glow svg{animation:glow 1.4s ease-in-out infinite}
-@keyframes glow{0%,100%{opacity:1}50%{opacity:.25}}
+.deck .key[aria-disabled=true]:active{background:none}
+.deck .key.rec .dot{position:absolute;left:38.5%;top:68.5%;width:23%;aspect-ratio:1;border-radius:50%;background:#e5352b;box-shadow:0 0 0 .25cqw #141414}
+.deck .key.rec .dot.glow{animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 .25cqw #141414,0 0 0 2.2cqw rgb(229 53 43/0)}0%,100%{box-shadow:0 0 0 .25cqw #141414,0 0 0 0 rgb(229 53 43/.6)}}
 .send.under-case .rd{width:14px;height:14px;border-radius:50%;background:#e5352b;margin-right:10px}
 .send.under-case .sq{width:13px;height:13px;border-radius:2px;background:#fff;margin-right:10px}
 .send.under-case .rd,.send.under-case .sq{display:inline-block;vertical-align:-1px}
@@ -339,17 +342,17 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .m-foot .rec-links{margin-top:-4px}
 /* Recorded: the cassette's label says so, by hand. Desktop: over the cassette in the deck (lift units); phone: on the cassette in its slot. */
 .msg-label{position:absolute;z-index:4;margin:0;translate:-50% -50%;font:400 10.5px/1 Inter,sans-serif;color:#1c1b19;white-space:nowrap;rotate:-2deg;pointer-events:none;animation:fade .4s ease-out both}
-.deckview .msg-label{left:369.4px;top:57.5px} /* the label's middle, above its line (cassette at 227.8, 25.5, 283.2 wide) */
+.deckview .msg-label{left:367.1px;top:70.6px} /* the label's middle, above its line (cassette at 241.6, 42.2, 251 wide) */
 .m-deck .slot .msg-label{left:50%;top:18.4%;font-size:2.9cqw}
 /* Steps done get a tick; the line is yellow up to the step you're on. */
 .m-steps::after{content:'';position:absolute;top:17px;left:12.5%;width:calc(25% * var(--at,0));height:6px;background:#ffc301}
 .deckview .m-steps::after{top:calc(12.5px * var(--k));height:calc(5px * var(--k))}
 .m-steps li{z-index:1}
 .m-steps li.done{color:#fff}
-@media (prefers-reduced-motion: reduce){.deck .key.rec.glow svg,.deck .lcd .blink{animation:none}.deck .key.rec.glow svg{opacity:1}}
+@media (prefers-reduced-motion: reduce){.deck .key.rec .dot.glow,.deck .lcd .blink{animation:none}}
 /* Steps 3, 4 and the link: a panel takes the deck's place (desktop: the deck's box; phone: the top, on black). Text light on the dark. */
 .deckview.later .plastic.out .cass{display:none} /* the cassette is out being decorated, not in a deck */
-.deckview .fin{position:absolute;left:calc(200px * var(--k));top:0;width:calc(340px * var(--k));height:calc(340px * var(--k));display:flex;flex-direction:column;justify-content:center;pointer-events:auto;animation:fade .3s ease-out both}
+.deckview .fin{position:absolute;left:calc(200px * var(--k));top:0;width:calc(326px * var(--k));height:calc(340px * var(--k));display:flex;flex-direction:column;justify-content:center;pointer-events:auto;animation:fade .3s ease-out both}
 .fin{color:#fff}
 .fin .hint{color:#c9c5bc}
 .fin .f{color:#fff}
@@ -684,7 +687,6 @@ span+.pinch{margin-left:16px;padding-left:16px;border-left:1px solid rgb(255 255
 .overlay.by3d :is(.lift,.plastic.out .box,.plastic.out .cass){animation:none}
 .overlay.by3d .deck{animation:fade .45s ease-out both}
 .overlay.by3d .dshade{animation:fade .4s both}
-.overlay.by3d .deck::before,.overlay.by3d .deck .lcd>*,.overlay.by3d .deckview .cass.photo .hub::after{animation-delay:0s}
+.overlay.by3d .deck::before,.overlay.by3d .deckview .cass.photo .hub::after{animation-delay:0s}
 .overlay.flying .sleeve{visibility:hidden}
-.overlay.flying :is(.dshade,.deck .lcd>*),.overlay.flying .deck::before{display:none}
-.overlay.flying .deck .key svg{opacity:0}
+.overlay.flying .dshade,.overlay.flying .deck::before{display:none}
