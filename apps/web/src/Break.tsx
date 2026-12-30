@@ -11,7 +11,7 @@ export function Break({ children }: { children: ReactNode }) {
   const [s, setS] = useState<Status | null | undefined>(START ? null : undefined); // START: the server already said it's open
   useEffect(() => {
     if (START) return;
-    fetch('/api/status').then((r) => (r.ok ? r.json() : null)).catch(() => null).then(setS);
+    fetch('/api/status', { signal: AbortSignal.timeout?.(3000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then(setS);
   }, []);
   if (s === undefined) return null; // a blink: one small request
   if (!s?.locked) return <>{children}</>;
