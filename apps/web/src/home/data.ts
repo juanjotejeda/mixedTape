@@ -68,3 +68,11 @@ export function useLikes() {
   };
   return { likes, flip };
 }
+
+/** The page numbers to show, seven places at most so they fit a phone. 0: a gap. */
+export const pagesOf = (n: number, all: number): number[] => {
+  if (all <= 7) return Array.from({ length: all }, (_, i) => i + 1);
+  if (n <= 4) return [1, 2, 3, 4, 5, 0, all];
+  if (n >= all - 3) return [1, 0, all - 4, all - 3, all - 2, all - 1, all];
+  return [1, 0, n - 1, n, n + 1, 0, all];
+};
