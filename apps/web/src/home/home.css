@@ -75,12 +75,10 @@ body:has(.hm){background:#fff}
 .hm .fpanel :is(.chip.sel,.chip.big.sel,.feel .sel,.feel .sel b){border-color:#ff4400;background:#ff4400;color:#fff;font-weight:400}
 .hm .feel button:hover{background:#f3f3f3}
 .hm .feel .sel:hover{background:#ff4400}
-/* Page numbers under the songs; the first number lines up with the round buttons */
-.hm-songs{scroll-margin-top:124px}
-.hm-pages{display:flex;flex-wrap:nowrap;gap:6px;margin-top:24px}
-.hm-pages>*{display:grid;place-items:center;flex:0 1 44px;min-width:0;aspect-ratio:1;border-radius:50%;font-variant-numeric:tabular-nums}
-.hm-pages a:hover{opacity:1;background:#f3f3f3}
-.hm .hm-pages a[aria-current]{background:#1a1a1a;color:#fff}
+.hm-kinds{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:24px}
+.hm .hm-kinds .chip{display:inline-flex;align-items:center;box-sizing:border-box;color:#1a1a1a}
+.hm .hm-kinds .chip:hover{opacity:1}
+.hm .hm-kinds .chip[aria-current]{border-color:#ff4400;background:#ff4400;color:#fff}
 .hm-you{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#f3f3f3}
 .hm-head{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;margin-bottom:18px}
 .hm-head>a,.hm .see{padding:10px 0;border:0;background:none;font-size:15px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
@@ -101,7 +99,7 @@ body:has(.hm){background:#fff}
 .hm-two:empty{display:none}
 .hm-two>section{flex:1 1 320px;min-width:0}
 .hm-cases{display:grid;gap:24px}
-.hm-cases.wide{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:36px 32px}
+.hm-cases.many{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:36px 32px}
 .hm-case{display:flex;align-items:center;gap:20px;min-width:0}
 .hm-case>div{flex:1;min-width:0}
 .hm-case b{font-size:17px;font-weight:500;line-height:23px}
