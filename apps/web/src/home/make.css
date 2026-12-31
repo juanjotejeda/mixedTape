@@ -49,11 +49,13 @@
 .hm .mk-steps [aria-current]{border-color:#ff4400;color:#1a1a1a}
 
 .mk-feels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 18px;margin-top:30px}
-.hm .mk-feels button{padding:0;border:0;border-radius:12px;background:none;filter:drop-shadow(0 8px 10px #0003);transition:translate .15s}
+.hm .mk-feels button{padding:0;border:0;background:none;text-align:left;transition:translate .15s}
+.mk-feels button>span{display:block;border-radius:12px;filter:drop-shadow(0 8px 10px #0003)}
+.mk-feels b{margin-top:14px;font-size:18px;font-weight:500;line-height:26px}
 .mk-feels button:hover{translate:0 -4px}
 .mk-feels .cass{width:100%}
 .mk :is(.mk-feels,.mk-show,.mk-dress,.mini) .spindle{display:none}
-.hm .mk-feels [aria-pressed=true]{outline:3px solid #ff4400;outline-offset:5px}
+.hm .mk-feels [aria-pressed=true]>span{outline:3px solid #ff4400;outline-offset:5px}
 .mk-two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .hm .mk-way{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 22px;border:1px solid #d5d5d5;border-radius:16px;background:none;text-align:left}
 .mk-way:hover{border-color:#1a1a1a}
