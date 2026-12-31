@@ -472,7 +472,7 @@ export function PilePage() {
             {phone || reply ? <button type="button" className="go" autoFocus onClick={() => setIntro(false)}>{reply ? `Pick a song for ${reply.to}` : 'Pick a song'}</button>
               : <div className="ways">
                 <button type="button" className="go" autoFocus onClick={() => setIntro(false)}>Send one song</button>
-                <button type="button" className="go alt" onClick={(e) => { e.stopPropagation(); if (me) location.assign('/songs?make=1'); else needAccount('/songs?make=1'); }}>Make a mixtape</button>
+                <button type="button" className="go alt" onClick={(e) => { e.stopPropagation(); if (me) location.assign('/songs?make=1'); else needAccount(); }}>Make a mixtape</button>
               </div>}
           </div>
         </div>
@@ -534,7 +534,7 @@ export function PilePage() {
         </a>}
       {open && <Opened trouble={trouble} key={open.id} t={open} shot={shot.current} hue={openHue}
         add={phone || reply ? undefined : { on: making && draft.songs.includes(open.id), room: mixTracks.state === 'ok' && fits(mixSongs, open, draft.voices) && draft.songs.length < MIX_SONGS, busy: mixTracks.state !== 'ok',
-          put: () => { if (!getDraft().songs.includes(open.id)) setDraft({ on: true, songs: [...getDraft().songs, open.id] }); if (!me) needAccount('/songs?edit=1'); }, off: () => setDraft({ songs: draft.songs.filter((s) => s !== open.id) }) }}
+          put: () => { if (!getDraft().songs.includes(open.id)) setDraft({ on: true, songs: [...getDraft().songs, open.id] }); if (!me) needAccount(); }, off: () => setDraft({ songs: draft.songs.filter((s) => s !== open.id) }) }}
         playing={playing} sounding={sounding} wind={wind} onToggle={() => toggle(open)} onSkip={skip} onShut={shut} onQuiet={() => { hold(); stop(); }} step={step} setStep={goStep} reply={reply} onSent={answered} dirty={dirty} />}
       {asking && <Ask onKeep={() => setAsking(false)} onThrow={throwAway} />}
       <audio ref={audio} crossOrigin="anonymous" preload="auto" onEnded={onEnded} />

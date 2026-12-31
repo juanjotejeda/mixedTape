@@ -25,7 +25,7 @@ const WishesPage = lazy(() => import('./pages/Wishes').then((m) => ({ default: m
 /** Making a mixtape needs an account (docs/prd); picking and sending one song doesn't. */
 function Maker({ children }: { children: ReactNode }) {
   const me = useMe(), [making] = useState(() => /[?&](make|edit|tape)=/.test(location.search)), [phone] = useState(() => matchMedia(PHONE).matches), out = making && me === null;
-  useEffect(() => { if (making && phone) location.replace('/tapes'); else if (out) needAccount(`/songs${location.search}`); }, [out]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (making && phone) location.replace('/tapes'); else if (out) needAccount(); }, [out]); // eslint-disable-line react-hooks/exhaustive-deps
   return !making ? children : phone ? null : me ? <Suspense><MakeTape /></Suspense> : null;
 }
 

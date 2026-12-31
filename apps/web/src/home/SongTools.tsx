@@ -21,7 +21,7 @@ export function useTools() {
   useEffect(() => { if (!said) return; const id = setTimeout(() => setSaid(undefined), 6000); return () => clearTimeout(id); }, [said]);
   const tools: Tools = { liked: (id) => loved.likes.includes(id), like: loved.flip, on: (id) => !!me && draft.songs.includes(id), add: phone ? undefined : (t) => {
     const l = getDraft().songs, secs = secsOf(mine.songs.filter((x) => !!x)) + talk(getDraft().voices);
-    if (!me) { if (!l.includes(t.id) && l.length < MIX_SONGS) setDraft({ on: true, songs: [...l, t.id] }); return needAccount('/songs?edit=1'); } // the song is on it when they come back
+    if (!me) { if (!l.includes(t.id) && l.length < MIX_SONGS) setDraft({ on: true, songs: [...l, t.id] }); return needAccount(); } // the song is on it when they come back
     if (l.includes(t.id)) { setDraft({ songs: l.filter((x) => x !== t.id) }); return tellMe(`“${t.title}” is off your mix tape.`); }
     if (secs + t.secs > MIX_SECS || l.length >= MIX_SONGS) return tellMe(`“${t.title}” doesn’t fit anymore: a tape holds 120 minutes.`);
     setDraft({ on: true, songs: [...l, t.id], ...(!l.length && !getDraft().nick && { nick: myNick() }) });

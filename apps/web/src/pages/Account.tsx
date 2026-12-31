@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { PLAIN } from '@mixedtape/shared';
-import { api, arrived, firstToken, leave, linkToken, nextStop, setMe, signedUp, signingUp, useMe, type Me } from '../account';
+import { api, arrived, firstToken, leave, linkToken, setMe, signedUp, signingUp, useMe, type Me } from '../account';
 import { Ic, Mark, Rail } from '../home/Shell';
 import { Cassette } from '../pile/Case';
 
@@ -24,9 +24,9 @@ function Door({ says, by, waiting, account, title, children }: { says: string; b
 /** Log in: an email, and a link opens the account. Sign up (`create`): the nickname too. Opened from the link, one click finishes both. */
 export function LoginPage({ create = false }: { create?: boolean }) {
   const me = useMe(), [token, setToken] = useState(firstToken), [isNew, setNew] = useState(false), [nick, setNick] = useState(signedUp);
-  const [sentTo, setSentTo] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false), [toMix] = useState(() => nextStop().startsWith('/songs'));
+  const [sentTo, setSentTo] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false), toMix = location.search === '?mix=1';
   useEffect(() => { const f = () => { const t = linkToken(); if (t) { setToken(t); setNew(false); setErr(''); } }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
-  useEffect(() => { if (me) { const to = nextStop() || '/'; arrived(); location.replace(to); } }, [me]);
+  useEffect(() => { if (me) { arrived(); location.replace('/'); } }, [me]);
   const box = useRef<HTMLFormElement>(null);
   useEffect(() => { if (isNew) box.current?.querySelector('input')?.focus(); }, [isNew]);
   const enter = async (t: string, nickname: string) => {

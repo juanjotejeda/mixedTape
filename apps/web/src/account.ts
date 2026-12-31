@@ -10,12 +10,12 @@ export const setMe = (m: Me | null) => { me = m; hear.forEach((f) => f()); };
 export const useMe = () => useSyncExternalStore((f) => { hear.add(f); return () => { hear.delete(f); }; }, () => me);
 export const myNick = () => me?.nickname ?? '';
 
-/** Where someone was going when they had to log in first. Kept in this browser for an hour, because the emailed link opens in a new tab. */
+/** Kept in this browser for an hour, because the emailed link opens in a new tab. */
 const keep = (key: string, v: object | null) => { try { if (v) localStorage.setItem(key, JSON.stringify({ ...v, at: Date.now() })); else localStorage.removeItem(key); } catch { /* blocked */ } };
 const kept = <T>(key: string) => { try { const v = JSON.parse(localStorage.getItem(key) ?? 'null'); return v && Date.now() - v.at < 3600_000 ? (v as T) : null; } catch { return null; } };
-export function needAccount(to: string) { keep('mt-next', { to }); location.assign('/signup'); }
-export const nextStop = () => { const to = kept<{ to?: string }>('mt-next')?.to; return typeof to === 'string' && /^\/(songs|\?|$)/.test(to) ? to : ''; };
-export const arrived = () => { keep('mt-next', null); keep('mt-signup', null); };
+/** Making a mixtape needs an account. Logging in always ends on the home page: what they started waits there, under "Continue your mixtape". */
+export const needAccount = () => location.assign('/signup?mix=1');
+export const arrived = () => keep('mt-signup', null);
 /** The sign-up form's nickname, until the emailed link is opened. */
 export const signingUp = (nickname: string) => keep('mt-signup', { nickname });
 export const signedUp = () => { const n = kept<{ nickname?: string }>('mt-signup')?.nickname; return typeof n === 'string' ? n : ''; };

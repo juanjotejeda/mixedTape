@@ -105,7 +105,7 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
     : copied ? <button type="button" className="btn solid send under-case" onClick={onDone}>Send another one</button>
     : <button type="button" className="btn solid send under-case" onClick={phone ? share : copy}>{phone ? 'Send it' : 'Copy message'}</button>;
   // The song just sent, first on a new mixtape. An open one stays among the unfinished.
-  const more = () => { startDraft({ songs: [t.id], ...(!getDraft().nick && { nick: myNick() }) }); if (me) location.assign('/songs?edit=1'); else needAccount('/songs?edit=1'); };
+  const more = () => { startDraft({ songs: [t.id], ...(!getDraft().nick && { nick: myNick() }) }); if (me) location.assign('/songs?edit=1'); else needAccount(); };
   const links = (
     <div className="rec-links">
       {step < 5 ? <button type="button" className="lnk" onClick={() => go(on && step === 4 ? 2 : step - 1)}>← Back</button>
