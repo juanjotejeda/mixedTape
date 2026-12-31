@@ -81,7 +81,7 @@ export function MakeTape() {
   const live = useRef(player); live.current = player;
   const timer = useRef(0), hush = useRef<(() => void) | undefined>(undefined), clunk = useRef<(() => void) | undefined>(undefined), first = useRef<HTMLButtonElement>(null);
   const halt = () => { hush.current?.(); clearTimeout(timer.current); setWind(null); setGoing(false); setBad(false); player.stop(); };
-  const begin = () => void live.current.playReady().then((ok) => { setGoing(false); setBad(!ok); });
+  const begin = () => void live.current.playReady().then((ok) => { if (ok === undefined) return; setGoing(false); setBad(!ok); });
   useEffect(() => { primeSounds(); return () => { hush.current?.(); clunk.current?.(); clearTimeout(timer.current); }; }, []);
   const on = player.playing || going;
   const windOn = (dir: 'ff' | 'rw', ms: number, then: boolean) => {
