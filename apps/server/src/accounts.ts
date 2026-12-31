@@ -8,7 +8,8 @@ import { schema, type Db } from './db';
 import type { Post } from './mail';
 
 const { accounts, loginLinks, sessions, drafts, tapes, voices } = schema;
-const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR, LINK = 30 * MIN, STAY = 90 * DAY;
+const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR, LINK = 30 * MIN;
+export const STAY = 90 * DAY; // how long a log-in lasts
 const PER_DAY = 250, MAX_DRAFTS = 50; // ponytail: a fixed cap on log-in emails a day, so nobody can use up the email service
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 const ago = (ms: number) => new Date(Date.now() - ms);

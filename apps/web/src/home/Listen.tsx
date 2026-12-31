@@ -18,7 +18,7 @@ import { lookOfTape, usePlayer } from '../tape/common';
 import { whirr } from '../tape/Player';
 import { windMs } from '../tape/wind';
 import { count, Report } from '../tape/Tape';
-import { getUsers, shelves, support, useArtist, useKind, useLikes, liked as likedIn, useSimilar, webUrl, type Mix, type User } from './data';
+import { getUsers, shelves, support, useArtist, useKind, useLikes, liked as likedIn, useSimilar, webUrl, tally, type Mix, type User } from './data';
 import { Meters } from './Meters';
 import { Send } from './Send';
 import { SongTools, ToolsAt, useTools } from './SongTools';
@@ -142,6 +142,7 @@ export function Listen() {
   const sample = (m: Mix) => {
     if (taste?.key === m.id) return quiet();
     if (on) halt();
+    tally('preview', m.id);
     const a = (ear.current ??= new Audio());
     a.ontimeupdate = () => { if (a.currentTime >= 30) quiet(); else if (!a.paused) setTaste({ key: m.id, at: a.currentTime }); };
     a.onended = a.onerror = quiet;
@@ -309,7 +310,7 @@ function Box({ m, p, i }: { m: Mix; p: Shelf; i: number }) {
 }
 const NOTHING = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='; // one see-through dot: the grey behind it shows
 /** A picture of an artist. A server that says nothing for 3 s is skipped for the next one; no picture anywhere: `none`. */
-function Pic({ src, mirrors = [], none = noArtist, ...a }: { src?: string; mirrors?: string[]; none?: string } & React.ImgHTMLAttributes<HTMLImageElement>) {
+export function Pic({ src, mirrors = [], none = noArtist, ...a }: { src?: string; mirrors?: string[]; none?: string } & React.ImgHTMLAttributes<HTMLImageElement>) {
   const img = useRef<HTMLImageElement>(null);
   useEffect(() => {
     const id = setInterval(() => {

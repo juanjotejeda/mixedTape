@@ -35,7 +35,7 @@ export const PrivacyPage = () => (
     <p>For a mixtape we store the ids of its songs, its title, your nickname and the look of the cassette, and a friend’s first name and a note if you add them.
       If you make it public, everyone can see the title, the nickname, the songs and the cassette on our home page. While it is public, nobody else gets to see its friend’s name or note, or to hear its voice messages. We keep them in case you make it private again.
       You make it private again or delete it under “Your tapes” in your account. While you make it, your browser keeps a copy of it.
-      If you like artists or songs, your browser keeps their Audius ids, so the hearts are still there next time. When you send on a public mixtape from the home page, we store a private copy of it with your nickname, your friend’s name, your note and your voice message, and count on the original that it was sent, without who or to whom.</p>
+      If you like artists or songs, your browser keeps their Audius ids, so the hearts are still there next time. We don’t know what you like, only how many likes a song or artist got. When you send on a public mixtape from the home page, we store a private copy of it with your nickname, your friend’s name, your note and your voice message, and count on the original that it was sent, without who or to whom.</p>
 
     <h2>Voice messages</h2>
     <p>If you record a voice message for a tape, we store the recording with the tape so your friend can hear it. We only record after you press Record,
@@ -55,6 +55,11 @@ export const PrivacyPage = () => (
     <p>For each tape we count when it was opened, played and answered with a tape back, with the time.
       We store no IP address, no device id and no cookie with these counts. The person who made the tape sees whether it was played.
       Legal basis: our legitimate interest in knowing whether mymixtape.fun works (Art. 6(1)(f) GDPR).</p>
+
+    <h2>How often songs are played and liked</h2>
+    <p>For each song we count per day how often it was played and liked, for each artist how often they were liked, and for each public mixtape how often someone listened to 30 seconds of it.
+      These are only numbers: no name, no account, no IP address, no device id, no cookie. Nobody can tell from them who listened to what.
+      Legal basis: our legitimate interest in knowing which music people enjoy here (Art. 6(1)(f) GDPR).</p>
 
     <h2>Tapes sent without an account</h2>
     <p>If you send a song without an account, your browser keeps a list of the last 50 tapes sent from it, so they can join your account if you create one: each tape’s id,

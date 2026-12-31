@@ -5,6 +5,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { newLook, newMixtape, newTape, sendOn } from '@mixedtape/shared';
 import { tellPlayed, whoIs, type Mailing } from './accounts';
 import { schema, type Db } from './db';
+import { TALLY, tally } from './numbers';
 import type { budget } from './budget';
 import { renderPreview } from './preview';
 
@@ -223,6 +224,14 @@ export async function tapeRoutes(app: FastifyInstance, { db, mail, check, indexH
     await db.insert(tapeEvents).values({ tapeId: t.id, type });
     if (type === 'played' && (await db.update(tapes).set({ firstPlayedAt: new Date() }).where(and(eq(tapes.id, t.id), isNull(tapes.firstPlayedAt))).returning({ id: tapes.id })).length)
       void tellPlayed(db, mail, t.id).catch((e) => req.log.error(e));
+    return reply.status(204).send();
+  });
+
+  // Anonymous numbers for the admin: this song was played or liked, by nobody in particular.
+  app.post<{ Body: { what?: unknown; id?: unknown; off?: unknown } }>('/api/tally', { config: { rateLimit: { max: 300, timeWindow: '1 hour' } } }, async (req, reply) => {
+    const { what, id, off } = req.body ?? {}, kind = TALLY.find((k) => k === what);
+    if (!kind || typeof id !== 'string' || !/^[\w-]{1,32}$/.test(id)) return reply.status(400).send({ error: 'Nothing to count' });
+    await tally(db, kind, id, off === true && (kind === 'like' || kind === 'artist') ? -1 : 1);
     return reply.status(204).send();
   });
 

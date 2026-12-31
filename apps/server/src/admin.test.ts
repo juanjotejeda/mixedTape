@@ -1,4 +1,5 @@
 import { PGlite } from '@electric-sql/pglite';
+import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -19,27 +20,37 @@ const make = async (a: ReturnType<typeof buildApp>) => (await a.inject({ method:
 
 describe('admin', () => {
   it('is off when no password is set', async () => {
-    const res = await buildApp({ db }).inject({ url: '/api/admin/stats', headers: auth });
+    const res = await buildApp({ db }).inject({ url: '/api/admin/numbers', headers: auth });
     expect(res.statusCode).toBe(503);
   });
 
   it('refuses a missing or wrong password', async () => {
-    expect((await app().inject('/api/admin/stats')).statusCode).toBe(401);
-    expect((await app().inject({ url: '/api/admin/stats', headers: { authorization: 'Bearer nope' } })).statusCode).toBe(401);
+    expect((await app().inject('/api/admin/numbers')).statusCode).toBe(401);
+    expect((await app().inject({ url: '/api/admin/numbers', headers: { authorization: 'Bearer nope' } })).statusCode).toBe(401);
   });
 
-  it('counts made, opened, played and sent back per day and week', async () => {
-    const a = app();
+  it('counts what happens on the site, and keeps private tapes private', async () => {
+    const a = app(), get = async (days = 28) => (await a.inject({ url: `/api/admin/numbers?days=${days}`, headers: auth })).json();
     const id = await make(a);
     for (const type of ['opened', 'opened', 'played']) await a.inject({ method: 'POST', url: `/api/tapes/${id}/events`, payload: { type } });
-    await a.inject({ method: 'POST', url: '/api/tapes', payload: { ...tape, replyTo: id } });
-    const res = await a.inject({ url: '/api/admin/stats', headers: auth });
-    expect(res.statusCode).toBe(200);
-    const { days, weeks } = res.json();
-    const today = new Date().toISOString().slice(0, 10);
-    expect(days[0]).toMatchObject({ period: today, opened: 1, played: 1, replied: 1 }); // distinct tapes, not clicks
-    expect(days[0].made).toBeGreaterThanOrEqual(2);
-    expect(weeks[0].played).toBeGreaterThanOrEqual(1);
+    await a.inject({ method: 'POST', url: '/api/tapes', payload: { ...tape, words: 'Our secret', replyTo: id } });
+    const say = (payload: object) => a.inject({ method: 'POST', url: '/api/tally', payload });
+    for (const p of [{ what: 'song', id: 'QVkPv' }, { what: 'song', id: 'QVkPv' }, { what: 'like', id: 'QVkPv' }, { what: 'like', id: 'zzz' }, { what: 'like', id: 'zzz', off: true }, { what: 'artist', id: 'bob' }]) expect((await say(p)).statusCode).toBe(204);
+    for (const p of [{ what: 'secret', id: 'a' }, { what: 'song', id: 'a b' }, { what: 'song' }]) expect((await say(p)).statusCode).toBe(400);
+    const r = await get(), today = new Date().toISOString().slice(0, 10);
+    expect(r.series.songsSent.days).toHaveLength(28);
+    expect(r.series.songsSent.days.at(-1)).toEqual([today, 2]);
+    expect(r.series).toMatchObject({ opened: { now: 2, before: 0 }, played: { total: 1 }, replied: { total: 1 }, songs: { now: 2 }, likes: { now: 1, total: 1 }, artistLikes: { total: 1 }, mixtapes: { total: 0 } });
+    expect(r.songs[0]).toEqual({ id: 'QVkPv', plays: 2, likes: 1, mixtapes: 0, sent: 2 });
+    expect(r.songs.some((x: { id: string }) => x.id === 'zzz')).toBe(false); // liked, then not anymore
+    expect(r.artists).toEqual([{ id: 'bob', likes: 1 }]);
+    expect(r.tapes.funnel).toEqual([2, 1, 1, 1]);
+    expect(r.latest.map((l: { what: string }) => l.what)).toContain('played');
+    expect(JSON.stringify(r)).not.toMatch(/Our secret|Sam|@/);
+    // Earlier days count as the days before.
+    await db.update(schema.tapes).set({ createdAt: new Date(Date.now() - 10 * 864e5) }).where(eq(schema.tapes.id, id));
+    expect((await get(7)).series.songsSent).toMatchObject({ total: 2, now: 1, before: 1 });
+    expect((await get(12345)).days).toBe(28);
   });
 
   it('lists reports and can disable, mark done and delete', async () => {
@@ -84,5 +95,11 @@ describe('visits from umami', () => {
     const { pairs } = await import('./umami');
     expect(pairs([{ x: 'mobile', y: 12 }])).toEqual([['mobile', 12]]);
     expect(pairs(undefined)).toEqual([]);
+  });
+
+  it('never shows the secret address of a tape', async () => {
+    const { pageNames, siteNames } = await import('./umami');
+    expect(pageNames([['/', 5], ['/t/abc', 4], ['/t/def', 3], ['/admin#usage', 9]])).toEqual([['A shared tape', 7], ['Homepage', 5]]);
+    expect(siteNames([['l.facebook.com', 1], ['facebook.com', 3], ['last.fm', 2]])).toEqual([['facebook.com', 4], ['last.fm', 2]]);
   });
 });

@@ -43,9 +43,10 @@ export function App() {
   if (page.name === '/') return <Break><Listen /></Break>;
   if (page.name === '/songs') return <Break><Maker><Listen /></Maker></Break>;
   if (page.name === '/tapes') return <Break><Own><Listen /></Own></Break>;
+  if (page.name === '/admin') return <Suspense fallback={<div className="hm" />}><AdminPage /></Suspense>;
   if (/^\/(make|sent)\/?$/.test(location.pathname)) { location.replace('/songs?send=1'); return null; } // pages that are gone
   const body = {
-    tape: <TapePage id={page.tapeId!} />, '/admin': <AdminPage />, '/login': <LoginPage />, '/signup': <LoginPage create />, '/account': <AccountPage />,
+    tape: <TapePage id={page.tapeId!} />, '/login': <LoginPage />, '/signup': <LoginPage create />, '/account': <AccountPage />,
     '/privacy': <PrivacyPage />, '/terms': <TermsPage />, '/imprint': <ImprintPage />, '/wishes': <WishesPage />, '/how-it-works': <HowPage />,
   }[page.name] ?? <Info title="There’s nothing here" says="Nothing on this one" hue={24}><p className="info-lead">This page doesn’t exist, or it moved.</p><div className="door-acts"><Pill href="/">Go to the homepage</Pill></div></Info>;
   return (
