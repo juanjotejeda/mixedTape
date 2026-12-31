@@ -8,7 +8,7 @@ import { inOrder, PLAIN, talk } from '@mixedtape/shared';
 import { CaseBack, Songs } from '../pile/Songs';
 import { TapeDeck, type Wind } from '../pile/Pile';
 import { SongTools, ToolsAt, useTools } from '../home/SongTools';
-import { Mark, Pill, Rail } from '../home/Shell';
+import { Mark, Page, Pill, Rail } from '../home/Shell';
 import { usePhone } from '../phone';
 import { insertAfter, primeSounds } from '../pile/insert';
 import cork from './cork.webp';
@@ -75,7 +75,7 @@ export function TapePage({ id }: { id: string }) {
     return () => { gone = true; off(); };
   }, [start1]); // eslint-disable-line react-hooks/exhaustive-deps
   const phone = usePhone();
-  if (tape === undefined || (tape && t === undefined)) return <section className="wrap"><p className="lede">Loading your tape…</p></section>;
+  if (tape === undefined || (tape && t === undefined)) return <Page title=""><p className="hm-say">Loading your tape…</p></Page>;
   if (!tape) return <Missing what="This tape isn’t here anymore" />;
   const back = `/songs?${new URLSearchParams({ reply: tape.id })}`;
   return <TapeView tape={tape} t={t} player={player} back={back} phone={phone} waiting={waiting}

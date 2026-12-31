@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { getTrack, store, streamUrl, type Track } from '../pile/audius';
-import { Case } from '../pile/Case';
+import { Info } from '../home/Info';
+import { Pill } from '../home/Shell';
 import { shellOf, type Look } from '../pile/looks';
-import { readable, useCoverPalette } from '../pile/palette';
 import { levels, watchSound, whenReady } from '../pile/sound';
-import { labelColour, type DecorItem, type Msg, type Style } from '@mixedtape/shared';
+import { type DecorItem, type Msg, type Style } from '@mixedtape/shared';
 
 export type SavedTape = { id: string; trackId: string; tracks?: string[]; public?: boolean; sleeve: string; shell: string; words: string; note: string; label?: string; hue?: number | null; clear?: number | null; sticker?: boolean; style?: Style | null; decor?: DecorItem[]; fromName: string; madeBy?: string | null; toName: string; played?: boolean; voice?: number | null; voices?: Msg[] };
 
@@ -170,10 +170,6 @@ export function usePlayer(trackId?: string, onFirstPlay?: () => void, intro?: { 
   return { playing, sounding, buffering, ended, progress: dur ? time / dur : 0, time, dur, lead, inIntro, toggle, stop, play, seek, load, probe, playReady, levels: () => (audio.current ? levels(audio.current) : null) };
 }
 
-export function Preview({ t, look, spin }: { t: Track; look: Look; spin?: boolean }) {
-  return <div className={`stage reels${spin ? ' on' : ''}`} style={{ '--k': 1.3 } as React.CSSProperties}><div className="lift"><Case t={t} look={look} out /></div></div>;
-}
-
 export function Credits({ t }: { t: Track }) {
   return (
     <p className="credits">
@@ -184,25 +180,5 @@ export function Credits({ t }: { t: Track }) {
 }
 
 export const Missing = ({ what }: { what: string }) => (
-  <section className="wrap"><h1>{what}</h1><p className="lede"><a href="/">Go to the home page</a></p></section>
+  <Info title={what} says="Nothing on this one" hue={24}><p className="info-lead">It was deleted, or the link isn’t complete.</p><div className="door-acts"><Pill href="/">Go to the homepage</Pill></div></Info>
 );
-
-/** The page takes the colour of the tape's label (no label: the usual grey, which also comes back on leaving). */
-export function usePageColour(label?: string | null) {
-  useEffect(() => {
-    if (label === undefined || label === null) return;
-    document.body.style.background = labelColour(label);
-    return () => { document.body.style.background = ''; };
-  }, [label]);
-}
-
-/** Headlines take the colour of the cassette's face (round the reels) (the cover's when the tape is 'cover'): sets --shell on the page. */
-export function useShellColour(shell?: string, art?: string, label?: string) {
-  const cover = useCoverPalette(shell === 'cover' ? art : undefined);
-  const c = !shell ? undefined : shell === 'cover' ? cover?.[2] : shellOf(shell)[4]; // the face round the reels, like the send button
-  useEffect(() => {
-    if (!c) return;
-    document.body.style.setProperty('--shell', readable(c, labelColour(label))); // darkened if too pale for the page
-    return () => { document.body.style.removeProperty('--shell'); };
-  }, [c, label]);
-}

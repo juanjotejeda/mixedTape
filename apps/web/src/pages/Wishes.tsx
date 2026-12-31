@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react';
+import { Info } from '../home/Info';
+import { Ic, Pill } from '../home/Shell';
 
 const DEVICES = [['phone', 'Phone'], ['computer', 'Computer'], ['both', 'Both']] as const;
 
@@ -19,21 +21,19 @@ export function WishesPage() {
   };
 
   if (state === 'sent') return (
-    <section className="wrap wishes">
-      <h1>Thank you{d.name && `, ${d.name}`}!</h1>
-      <p className="lede">We read every wish.</p>
-      <div className="actions">
-        <a className="btn solid" href="/">Back to the songs</a>
-        <button type="button" className="btn ghost" onClick={() => { setD({ ...d, wish: '', why: '' }); setState(''); }}>Send another</button>
+    <Info at="/wishes" title={`Thank you${d.name && `, ${d.name}`}!`} says="Wish received" hue={330}>
+      <p className="info-lead" role="status">We read every wish.</p>
+      <div className="door-acts">
+        <Pill href="/">Go to the homepage</Pill>
+        <button type="button" className="soft" onClick={() => { setD({ ...d, wish: '', why: '' }); setState(''); }}>Send another</button>
       </div>
-    </section>
+    </Info>
   );
 
   return (
-    <section className="wrap wishes">
-      <h1>Wishes</h1>
-      <p className="lede">What should mymixtape.fun do next? Tell us, and we’ll try to build it.</p>
-      <form onSubmit={send}>
+    <Info at="/wishes" title="Wishes" says="Make a wish" hue={330}>
+      <p className="info-lead">What should mymixtape.fun do next? Tell us, and we’ll try to build it.</p>
+      <form className="info-form" onSubmit={send}>
         <label className="f">First name (optional)<input maxLength={30} pattern="[^\s]+" title="First name only, no last name" autoComplete="given-name" value={d.name} onChange={set('name')} /></label>
         <label className="f"><span>Your wish <span className="hint">(Features you’d like to see)</span></span><textarea maxLength={1000} required rows={4} placeholder="I wish I could…" value={d.wish} onChange={set('wish')} /></label>
         <label className="f">Why would it help you? (optional)<textarea maxLength={1000} rows={3} value={d.why} onChange={set('why')} /></label>
@@ -44,9 +44,9 @@ export function WishesPage() {
           ))}
         </fieldset>
         {err && <p className="err" role="alert">{err}</p>}
-        <div className="actions"><button className="btn solid" disabled={state === 'sending'}>Send wish</button></div>
-        <p className="credits">We keep only what you write here. See our <a href="/privacy">privacy policy</a>.</p>
+        <button className="pill" disabled={state === 'sending'}>Send wish<span><Ic n="go" s={18} /></span></button>
+        <p className="small">We keep only what you write here. See our <a href="/privacy">privacy policy</a>.</p>
       </form>
-    </section>
+    </Info>
   );
 }
