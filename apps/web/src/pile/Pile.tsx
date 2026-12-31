@@ -722,7 +722,7 @@ export function Opened({ on, trouble, t, shot, hue, mix, add, playing, sounding,
   const send = later ? fin.button
     : !rec2 && mix ? <button type="button" className="btn solid send under-case" onClick={mix.ids.length > 1 ? toSend : onShut}>{mix.ids.length > 1 ? 'Finish my mixtape →' : 'Add another song'}</button>
     : !rec2 && add?.on ? <button type="button" className="btn solid send under-case" onClick={onShut}>✓ Added. Pick another</button>
-    : !rec2 && add?.making ? <button type="button" className="btn solid send under-case" disabled={!add.room} onClick={add.put}>{add.room || add.busy ? 'Add to my playlist' : 'Doesn’t fit: tape full'}</button>
+    : !rec2 && add?.making ? <button type="button" className="btn solid send under-case" disabled={!add.room} onClick={add.put}>{add.room || add.busy ? 'Add to my Mix Tape' : 'Doesn’t fit: tape full'}</button>
     : !rec2 ? <button type="button" className="btn solid send under-case" onClick={toSend}>Send this song to{reply && reply.to.length < 9 ? ` ${reply.to}` : '…'}</button>
     : rec2.phase === 'rec' ? <button type="button" className="btn solid send under-case stop" onClick={r.stop}><i className="sq" aria-hidden="true" />Stop recording · {clock(r.secs).slice(1)}</button>
     : rec2.phase === 'done' ? <button type="button" className="btn solid send under-case" onClick={() => setStep(after)}>{nextUp}</button>
@@ -731,7 +731,7 @@ export function Opened({ on, trouble, t, shot, hue, mix, add, playing, sounding,
     <div className="rec-links">
       {add.on ? <><button type="button" className="lnk" onClick={add.open}>Open my mixtape</button> · <button type="button" className="lnk" onClick={add.off}>Take it off</button></>
         : add.making ? <button type="button" className="lnk" onClick={toSend}>Send only this song to a friend</button>
-        : <button type="button" className="lnk" onClick={add.put}>Or add it to my playlist</button>}
+        : <button type="button" className="lnk" onClick={add.put}>Or add it to my Mix Tape</button>}
     </div>
   ) : (
     <div className="rec-links">

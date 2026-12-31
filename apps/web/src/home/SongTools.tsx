@@ -22,10 +22,10 @@ export function useTools() {
   const tools: Tools = { liked: (id) => loved.likes.includes(id), like: loved.flip, on: (id) => !!me && draft.songs.includes(id), add: phone ? undefined : (t) => {
     const l = getDraft().songs, secs = secsOf(mine.songs.filter((x) => !!x));
     if (!me) { if (!l.includes(t.id) && l.length < MIX_SONGS) setDraft({ on: true, songs: [...l, t.id] }); return needAccount('/songs?edit=1'); } // the song is on it when they come back
-    if (l.includes(t.id)) { setDraft({ songs: l.filter((x) => x !== t.id) }); return tellMe(`“${t.title}” is off your playlist.`); }
+    if (l.includes(t.id)) { setDraft({ songs: l.filter((x) => x !== t.id) }); return tellMe(`“${t.title}” is off your mix tape.`); }
     if (secs + t.secs > MIX_SECS || l.length >= MIX_SONGS) return tellMe(`“${t.title}” doesn’t fit anymore: a tape holds 120 minutes.`);
     setDraft({ on: true, songs: [...l, t.id], ...(!l.length && !getDraft().nick && { nick: myNick() }) });
-    tellMe(`${l.length ? 'Added to your playlist' : 'You started a new playlist'}: ${songCount(l.length + 1)}, ${mins(secs + t.secs)} of 120 min.`);
+    tellMe(`${l.length ? 'Added to your mix tape' : 'You started a new mix tape'}: ${songCount(l.length + 1)}, ${mins(secs + t.secs)} of 120 min.`);
   } };
   const toast = <p className="hm-toast" role="status" hidden={!said}>{said && <><span>{said.text}</span>{open && <a href="/songs?edit=1">Open it</a>}</>}</p>;
   return { tools, toast, draft, open };
@@ -34,7 +34,7 @@ export function useTools() {
 /** `words`: with their names beside them, for the song in the player; in a list the name shows on the button being pointed at. */
 export function SongTools({ t, words }: { t: Track; words?: boolean }) {
   const at = useContext(ToolsIn); if (!at) return null;
-  const { liked, like, on, add } = at, yes = liked(t.id), has = on(t.id), text = has ? 'On my playlist' : 'Add to my playlist';
+  const { liked, like, on, add } = at, yes = liked(t.id), has = on(t.id), text = has ? 'On my Mix Tape' : 'Add to my Mix Tape';
   return <span className={`sbtns${words ? ' words' : ''}`}><button type="button" className="like1" aria-pressed={yes} aria-label={`Like ${t.title}`} title={yes ? 'Liked' : 'Like this song'} onClick={() => like(t.id)}><Ic n="heart" s={19} />{words && (yes ? 'Liked' : 'Like')}</button>
     {add && <button type="button" className="add1" aria-pressed={has} aria-label={`${text}: ${t.title}`} onClick={() => add(t)}><span>{text}</span><Ic n={has ? 'check' : 'plus'} s={19} /></button>}</span>;
 }
