@@ -47,6 +47,7 @@ export const tapes = pgTable('tapes', {
   keyHash: varchar('key_hash', { length: 64 }), // sha-256 of the key kept in the maker's browser: lets them take it off the home page or delete it
   accountId: varchar('account_id', { length: 32 }).references(() => accounts.id, { onDelete: 'cascade' }), // null: made without an account
   pick: integer('pick'), // its place in Today's mixes, chosen in the admin; null: not chosen
+  why: varchar('why', { length: 140 }), // our line on why we recommend it, written in the admin; null: not recommended
   sleeve: varchar('sleeve', { length: 16 }).notNull(),
   shell: varchar('shell', { length: 16 }).notNull(),
   words: varchar('words', { length: 40 }).notNull().default(''),
@@ -106,6 +107,12 @@ export const voices = pgTable('voices', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   keep: boolean('keep').notNull().default(false), // false: recorded when we promised to delete it after 60 days, so we do
 }, (t) => [index('voices_tape_id_idx').on(t.tapeId), index('voices_account_id_idx').on(t.accountId)]);
+
+// Songs on tapes that Audius can't play anymore, found by the weekly check (songcheck.ts). Ids only.
+export const goneSongs = pgTable('gone_songs', {
+  trackId: varchar('track_id', { length: 64 }).primaryKey(),
+  since: timestamp('since', { withTimezone: true }).notNull().defaultNow(),
+});
 
 // Feature wishes from the Wishes page. First name only, no email, no IP.
 export const wishes = pgTable('wishes', {

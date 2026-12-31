@@ -70,8 +70,8 @@ export function Listen() {
   const [list, setList] = useState<Mix[] | null>(); // null: no answer
   const load = () => { setList(undefined); fetch('/api/mixtapes').then((r) => (r.ok ? r.json() : null), () => null).then(setList); };
   useEffect(load, []);
-  const { today, trending, worth } = useMemo(() => shelves(list ?? [], !LIVE), [list]);
-  const shown = useMemo(() => (loc.see || loc.q ? list ?? [] : [...today, ...trending.slice(0, 6), ...worth.slice(0, 3)]), [list, today, trending, worth, loc.see, loc.q]);
+  const { today, trending, worth, house } = useMemo(() => shelves(list ?? [], !LIVE), [list]);
+  const shown = useMemo(() => (loc.see || loc.q ? list ?? [] : [...today, ...trending.slice(0, 6), ...worth.slice(0, 3), ...house]), [list, today, trending, worth, house, loc.see, loc.q]);
   // Whole tapes for what's on the page (their length, their artists); in the long lists only the covers.
   const want = useMemo(() => [...new Set(loc.see || loc.q ? shown.map((m) => m.trackId) : shown.flatMap((m) => m.tracks))], [shown, loc.see, loc.q]);
   const known = useTracks(want);
@@ -187,7 +187,7 @@ export function Listen() {
               : loc.pick ? <Picked key={loc.pick} pick={loc.pick} p={p} />
               : loc.see ? <All see={loc.see} kind={loc.kind} go={go} list={list} trending={trending} worth={worth} p={p} />
               : list && !list.length ? <p className="hm-say">No public mixtapes yet. <a href={make.href}>{make.children}</a></p>
-              : <Shelves today={today} trending={trending} worth={worth} p={p} />}
+              : <Shelves today={today} trending={trending} worth={worth} house={house} p={p} />}
           </main>
         </>}
       </div>
@@ -265,19 +265,20 @@ function Box({ m, p, i }: { m: Mix; p: Shelf; i: number }) {
   const cover = store.byId.get(m.trackId), at = p.taste?.key === m.id ? p.taste.at : undefined;
   const c = { ...(cover ?? { ...BLANK, i, art: NO_COVER, mirrors: [], url: '', secs: 0, genre: '' }), title: m.title, artist: m.by };
   return <li className="hm-case"><button type="button" className="pull" aria-label={`Play ${m.title}`} onClick={() => p.put(ofMix(m))}><span className="peek"><Tape now={ofMix(m)} /></span><span className="box-in"><Case key={c.art} t={c} /></span></button>
-    <div><b>{m.title}</b><i><span>{m.by}</span>{m.sent > 0 ? times(m.sent) : long(m)}</i><button type="button" className="prev" aria-pressed={at !== undefined} aria-label={at === undefined ? `Preview 30 seconds of ${m.title}` : 'Stop the preview'} style={at === undefined ? undefined : { '--part': `${(at / 30) * 100}%` } as React.CSSProperties} onClick={() => p.sample(m)}><span>{at === undefined ? <Tri s={12} /> : <svg aria-hidden="true" width="9" height="9" viewBox="0 0 10 10" fill="currentColor"><path d="M0 0h10v10H0z" /></svg>}</span>{at === undefined ? 'Preview 30 sec' : <time>{len(Math.ceil(30 - at))} left</time>}</button></div></li>;
+    <div><b>{m.title}</b><i><span>{m.by}</span>{m.sent > 0 ? times(m.sent) : long(m)}</i>{m.why && <p className="why">{m.why}</p>}<button type="button" className="prev" aria-pressed={at !== undefined} aria-label={at === undefined ? `Preview 30 seconds of ${m.title}` : 'Stop the preview'} style={at === undefined ? undefined : { '--part': `${(at / 30) * 100}%` } as React.CSSProperties} onClick={() => p.sample(m)}><span>{at === undefined ? <Tri s={12} /> : <svg aria-hidden="true" width="9" height="9" viewBox="0 0 10 10" fill="currentColor"><path d="M0 0h10v10H0z" /></svg>}</span>{at === undefined ? 'Preview 30 sec' : <time>{len(Math.ceil(30 - at))} left</time>}</button></div></li>;
 }
 const Face = ({ a, p }: { a: Artist; p: Shelf }) => { const liked = p.likes.includes(a.id); return <li><a href={`/artist/${a.id}`}><img src={a.pic || NO_COVER} data-mirrors={a.mirrors.join(' ')} onError={nextMirror} alt="" loading="lazy" /><b>{a.name}</b></a>
   <button type="button" className="heart" aria-pressed={liked} aria-label={`Like ${a.name}`} onClick={() => p.flip(a.id)}><span><Ic n="heart" s={17} /></span></button></li>; };
 const artistsOf = (l: Mix[], genre?: string) => [...new Map(l.flatMap((m) => m.tracks).map((id) => store.byId.get(id)).filter((t) => t && (!genre || t.genre === genre)).map((t) => t!.by).filter((a) => !!a).map((a) => [a.id, a])).values()];
 const TapeRow = ({ m, p }: { m: Mix; p: Shelf }) => <Line title={m.title} time={long(m)} on={p.is(m.id)} play={() => (p.is(m.id) ? p.stop() : p.put(ofMix(m)))}>by {m.by}{m.sent > 0 && `, ${times(m.sent).toLowerCase()}`}</Line>;
 
-function Shelves({ today, trending, worth, p }: { today: Mix[]; trending: Mix[]; worth: Mix[]; p: Shelf }) {
+function Shelves({ today, trending, worth, house, p }: { today: Mix[]; trending: Mix[]; worth: Mix[]; house: Mix[]; p: Shelf }) {
   const [at, setAt] = useState(0), turn = () => setAt(at + 4 >= today.length ? 0 : at + 4);
-  const artists = artistsOf([...today, ...trending, ...worth]).slice(0, 6);
+  const artists = artistsOf([...today, ...house, ...trending, ...worth]).slice(0, 6);
   return <>
     <Head title="Today’s mixes">{today.length > 4 && <span className="hm-arrows"><button type="button" aria-label="Earlier mixtapes" onClick={turn}><Ic n="left" s={20} /></button><button type="button" aria-label="More mixtapes" onClick={turn}><Ic n="right" s={20} /></button></span>}</Head>
     <div className="hm-tiles">{today.length ? today.slice(at, at + 4).map((m) => <Tile key={m.id} m={m} p={p} />) : [0, 1, 2, 3].map((i) => <span key={i} className="hm-blank" />)}</div>
+    {house.length > 0 && <section className="hm-house"><Head title="House recommendations" /><ul className="hm-cases many">{house.map((m, i) => <Box key={m.id} m={m} i={i} p={p} />)}</ul></section>}
     <div className="hm-two">
       {trending.length > 0 && <section><Head title="Trending" all="/?see=trending" /><ol className="hm-list">{trending.slice(0, 6).map((m) => <TapeRow key={m.id} m={m} p={p} />)}</ol></section>}
       {worth.length > 0 && <section><Head title="Worth a listen" all="/?see=worth" /><ul className="hm-cases">{worth.slice(0, 3).map((m, i) => <Box key={m.id} m={m} i={i} p={p} />)}</ul></section>}

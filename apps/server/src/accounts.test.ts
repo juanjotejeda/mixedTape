@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from './app';
 import { schema, type Db } from './db';
 import type { Mail } from './mail';
+import { checkSongs } from './songcheck';
 
 let db: Db;
 beforeAll(async () => {
@@ -140,7 +141,30 @@ describe('today’s mixes', () => {
     expect(l.slice(0, 3).map((m) => [m.id, m.pick])).toEqual([[ids[1], 0], [ids[0], 1], [ids[2], null]]);
     expect(l.some((m) => m.id === hidden)).toBe(false);
     expect((await send(app, 'PUT', '/api/admin/picks', { ids: ['a', 'b', 'c', 'd', 'e', 'f', 'g'] }, '', auth)).statusCode).toBe(400);
-    await send(app, 'PUT', '/api/admin/picks', { ids: [] }, '', auth);
-    expect(((await send(app, 'GET', '/api/mixtapes')).json() as { pick: null }[]).every((m) => m.pick === null)).toBe(true);
+    expect((await send(app, 'PUT', '/api/admin/picks', { ids: [] }, '', auth)).statusCode).toBe(400); // the last choice stays
+    expect(((await send(app, 'GET', '/api/mixtapes')).json() as { id: string }[])[0].id).toBe(ids[1]);
+  });
+  it('and a few we recommend, with a line on why', async () => {
+    const { app } = setup(), auth = { authorization: `Bearer ${PW}` }, ids: string[] = [], maker = await login(setup(), 'house@example.com');
+    for (let i = 0; i < 5; i++) ids.push((await send(app, 'POST', '/api/mixtapes', { ...mix, public: true }, maker)).json().id);
+    const hidden = (await send(app, 'POST', '/api/mixtapes', mix, maker)).json().id;
+    const say = async (id: string, why: unknown, h = auth as object) => (await send(app, 'PUT', `/api/admin/mixtapes/${id}/why`, { why }, '', h as never)).statusCode;
+    expect(await say(ids[0], 'For late trains.', {})).toBe(401);
+    expect(await say(hidden, 'Not public')).toBe(404);
+    expect(await say(ids[0], 'x'.repeat(141))).toBe(400);
+    for (const id of ids.slice(0, 4)) expect(await say(id, '  For late trains. ')).toBe(204);
+    expect(await say(ids[4], 'One too many')).toBe(409);
+    expect(await say(ids[0], 'Changed')).toBe(204);
+    expect(await say(ids[1], '')).toBe(204);
+    const l = (await send(app, 'GET', '/api/mixtapes')).json() as { id: string; why: string | null }[], why = (id: string) => l.find((m) => m.id === id)!.why;
+    expect([why(ids[0]), why(ids[1]), why(ids[2])]).toEqual(['Changed', null, 'For late trains.']);
+  });
+  it('and the admin sees which tapes have songs that no longer play', async () => {
+    const { app } = setup(), auth = { authorization: `Bearer ${PW}` }, maker = await login(setup(), 'gone@example.com');
+    const id = (await send(app, 'POST', '/api/mixtapes', { ...mix, tracks: ['keep1', 'gone1'] }, maker)).json().id as string;
+    const seen = async () => ((await send(app, 'GET', '/api/admin/gone', undefined, '', auth)).json() as { id: string }[]).find((t) => t.id === id);
+    await checkSongs(db, async () => null); expect(await seen()).toBeUndefined(); // Audius is down
+    await checkSongs(db, async (l) => l.filter((x) => x !== 'gone1')); expect(await seen()).toMatchObject({ songs: 2, gone: 1 });
+    await checkSongs(db, async (l) => l); expect(await seen()).toBeUndefined(); // it's back
   });
 });

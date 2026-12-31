@@ -234,7 +234,7 @@ describe('mixtapes', () => {
   });
   it('a public one is listed, without anything meant for one person', async () => {
     const app = buildApp({ db }), { id } = (await post(app, { ...mix, public: true, toName: 'Sam', note: 'only for you', voice: { data: 'x', secs: 5 } })).json();
-    expect(await listed(app, id)).toEqual({ id, title: 'Late drive', by: 'DJ Nobody', trackId: 'aaa', tracks: ['aaa', 'bbb', 'ccc'], shell: 'cover', label: 'cream', hue: null, clear: null, sticker: true, style: null, decor: [], pick: null, sent: 0, plays: 0 });
+    expect(await listed(app, id)).toEqual({ id, title: 'Late drive', by: 'DJ Nobody', trackId: 'aaa', tracks: ['aaa', 'bbb', 'ccc'], shell: 'cover', label: 'cream', hue: null, clear: null, sticker: true, style: null, decor: [], pick: null, why: null, sent: 0, plays: 0 });
     expect((await app.inject(`/api/tapes/${id}`)).json()).toMatchObject({ toName: '', note: '', voice: null });
   });
   it('sends a public one on as a private copy for one friend, and counts it', async () => {

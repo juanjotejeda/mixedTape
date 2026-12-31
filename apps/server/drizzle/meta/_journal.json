@@ -92,6 +92,13 @@
       "when": 1798760000000,
       "tag": "0012_voice_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798770000000,
+      "tag": "0013_house_and_gone",
+      "breakpoints": true
     }
   ]
 }

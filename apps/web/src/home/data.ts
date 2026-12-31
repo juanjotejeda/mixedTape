@@ -4,16 +4,16 @@ import { API, APP, AUDIUS_KEY, GENRES, type DecorItem, type Style } from '@mixed
 import { getJSON, newList, store, type Artist, type Raw, type Track } from '../pile/audius';
 
 /** A public mixtape, as the server lists it. `sent` and `plays` (the last 7 days) are counted by us. */
-export type Mix = { id: string; title: string; by: string; trackId: string; tracks: string[]; shell: string; label: string; hue: number | null; clear: number | null; sticker: boolean; style: Style | null; decor: DecorItem[]; sent: number; plays: number; pick?: number | null };
+export type Mix = { id: string; title: string; by: string; trackId: string; tracks: string[]; shell: string; label: string; hue: number | null; clear: number | null; sticker: boolean; style: Style | null; decor: DecorItem[]; sent: number; plays: number; pick?: number | null; why?: string | null };
 
 /** Which tapes go where. The live site keeps Trending hidden until 20 tapes were played this week, and Worth a listen until there are 40
  *  (docs/prd); `all` (staging, this computer) shows them right away.
  *  Today's mixes are the ones chosen in the admin (the server sends them first); none chosen: the newest. */
 export function shelves(list: Mix[], all: boolean) {
-  const chosen = list.filter((m) => m.pick != null), today = chosen.length ? chosen : list.slice(0, 6), played = list.filter((m) => m.plays > 0);
+  const chosen = list.filter((m) => m.pick != null), house = list.filter((m) => m.why), today = chosen.length ? chosen : [...list.filter((m) => !m.why), ...house].slice(0, 6), played = list.filter((m) => m.plays > 0);
   const trending = all || played.length >= 20 ? [...(all ? list : played)].sort((a, b) => b.plays - a.plays || b.sent - a.sent) : [];
-  const worth = all || list.length >= 40 ? list.filter((m) => !today.includes(m)).sort((a, b) => a.plays - b.plays) : [];
-  return { today, trending, worth };
+  const worth = all || list.length >= 40 ? list.filter((m) => !today.includes(m) && !m.why).sort((a, b) => a.plays - b.plays) : [];
+  return { today, trending, worth, house };
 }
 
 export type User = { id: string; name: string; handle: string; bio?: string | null; location?: string | null; website?: string | null; donation?: string | null;

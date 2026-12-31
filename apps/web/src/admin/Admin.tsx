@@ -218,26 +218,44 @@ export function AdminPage() {
   );
 }
 
-type PublicMix = { id: string; title: string; by: string; songs: number; at: string; pick: number | null };
+type PublicMix = { id: string; title: string; by: string; songs: number; at: string; pick: number | null; why: string | null };
+type GoneTape = { id: string; title: string; by: string; public: boolean; songs: number; gone: number };
 /** Which public mixtapes the home page shows as Today's mixes, in which order. Each click is saved right away. */
 function Mixes({ call }: { call: (method: string, url: string, body?: unknown) => Promise<unknown> }) {
-  const [all, setAll] = useState<PublicMix[]>(), [ids, setIds] = useState<string[]>([]), [q, setQ] = useState('');
-  useEffect(() => { void call('GET', '/api/admin/mixtapes').then((l) => { if (!Array.isArray(l)) return; setAll(l); setIds((l as PublicMix[]).filter((m) => m.pick !== null).sort((a, b) => a.pick! - b.pick!).map((m) => m.id)); }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [all, setAll] = useState<PublicMix[]>(), [bad, setBad] = useState<GoneTape[]>([]), [ids, setIds] = useState<string[]>([]), [q, setQ] = useState('');
+  useEffect(() => { void call('GET', '/api/admin/mixtapes').then((l) => { if (!Array.isArray(l)) return; setAll(l); setIds((l as PublicMix[]).filter((m) => m.pick !== null).sort((a, b) => a.pick! - b.pick!).map((m) => m.id)); }); void call('GET', '/api/admin/gone').then((l) => Array.isArray(l) && setBad(l)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const save = async (next: string[]) => { const was = ids; setIds(next); if (!(await call('PUT', '/api/admin/picks', { ids: next }))) setIds(was); };
   const swap = (i: number, to: number) => { const l = [...ids]; [l[i], l[to]] = [l[to], l[i]]; void save(l); };
+  const recommend = async (m: PublicMix, why: string) => { if (await call('PUT', `/api/admin/mixtapes/${m.id}/why`, { why })) setAll((l) => l?.map((x) => (x.id === m.id ? { ...x, why: why.trim() || null } : x))); };
+  const house = (all ?? []).filter((m) => m.why), badOnes = usePages(bad);
   const word = q.trim().toLowerCase(), rest = usePages((all ?? []).filter((m) => !ids.includes(m.id) && `${m.title} ${m.by}`.toLowerCase().includes(word)));
   const info = (m: PublicMix) => <><td><a href={`/t/${m.id}`} target="_blank" rel="noopener">{m.title}</a></td><td>{m.by}</td><td>{m.songs}</td><td>{new Date(m.at).toLocaleDateString('en-GB')}</td></>;
   const head = <thead><tr><th>Title</th><th>By</th><th>Songs</th><th>Made</th><th /></tr></thead>;
   if (!all) return <p>Loading…</p>;
   return <>
     <h1>Today’s mixes</h1>
-    <p>{ids.length ? `The home page shows these ${ids.length === 1 ? 'one' : ids.length}, in this order. The first one is in the player. Up to 6.` : 'Nothing chosen, so the home page shows the 6 newest public mixtapes. Choose some below.'}</p>
+    <p>{ids.length ? ids.length === 1 ? 'The home page shows this one, also in the player. Choose up to 6. It stays until you choose others.' : `The home page shows these ${ids.length}, in this order. The first one is in the player. Up to 6. They stay until you choose others.` : 'Nothing chosen, so the home page shows the 6 newest public mixtapes. Choose some below.'}</p>
     {ids.length > 0 && <table className="adm">{head}<tbody>{ids.map((id, i) => { const m = all.find((x) => x.id === id)!; return <tr key={id}>{info(m)}<td className="acts">
       <button type="button" disabled={!i} aria-label={`Move ${m.title} up`} onClick={() => swap(i, i - 1)}>↑</button><button type="button" disabled={i === ids.length - 1} aria-label={`Move ${m.title} down`} onClick={() => swap(i, i + 1)}>↓</button>
-      <button type="button" onClick={() => void save(ids.filter((x) => x !== id))}>Take off</button></td></tr>; })}</tbody></table>}
+      <button type="button" disabled={ids.length === 1} title={ids.length === 1 ? 'Choose another one first' : undefined} onClick={() => void save(ids.filter((x) => x !== id))}>Take off</button></td></tr>; })}</tbody></table>}
+    <h2>House recommendations</h2>
+    <p>{house.length ? 'The home page shows these with your line on why. Up to 4.' : 'None yet. Click Recommend next to a mixtape below and write a line on why.'}</p>
+    {house.length > 0 && <table className="adm"><thead><tr><th>Title</th><th>By</th><th>Why</th><th /></tr></thead><tbody>{house.map((m) => <Why key={m.id} m={m} save={(why) => recommend(m, why)} />)}</tbody></table>}
     <h2>All public mixtapes</h2>
     <input type="search" className="adm-find" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Title or nickname" aria-label="Search the mixtapes" />
-    <table className="adm">{head}<tbody>{rest.shown.length ? rest.shown.map((m) => <tr key={m.id}>{info(m)}<td className="acts"><button type="button" disabled={ids.length >= 6} onClick={() => void save([...ids, m.id])}>Show today</button></td></tr>) : <tr><td colSpan={5}>No other mixtapes.</td></tr>}</tbody></table>
+    <table className="adm">{head}<tbody>{rest.shown.length ? rest.shown.map((m) => <tr key={m.id}>{info(m)}<td className="acts"><button type="button" disabled={ids.length >= 6} onClick={() => void save([...ids, m.id])}>Show today</button>{!m.why && <button type="button" disabled={house.length >= 4} onClick={() => { const why = prompt(`Why do you recommend “${m.title}”? One line, up to 140 letters.`)?.trim().slice(0, 140); if (why) void recommend(m, why); }}>Recommend</button>}</td></tr>) : <tr><td colSpan={5}>No other mixtapes.</td></tr>}</tbody></table>
     {rest.numbers}
+    <h2>Songs that no longer play</h2>
+    <p>{bad.length ? 'The player skips these songs. Checked once a week.' : 'Every song on every tape still plays, as far as the last weekly check knows.'}</p>
+    {bad.length > 0 && <table className="adm"><thead><tr><th>Title</th><th>By</th><th>Shown on</th><th>Gone</th></tr></thead><tbody>{badOnes.shown.map((t) => <tr key={t.id}><td><a href={`/t/${t.id}`} target="_blank" rel="noopener">{t.title || 'One song'}</a></td><td>{t.by}</td><td>{t.public ? 'The home page' : 'Only by link'}</td><td>{t.gone} of {t.songs}</td></tr>)}</tbody></table>}
+    {badOnes.numbers}
   </>;
+}
+
+/** A recommended mixtape and our line on it, saved when it's changed. */
+function Why({ m, save }: { m: PublicMix; save: (why: string) => Promise<void> }) {
+  const [text, setText] = useState(m.why ?? ''), same = !text.trim() || text.trim() === m.why;
+  return <tr><td><a href={`/t/${m.id}`} target="_blank" rel="noopener">{m.title}</a></td><td>{m.by}</td>
+    <td><input className="adm-find" maxLength={140} value={text} onChange={(e) => setText(e.target.value)} aria-label={`Why we recommend ${m.title}`} /></td>
+    <td className="acts"><button type="button" disabled={same} onClick={() => void save(text)}>Save</button><button type="button" onClick={() => void save('')}>Take off</button></td></tr>;
 }

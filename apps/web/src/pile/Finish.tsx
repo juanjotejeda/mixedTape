@@ -1,8 +1,8 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { CLEAR, NOTE_MAX, PLAIN, type DecorItem, type ShellColors, type Style } from '@mixedtape/shared';
 import { copyText } from '../copy';
-import { myNick, useMe } from '../account';
-import { songCount } from './mix';
+import { myNick, needAccount, useMe } from '../account';
+import { getDraft, songCount, startDraft } from './mix';
 import { rememberTape, sentTapes } from '../sentTapes';
 import type { Track } from './audius';
 import { Cassette, photoHue } from './Case';
@@ -104,6 +104,8 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
     : step === 4 ? <button type="submit" form="tape-form" className="btn solid send under-case" disabled={busy}>{busy ? 'Wrapping…' : 'Get the link →'}</button>
     : copied ? <button type="button" className="btn solid send under-case" onClick={onDone}>Send another one</button>
     : <button type="button" className="btn solid send under-case" onClick={phone ? share : copy}>{phone ? 'Send it' : 'Copy message'}</button>;
+  // The song just sent, first on a new mixtape. An open one stays among the unfinished.
+  const more = () => { startDraft({ songs: [t.id], ...(!getDraft().nick && { nick: myNick() }) }); if (me) location.assign('/songs?edit=1'); else needAccount('/songs?edit=1'); };
   const links = (
     <div className="rec-links">
       {step < 5 ? <button type="button" className="lnk" onClick={() => go(on && step === 4 ? 2 : step - 1)}>← Back</button>
@@ -112,6 +114,7 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
             : copied ? <span role="status">{phone ? 'Done!' : 'Copied! Paste it in your favorite messaging app.'}{` ${d.toName} is going to love it.`}</span>
             : <span className="dim">Anyone with the link can play the tape.</span>}
           <span className="more">Send with <a className="lnk" href={`https://wa.me/?text=${encodeURIComponent(withLink)}`} target="_blank" rel="noopener">WhatsApp</a> or <a className="lnk" href={`mailto:?subject=${encodeURIComponent(`A tape for ${d.toName}`)}&body=${encodeURIComponent(withLink)}`}>email</a></span>
+          {!on && !phone && <span className="more">Make it a mixtape? <button type="button" className="lnk" onClick={more}>Start one with this song</button></span>}
           <span className="more">{me ? <>{`See when ${d.toName} plays it in `}<a className="lnk" href="/tapes">Your tapes</a></> : <>Want to know when {d.toName} plays it? <a className="lnk" href="/signup">Create a free account</a></>}</span>
         </>}
     </div>
