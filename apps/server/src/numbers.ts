@@ -4,7 +4,7 @@ import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import { schema, type Db } from './db';
 import { STAY } from './accounts';
 
-const { accounts, sessions, loginLinks, drafts, tapes, tapeEvents, reports, voices, wishes, goneSongs, tallies } = schema;
+const { accounts, sessions, loginLinks, drafts, tapes, tapeEvents, reports, voices, wishes, goneSongs, tallies, messages } = schema;
 const DAY = 864e5;
 export const today = (ago = 0) => new Date(Date.now() - ago * DAY).toISOString().slice(0, 10);
 
@@ -65,6 +65,7 @@ export async function numbers(db: Db, days: number) {
       .map(({ public: pub, ...e }) => (pub ? e : { at: e.at, what: e.what })),
     ...(await db.select({ at: wishes.at }).from(wishes).orderBy(desc(wishes.at)).limit(12)).map((w) => ({ ...w, what: 'wish' })),
     ...(await db.select({ at: reports.at }).from(reports).orderBy(desc(reports.at)).limit(12)).map((r) => ({ ...r, what: 'report' })),
+    ...(await db.select({ at: messages.at }).from(messages).orderBy(desc(messages.at)).limit(12)).map((m) => ({ ...m, what: 'message' })),
   ].sort((a, b) => b.at.getTime() - a.at.getTime()).slice(0, 12);
 
   return {
@@ -80,7 +81,7 @@ export async function numbers(db: Db, days: number) {
     },
     songs: [...songs.values()].sort((a, b) => b.plays + b.likes + b.mixtapes + b.sent - (a.plays + a.likes + a.mixtapes + a.sent)).slice(0, 100),
     artists: sums.filter((s) => s.what === 'artist' && s.n > 0).sort((a, b) => b.n - a.n).slice(0, 50).map((s) => ({ id: s.id, likes: s.n })),
-    health: { reports: (await db.select({ n: count() }).from(reports).where(eq(reports.handled, false)))[0].n, gone: gone[0].n, voices: spoken.reduce((a, v) => a + v.n, 0), voiceMinutes: spoken.reduce((a, v) => a + v.secs, 0) / 60, voiceBytes: spoken.reduce((a, v) => a + v.bytes, 0), links: links[0],
+    health: { messages: (await db.select({ n: count() }).from(messages).where(eq(messages.handled, false)))[0].n, reports: (await db.select({ n: count() }).from(reports).where(eq(reports.handled, false)))[0].n, gone: gone[0].n, voices: spoken.reduce((a, v) => a + v.n, 0), voiceMinutes: spoken.reduce((a, v) => a + v.secs, 0) / 60, voiceBytes: spoken.reduce((a, v) => a + v.bytes, 0), links: links[0],
       picks: (await db.select({ n: count() }).from(tapes).where(and(isNotNull(tapes.pick), eq(tapes.isPublic, true), eq(tapes.status, 'finished'))))[0].n },
   };
 }

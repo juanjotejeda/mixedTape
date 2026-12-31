@@ -18,7 +18,7 @@ export const PAGES: Record<string, { title: string; description: string }> = {
   '/wishes': { title: 'Wishes: tell us what to build next | mymixtape.fun', description: 'What should mymixtape.fun do next? Tell us which features you would like to see.' },
   '/privacy': { title: 'Privacy policy | mymixtape.fun', description: 'What mymixtape.fun stores when you make or open a tape, and how to have it deleted. No ads.' },
   '/terms': { title: 'Terms | mymixtape.fun', description: 'The terms for sending a song with mymixtape.fun, a free website.' },
-  '/imprint': { title: 'Legal notice | mymixtape.fun', description: 'Who runs mymixtape.fun and how to contact us.' },
+  '/imprint': { title: 'Imprint (Impressum) | mymixtape.fun', description: 'Who runs mymixtape.fun and how to contact us.' },
 };
 
 export const ABOUT = 'mymixtape.fun is a free website for sending a song to a friend on a digital cassette tape. You pick a song, add a voice message and a note, decorate the tape and share it as a link. You can also make a mixtape with up to 120 minutes of songs. Listening and sending a song need no account; making a mixtape needs a free one. There is no app to install.';

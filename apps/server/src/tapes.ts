@@ -2,6 +2,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { and, asc, count, desc, eq, gt, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { z } from 'zod';
 import { newLook, newMixtape, newTape, sendOn } from '@mixedtape/shared';
 import { tellPlayed, whoIs, type Mailing } from './accounts';
 import { schema, type Db } from './db';
@@ -9,7 +10,7 @@ import { TALLY, tally } from './numbers';
 import type { budget } from './budget';
 import { renderPreview } from './preview';
 
-const { tapes, tapeEvents, reports, voices, wishes } = schema;
+const { tapes, tapeEvents, reports, voices, wishes, messages } = schema;
 const KEEP_VOICE = 60 * 864e5; // only for messages recorded when we promised to delete them after 60 days; the rest stay until their sender deletes them
 const fresh = () => new Date(Date.now() - KEEP_VOICE);
 
@@ -45,8 +46,9 @@ export async function tapeRoutes(app: FastifyInstance, { db, mail, check, indexH
   const sweep = () => db.delete(voices).where(and(eq(voices.keep, false), lt(voices.createdAt, fresh()))).catch((e) => app.log.error(e));
   // Messages recorded for a mixtape that was never sent, and that no unfinished mixtape has anymore.
   const lost = () => db.delete(voices).where(and(isNull(voices.tapeId), lt(voices.createdAt, new Date(Date.now() - 864e5)), sql`not exists (select 1 from ${schema.drafts} d where d.account_id = ${voices.accountId} and d.data::text like '%' || ${voices.id} || '%')`)).catch((e) => app.log.error(e));
-  void sweep(); void lost();
-  setInterval(() => { void sweep(); void lost(); }, 864e5).unref();
+  const old = () => db.delete(messages).where(lt(messages.at, new Date(Date.now() - 180 * 864e5))).catch((e) => app.log.error(e));
+  void sweep(); void lost(); void old();
+  setInterval(() => { void sweep(); void lost(); void old(); }, 864e5).unref();
 
   app.post('/api/tapes', { bodyLimit: 1_500_000, config: { rateLimit: { max: 20, timeWindow: '1 hour' } } }, async (req, reply) => {
     if (check && (await check()).level === 'locked') return reply.status(503).send({ error: 'We’re taking a short break. Try again next month.' });
@@ -241,6 +243,18 @@ export async function tapeRoutes(app: FastifyInstance, { db, mail, check, indexH
     if (!wish) return reply.status(400).send({ error: 'Tell us your wish' });
     const device = ['phone', 'computer', 'both'].includes(String(b.device)) ? String(b.device) : '';
     await db.insert(wishes).values({ name: txt(b.name, 30).split(/\s+/)[0], wish, why: txt(b.why, 1000), device });
+    return reply.status(201).send({ ok: true });
+  });
+
+  // The contact form on the imprint. Always kept for the admin; an email tells us too, up to 50 a day so nobody can flood us.
+  app.post<{ Body: { name?: unknown; email?: unknown; text?: unknown } }>('/api/contact', { config: { rateLimit: { max: 5, timeWindow: '1 hour' } } }, async (req, reply) => {
+    const b = req.body ?? {}, txt = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+    const email = z.string().trim().max(254).pipe(z.email()).safeParse(b.email), text = txt(b.text, 4000), name = txt(b.name, 60);
+    if (!email.success) return reply.status(400).send({ error: 'That doesn’t look like an email address' });
+    if (!text) return reply.status(400).send({ error: 'Write us a message' });
+    await db.insert(messages).values({ name, email: email.data, text });
+    const [{ n }] = await db.select({ n: count() }).from(messages).where(gt(messages.at, new Date(Date.now() - 864e5)));
+    if (mail.post && n <= 50) void mail.post({ to: 'hello@mymixtape.fun', subject: 'New message from the contact form', lines: [`From ${name || 'someone'}, ${email.data}`, text], button: ['Write back', `mailto:${email.data}`], end: 'It is also in the admin, under Inbox.' }).catch((e) => req.log.error(e));
     return reply.status(201).send({ ok: true });
   });
 

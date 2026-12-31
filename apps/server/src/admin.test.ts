@@ -85,6 +85,32 @@ describe('admin', () => {
   });
 });
 
+describe('contact form', () => {
+  it('keeps the message for the admin and emails us, never the sender', async () => {
+    const sent: { to: string; lines: string[] }[] = [];
+    const a = buildApp({ db, adminPassword: PW, mail: { site: 'https://x.test', post: async (m) => { sent.push(m); } } });
+    const say = async (payload: object) => (await a.inject({ method: 'POST', url: '/api/contact', payload })).statusCode;
+    expect(await say({ email: 'nope', text: 'Hi' })).toBe(400);
+    expect(await say({ email: 'ana@example.com', text: '  ' })).toBe(400);
+    expect(await say({ name: 'Ana', email: 'ana@example.com', text: 'Hello <b>there</b>' })).toBe(201);
+    expect(sent.map((m) => m.to)).toEqual(['hello@mymixtape.fun']);
+    expect((await a.inject('/api/admin/messages')).statusCode).toBe(401);
+    const list = async () => (await a.inject({ url: '/api/admin/messages', headers: auth })).json();
+    const open = async () => (await a.inject({ url: '/api/admin/numbers', headers: auth })).json().health.messages;
+    const [m] = await list();
+    expect(m).toMatchObject({ name: 'Ana', email: 'ana@example.com', text: 'Hello <b>there</b>', handled: false });
+    expect(await open()).toBe(1);
+    await a.inject({ method: 'POST', url: `/api/admin/messages/${m.id}/handled`, headers: auth });
+    expect(await open()).toBe(0);
+    await a.inject({ method: 'DELETE', url: `/api/admin/messages/${m.id}`, headers: auth });
+    expect(await list()).toEqual([]);
+  });
+  it('still takes the message when the email fails', async () => {
+    const a = buildApp({ db, adminPassword: PW, mail: { site: 'https://x.test', post: async () => { throw new Error('down'); } } });
+    expect((await a.inject({ method: 'POST', url: '/api/contact', payload: { email: 'bo@example.com', text: 'Hi' } })).statusCode).toBe(201);
+  });
+});
+
 describe('visits from umami', () => {
   it('says it is not set up when the share link is missing', async () => {
     const res = await app().inject({ url: '/api/admin/visits', headers: auth });
