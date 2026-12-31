@@ -365,7 +365,7 @@ body:has(.hm-over){overflow:hidden}
 .info-steps p{margin:0;font-size:16px;line-height:25px;color:#4a4a4a}
 .info-faq details{border-top:1px solid #e2e2e2}
 .info-faq details:last-child{border-bottom:1px solid #e2e2e2}
-.info-faq summary{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 0;font-weight:500;list-style:none;cursor:pointer}
+.info-faq summary{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 0;font-weight:700;list-style:none;cursor:pointer}
 .info-faq summary::-webkit-details-marker{display:none}
 .info-faq summary::after{content:'';flex:none;width:9px;height:9px;margin:-4px 6px 0 0;border:solid #1a1a1a;border-width:0 1.7px 1.7px 0;rotate:45deg}
 .info-faq [open] summary::after{margin-top:4px;rotate:225deg}

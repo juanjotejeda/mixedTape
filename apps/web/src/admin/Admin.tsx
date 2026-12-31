@@ -20,11 +20,12 @@ type Numbers = {
   series: Record<'accounts' | 'mixtapes' | 'sentOn' | 'songsSent' | 'opened' | 'played' | 'replied' | 'voices' | 'songs' | 'previews' | 'likes' | 'artistLikes', Series>;
   people: { list: Person[]; made: number; started: number; loggedIn: number; noEmails: number };
   tapes: { mixtapes: number; public: number; drafts: number; songs: number; withVoice: number; stickers: number; drawn: number; noLabel: number; ones: number; onesVoice: number; onesNote: number; onesAccount: number; replies: number; funnel: number[]; list: Tape[] };
-  health: { reports: number; gone: number; voices: number; voiceMinutes: number; voiceBytes: number; links: { asked: number; used: number }; picks: number };
+  health: { reports: number; messages: number; gone: number; voices: number; voiceMinutes: number; voiceBytes: number; links: { asked: number; used: number }; picks: number };
 };
 type Sum = { visitors: number; visits: number; pageviews: number; bounces: number; totaltime: number };
 type Visits = { configured: false } | ({ configured: true; error?: string; days: Pair[]; sum: Sum; before: Sum } & Record<'channels' | 'sources' | 'devices' | 'countries' | 'pages' | 'cities' | 'browsers' | 'systems' | 'languages', Pair[]>);
 type Wish = { id: number; name: string; wish: string; why: string; device: string; at: string };
+type Message = { id: number; name: string; email: string; text: string; at: string; handled: boolean };
 type Report = { id: number; tapeId: string; reason: string; at: string; handled: boolean; status: string; fromName: string; toName: string; note: string; words: string };
 type GoneTape = { id: string; title: string; by: string; public: boolean; songs: number; gone: number };
 
@@ -48,7 +49,7 @@ const BROWSERS: Record<string, string> = { crios: 'Chrome on iPhone', ios: 'Safa
 
 export function AdminPage() {
   const [pw, setPw] = useState(() => sessionStorage.getItem(KEY) ?? ''), [days, setDays] = useState(28), [at, setAt] = useState(where);
-  const [got, setGot] = useState<Numbers | null>(null), [visits, setVisits] = useState<Visits | null>(null), [reports, setReports] = useState<Report[]>([]), [wishes, setWishes] = useState<Wish[]>([]), [gone, setGone] = useState<GoneTape[]>([]);
+  const [got, setGot] = useState<Numbers | null>(null), [visits, setVisits] = useState<Visits | null>(null), [reports, setReports] = useState<Report[]>([]), [wishes, setWishes] = useState<Wish[]>([]), [gone, setGone] = useState<GoneTape[]>([]), [messages, setMessages] = useState<Message[]>([]);
   const [busy, setBusy] = useState(false), [err, setErr] = useState('');
   useEffect(() => { const turn = () => { setAt(where()); scrollTo(0, 0); }; addEventListener('hashchange', turn); return () => removeEventListener('hashchange', turn); }, []);
 
@@ -65,8 +66,8 @@ export function AdminPage() {
     const s = await call('GET', `/api/admin/numbers?days=${span}`) as Numbers | null;
     if (s) {
       sessionStorage.setItem(KEY, pw); setGot(s); setDays(span);
-      const [v, r, w, g] = await Promise.all(['visits?days=' + span, 'reports', 'wishes', 'gone'].map((p) => call('GET', `/api/admin/${p}`)));
-      setVisits(v as Visits | null); setReports((r ?? []) as Report[]); setWishes((w ?? []) as Wish[]); setGone((g ?? []) as GoneTape[]);
+      const [v, r, w, g, m] = await Promise.all(['visits?days=' + span, 'reports', 'wishes', 'gone', 'messages'].map((p) => call('GET', `/api/admin/${p}`)));
+      setVisits(v as Visits | null); setReports((r ?? []) as Report[]); setWishes((w ?? []) as Wish[]); setGone((g ?? []) as GoneTape[]); setMessages((m ?? []) as Message[]);
     }
     setBusy(false);
   };
@@ -78,15 +79,15 @@ export function AdminPage() {
     <label>Password<input type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} required /></label>
     <p className="err" role="alert">{err}</p><button className="ad-go" disabled={busy}>{busy ? 'Opening…' : 'Open'}</button></form></div>;
 
-  const [, name, , span] = SECTIONS.find(([k]) => k === at)!;
+  const todo = got.health.reports + got.health.messages, [, name, , span] = SECTIONS.find(([k]) => k === at)!;
   return <div className="hm ad">
     <nav className="ad-rail" aria-label="Admin"><a className="mark" href="/" aria-label="mymixtape.fun, to the site"><img src={logo} alt="" /></a>
-      {SECTIONS.map(([k, n, d]) => <a key={k} href={`#${k}`} aria-label={n} aria-current={k === at ? 'page' : undefined}><Icon d={d} /><span>{n}</span>{k === 'inbox' && got.health.reports > 0 && <em aria-label={`${got.health.reports} open reports`}>{got.health.reports}</em>}</a>)}
+      {SECTIONS.map(([k, n, d]) => <a key={k} href={`#${k}`} aria-label={n} aria-current={k === at ? 'page' : undefined}><Icon d={d} /><span>{n}</span>{k === 'inbox' && todo > 0 && <em aria-label={`${todo} to look at`}>{todo}</em>}</a>)}
       <button type="button" aria-label="Log out" onClick={() => { sessionStorage.removeItem(KEY); location.reload(); }}><Icon d="M13.500 4H6.500a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h7M11 12h9.500M17 8.500l3.500 3.500-3.500 3.500" /><span>Log out</span></button></nav>
     <main className="ad-main" aria-busy={busy}>
       <header className="ad-top"><h1>{name}</h1>{span && <div className="ad-days" role="group" aria-label="Which days">{[7, 28, 90].map((d) => <button key={d} type="button" aria-pressed={d === days} disabled={busy} onClick={() => void load(d)}>{d} days</button>)}</div>}</header>
       {at === 'overview' ? <Overview got={got} visits={visits} /> : at === 'people' ? <People got={got} /> : at === 'tapes' ? <Tapes got={got} /> : at === 'songs' ? <Songs got={got} /> : at === 'visitors' ? <Visitors v={visits} days={days} />
-        : at === 'homepage' ? <Mixes call={call} /> : at === 'inbox' ? <Inbox reports={reports} wishes={wishes} act={act} pw={pw} fail={setErr} /> : <Health got={got} gone={gone} />}
+        : at === 'homepage' ? <Mixes call={call} /> : at === 'inbox' ? <Inbox messages={messages} reports={reports} wishes={wishes} act={act} pw={pw} fail={setErr} /> : <Health got={got} gone={gone} />}
     </main>
     {err && <p className="hm-toast" role="alert"><span>{err}</span></p>}
   </div>;
@@ -100,6 +101,7 @@ const said = ({ what, id, title, name }: Latest): ReactNode => {
     case 'song': return 'Someone sent a song to a friend';
     case 'sentOn': return 'Someone sent a mixtape on to a friend';
     case 'played': return tape ? <>{tape} was played</> : 'A private tape was played';
+    case 'message': return <a className="ad-link" href="#inbox">Someone wrote to you</a>;
     case 'wish': return <a className="ad-link" href="#inbox">Someone sent a wish</a>;
     default: return <a className="ad-link" href="#inbox">Someone reported a tape</a>;
   }
@@ -108,7 +110,7 @@ function Overview({ got, visits }: { got: Numbers; visits: Visits | null }) {
   const { series: s, health: h } = got, v = visits?.configured && !visits.error ? visits : null;
   const look: ReactNode[] = [
     got.level === 'locked' && <><b>New tapes are paused until next month.</b> The Audius limit is almost used up. Tapes already sent still play.</>, got.level === 'warn' && <><b>Over 80% of the Audius limit is used.</b> At 95% new tapes pause until next month.</>,
-    h.reports > 0 && <a className="ad-link" href="#inbox">{h.reports === 1 ? '1 report to look at' : `${h.reports} reports to look at`}</a>, h.gone > 0 && <a className="ad-link" href="#health">{h.gone === 1 ? '1 song no longer plays' : `${h.gone} songs no longer play`}</a>,
+    h.messages > 0 && <a className="ad-link" href="#inbox">{h.messages === 1 ? '1 message to answer' : `${h.messages} messages to answer`}</a>, h.reports > 0 && <a className="ad-link" href="#inbox">{h.reports === 1 ? '1 report to look at' : `${h.reports} reports to look at`}</a>, h.gone > 0 && <a className="ad-link" href="#health">{h.gone === 1 ? '1 song no longer plays' : `${h.gone} songs no longer play`}</a>,
     !h.picks && <a className="ad-link" href="#homepage">No mixes chosen for today. The homepage shows the newest ones.</a>, visits?.configured && visits.error && <a className="ad-link" href="#visitors">The visitor numbers didn’t load</a>,
   ].filter(Boolean);
   return <><Tiles>
@@ -189,8 +191,8 @@ function Visitors({ v, days }: { v: Visits | null; days: number }) {
       {list('Devices', v.devices.map(plain))}{list('Systems', v.systems)}{list('Browsers', v.browsers.map(([k, n]) => (BROWSERS[k] ? [BROWSERS[k], n] : plain([k, n]))))}{preview}</div></>;
 }
 
-function Inbox({ reports, wishes, act, pw, fail }: { reports: Report[]; wishes: Wish[]; act: (method: string, url: string, ask?: string) => Promise<boolean>; pw: string; fail: (why: string) => void }) {
-  const r = usePages(reports), w = usePages(wishes), [del, setDel] = useState('');
+function Inbox({ messages, reports, wishes, act, pw, fail }: { messages: Message[]; reports: Report[]; wishes: Wish[]; act: (method: string, url: string, ask?: string) => Promise<boolean>; pw: string; fail: (why: string) => void }) {
+  const m = usePages(messages), r = usePages(reports), w = usePages(wishes), [del, setDel] = useState('');
   const csv = async () => {
     const got = await fetch('/api/admin/wishes.csv', { headers: { authorization: `Bearer ${pw}` } }).catch(() => null);
     if (!got?.ok) return fail('Couldn’t download the wishes.');
@@ -201,7 +203,9 @@ function Inbox({ reports, wishes, act, pw, fail }: { reports: Report[]; wishes: 
     e.preventDefault(); const id = del.trim().split('/').pop()!.split('?')[0];
     void act('DELETE', `/api/admin/tapes/${encodeURIComponent(id)}`, `Delete tape ${id} for good? This can’t be undone.`).then((ok) => ok && setDel(''));
   };
-  return <div className="ad-grid"><Card wide title="Reports">{reports.length ? <ul className="ad-mail">{r.shown.map((x) => <li key={x.id} className={x.handled ? 'old' : undefined}><div><b>{x.reason}</b><p>From {x.fromName}{x.toName && ` to ${x.toName}`}{x.words && `, “${x.words}”`}</p>{x.note && <p>{x.note}</p>}<small>{ago(x.at)}{x.status !== 'finished' && ', switched off'}{x.handled && ', done'}</small></div>
+  return <div className="ad-grid"><Card wide title="Messages" note="From the contact form on the imprint. They go after six months.">{messages.length ? <ul className="ad-mail">{m.shown.map((x) => <li key={x.id} className={x.handled ? 'old' : undefined}><div><b>{x.name || x.email}</b><p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{x.text}</p><small>{ago(x.at)}{x.name && `, ${x.email}`}{x.handled && ', done'}</small></div>
+      <span className="acts"><a className="ad-btn" href={`mailto:${x.email}?subject=${encodeURIComponent('Your message to mymixtape.fun')}`}>Answer</a>{!x.handled && <button type="button" onClick={() => void act('POST', `/api/admin/messages/${x.id}/handled`)}>Mark done</button>}<button type="button" onClick={() => void act('DELETE', `/api/admin/messages/${x.id}`, 'Delete this message for good?')}>Delete</button></span></li>)}</ul> : <p className="ad-dim">No messages.</p>}{m.numbers}</Card>
+    <Card wide title="Reports">{reports.length ? <ul className="ad-mail">{r.shown.map((x) => <li key={x.id} className={x.handled ? 'old' : undefined}><div><b>{x.reason}</b><p>From {x.fromName}{x.toName && ` to ${x.toName}`}{x.words && `, “${x.words}”`}</p>{x.note && <p>{x.note}</p>}<small>{ago(x.at)}{x.status !== 'finished' && ', switched off'}{x.handled && ', done'}</small></div>
       <span className="acts"><a className="ad-btn" href={`/t/${x.tapeId}`} target="_blank" rel="noopener">Open</a>{!x.handled && <button type="button" onClick={() => void act('POST', `/api/admin/reports/${x.id}/handled`)}>Mark done</button>}
         {x.status === 'finished' && <button type="button" onClick={() => void act('POST', `/api/admin/tapes/${x.tapeId}/disable`, 'Switch this tape off? The link will stop working.')}>Switch off</button>}<button type="button" onClick={() => void act('DELETE', `/api/admin/tapes/${x.tapeId}`, 'Delete this tape for good? This can’t be undone.')}>Delete</button></span></li>)}</ul> : <p className="ad-dim">No reports.</p>}{r.numbers}</Card>
     <Card wide title="Wishes">{wishes.length ? <><ul className="ad-mail">{w.shown.map((x) => <li key={x.id}><div><b>{x.wish}</b>{x.why && <p>{x.why}</p>}<small>{ago(x.at)}, {x.name || 'no name'}{x.device && `, ${x.device === 'both' ? 'phone and computer' : x.device}`}</small></div></li>)}</ul>{w.numbers}<p><button type="button" className="ad-btn" onClick={() => void csv()}>Download as a table</button></p></> : <p className="ad-dim">No wishes yet.</p>}</Card>

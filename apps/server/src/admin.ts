@@ -7,7 +7,7 @@ import { schema, type Db } from './db';
 import { numbers } from './numbers';
 import { visits } from './umami';
 
-const { tapes, reports, wishes, goneSongs } = schema;
+const { tapes, reports, wishes, goneSongs, messages } = schema;
 const MIXES = 6, HOUSE = 4; // how many the home page has room for
 // One CSV cell: quoted when needed; a leading = + - @ is defused so spreadsheets don't run it.
 const cell = (v: string) => { const s = /^[=+\-@]/.test(v) ? `'${v}` : v; return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
@@ -87,6 +87,16 @@ export async function adminRoutes(app: FastifyInstance, { db, password, check }:
     return (await db.select({ id: tapes.id, title: tapes.words, by: tapes.fromName, one: tapes.trackId, all: tapes.tracks, public: tapes.isPublic, at: tapes.createdAt }).from(tapes)
       .where(and(eq(tapes.status, 'finished'), or(inArray(tapes.trackId, list), sql`exists (select 1 from jsonb_array_elements_text(${tapes.tracks}) x join gone_songs g on g.track_id = x)`))).orderBy(desc(tapes.isPublic), desc(tapes.createdAt)).limit(200))
       .map(({ one, all, ...t }) => { const l = all.length ? all : [one]; return { ...t, ...(!t.public && { title: 'A private tape', by: '' }), songs: l.length, gone: l.filter((id) => gone.has(id)).length }; });
+  });
+
+  app.get('/api/admin/messages', limit, () => db.select().from(messages).orderBy(messages.handled, desc(messages.at)));
+  app.post<{ Params: { id: string } }>('/api/admin/messages/:id/handled', limit, async (req, reply) => {
+    await db.update(messages).set({ handled: true }).where(eq(messages.id, Number(req.params.id) || 0));
+    return reply.status(204).send();
+  });
+  app.delete<{ Params: { id: string } }>('/api/admin/messages/:id', limit, async (req, reply) => {
+    await db.delete(messages).where(eq(messages.id, Number(req.params.id) || 0));
+    return reply.status(204).send();
   });
 
   const allWishes = () => db.select().from(wishes).orderBy(desc(wishes.at));

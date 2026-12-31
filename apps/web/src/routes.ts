@@ -11,7 +11,7 @@ const pages: Record<string, string> = {
   '/admin': 'Admin',
   '/privacy': 'Privacy policy',
   '/terms': 'Terms',
-  '/imprint': 'Legal notice',
+  '/imprint': 'Imprint (Impressum)',
   '/wishes': 'Wishes',
   '/how-it-works': 'How it works',
 };

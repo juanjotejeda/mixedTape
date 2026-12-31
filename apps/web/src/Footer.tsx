@@ -26,7 +26,7 @@ export function Footer({ peek, inert }: { peek?: boolean; inert?: boolean }) {
         <div className="lists">{col('Listen', ([['Mixtapes', '/?see=mixtapes'], ['Trending', '/?see=trending'], ['Worth a listen', '/?see=worth'], ['Artists', '/?see=artists']] as [string, string][]).filter(([, h]) => !LIVE || !/trending|worth/.test(h)))}
           {col('Make', [...(phone ? [] : [['Make a mixtape', '/songs?make=1'] as [string, string]]), ['Send one song', '/songs?send=1'], ...(me ? [['Your tapes', '/tapes'], ['Your account', '/account']] : [['Log in', '/login'], ['Create an account', '/signup']]) as [string, string][]])}
           {col('About', [['How it works', '/how-it-works'], ['Wishes', '/wishes'], ['Audius', 'https://audius.co']])}
-          {col('Legal', [['Privacy', '/privacy'], ['Terms', '/terms'], ['Legal notice', '/imprint']], <li><button type="button" onClick={cookieSettings}>Cookie settings</button></li>)}</div></div>
+          {col('Legal', [['Privacy', '/privacy'], ['Terms', '/terms'], ['Imprint (Impressum)', '/imprint']], <li><button type="button" onClick={cookieSettings}>Cookie settings</button></li>)}</div></div>
       <div className="end"><span>Songs and artwork come live from Audius. The music belongs to the artists.</span><span><a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">Audius API Terms</a><a href="https://audius.co/legal/privacy-policy" target="_blank" rel="noopener">Audius privacy policy</a></span></div>
     </div>
   </footer>;

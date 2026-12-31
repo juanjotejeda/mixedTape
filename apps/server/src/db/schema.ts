@@ -131,3 +131,13 @@ export const wishes = pgTable('wishes', {
   device: varchar('device', { length: 8 }).notNull().default(''), // phone, computer, both
   at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+// Messages from the contact form on the imprint. Gone after six months at the latest (tapes.ts).
+export const messages = pgTable('messages', {
+  id: serial('id').primaryKey(),
+  name: varchar('name', { length: 60 }).notNull().default(''),
+  email: varchar('email', { length: 254 }).notNull(),
+  text: varchar('text', { length: 4000 }).notNull(),
+  at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+  handled: boolean('handled').notNull().default(false),
+});

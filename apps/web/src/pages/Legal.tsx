@@ -1,5 +1,6 @@
 // Legal pages (PRD I-7). Not legal advice: have a privacy lawyer review before public launch (Part 5).
-// The operator's details below are shown publicly, as the law requires for the legal notice.
+// The operator's details below are shown publicly, as the law requires for the imprint.
+import { ContactForm } from './Contact';
 import { Info } from '../home/Info';
 
 const OWNER = {
@@ -8,16 +9,19 @@ const OWNER = {
   address: ['Winsstr. 14', '10405 Berlin', 'Germany'],
   email: 'hello@mymixtape.fun',
 };
-const UPDATED = '31 December 2026';
+const UPDATED = '1 January 2027';
 
 const Mail = () => <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>;
 const Page = ({ children, ...page }: Parameters<typeof Info>[0]) => <Info {...page}>{children}<p className="small">Last updated {UPDATED}.</p></Info>;
 
 export const ImprintPage = () => (
-  <Page at="/imprint" title="Legal notice" says="Who we are" hue={140}>
+  <Page at="/imprint" title="Imprint (Impressum)" says="Who we are" hue={140}>
+    <p>Information according to § 5 DDG</p>
     <p>{OWNER.name}<br />{OWNER.business}<br />{OWNER.address.map((l) => <span key={l}>{l}<br /></span>)}</p>
     <p>Email: <Mail /></p>
     <p>Responsible for the content: {OWNER.name}, address as above.</p>
+    <h2>Write to us</h2>
+    <ContactForm />
   </Page>
 );
 
@@ -73,6 +77,11 @@ export const PrivacyPage = () => (
     <p>If you send a wish on the Wishes page, we store your first name (if you give one), what you wrote, the device you picked and the time,
       to plan new features. Legal basis: our legitimate interest in improving mymixtape.fun (Art. 6(1)(f) GDPR). Email us to delete yours.</p>
 
+    <h2>Contact form</h2>
+    <p>If you write to us with the form on the imprint page, we store your name (if you give one), your email address, your message and the time, to answer you.
+      A copy reaches us by email through Amazon SES (see “If you have an account”). We delete the stored message after six months at the latest.
+      Legal basis: our legitimate interest in answering you (Art. 6(1)(f) GDPR), or Art. 6(1)(b) GDPR if it is about your account or your tapes.</p>
+
     <h2>Hosting and security</h2>
     <p>The site and its database run on Railway (Railway Corporation, USA) in its EU region. To keep the service safe, our host keeps
       short technical logs that include IP addresses, and we keep IP addresses in memory for up to one hour to limit abuse.
@@ -127,6 +136,6 @@ export const TermsPage = () => (
       <a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">Audius API Terms</a>. mymixtape.fun doesn’t copy or store them.</p>
 
     <h2>Contact</h2>
-    <p><Mail /> · <a href="/privacy">Privacy policy</a> · <a href="/imprint">Legal notice</a></p>
+    <p><Mail /> · <a href="/privacy">Privacy policy</a> · <a href="/imprint">Imprint</a></p>
   </Page>
 );
