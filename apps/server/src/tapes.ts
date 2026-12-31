@@ -103,7 +103,7 @@ export async function tapeRoutes(app: FastifyInstance, { db, mail, check, indexH
 
   // The public ones, today's mixes, the ones we recommend and then the newest, with their look, how often they were sent on and how often played this week: what the home page shows, no more.
   app.get('/api/mixtapes', async (_req, reply) => {
-    const rows = await db.select({ id: tapes.id, title: tapes.words, by: tapes.fromName, trackId: tapes.trackId, tracks: tapes.tracks, shell: tapes.shell, label: tapes.label, hue: tapes.hue, clear: tapes.clear, sticker: tapes.sticker, style: tapes.style, decor: tapes.decor, pick: tapes.pick, why: tapes.why }).from(tapes)
+    const rows = await db.select({ id: tapes.id, title: tapes.words, by: tapes.fromName, trackId: tapes.trackId, tracks: tapes.tracks, shell: tapes.shell, label: tapes.label, hue: tapes.hue, clear: tapes.clear, sticker: tapes.sticker, style: tapes.style, decor: tapes.decor, pick: tapes.pick, why: tapes.why, at: tapes.createdAt }).from(tapes)
       .where(and(eq(tapes.isPublic, true), eq(tapes.status, 'finished'))).orderBy(sql`${tapes.pick} is null`, asc(tapes.pick), sql`${tapes.why} is null`, desc(tapes.createdAt)).limit(96); // today's mixes first, then the ones we recommend
     const sums = rows.length ? await db.select({ id: tapeEvents.tapeId, type: tapeEvents.type, n: count() }).from(tapeEvents)
       .where(and(inArray(tapeEvents.tapeId, rows.map((r) => r.id)), or(eq(tapeEvents.type, 'delivered'), and(eq(tapeEvents.type, 'played'), gt(tapeEvents.at, new Date(Date.now() - 7 * 864e5)))))).groupBy(tapeEvents.tapeId, tapeEvents.type) : [];

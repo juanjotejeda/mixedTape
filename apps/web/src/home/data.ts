@@ -4,7 +4,7 @@ import { API, APP, AUDIUS_KEY, GENRES, type DecorItem, type Style } from '@mixed
 import { getJSON, newList, store, type Artist, type Raw, type Track } from '../pile/audius';
 
 /** A public mixtape, as the server lists it. `sent` and `plays` (the last 7 days) are counted by us. */
-export type Mix = { id: string; title: string; by: string; trackId: string; tracks: string[]; shell: string; label: string; hue: number | null; clear: number | null; sticker: boolean; style: Style | null; decor: DecorItem[]; sent: number; plays: number; pick?: number | null; why?: string | null };
+export type Mix = { id: string; title: string; by: string; trackId: string; tracks: string[]; shell: string; label: string; hue: number | null; clear: number | null; sticker: boolean; style: Style | null; decor: DecorItem[]; sent: number; plays: number; pick?: number | null; why?: string | null; at?: string };
 
 /** Which tapes go where. The live site keeps Trending hidden until 20 tapes were played this week, and Worth a listen until there are 40
  *  (docs/prd); `all` (staging, this computer) shows them right away.
@@ -14,6 +14,14 @@ export function shelves(list: Mix[], all: boolean) {
   const trending = all || played.length >= 20 ? [...(all ? list : played)].sort((a, b) => b.plays - a.plays || b.sent - a.sent) : [];
   const worth = all || list.length >= 40 ? list.filter((m) => !today.includes(m) && !m.why).sort((a, b) => a.plays - b.plays) : [];
   return { today, trending, worth, house };
+}
+
+/** How the Mixtapes page can be sorted; the first is how it opens. Ties: the newest first. */
+export const SORTS = [['new', 'Newest'], ['played', 'Most played this week'], ['sent', 'Most sent to friends'], ['long', 'Most songs'], ['az', 'Title, A to Z']] as const;
+export function sorted(list: Mix[], by: string) {
+  const l = [...list].sort((a, b) => (b.at ?? '').localeCompare(a.at ?? ''));
+  return by === 'played' ? l.sort((a, b) => b.plays - a.plays) : by === 'sent' ? l.sort((a, b) => b.sent - a.sent) : by === 'long' ? l.sort((a, b) => b.tracks.length - a.tracks.length)
+    : by === 'az' ? l.sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true })) : l;
 }
 
 export type User = { id: string; name: string; handle: string; bio?: string | null; location?: string | null; website?: string | null; donation?: string | null;
@@ -103,14 +111,18 @@ export function tasteOf(songs: { genre?: string }[][]): string[] {
   return [...m].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([g]) => g);
 }
 /** The artists behind these lists of songs, one list after the other in turn, nobody twice. */
-export function inTurn(lists: Track[][], max: number): Artist[] {
+export function inTurn(lists: { by?: Artist }[][], max = Infinity): Artist[] {
   const m = new Map<string, Artist>();
   for (let i = 0; i < Math.max(0, ...lists.map((l) => l.length)); i++) for (const l of lists) { const a = l[i]?.by; if (a && !m.has(a.id)) m.set(a.id, a); }
   return [...m.values()].slice(0, max);
 }
+export const toArtist = (u: User): Artist => ({ id: u.id, name: u.name, pic: u.profile_picture?.['480x480'], mirrors: u.profile_picture?.mirrors ?? [] });
+/** The most followed artists of a genre who have songs and a name one can read, a hundred from `offset`. */
+const followed = async (genre: string, offset: number) => ((await getUsers(`/users/genre/top?${new URLSearchParams({ genre, limit: '100', offset: String(offset) })}`)) ?? []).filter((u) => u.track_count && /[\p{L}\p{N}\p{S}]/u.test(u.name)).map((u) => ({ by: toArtist(u) }));
 /** Artists like the ones someone likes: whose songs are played most this month, in the genres of the liked ones.
+ *  Behind them, as they come in, the most followed artists of those genres.
  *  Audius' own "related" list isn't used: half of the people on it have no songs. Chosen once per visit to the page, so nothing jumps
- *  when one of them gets a heart. Undefined: loading. ponytail: only the six newest likes count. */
+ *  when one of them gets a heart. Undefined: loading. ponytail: only the six newest likes count, and 200 followed artists per genre; Audius has more behind a higher offset. */
 export function useSimilar(likes: string[], on: boolean) {
   const [got, set] = useState<Artist[]>(), any = on && likes.length > 0, now = useRef(likes);
   now.current = likes;
@@ -119,8 +131,12 @@ export function useSimilar(likes: string[], on: boolean) {
     let gone = false; const from = now.current;
     void (async () => {
       const songs = await Promise.all(from.slice(0, 6).map((id) => ask(`/users/${encodeURIComponent(id)}/tracks?limit=50&sort=plays`)));
-      const lists = await Promise.all(tasteOf(songs.map((l) => l ?? [])).map(async (g) => (await heard(g, 'month', 50)) ?? []));
-      if (!gone) set(inTurn(lists.map((l) => l.filter((t) => !from.includes(t.by?.id ?? ''))), 36));
+      const taste = tasteOf(songs.map((l) => l ?? [])), fresh = (lists: { by?: Artist }[][]) => inTurn(lists.map((l) => l.filter((t) => !from.includes(t.by?.id ?? ''))));
+      const first = fresh(await Promise.all(taste.map(async (g) => (await heard(g, 'month', 100)) ?? [])));
+      if (gone) return;
+      if (first.length) set(first);
+      const more = fresh(await Promise.all(taste.map(async (g) => (await Promise.all([0, 100].map((o) => followed(g, o)))).flat())));
+      if (!gone) set(inTurn([[...first, ...more].map((by) => ({ by }))]));
     })();
     return () => { gone = true; set(undefined); };
   }, [any]);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { pagesOf } from '../Paged';
 import type { Track } from '../pile/audius';
-import { inTurn, tasteOf, readLikes, shelves, support, webUrl, type Mix, type User } from './data';
+import { inTurn, tasteOf, readLikes, shelves, sorted, support, webUrl, type Mix, type User } from './data';
 
 const mix = (i: number, plays = 0) => ({ id: `m${i}`, plays, sent: 0 }) as Mix;
 const user = (o: Partial<User>) => ({ id: 'a', name: 'A', handle: 'a b', ...o }) as User;
@@ -22,6 +22,15 @@ describe('recommended by us', () => {
     expect(s.house.map((m) => m.id)).toEqual(['m0']);
     expect(s.today.map((m) => m.id)).toEqual(['m1', 'm2', 'm3', 'm4', 'm5', 'm6']);
     expect(s.worth.map((m) => m.id)).toEqual(['m7', 'm8']);
+  });
+});
+describe('sorting the mixtapes', () => {
+  it('goes by date, plays, sends, songs or title, with the newest first when equal', () => {
+    const m = (id: string, at: string, title: string, plays: number, sent: number, songs: number) => ({ id, at, title, plays, sent, tracks: Array(songs).fill('x') }) as unknown as Mix;
+    const l = [m('a', '2026-12-01', 'été', 2, 0, 3), m('b', '2026-12-03', 'Zebra', 0, 4, 9), m('c', '2026-12-02', 'apples', 2, 0, 3)];
+    const by = (k: string) => sorted(l, k).map((x) => x.id).join('');
+    expect([by('new'), by('nonsense'), by('played'), by('sent'), by('long'), by('az')]).toEqual(['bca', 'bca', 'cab', 'bca', 'bca', 'cab']);
+    expect(l[0].id).toBe('a'); // the list itself stays as it was
   });
 });
 describe('support button', () => {
