@@ -14,13 +14,15 @@ export const LooksTab = ({ rich }: { rich: Rich }) => (
 );
 
 const used = (d: Stroke[]) => d.reduce((n, k) => n + k.p.length, 0);
-export function LabelTab({ rich, on, onOn, drawing, setDrawing }: { rich: Rich; on: boolean; onOn: (on: boolean) => void; drawing: boolean; setDrawing: (on: boolean) => void }) {
+export function LabelTab({ rich, hue, clear, on, onOn, drawing, setDrawing }: { rich: Rich; hue?: number; clear?: number; on: boolean; onOn: (on: boolean) => void; drawing: boolean; setDrawing: (on: boolean) => void }) {
   const { style, onStyle } = rich, set = (p: Partial<Style>) => onStyle({ ...style, ...p });
   const full = style.draw.length >= DRAW_LINES || used(style.draw) >= DRAW_NUMBERS - 4;
   return (
     <>
-      <div className="designs">{list(LABEL_DESIGNS).map(([id, name]) => (
-        <button key={id} type="button" title={name} aria-label={`Label: ${name}`} aria-pressed={on && style.design === id} onClick={() => { set({ design: id }); onOn(true); }}>
+      <div className="designs">
+        <button type="button" title="No label" aria-label="No label" aria-pressed={!on} onClick={() => { setDrawing(false); set({ title: false }); onOn(false); }}><i aria-hidden="true"><Cassette shell="cover" photo solo hue={hue} clear={clear} sticker={false} /></i></button>
+        {list(LABEL_DESIGNS).map(([id, name]) => (
+        <button key={id} type="button" title={name} aria-label={`Label: ${name}`} aria-pressed={on && style.design === id} onClick={() => { set({ design: id, ...(!on && { title: true }) }); onOn(true); }}>
           {id === 'classic' ? <span style={{ backgroundImage: `url(${TAPE.label})` }} /> : <svg viewBox="91 98 1408 590" preserveAspectRatio="none" aria-hidden="true" dangerouslySetInnerHTML={{ __html: labelArt(id) }} />}</button>
       ))}</div>
       <div className="write">

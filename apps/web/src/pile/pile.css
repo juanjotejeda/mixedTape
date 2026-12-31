@@ -712,11 +712,12 @@ a.mixbar:hover{background:#33312d}
 .looks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .looks button{display:flex;align-items:center;gap:8px;min-width:0;height:42px;padding:0 6px;border:1.5px solid #6d6a64;border-radius:8px;background:none;color:#fff;font:500 12px/1.15 Inter,sans-serif;text-align:left;cursor:pointer}
 .looks .mini{flex:none;width:46px;pointer-events:none}
-.designs{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.designs{display:grid;grid-template-columns:repeat(11,1fr);gap:6px}
 .designs{flex:none}
 .designs button{display:block;min-width:0;padding:2px;border:1.5px solid transparent;border-radius:6px;background:none;cursor:pointer}
-.designs :is(svg,span){display:block;width:100%;height:28px;border-radius:3px;background:#57534b}
-.designs span{background:#57534b 50% 25.4%/113% 165.4% no-repeat}
+.designs button>:is(svg,span,i){display:block;width:100%;height:28px;border-radius:3px;background:#57534b}
+.designs i{display:grid!important;place-items:center;overflow:hidden;background:none!important}
+.designs button>span{background:#57534b 50% 25.4%/113% 165.4% no-repeat}
 .write{display:flex;align-items:center;gap:8px;min-height:32px;color:#fff;font:500 13px Inter,sans-serif}
 .hands{display:flex;gap:6px;flex:1}
 .hands button{flex:1;height:32px;padding:0;border:1.5px solid #6d6a64;border-radius:8px;background:#fbf6e6;color:#1c1b19;line-height:1;cursor:pointer}
@@ -728,7 +729,7 @@ a.mixbar:hover{background:#33312d}
 .pens{display:flex;gap:5px}
 .pens button{display:grid;place-items:center;width:30px;height:32px;padding:0;border:1.5px solid #6d6a64;border-radius:8px;background:none;cursor:pointer}
 .pens i{display:block;width:18px;border-radius:9px;background:#fff}
-.inks{display:flex;gap:7px;flex:1;margin-left:4px}
+.inks{display:flex;gap:7px;margin:0 4px}
 .inks .tone{width:24px;height:24px}
 .tool{height:32px;padding:0 9px;border:1.5px solid #6d6a64;border-radius:8px;background:none;color:#fff;font:600 13px Inter,sans-serif;cursor:pointer}
 .papers{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
