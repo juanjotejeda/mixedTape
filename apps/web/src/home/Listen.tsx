@@ -5,7 +5,8 @@ import { Footer } from '../Footer';
 import { Paged, pageHref, PAGERS } from '../Paged';
 import { usePhone } from '../phone';
 import { anyPile, belongs, GENRES, getJSON, labelOf, newList, NO_COVER, START, store, streamUrl, urlFor, type Artist, type Track } from '../pile/audius';
-import { Case, Cassette, nextMirror } from '../pile/Case';
+import { Case, Cassette, nextMirror, tryNext } from '../pile/Case';
+import noArtist from './no-artist.svg';
 import { Filters, isPick, MIXES } from '../pile/Filters';
 import { insertAfter, primeSounds } from '../pile/insert';
 import type { Reply } from '../pile/Finish';
@@ -301,7 +302,22 @@ function Box({ m, p, i }: { m: Mix; p: Shelf; i: number }) {
   return <li className="hm-case"><button type="button" className="pull" aria-label={`Play ${m.title}`} onClick={() => p.put(ofMix(m))}><span className="peek"><Tape now={ofMix(m)} /></span><span className="box-in"><Case key={c.art} t={c} /></span></button>
     <div><b>{m.title}</b><i><span>{m.by}</span>{m.sent > 0 ? times(m.sent) : long(m)}</i>{m.why && <p className="why">{m.why}</p>}<button type="button" className="prev" aria-pressed={at !== undefined} aria-label={at === undefined ? `Preview 30 seconds of ${m.title}` : 'Stop the preview'} style={at === undefined ? undefined : { '--part': `${(at / 30) * 100}%` } as React.CSSProperties} onClick={() => p.sample(m)}><span>{at === undefined ? <Tri s={12} /> : <svg aria-hidden="true" width="9" height="9" viewBox="0 0 10 10" fill="currentColor"><path d="M0 0h10v10H0z" /></svg>}</span>{at === undefined ? 'Preview 30 sec' : <time>{len(Math.ceil(30 - at))} left</time>}</button></div></li>;
 }
-const Face = ({ a, p }: { a: Artist; p: Shelf }) => { const liked = p.likes.includes(a.id); return <li><a href={`/artist/${a.id}`}><img src={a.pic || NO_COVER} data-mirrors={a.mirrors.join(' ')} onError={nextMirror} alt="" loading="lazy" /><b>{a.name}</b></a>
+const NOTHING = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='; // one see-through dot: the grey behind it shows
+/** A picture of an artist. A server that says nothing for 3 s is skipped for the next one; no picture anywhere: `none`. */
+function Pic({ src, mirrors = [], none = noArtist, ...a }: { src?: string; mirrors?: string[]; none?: string } & React.ImgHTMLAttributes<HTMLImageElement>) {
+  const img = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const id = setInterval(() => {
+      const el = img.current;
+      if (!el || el.complete || el.naturalWidth) return clearInterval(id);
+      const r = el.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight) tryNext(el, true); // further down it hasn't been asked for yet
+    }, 3000);
+    return () => clearInterval(id);
+  }, [src]);
+  return <img key={src} ref={img} src={src || none} data-none={none} data-mirrors={mirrors.join(' ')} onError={nextMirror} alt="" {...a} />;
+}
+const Face = ({ a, p }: { a: Artist; p: Shelf }) => { const liked = p.likes.includes(a.id); return <li><a href={`/artist/${a.id}`}><Pic src={a.pic} mirrors={a.mirrors} loading="lazy" /><b>{a.name}</b></a>
   <button type="button" className="heart" aria-pressed={liked} aria-label={`Like ${a.name}`} onClick={() => p.flip(a.id)}><span><Ic n="heart" s={17} /></span></button></li>; };
 const artistsOf = (l: Mix[], genre?: string) => [...new Map(l.flatMap((m) => m.tracks).map((id) => store.byId.get(id)).filter((t) => t && (!genre || t.genre === genre)).map((t) => t!.by).filter((a) => !!a).map((a) => [a.id, a])).values()];
 const TapeRow = ({ m, p }: { m: Mix; p: Shelf }) => <Line title={m.title} time={long(m)} on={p.is(m.id)} play={() => (p.is(m.id) ? p.stop() : p.put(ofMix(m)))}>by {m.by}{m.sent > 0 && `, ${times(m.sent).toLowerCase()}`}</Line>;
@@ -391,9 +407,9 @@ function ArtistPage({ id, mixes, find, make, p, playSong, nowSong, children }: {
   const links = u && [site && ['globe', 'Website', site.href], insta && ['cam', 'Instagram', `https://www.instagram.com/${insta}`], tik && ['tiktok', 'TikTok', `https://www.tiktok.com/@${tik}`], tw && ['x', 'X', `https://x.com/${tw}`]].filter((l) => !!l) as [keyof typeof ICONS, string, string][] | undefined;
   return (
     <main className="hm-art">
-      <div className={`banner${cover ? '' : ' none'}`}>{cover && <img src={cover} data-mirrors={u?.cover_photo?.mirrors?.join(' ')} onError={(e) => { if (e.currentTarget.dataset.mirrors || e.currentTarget.crossOrigin !== null) nextMirror(e); else e.currentTarget.hidden = true; }} alt="" />}{find}</div>
+      <div className={`banner${cover ? '' : ' none'}`}>{cover && <Pic src={cover} mirrors={u?.cover_photo?.mirrors} none={NOTHING} />}{find}</div>
       <div className="who">
-        <img className="pic" src={pic ?? NO_COVER} data-mirrors={u?.profile_picture?.mirrors?.join(' ')} onError={nextMirror} alt="" />
+        <Pic className="pic" src={pic} mirrors={u?.profile_picture?.mirrors} none={got ? undefined : NOTHING} />
         <div className="name"><h1>{name ?? (got ? 'This artist' : '\u00a0')}</h1><p>{[u?.location?.trim(), on.length > 0 && `On ${on.length} ${on.length === 1 ? 'mixtape' : 'mixtapes'} here`].filter(Boolean).join('. ') || '\u00a0'}</p></div>
         <div className="acts"><button type="button" className="like" aria-pressed={liked} onClick={() => p.flip(id)}><Ic n="heart" s={20} />{liked ? 'Liked' : 'Like'}</button>{help && <Pill href={help.href} target="_blank" rel="noopener nofollow">{help.text}</Pill>}</div>
       </div>
