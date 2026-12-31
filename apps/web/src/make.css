@@ -253,19 +253,6 @@ input.hue.off::-moz-range-thumb{opacity:0}
 }
 
 /* Your tapes: each cassette as it was sent, with its state beside it. */
-.mine section+section{margin-top:56px}
-.mine h2{margin:0}
-.mine .my-tapes{margin:24px 0 32px}
-.my-tapes{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:36px 40px}
-.my-tapes li{display:grid;grid-template-columns:170px 1fr;gap:20px;align-items:start}
-.my-tapes .my-cass{min-height:104px;filter:drop-shadow(0 10px 12px #0003)}
-.my-tapes .cass{width:100%}
-.my-tapes h3{margin:0;font-size:17px;font-weight:500;line-height:23px;overflow-wrap:anywhere}
-.my-tapes p{margin:2px 0 0;font-size:15px;line-height:22px;color:#636363}
-.my-tapes .yes{font-weight:500;color:#1d6b34}
-.my-tapes .raw{overflow-wrap:anywhere;user-select:all}
-.my-btns{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-top:8px}
-@media (max-width:420px){.my-tapes li{grid-template-columns:120px 1fr;gap:16px}.my-tapes .my-cass{min-height:74px}}
 /* See-through plastic, and the label's switch: one row under the colour bar, the slider between its two ends. */
 .plast{display:flex;align-items:center;gap:10px;font:500 13px/1 Inter,sans-serif;color:#c9c5bc}
 .plast input.see{flex:1;min-width:0;background:linear-gradient(90deg,#d9d5cc,rgb(217 213 204/.12));box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.45)}

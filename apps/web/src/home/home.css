@@ -89,6 +89,7 @@ body:has(.hm){background:#fff}
 .hm .feel button:hover{background:#f3f3f3}
 .hm .feel .sel:hover{background:#ff4400}
 .hm-you{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#f3f3f3}
+.hm-you[aria-current]{background:#1a1a1a;color:#fff}
 .hm-head{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;margin-bottom:18px}
 .hm-head:has(.fbtn){position:relative}
 .hm .hm-head .fpanel{top:58px;left:auto;right:0}
@@ -168,7 +169,36 @@ body:has(.hm){background:#fff}
 .hm-toast[hidden]{display:none}
 .hm-toast a{flex:none;color:#fff;text-decoration:underline;text-underline-offset:4px}
 
-/* The pages around it: your tapes, log in, your account */
+/* Your tapes: each cassette lies in its own box, and the box plays it */
+.my-part+.my-part{margin-top:56px}
+.my-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:40px 24px;margin:0;padding:0;list-style:none}
+.my-card{position:relative;min-width:0}
+.my-box{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:4/3;box-sizing:border-box;margin:0 0 16px;padding:0 11%;border:0;border-radius:22px;background:#f3f3f3;transition:background-color .15s}
+.my-box .hm-tape{width:100%;filter:drop-shadow(0 14px 14px #0003);transition:translate .25s,opacity .2s}
+.my-card:hover .my-box:not(:disabled) .hm-tape{translate:0 -6px}
+.my-box .dot{position:absolute;right:14px;bottom:14px;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#fff;color:#1a1a1a;box-shadow:0 4px 12px #0002;transition:background-color .15s,color .15s}
+.my-box:is(:hover,[aria-pressed=true]) .dot,.my-new a:hover .dot{background:#ff4400;color:#fff}
+.my-card :is(h3,b){display:block;margin:0;font-size:18px;font-weight:500;line-height:25px;overflow-wrap:anywhere}
+.my-card :is(p,i){display:block;margin:2px 0 0;font-size:15px;font-style:normal;line-height:22px;color:#636363;overflow-wrap:anywhere}
+.my-card .yes{font-weight:500;color:#1d6b34}
+.my-card .raw{user-select:all}
+.my-acts{display:flex;align-items:center;gap:8px;margin-top:14px}
+.my-new a{display:block}
+.hm .my-new a:hover{opacity:1}
+.my-new .my-box{background:none;box-shadow:inset 0 0 0 1.5px #dcdcdc}
+.my-new .hm-tape{opacity:.45}
+.my-new .dot{right:auto;bottom:auto;width:64px;height:64px}
+.my-more{position:relative}
+.my-more summary{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#f3f3f3;list-style:none;cursor:pointer}
+.my-more summary::-webkit-details-marker{display:none}
+.my-more summary:hover{background:#e4e4e4}
+.my-more[open] summary{background:#1a1a1a;color:#fff}
+.my-more>div{position:absolute;z-index:5;left:0;bottom:calc(100% + 8px);display:grid;width:max-content;max-width:250px;padding:8px;border-radius:18px;background:#fff;box-shadow:0 12px 40px #0003,0 0 0 1px #0000000d}
+.hm .my-more>div>*{display:block;box-sizing:border-box;width:100%;min-height:44px;padding:11px 14px;border:0;border-radius:12px;background:none;font-size:15px;line-height:22px;text-align:left}
+.hm .my-more>div>:hover{opacity:1;background:#f3f3f3}
+.hm .my-more>div>.bad{background:#c0392b;color:#fff}
+
+/* The pages around it: log in, your account */
 .hm main.hm-plain{padding-bottom:32px}
 .hm-plain h1{margin:0;font-size:36px;font-weight:300;line-height:48px;letter-spacing:-.02em}
 .hm-plain .small{margin:4px 0 0;font-size:15px;line-height:22px;color:#636363}

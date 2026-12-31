@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { PAGES } from '@mixedtape/shared';
-import { loadMe, needAccount, useMe } from './account';
+import { arrived, loadMe, needAccount, useMe } from './account';
 import { PHONE } from './phone';
 import { Break } from './Break';
 import { Footer } from './Footer';
@@ -19,7 +19,6 @@ const PrivacyPage = lazy(() => import('./pages/Legal').then((m) => ({ default: m
 const TermsPage = lazy(() => import('./pages/Legal').then((m) => ({ default: m.TermsPage })));
 const ImprintPage = lazy(() => import('./pages/Legal').then((m) => ({ default: m.ImprintPage })));
 const MakeTape = lazy(() => import('./home/MakeTape').then((m) => ({ default: m.MakeTape })));
-const TapesPage = lazy(() => import('./pages/Tapes').then((m) => ({ default: m.TapesPage })));
 const WishesPage = lazy(() => import('./pages/Wishes').then((m) => ({ default: m.WishesPage })));
 
 /** Making a mixtape needs an account (docs/prd); picking and sending one song doesn't. */
@@ -29,6 +28,13 @@ function Maker({ children }: { children: ReactNode }) {
   return !making ? children : phone ? null : me ? <Suspense><MakeTape /></Suspense> : null;
 }
 
+/** Your tapes: only with an account. Logged out, this is the log-in page. */
+function Own({ children }: { children: ReactNode }) {
+  const me = useMe();
+  useEffect(() => { if (me === null) { arrived(); location.replace('/login'); } }, [me]);
+  return me ? children : null;
+}
+
 export function App() {
   const page = route(location.pathname);
   useEffect(() => { if (page.name !== '/admin') void loadMe(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -36,9 +42,10 @@ export function App() {
   if (page.name === '/' && /[?&](make|reply)=/.test(location.search)) { location.replace(`/songs${location.search}`); return null; } // links from before the home page changed
   if (page.name === '/') return <Break><Listen /></Break>;
   if (page.name === '/songs') return <Break><Maker><Listen /></Maker></Break>;
+  if (page.name === '/tapes') return <Break><Own><Listen /></Own></Break>;
   if (/^\/(make|sent)\/?$/.test(location.pathname)) { location.replace('/songs?send=1'); return null; } // pages that are gone
   const body = {
-    tape: <TapePage id={page.tapeId!} />, '/admin': <AdminPage />, '/tapes': <TapesPage />, '/login': <LoginPage />, '/signup': <LoginPage create />, '/account': <AccountPage />,
+    tape: <TapePage id={page.tapeId!} />, '/admin': <AdminPage />, '/login': <LoginPage />, '/signup': <LoginPage create />, '/account': <AccountPage />,
     '/privacy': <PrivacyPage />, '/terms': <TermsPage />, '/imprint': <ImprintPage />, '/wishes': <WishesPage />, '/how-it-works': <HowPage />,
   }[page.name] ?? <Info title="There’s nothing here" says="Nothing on this one" hue={24}><p className="info-lead">This page doesn’t exist, or it moved.</p><div className="door-acts"><Pill href="/">Go to the homepage</Pill></div></Info>;
   return (
