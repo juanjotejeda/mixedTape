@@ -56,6 +56,9 @@ export function useArtist(id?: string) {
   return got?.id === id ? got : undefined;
 }
 
+/** One more for the admin's numbers: a song played, a 30-second listen, a like (`off`: taken back). Only what, never who. */
+export const tally = (what: 'song' | 'preview' | 'like' | 'artist', id: string, off = false) => void fetch('/api/tally', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ what, id, off }), keepalive: true }).catch(() => {});
+
 const LIKES = 'mt-likes';
 export function readLikes(raw: string | null): string[] {
   try { const l: unknown = JSON.parse(raw ?? '[]'); return Array.isArray(l) ? l.filter((x): x is string => typeof x === 'string' && /^\w{1,32}$/.test(x)) : []; } catch { return []; }
@@ -66,6 +69,7 @@ export function useLikes(key = LIKES, max = 100) {
   const [likes, set] = useState(() => liked(key));
   const flip = (id: string) => {
     const l = likes.includes(id) ? likes.filter((x) => x !== id) : [id, ...likes].slice(0, max);
+    tally(key === LIKES ? 'artist' : 'like', id, likes.includes(id));
     set(l); try { localStorage.setItem(key, JSON.stringify(l)); } catch { /* blocked: this visit only */ }
   };
   return { likes, flip };

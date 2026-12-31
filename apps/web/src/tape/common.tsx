@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { tally } from '../home/data';
 import { getTrack, store, streamUrl, type Track } from '../pile/audius';
 import { Info } from '../home/Info';
 import { Pill } from '../home/Shell';
@@ -115,7 +116,12 @@ export function usePlayer(trackId?: string, onFirstPlay?: () => void, intro?: { 
       setPlaying(false); setEnded(true);
     };
     const unwatch = watchSound(a, setSounding);
-    a.ontimeupdate = () => setTime((part.current === 'song' ? live.current.lead : 0) + a.currentTime);
+    let told: string | undefined; // the song already counted as played: ten seconds of it, once each time it's put on
+    a.ontimeupdate = () => {
+      const id = live.current.trackId;
+      if (part.current === 'song' && id && id !== told && a.currentTime > 10 && !id.startsWith('v:')) { told = id; tally('song', id); }
+      setTime((part.current === 'song' ? live.current.lead : 0) + a.currentTime);
+    };
     a.ondurationchange = () => { if (part.current === 'song') setSongDur(Number.isFinite(a.duration) ? a.duration : 0); };
     return () => { clearTimeout(retry); clearInterval(clock); unwatch(); a.pause(); a.removeAttribute('src'); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps

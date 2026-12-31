@@ -114,6 +114,14 @@ export const goneSongs = pgTable('gone_songs', {
   since: timestamp('since', { withTimezone: true }).notNull().defaultNow(),
 });
 
+// Songs played, 30-second listens, likes: a number per day and per id, for the admin. No person, no IP, no time of day.
+export const tallies = pgTable('tallies', {
+  day: varchar('day', { length: 10 }).notNull(), // 2026-12-31
+  what: varchar('what', { length: 8 }).notNull(), // song, preview, like, artist
+  id: varchar('id', { length: 32 }).notNull(), // the Audius id of the song or artist; for a preview our tape's
+  n: integer('n').notNull(), // a like taken back counts one less
+}, (t) => [primaryKey({ columns: [t.what, t.day, t.id] })]);
+
 // Feature wishes from the Wishes page. First name only, no email, no IP.
 export const wishes = pgTable('wishes', {
   id: serial('id').primaryKey(),

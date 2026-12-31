@@ -1,0 +1,125 @@
+/* The admin, in the look of the site: the menu down the side never moves, and every page starts at the same spot. */
+html:has(.ad){scrollbar-gutter:stable}
+.ad-rail{position:fixed;inset:0 auto 0 0;z-index:6;display:flex;flex-direction:column;gap:6px;box-sizing:border-box;width:224px;padding:26px 20px;overflow-y:auto;background:#fff}
+.ad-rail .mark{flex:none;align-self:flex-start;margin:0 0 26px 14px}
+.ad-rail .mark img{display:block;width:62px}
+.hm .ad-rail :is(a:not(.mark),button){display:flex;flex:none;align-items:center;gap:14px;box-sizing:border-box;width:100%;height:46px;padding:0 14px 0 12px;border:0;border-radius:23px;background:none;font-size:16px;text-align:left}
+.hm .ad-rail :is(a:not(.mark),button):hover{opacity:1;background:#f3f3f3}
+.hm .ad-rail a[aria-current]:not(.mark){background:#1a1a1a;color:#fff}
+.ad-rail em{margin-left:auto;min-width:24px;box-sizing:border-box;padding:0 7px;border-radius:12px;background:#ff4400;color:#fff;font-size:13px;font-style:normal;font-weight:500;line-height:24px;text-align:center}
+.hm .ad-rail button{margin-top:auto;color:#636363}
+.hm main.ad-main{max-width:1160px;min-height:100vh;box-sizing:border-box;margin:0 0 0 224px;padding:24px 40px 80px 20px}
+.ad-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;min-height:48px;margin:0 0 28px}
+.ad-top h1{margin:0;font-size:36px;font-weight:300;line-height:48px;letter-spacing:-.02em}
+.ad-days{display:flex;padding:4px;border-radius:24px;background:#f3f3f3}
+.hm .ad-days button{height:40px;padding:0 18px;border:0;border-radius:20px;background:none;font-size:16px}
+.hm .ad-days button[aria-pressed=true]{background:#ff4400;color:#fff}
+.ad-dim{margin:0;max-width:62ch;font-size:15px;line-height:22px;color:#636363}
+
+.ad-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:16px}
+.ad-tile,.ad-card{box-sizing:border-box;min-width:0;border-radius:22px;background:#f6f6f6}
+.ad-tile{display:flex;flex-direction:column;padding:20px 22px}
+.hm a.ad-tile:hover{opacity:1;background:#efefef}
+.ad-tile>span{font-size:15px;line-height:22px}
+.ad-tile>b{margin:4px 0;font-size:34px;font-weight:500;line-height:42px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ad small{font-size:14px;line-height:20px;color:#636363}
+.ad-tile .ad-cols{margin-top:auto;padding-top:14px}
+.ad-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ad-grid.top{align-items:start}
+.ad-card{padding:24px 26px 26px}
+.ad-main>.ad-card{margin-bottom:16px}
+.ad-wide{grid-column:1/-1}
+.hm .ad-card h2{margin:0 0 16px;font-size:20px;line-height:28px}
+.hm .ad-card h2:has(+.ad-dim){margin-bottom:4px}
+.ad-card h2+.ad-dim:not(:last-child){margin-bottom:18px}
+
+.ad-cols{margin:0}
+.ad-cols>div{display:flex;border-bottom:1px solid #cfcfcf}
+.ad-cols>div>span{position:relative;flex:1 1 0;display:flex;align-items:flex-end;justify-content:center;min-width:0}
+.ad-cols i{width:70%;max-width:26px;border-radius:4px 4px 0 0;background:#ff4400}
+.ad-cols span:hover i{background:#1a1a1a}
+.ad-max,.ad-cols figcaption{display:flex;justify-content:space-between;font-size:14px;line-height:20px;color:#636363}
+.ad-max{margin-bottom:10px}
+.ad-cols figcaption{margin-top:8px}
+.hm .ad-cols [data-tip]::after{left:50%;bottom:calc(100% + 6px);translate:-50% 0;background:#1a1a1a}
+.hm .ad-cols .l[data-tip]::after{left:0;translate:0 0}
+.hm .ad-cols .r[data-tip]::after{left:auto;right:0;translate:0 0}
+.ad-bars{display:grid;gap:14px}
+.ad-bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;font-size:15px;line-height:22px}
+.ad-bars li>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ad-bars b{display:flex;gap:10px;font-weight:500;font-variant-numeric:tabular-nums}
+.ad-bars small{min-width:40px;text-align:right;line-height:22px}
+.ad-bars li>i,.ad-meter>i{grid-column:1/-1;height:8px;border-radius:4px;background:#e4e4e4}
+.ad-bars i i,.ad-meter i i{height:100%;border-radius:4px;background:#ff4400}
+.ad-meter>b{font-size:34px;font-weight:500;line-height:42px}
+.ad-meter p{margin:0 0 14px;font-size:15px}
+.ad-meter>i{position:relative}
+.ad-meter i .warn{background:#b86e00}
+.ad-meter i .crit{background:#c0392b}
+.ad-meter s{position:absolute;top:-4px;bottom:-4px;width:2px;background:#1a1a1a}
+
+.ad-scroll{overflow-x:auto}
+.ad-sheet{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px;line-height:22px;font-variant-numeric:tabular-nums}
+.ad-sheet :is(th,td){height:44px;padding:8px 16px 8px 0;border-bottom:1px solid #e2e2e2;text-align:left;vertical-align:middle;overflow-wrap:anywhere}
+.ad-sheet th{font-weight:500}
+.hm .ad-sheet th button{height:44px;padding:0;border:0;background:none;font-weight:500;color:#636363;text-align:left}
+.hm .ad-sheet th button:hover,.hm .ad-sheet th[aria-sort] button{color:#1a1a1a}
+.ad-sheet th[aria-sort] button::after{content:' ↓'}
+.ad-sheet th[aria-sort=ascending] button::after{content:' ↑'}
+.ad-sheet td small{display:block}
+.ad-sheet.picks{table-layout:auto}
+.ad-face{display:flex;align-items:center;gap:14px;min-width:0}
+.ad-face img{flex:none;width:44px;height:44px;border-radius:8px;object-fit:cover;background:#e4e4e4}
+.hm .ad-link{text-decoration:none;font-weight:500}
+.hm .ad-face small .ad-link{font-weight:400}
+.hm .ad-link:hover{opacity:1;color:#c93600}
+.ad-find{box-sizing:border-box;width:320px;max-width:100%;height:48px;margin:0 0 8px;padding:0 20px;border:0;border-radius:24px;background:#fff;color:inherit;font:400 16px Inter,sans-serif}
+.ad-find:focus-visible{outline:3px solid #ff4400}
+.ad-sheet td .ad-find{width:100%;min-width:240px;margin:0}
+.ad .acts{white-space:nowrap}
+.ad td.acts{padding-right:0;text-align:right}
+.hm.ad :is(.acts button,.ad-btn){display:inline-flex;align-items:center;height:44px;margin:0 0 0 8px;padding:0 18px;border:0;border-radius:22px;background:#fff;font-size:16px;font-weight:400;white-space:nowrap}
+.hm.ad :is(.acts button,.ad-btn):hover{opacity:1;background:#e4e4e4}
+.hm.ad .acts button:disabled{opacity:.45;cursor:default}
+.hm.ad p .ad-btn{margin:16px 0 0}
+.ad p:has(>.ad-btn){margin:0}
+.ad-news li{display:flex;justify-content:space-between;gap:20px;padding:11px 0;border-bottom:1px solid #e2e2e2;font-size:15px;line-height:22px}
+.ad-news li:last-child{border:0;padding-bottom:0}
+.ad-news span{min-width:0;overflow-wrap:anywhere}
+.ad-news span b{font-weight:500}
+.ad-news time{flex:none;color:#636363}
+.ad-mail li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:16px 0;border-bottom:1px solid #e2e2e2;font-size:15px;line-height:22px}
+.ad-mail li>div{flex:1 1 320px;min-width:0;overflow-wrap:anywhere}
+.ad-mail b{font-size:16px;font-weight:500}
+.ad-mail p{margin:2px 0 0;max-width:70ch}
+.ad-mail .old>div{opacity:.55}
+.ad-del{display:flex;flex-flow:row wrap;gap:8px}
+.hm.ad .ad-del .ad-btn{margin:0;height:48px;border-radius:24px}
+.ad-del .ad-find{flex:0 1 480px;margin:0}
+.ad-steps{display:grid;gap:8px;padding-left:20px!important;list-style:decimal!important;font-size:15px;line-height:22px}
+.ad-link-card img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:12px}
+
+.ad-door{display:grid;place-items:center;min-height:100vh;padding:24px;box-sizing:border-box}
+.ad-door form{width:100%;max-width:360px}
+.ad-door img{width:92px}
+.ad-door h1{margin:24px 0;font-size:36px;font-weight:300;line-height:48px;letter-spacing:-.02em}
+.ad-door label{display:block;font-weight:500}
+.ad-door input{box-sizing:border-box;width:100%;height:48px;margin-top:8px;padding:0 18px;border:0;border-radius:24px;background:#f3f3f3;font:400 16px Inter,sans-serif}
+.ad-door .err{min-height:22px;margin:8px 18px}
+.hm .ad-go{height:48px;padding:0 28px;border:0;border-radius:24px;background:#ff4400;color:#fff;font-size:16px}
+.hm .ad-go:hover{background:#e03c00}
+
+/* Narrow: the menu along the bottom, icons only, like on the site */
+@media (max-width:820px){
+  .ad-rail{inset:auto 12px 12px;flex-direction:row;justify-content:space-between;gap:0;width:auto;padding:6px;border-radius:30px;overflow:auto hidden;scrollbar-width:none;box-shadow:0 8px 30px #0003}
+  .ad-rail .mark,.ad-rail a span,.ad-rail button span{display:none}
+  .hm .ad-rail :is(a:not(.mark),button){position:relative;justify-content:center;width:40px;padding:0}
+  .hm .ad-rail button{margin:0}
+  .ad-rail em{position:absolute;top:0;right:-2px;min-width:18px;padding:0 5px;font-size:12px;line-height:18px}
+  .hm main.ad-main{margin:0;padding:16px 16px 110px}
+  .ad-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .ad-tile{padding:16px}
+  .ad-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  .ad-card{padding:20px 18px}
+  .ad-sheet{min-width:720px}
+}
