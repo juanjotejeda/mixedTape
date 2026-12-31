@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Missing, Preview, lookOfTape, usePageColour, useShellColour, useTape, useTrack } from './common';
-import logo from '../pile/logo.svg';
+import logo from '../logo.svg';
 
 export function SentPage() {
   const id = new URLSearchParams(location.search).get('id');

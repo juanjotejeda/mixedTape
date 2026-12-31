@@ -67,6 +67,16 @@ export const newMixtape = newTape.pick({ sleeve: true, shell: true, note: true, 
   public: z.boolean().default(false),
 });
 
+/** A mixtape that isn't sent yet: everything can still change. No song details, only Audius ids. */
+export const draftShape = z.object({
+  songs: z.array(newMixtape.shape.tracks.element).max(MIX_SONGS),
+  title: z.string().max(30), nick: z.string().max(30),
+  toName: z.string().max(30).optional(), note: z.string().max(NOTE_MAX).optional(), open: z.boolean().optional(),
+  look: z.object({ hue: z.number().int().min(0).max(WHITE).nullable(), clear: z.number().int().min(0).max(100), sticker: z.boolean(), style: styleShape.nullable(), decor: z.array(decorItem).max(24) }).optional(),
+});
+export type DraftData = z.infer<typeof draftShape>;
+export const nickname = newMixtape.shape.fromName;
+
 /** A public mixtape sent on to one friend: who it's from and for. Its songs and look are copied from the original, never taken from the request. */
 export const sendOn = newTape.pick({ note: true, ageConfirmed: true, toName: true }).extend({ fromName: newMixtape.shape.fromName });
 

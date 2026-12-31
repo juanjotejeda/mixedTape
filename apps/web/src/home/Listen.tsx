@@ -12,27 +12,19 @@ import { mins, secsOf, songCount, useTracks } from '../pile/mix';
 import { labelFor, useCoverPalette } from '../pile/palette';
 import { TapeDeck, Ticker, type Wind } from '../pile/Pile';
 import { spineLook } from '../pile/spines';
-import logo from '../pile/logo-retro.webp';
 import { lookOfTape, usePlayer } from '../tape/common';
 import { whirr } from '../tape/Player';
 import { windMs } from '../tape/wind';
 import { count, Report } from '../tape/Tape';
-import { getUsers, shelves, support, useArtist, useKind, useLikes, useSimilar, webUrl, type Mix, type User } from './data';
+import { getUsers, shelves, support, useArtist, useKind, useLikes, liked as likedIn, useSimilar, webUrl, type Mix, type User } from './data';
 import { Meters } from './Meters';
 import { Send } from './Send';
+import { SongTools, ToolsAt, useTools } from './SongTools';
+import { Ic, ICONS, Mark, Pill, Rail, You } from './Shell';
 import './home.css';
 
 const LIVE = /(^|\.)mymixtape\.fun$/.test(location.hostname);
-const ICONS = {
-  home: 'M4 11l8-7 8 7v8.5a.5.5 0 0 1-.5.5H15v-6H9v6H4.5a.5.5 0 0 1-.5-.5z', tape: 'M5 6h14a2 2 0 0 1 2 2v8.500a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM6.700 11.500a1.800 1.800 0 1 0 3.600 0a1.800 1.800 0 1 0-3.600 0M13.700 11.500a1.800 1.800 0 1 0 3.600 0a1.800 1.800 0 1 0-3.600 0M8 18.500l1-2.500h6l1 2.500',
-  heart: 'M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.500 10-7.500 10z', plus: 'M12 5v14M5 12h14', user: 'M8.200 8.500a3.800 3.800 0 1 0 7.600 0a3.800 3.800 0 1 0-7.600 0M4.500 20c.8-4 3.800-5.800 7.500-5.800s6.700 1.800 7.500 5.800',
-  go: 'M7 17L17 7M8.500 7H17v8.500', left: 'M14.500 5l-7 7 7 7', right: 'M9.500 5l7 7-7 7', send: 'M20.500 3.500L10 14M20.500 3.500l-6.500 17-4-6.500-6.500-4z', find: 'M4.500 11a6.500 6.500 0 1 0 13 0a6.500 6.500 0 1 0-13 0M16 16l4.500 4.500',
-  globe: 'M3.500 12a8.500 8.500 0 1 0 17 0a8.500 8.500 0 1 0-17 0M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17', cam: 'M8.500 4h7A4.500 4.500 0 0 1 20 8.500v7a4.500 4.500 0 0 1-4.500 4.500h-7A4.500 4.500 0 0 1 4 15.500v-7A4.500 4.500 0 0 1 8.500 4zM8.300 12a3.700 3.700 0 1 0 7.400 0a3.700 3.700 0 1 0-7.400 0',
-  tiktok: 'M13 4v11.500a3.500 3.500 0 1 1-3.500-3.500M13 4c.3 2.800 2 4.500 5 4.800', x: 'M5 5l14 14M19 5L5 19',
-};
-const Ic = ({ n, s = 22 }: { n: keyof typeof ICONS; s?: number }) => <svg aria-hidden="true" width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[n]} /></svg>;
 const Tri = ({ s = 15 }) => <svg aria-hidden="true" width={s} height={s} viewBox="0 0 20 20" fill="currentColor"><path d="M6 3.5l10 6.500-10 6.500z" /></svg>;
-const Pill = ({ children, ...a }: { children: ReactNode } & React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a className="pill" {...a}>{children}<span><Ic n="go" s={18} /></span></a>;
 const len = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -159,15 +151,16 @@ export function Listen() {
   const send = (what: Now) => { halt(); quiet(); history.pushState({ send: 2 }, ''); setSending(what); };
 
   // Mixtapes are made on computers for now; a phone offers a song instead.
-  const make = phone ? { href: '/songs?send=1', children: 'Send a song' } : { href: '/songs?make=1', children: 'Make a mixtape' };
+  const { tools, toast, draft, open } = useTools();
+  const make = phone ? { href: '/songs?send=1', children: 'Send a song' } : open ? { href: '/songs?edit=1', children: <><b><b className="cut">{draft.title.trim() || 'My mixtape'}</b> ({draft.songs.length})</b></>, title: 'Open your mixtape' } : { href: '/songs?make=1', children: 'Make a mixtape' };
   const p: Shelf = { is, put, likes, flip, stop: halt, sample, taste };
   const find = <div className="hm-seek"><Search key={loc.q} q={loc.q} go={go} /><Filter view={loc.see === 'mixtapes' ? MIXES : loc.pick} mixes={!!list?.length} go={go} /></div>;
   const player2 = { player, reels, say, on, toggle, skip };
-  return (<>
+  return (<ToolsAt value={tools}>
     <div className="hm" inert={!!sending}>
       <div className="hm-page" onClick={follow}>
-        <a href="/" className="hm-mlogo" aria-label="mymixtape.fun, home"><img src={logo} alt="" /></a>
-        <Rail loc={loc} phone={phone} />
+        <Mark />
+        <Rail at={loc.artist || loc.q || loc.pick ? undefined : loc.see ? `/?see=${loc.see}` : '/'} />
         {loc.artist ? <ArtistPage key={loc.artist} id={loc.artist} mixes={list ?? []} find={find} make={make} p={p} playSong={(t) => (is(`s:${t.id}`) || (on && song?.id === t.id) ? halt() : put(ofSong(t)))} nowSong={on ? song?.id : undefined}>
           {now && <Rack ref={deck} now={now} {...player2} />}
         </ArtistPage> : <>
@@ -182,12 +175,13 @@ export function Listen() {
             </div>
             <Meters player={player} />
             {now && song && <div className="hm-send">{[...(now.mix ? [['Send this tape', now] as const] : []), ['Send this song', ofSong(song)] as const].map(([text, what]) => <button key={text} type="button" className="pill" title={what.title} onClick={() => send(what)}>{text}<span><Ic n="go" s={18} /></span></button>)}</div>}
+            {now && song && <SongTools t={song} words />}
             {now?.mix && <><h2>On this tape</h2>
               <ol>{tape.songs.map((t, i) => t ? <Row key={t.id} t={t} on={on && t.id === song?.id} play={() => pick(t)} /> : <li key={now.ids[i]} className="hm-row gone"><span>{tape.state === 'ok' ? 'This song is no longer on Audius' : tape.state === 'down' ? 'Waiting for the music…' : '\u00a0'}</span></li>)}</ol></>}
             {now && <div className="hm-small">{song && <a href={song.url} target="_blank" rel="noopener">View this song on Audius</a>}{now.mix && <Report key={now.key} id={now.mix.id} />}</div>}
           </section>
           <main>
-            <div className="hm-top">{find}<div><Pill {...make} /><a className="hm-you" href="/tapes" aria-label="Your tapes" title="Your tapes"><Ic n="user" /></a></div></div>
+            <div className="hm-top">{find}<div><Pill {...make} /><You /></div></div>
             {list === null ? <p className="hm-say">The mixtapes didn’t load. <button type="button" onClick={load}>Try again</button></p>
               : loc.q ? <Results key={loc.q} q={loc.q} list={list} p={p} />
               : loc.pick ? <Picked key={loc.pick} pick={loc.pick} p={p} />
@@ -200,18 +194,11 @@ export function Listen() {
     </div>
     <div onClick={follow} inert={!!sending}><Footer /></div>
     {sending && store.byId.get(sending.ids[0]) && <Send t={store.byId.get(sending.ids[0])!} mix={sending.mix} hue={sending.mix ? undefined : spineLook(store.byId.get(sending.ids[0])!.i).colours.h} onClose={() => setSending(undefined)} />}
-  </>);
+    {toast}
+  </ToolsAt>);
 }
 const NONE: string[] = [], NOMIX: Mix[] = [], BLANK = { id: '', title: '', artist: '' } as Track;
 type Shelf = { is: (key: string) => boolean; put: (n: Now, id?: string) => void; sample: (m: Mix) => void; taste?: { key: string; at: number }; likes: string[]; flip: (id: string) => void; stop: () => void };
-
-function Rail({ loc, phone }: { loc: Loc; phone: boolean }) {
-  const home = !loc.artist && !loc.see && !loc.q && !loc.pick;
-  const all: [keyof typeof ICONS, string, string, boolean][] = [['home', 'Home', '/', home], ['tape', 'Mixtapes', '/?see=mixtapes', loc.see === 'mixtapes'], ['heart', 'Artists you like', '/?see=likes', loc.see === 'likes'],
-    ...(phone ? [] : [['plus', 'Make a mixtape', '/songs?make=1', false] as [keyof typeof ICONS, string, string, boolean]]), ['send', 'Send a song', '/songs?send=1', false]];
-  return <nav aria-label="Main" className="hm-rail"><a href="/" aria-label="mymixtape.fun, home" className="mark"><img src={logo} alt="" /></a>
-    {all.map(([n, name, href, here]) => <a key={n} href={href} aria-label={name} title={name} aria-current={here ? 'page' : undefined}><Ic n={n} /></a>)}</nav>;
-}
 
 function Search({ q, go }: { q: string; go: (href: string) => void }) {
   const find = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const v = String(new FormData(e.currentTarget).get('find') ?? '').trim(); go(v ? `/?${new URLSearchParams({ q: v })}` : '/'); };
@@ -261,10 +248,10 @@ function Picked({ pick, p }: { pick: string; p: Shelf }) {
 
 /** A song: the round button and the row play it, the artist's name goes to their page. */
 function Row({ t, on, play, sub }: { t: Track; on: boolean; play: () => void; sub?: ReactNode }) {
-  return <Line title={t.title} time={len(t.secs)} on={on} play={play}>{sub ?? (t.by ? <a href={`/artist/${t.by.id}`}>{t.artist}</a> : t.artist)}</Line>;
+  return <Line title={t.title} time={len(t.secs)} on={on} play={play} more={<SongTools t={t} />}>{sub ?? (t.by ? <a href={`/artist/${t.by.id}`}>{t.artist}</a> : t.artist)}</Line>;
 }
-const Line = ({ title, time, on, play, children }: { title: string; time: string; on: boolean; play: () => void; children: ReactNode }) => (
-  <li className="hm-row"><button type="button" className="dot" aria-label={`${on ? 'Stop' : 'Play'} ${title}`} aria-pressed={on} onClick={play}><Tri /></button><span><b>{title}</b><i>{children}</i></span><span className="time">{time}</span></li>
+const Line = ({ title, time, on, play, more, children }: { more?: ReactNode; title: string; time: string; on: boolean; play: () => void; children: ReactNode }) => (
+  <li className="hm-row"><button type="button" className="dot" aria-label={`${on ? 'Stop' : 'Play'} ${title}`} aria-pressed={on} onClick={play}><Tri /></button><span><b>{title}</b><i>{children}</i></span><span className="time">{time}</span>{more}</li>
 );
 
 const Head = ({ title, all, children }: { title: string; all?: string; children?: ReactNode }) => <div className="hm-head"><h2>{title}</h2>{children ?? (all && <a href={all}>See all</a>)}</div>;
@@ -307,8 +294,11 @@ function All({ see, kind, go, list, trending, worth, p }: { see: string; kind: s
   useEffect(() => { if (see === 'likes') void (ids ? getUsers(`/users?${ids.split(',').map((id) => `id=${id}`).join('&')}`) : Promise.resolve([])).then(setLiked); }, [see, ids]);
   const at = GENRES.find((g) => g === kind), theirs = useKind(see === 'artists' ? at : undefined);
   const similar = useSimilar(p.likes, see === 'likes')?.filter((a) => !p.likes.includes(a.id));
-  if (see === 'likes') return <><Head title="Artists you like" />{liked?.length ? <Paged className="hm-faces" rows={3} items={liked.filter((u) => p.likes.includes(u.id))} row={(u) => <Face key={u.id} a={toArtist(u)} p={p} />} />
-    : <p className="hm-say">{liked === undefined ? 'Loading…' : liked === null ? 'Audius didn’t answer. Try again in a moment.' : 'Tap the heart on an artist and they show up here. The list stays in this browser.'}</p>}
+  const [kept] = useState(() => likedIn('mt-songs')), mySongs = useTracks(see === 'likes' ? kept : NONE); // chosen when the page opens, so a song doesn't jump away when its heart is taken off
+  if (see === 'likes') return <><Head title="Songs you like" />{mySongs.songs.some((t) => !!t) ? <Paged as="ol" name="tapes" className="hm-list" rows={10} items={mySongs.songs.filter((t) => !!t)} row={(t) => <Row key={t.id} t={t} on={p.is(`s:${t.id}`)} play={() => (p.is(`s:${t.id}`) ? p.stop() : p.put(ofSong(t)))} />} />
+    : <p className="hm-say">{!kept.length || mySongs.state === 'ok' ? 'Tap the heart on a song and it shows up here.' : mySongs.state === 'down' ? 'Audius didn’t answer. Try again in a moment.' : 'Loading…'}</p>}
+    <section className="hm-artists"><Head title="Artists you like" />{liked?.length ? <Paged className="hm-faces" rows={3} items={liked.filter((u) => p.likes.includes(u.id))} row={(u) => <Face key={u.id} a={toArtist(u)} p={p} />} />
+    : <p className="hm-say">{liked === undefined ? 'Loading…' : liked === null ? 'Audius didn’t answer. Try again in a moment.' : 'Tap the heart on an artist and they show up here. Both lists stay in this browser.'}</p>}</section>
     {!!similar?.length && ids && <section className="hm-artists"><Head title="Artists you might like" /><Paged name="artists" className="hm-faces" rows={2} items={similar} row={(a) => <Face key={a.id} a={a} p={p} />} /></section>}</>;
   if (see === 'artists') {
     // A kind of music: the artists on our tapes who make it, then the ones on Audius.
@@ -354,7 +344,7 @@ function Rack({ now, player, reels, say, on, toggle, skip, ref }: Bar) {
   </section>;
 }
 
-function ArtistPage({ id, mixes, find, make, p, playSong, nowSong, children }: { id: string; mixes: Mix[]; find: ReactNode; make: { href: string; children: string }; p: Shelf; playSong: (t: Track) => void; nowSong?: string; children: ReactNode }) {
+function ArtistPage({ id, mixes, find, make, p, playSong, nowSong, children }: { id: string; mixes: Mix[]; find: ReactNode; make: { href: string; children: ReactNode }; p: Shelf; playSong: (t: Track) => void; nowSong?: string; children: ReactNode }) {
   const got = useArtist(id), u = got?.user, [whole, setWhole] = useState(false);
   const theirs = useMemo(() => new Set(got?.songs.map((t) => t.id)), [got]);
   const on = mixes.filter((m) => m.tracks.some((t) => theirs.has(t) || store.byId.get(t)?.by?.id === id));
@@ -379,7 +369,7 @@ function ArtistPage({ id, mixes, find, make, p, playSong, nowSong, children }: {
         {!!got?.songs.length && <section className="songs2"><Head title="Songs" />
           <Songs songs={got.songs} row={(t) => <Row key={t.id} t={t} on={nowSong === t.id} play={() => playSong(t)} sub={t.year ?? t.genre} />} /></section>}
         {got && <section><Head title="On these mixtapes" />
-          {on.length ? <Paged name="tapes" className="hm-cases" rows={3} items={on} row={(m) => <Box key={m.id} m={m} i={on.indexOf(m)} p={p} />} /> : <p className="hm-none">No public mixtape has their songs yet. <a href={make.href}>{make.children === 'Send a song' ? 'Send one to a friend' : 'Make the first one'}</a></p>}</section>}
+          {on.length ? <Paged name="tapes" className="hm-cases" rows={3} items={on} row={(m) => <Box key={m.id} m={m} i={on.indexOf(m)} p={p} />} /> : <p className="hm-none">No public mixtape has their songs yet. <a href={make.href}>{make.children === 'Send a song' ? 'Send one to a friend' : make.children === 'Make a mixtape' ? 'Make the first one' : 'Put one on yours'}</a></p>}</section>}
       </div>
       {children}
     </main>

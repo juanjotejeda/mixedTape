@@ -1,11 +1,42 @@
 // Tables from docs/prd.md T-1. Store nothing more than this.
-import type { Style } from '@mixedtape/shared';
-import { boolean, customType, integer, jsonb, pgEnum, pgTable, real, serial, text, timestamp, varchar } from 'drizzle-orm/pg-core';
+import type { DraftData, Style } from '@mixedtape/shared';
+import { boolean, customType, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, serial, text, timestamp, varchar } from 'drizzle-orm/pg-core';
 
 const bytea = customType<{ data: Buffer; driverData: Buffer | Uint8Array }>({ dataType: () => 'bytea', fromDriver: (v) => Buffer.from(v) });
 
 export const tapeStatus = pgEnum('tape_status', ['finished', 'disabled']);
 export const eventType = pgEnum('event_type', ['delivered', 'opened', 'played', 'replied']);
+
+// Email and nickname, nothing else. Deleting an account takes its log-ins, unfinished mixtapes and tapes with it.
+export const accounts = pgTable('accounts', {
+  id: varchar('id', { length: 32 }).primaryKey(),
+  email: varchar('email', { length: 254 }).notNull().unique(), // lower case
+  nickname: varchar('nickname', { length: 30 }).notNull(),
+  tellPlayed: boolean('tell_played').notNull().default(true), // one email when a tape is played for the first time
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Links sent by email to log in: once, within half an hour. Only the hash is stored; deleted after a day.
+export const loginLinks = pgTable('login_links', {
+  tokenHash: varchar('token_hash', { length: 64 }).primaryKey(),
+  email: varchar('email', { length: 254 }).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  usedAt: timestamp('used_at', { withTimezone: true }),
+});
+
+export const sessions = pgTable('sessions', {
+  tokenHash: varchar('token_hash', { length: 64 }).primaryKey(), // sha-256 of the cookie
+  accountId: varchar('account_id', { length: 32 }).notNull().references(() => accounts.id, { onDelete: 'cascade' }),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+});
+
+// Mixtapes not sent yet. Once there's a link they're a tape, and can't change.
+export const drafts = pgTable('drafts', {
+  id: varchar('id', { length: 32 }).notNull(), // made up by the browser, so unique per account only
+  accountId: varchar('account_id', { length: 32 }).notNull().references(() => accounts.id, { onDelete: 'cascade' }),
+  data: jsonb('data').$type<DraftData>().notNull(),
+  at: timestamp('at', { withTimezone: true }).notNull(), // when it was last changed
+}, (t) => [primaryKey({ columns: [t.accountId, t.id] })]);
 
 export const tapes = pgTable('tapes', {
   id: varchar('id', { length: 32 }).primaryKey(), // random, unguessable public id
@@ -14,6 +45,8 @@ export const tapes = pgTable('tapes', {
   tracks: jsonb('tracks').$type<string[]>().notNull().default([]), // a mixtape's songs in order (trackId is the first); empty: a one-song tape
   isPublic: boolean('is_public').notNull().default(false), // a mixtape anyone can find on the home page
   keyHash: varchar('key_hash', { length: 64 }), // sha-256 of the key kept in the maker's browser: lets them take it off the home page or delete it
+  accountId: varchar('account_id', { length: 32 }).references(() => accounts.id, { onDelete: 'cascade' }), // null: made without an account
+  pick: integer('pick'), // its place in Today's mixes, chosen in the admin; null: not chosen
   sleeve: varchar('sleeve', { length: 16 }).notNull(),
   shell: varchar('shell', { length: 16 }).notNull(),
   words: varchar('words', { length: 40 }).notNull().default(''),
@@ -34,7 +67,7 @@ export const tapes = pgTable('tapes', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
   firstPlayedAt: timestamp('first_played_at', { withTimezone: true }),
-});
+}, (t) => [index('tapes_account_id_idx').on(t.accountId)]);
 
 export const confirmTokens = pgTable('confirm_tokens', {
   tokenHash: varchar('token_hash', { length: 64 }).primaryKey(), // sha-256 hex; the token itself is never stored
@@ -59,13 +92,14 @@ export const reports = pgTable('reports', {
   handled: boolean('handled').notNull().default(false),
 });
 
-// A voice message recorded on the start of the tape. Deleted 60 days after recording.
+// A voice message recorded on the start of the tape. Kept until its sender deletes it.
 export const voices = pgTable('voices', {
   tapeId: varchar('tape_id', { length: 32 }).primaryKey().references(() => tapes.id, { onDelete: 'cascade' }),
   audio: bytea('audio').notNull(),
   type: varchar('type', { length: 16 }).notNull(), // audio/webm, audio/mp4 or audio/ogg
   secs: real('secs').notNull(), // from the recorder: WebM files often don't say their own length
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  keep: boolean('keep').notNull().default(false), // false: recorded when we promised to delete it after 60 days, so we do
 });
 
 // Feature wishes from the Wishes page. First name only, no email, no IP.

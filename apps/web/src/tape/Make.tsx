@@ -128,7 +128,7 @@ function MakeForm({ trackId }: { trackId: string }) {
                 placeholder={`Hi ${d.toName || 'there'},`} />
                 <span className="hint">{NOTE_MAX - d.note.length} characters left</span></label>
               <label className="check"><input type="checkbox" required checked={d.ageConfirmed} onChange={set('ageConfirmed')} /> I’m 16 or older.</label>
-              <p className="fine">We keep the song, your cassette, your note{voice ? ', your voice message (for 60 days)' : ''} and the two first names so the link works. No emails, no accounts. <a href="/privacy">Privacy</a></p>
+              <p className="fine">We keep the song, your cassette, your note{voice ? ', your voice message' : ''} and the two first names so the link works. No account needed. <a href="/privacy">Privacy</a></p>
               {err && <p className="err" role="alert">{err}</p>}
               <div className="actions">
                 <button type="button" className="btn ghost" onClick={() => go(3)}>← Back</button>

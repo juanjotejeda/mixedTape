@@ -1,14 +1,15 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { and, count, desc, eq, gt, inArray, isNull, lt, or } from 'drizzle-orm';
-import type { FastifyInstance } from 'fastify';
+import { and, asc, count, desc, eq, gt, inArray, isNull, lt, or, sql } from 'drizzle-orm';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { newMixtape, newTape, sendOn } from '@mixedtape/shared';
+import { tellPlayed, whoIs, type Mailing } from './accounts';
 import { schema, type Db } from './db';
 import type { budget } from './budget';
 import { renderPreview } from './preview';
 
 const { tapes, tapeEvents, reports, voices, wishes } = schema;
-const KEEP_VOICE = 60 * 864e5; // voice messages are deleted 60 days after recording
+const KEEP_VOICE = 60 * 864e5; // only for messages recorded when we promised to delete them after 60 days; the rest stay until their sender deletes them
 const fresh = () => new Date(Date.now() - KEEP_VOICE);
 
 /** A recorded message from the make page, or null for none, or a reason it's refused. */
@@ -33,13 +34,13 @@ async function publicTape(db: Db, id: string) {
   if (!ID.test(id)) return null;
   const [t] = await db.select().from(tapes).where(eq(tapes.id, id)).limit(1);
   if (!t || t.status !== 'finished') return null;
-  const [v] = await db.select({ secs: voices.secs }).from(voices).where(and(eq(voices.tapeId, id), gt(voices.createdAt, fresh()))).limit(1);
+  const [v] = await db.select({ secs: voices.secs }).from(voices).where(and(eq(voices.tapeId, id), or(voices.keep, gt(voices.createdAt, fresh())))).limit(1);
   return { voice: v ? Math.round(v.secs * 10) / 10 : null, id: t.id, trackId: t.trackId, tracks: t.tracks, public: t.isPublic, sleeve: t.sleeve, shell: t.shell, words: t.words, note: t.note, label: t.label, hue: t.hue, clear: t.clear, sticker: t.sticker, style: t.style, decor: t.decor, fromName: t.fromName, toName: t.toName, madeBy: t.madeBy, played: t.firstPlayedAt !== null };
 }
 
-export async function tapeRoutes(app: FastifyInstance, { db, check, indexHtml }: { db: Db; check?: ReturnType<typeof budget>; indexHtml?: string }) {
-  // Old voice messages go once a day (and at start), so nothing outlives the 60 days.
-  const sweep = () => db.delete(voices).where(lt(voices.createdAt, fresh())).catch((e) => app.log.error(e));
+export async function tapeRoutes(app: FastifyInstance, { db, mail, check, indexHtml }: { db: Db; mail: Mailing; check?: ReturnType<typeof budget>; indexHtml?: string }) {
+  // Voice messages with the 60-day promise go once a day (and at start).
+  const sweep = () => db.delete(voices).where(and(eq(voices.keep, false), lt(voices.createdAt, fresh()))).catch((e) => app.log.error(e));
   void sweep();
   setInterval(sweep, 864e5).unref();
 
@@ -50,15 +51,15 @@ export async function tapeRoutes(app: FastifyInstance, { db, check, indexHtml }:
     const v = parsed.data;
     const voice = readVoice((req.body as { voice?: unknown }).voice);
     if (typeof voice === 'string') return reply.status(400).send({ error: voice, field: 'voice' });
-    const id = randomBytes(12).toString('base64url'); // 16 characters, unguessable
+    const id = randomBytes(12).toString('base64url'), key = randomBytes(24).toString('base64url'); // 16 characters, unguessable
     const answers = v.replyTo ? await publicTape(db, v.replyTo) : null;
     await db.insert(tapes).values({
       id, trackId: v.trackId, sleeve: v.sleeve, shell: v.shell, words: v.words, note: v.note, label: v.label, hue: v.hue ?? null, clear: v.clear ?? null, sticker: v.sticker, style: v.style, decor: v.decor,
-      fromName: v.fromName, toName: v.toName, replyTo: answers?.id ?? null,
+      fromName: v.fromName, toName: v.toName, replyTo: answers?.id ?? null, keyHash: sha(key), accountId: (await whoIs(db, req))?.id,
     });
-    if (voice) await db.insert(voices).values({ tapeId: id, ...voice });
+    if (voice) await db.insert(voices).values({ tapeId: id, keep: true, ...voice });
     if (answers) await db.insert(tapeEvents).values({ tapeId: answers.id, type: 'replied' });
-    return reply.status(201).send({ id });
+    return reply.status(201).send({ id, key });
   });
 
   // A mixtape: several songs, a title and a nickname. Its key goes back once, to the maker's browser; only its hash is kept.
@@ -70,8 +71,8 @@ export async function tapeRoutes(app: FastifyInstance, { db, check, indexHtml }:
     const voice = isPublic ? null : readVoice((req.body as { voice?: unknown }).voice);
     if (typeof voice === 'string') return reply.status(400).send({ error: voice, field: 'voice' });
     const id = randomBytes(12).toString('base64url'), key = randomBytes(24).toString('base64url');
-    await db.insert(tapes).values({ ...v, ...(isPublic ? { toName: '', note: '' } : {}), id, trackId: v.tracks[0], isPublic, keyHash: sha(key) });
-    if (voice) await db.insert(voices).values({ tapeId: id, ...voice });
+    await db.insert(tapes).values({ ...v, ...(isPublic ? { toName: '', note: '' } : {}), id, trackId: v.tracks[0], isPublic, keyHash: sha(key), accountId: (await whoIs(db, req))?.id });
+    if (voice) await db.insert(voices).values({ tapeId: id, keep: true, ...voice });
     return reply.status(201).send({ id, key });
   });
 
@@ -86,28 +87,29 @@ export async function tapeRoutes(app: FastifyInstance, { db, check, indexHtml }:
     if (!t) return reply.status(404).send({ error: 'This mixtape isn’t public anymore.' });
     const { trackId, tracks, sleeve, shell, words, label, hue, clear, sticker, style, decor } = t, { fromName, toName, note } = parsed.data;
     const id = randomBytes(12).toString('base64url'), key = randomBytes(24).toString('base64url');
-    await db.insert(tapes).values({ trackId, tracks, sleeve, shell, words, label, hue, clear, sticker, style, decor, fromName, toName, note, id, madeBy: t.fromName, keyHash: sha(key) });
-    if (voice) await db.insert(voices).values({ tapeId: id, ...voice });
+    await db.insert(tapes).values({ trackId, tracks, sleeve, shell, words, label, hue, clear, sticker, style, decor, fromName, toName, note, id, madeBy: t.fromName, keyHash: sha(key), accountId: (await whoIs(db, req))?.id });
+    if (voice) await db.insert(voices).values({ tapeId: id, keep: true, ...voice });
     await db.insert(tapeEvents).values({ tapeId: t.id, type: 'delivered' });
     return reply.status(201).send({ id, key });
   });
 
-  // The public ones, newest first, with their look, how often they were sent on and how often played this week: what the home page shows, no more.
+  // The public ones, today's mixes and then the newest, with their look, how often they were sent on and how often played this week: what the home page shows, no more.
   app.get('/api/mixtapes', async (_req, reply) => {
-    const rows = await db.select({ id: tapes.id, title: tapes.words, by: tapes.fromName, trackId: tapes.trackId, tracks: tapes.tracks, shell: tapes.shell, label: tapes.label, hue: tapes.hue, clear: tapes.clear, sticker: tapes.sticker, style: tapes.style, decor: tapes.decor }).from(tapes)
-      .where(and(eq(tapes.isPublic, true), eq(tapes.status, 'finished'))).orderBy(desc(tapes.createdAt)).limit(96);
+    const rows = await db.select({ id: tapes.id, title: tapes.words, by: tapes.fromName, trackId: tapes.trackId, tracks: tapes.tracks, shell: tapes.shell, label: tapes.label, hue: tapes.hue, clear: tapes.clear, sticker: tapes.sticker, style: tapes.style, decor: tapes.decor, pick: tapes.pick }).from(tapes)
+      .where(and(eq(tapes.isPublic, true), eq(tapes.status, 'finished'))).orderBy(sql`${tapes.pick} is null`, asc(tapes.pick), desc(tapes.createdAt)).limit(96); // today's mixes first
     const sums = rows.length ? await db.select({ id: tapeEvents.tapeId, type: tapeEvents.type, n: count() }).from(tapeEvents)
       .where(and(inArray(tapeEvents.tapeId, rows.map((r) => r.id)), or(eq(tapeEvents.type, 'delivered'), and(eq(tapeEvents.type, 'played'), gt(tapeEvents.at, new Date(Date.now() - 7 * 864e5)))))).groupBy(tapeEvents.tapeId, tapeEvents.type) : [];
     const sum = (id: string, type: string) => sums.find((s) => s.id === id && s.type === type)?.n ?? 0;
     return reply.header('cache-control', 'no-cache').send(rows.map((r) => ({ ...r, sent: sum(r.id, 'delivered'), plays: sum(r.id, 'played') })));
   });
 
-  /** The tape, if the request carries its maker's key. */
-  const mine = async (req: { params: { id: string }; headers: Record<string, unknown> }) => {
+  /** The tape, if its maker is logged in or the request carries its key. */
+  const mine = async (req: FastifyRequest<{ Params: { id: string } }>) => {
     const key = req.headers['x-tape-key'];
-    if (typeof key !== 'string' || !ID.test(req.params.id)) return null;
+    if (!ID.test(req.params.id)) return null;
     const [t] = await db.select().from(tapes).where(eq(tapes.id, req.params.id)).limit(1);
-    return t?.keyHash && timingSafeEqual(Buffer.from(t.keyHash), Buffer.from(sha(key))) ? t : null;
+    if (t?.accountId && t.accountId === (await whoIs(db, req))?.id) return t;
+    return typeof key === 'string' && t?.keyHash && timingSafeEqual(Buffer.from(t.keyHash), Buffer.from(sha(key))) ? t : null;
   };
   const few = { config: { rateLimit: { max: 60, timeWindow: '1 hour' } } };
   app.put<{ Params: { id: string }; Body: { public?: unknown } }>('/api/mixtapes/:id/public', few, async (req, reply) => {
@@ -125,6 +127,13 @@ export async function tapeRoutes(app: FastifyInstance, { db, check, indexHtml }:
     return reply.status(204).send();
   });
 
+  app.delete<{ Params: { id: string } }>('/api/mixtapes/:id/voice', few, async (req, reply) => {
+    const t = await mine(req);
+    if (!t) return reply.status(404).send({ error: 'Not found' });
+    await db.delete(voices).where(eq(voices.tapeId, t.id));
+    return reply.status(204).send();
+  });
+
   app.get<{ Params: { id: string } }>('/api/tapes/:id', async (req, reply) => {
     const t = await publicTape(db, req.params.id);
     return t ?? reply.status(404).send({ error: 'This tape isn’t here.' });
@@ -136,7 +145,7 @@ export async function tapeRoutes(app: FastifyInstance, { db, check, indexHtml }:
     const [v] = t?.voice ? await db.select().from(voices).where(eq(voices.tapeId, t.id)).limit(1) : [];
     if (!v) return reply.status(404).send({ error: 'No voice message' });
     const all = v.audio.length;
-    reply.type(v.type).header('accept-ranges', 'bytes').header('cache-control', 'private, max-age=3600');
+    reply.type(v.type).header('accept-ranges', 'bytes').header('cache-control', 'private, no-cache');
     const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
     if (!m || (!m[1] && !m[2])) return reply.send(v.audio);
     const start = m[1] ? Number(m[1]) : Math.max(0, all - Number(m[2]));
@@ -151,8 +160,11 @@ export async function tapeRoutes(app: FastifyInstance, { db, check, indexHtml }:
     if (type !== 'opened' && type !== 'played') return reply.status(400).send({ error: 'Unknown event' });
     const t = await publicTape(db, req.params.id);
     if (!t) return reply.status(404).send({ error: 'Not found' });
+    const me = await whoIs(db, req);
+    if (me && (await db.select({ a: tapes.accountId }).from(tapes).where(eq(tapes.id, t.id)))[0]?.a === me.id) return reply.status(204).send(); // its maker having a look
     await db.insert(tapeEvents).values({ tapeId: t.id, type });
-    if (type === 'played') await db.update(tapes).set({ firstPlayedAt: new Date() }).where(and(eq(tapes.id, t.id), isNull(tapes.firstPlayedAt)));
+    if (type === 'played' && (await db.update(tapes).set({ firstPlayedAt: new Date() }).where(and(eq(tapes.id, t.id), isNull(tapes.firstPlayedAt))).returning({ id: tapes.id })).length)
+      void tellPlayed(db, mail, t.id).catch((e) => req.log.error(e));
     return reply.status(204).send();
   });
 

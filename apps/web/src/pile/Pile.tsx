@@ -3,9 +3,7 @@ import { layFloor } from './floor';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { anyPile, belongs, EMOJI, getJSON, getTrack, getTracks, labelOf, newList, START, store, streamUrl, urlFor, type List, type Track } from './audius';
 import { Case, Cassette } from './Case';
-import logo from './logo.svg';
-import retro from './logo-retro.webp';
-import retroAvif from './logo-retro.avif';
+import logo from '../logo-white.svg';
 import loaderMoving from './loader.avif';
 import loaderStill from './loader-still.webp';
 import { SLOW } from './slow';
@@ -17,12 +15,13 @@ import { MAX, useRecorder, type VoiceTake } from '../tape/Voice';
 import { Dressed, useFinish, type MixOut, type Reply } from './Finish';
 import type { Mix as Mixtape } from '../home/data';
 import { windMs } from '../tape/wind';
-import { clearDraft, fits, getDraft, mins, moved, secsOf, setDraft, songCount, useDraft, useTracks } from './mix';
+import { clearDraft, fits, getDraft, mins, moved, secsOf, setDraft, songCount, startDraft, useDraft, useTracks } from './mix';
 import { Songs } from './Songs';
 import deckImg from './deck.webp';
 import { TAPE } from './tapeLayers';
 import keyDown from './key-down.webp';
 import { Footer } from '../Footer';
+import { useLikes } from '../home/data';
 import { PHONE, usePhone } from '../phone';
 import { Shelf } from './Shelf';
 import type { CratesHandle } from './Crates';
@@ -62,7 +61,7 @@ export function PilePage() {
   const [open, setOpen] = useState<Track | null>(null);
   const [openHue, setOpenHue] = useState<number>(); // the tape's own colour, so the cassette matches its case
   const flight = useRef<Flight | null>(null), shot = useRef<Shot | null>(null);
-  const [intro, setIntro] = useState(() => !/[?&](make|send)=/.test(location.search)); // the welcome (logo, steps, button) over the dimmed pile; any click puts it away
+  const [intro, setIntro] = useState(() => !/[?&](make|send|edit)=/.test(location.search)); // the welcome (logo, steps, button) over the dimmed pile; any click puts it away
   const [look, setLook] = useState<'crates' | 'pile' | 'grid'>('crates'); // the tapes in boxes, scattered, or in tidy rows (computers; phones and slow connections always have the stack)
   const phone = usePhone();
   const stack = phone || SLOW; // the lightest view: no covers, no 3D
@@ -91,7 +90,12 @@ export function PilePage() {
   const [mixing, setMixing] = useState(false), [nowId, setNow] = useState<string>();
   const now = mixSongs.find((t) => t.id === nowId) ?? mixSongs[0];
   const mixSent = useRef(false); // finished: closing it starts a new one
-  useEffect(() => { if (new URLSearchParams(location.search).has('make')) { setDraft({ on: true }); history.replaceState(history.state, '', '/songs'); } }, []);
+  const reopen = useRef(false); // from the home page or Your tapes: straight to the mixtape
+  useEffect(() => {
+    const q = new URLSearchParams(location.search); if (!q.has('make') && !q.has('edit')) return;
+    if (q.get('make') === 'new') startDraft(); else setDraft({ on: true });
+    reopen.current = q.has('edit') && !matchMedia(PHONE).matches; history.replaceState(history.state, '', '/songs');
+  }, []);
   const answered = () => { setReply(null); history.replaceState(history.state, '', '/songs'); };
   const [playing, setPlaying] = useState(false);
   const [sounding, setSounding] = useState(false); // audio actually coming out: drives the reels
@@ -374,6 +378,7 @@ export function PilePage() {
     if (!open) { visit.current = Date.now(); history.pushState({ step: 1, visit: visit.current }, ''); }
     dirty.current = false; setStep(1); setNow(mixSongs[0].id); setOpen(mixSongs[0]); setMixing(true);
   };
+  useEffect(() => { if (reopen.current && mixTracks.state === 'ok' && mixSongs.length) { reopen.current = false; openMix(); } }, [mixTracks.state, mixSongs.length]); // eslint-disable-line react-hooks/exhaustive-deps
   // A song clicked on the mixtape: the tape winds to it, then it plays. The song is started and held in the click, so iPhones let it play after.
   const playSong = (t: Track) => {
     const n = mixSongs.indexOf(t) - mixSongs.indexOf(now), a = audio.current!;
@@ -490,10 +495,11 @@ export function PilePage() {
       </div>
       {theBoxes}
       {stack && tracks && <Shelf label={labelOf(view)} tracks={tracks} onOpen={openCase} filters={(close) => filterBody(close, false)} xmas={view.startsWith('xmas:')} locked={intro || !!open} />}
+      {!intro && !open && <a href="/" className="corner" aria-label="mymixtape.fun, home"><img src={logo} alt="" /></a>}
       {intro && (
         <div className="intro" onClick={() => setIntro(false)}>
           <div className="in">
-            <picture><source srcSet={retroAvif} type="image/avif" /><img className="big-logo" src={retro} alt="mymixtape.fun" /></picture>
+            <img className="big-logo" src={logo} alt="mymixtape.fun" />
             <ol className="m-steps" aria-label="Making a tape">
               {M_STEPS.map((name, i) => <li key={name} aria-current={i === 0 ? 'step' : undefined}><b>{i + 1}</b>{name}</li>)}
             </ol>
@@ -507,7 +513,6 @@ export function PilePage() {
       )}
       {!stack && <div className={`dock${intro ? ' welcome' : ''}${open ? ' behind' : ''}`} inert={intro || !!open}>
         <div className="bar" ref={bar}>
-          <a href="/" aria-label="mymixtape.fun, home"><img className="logo" src={logo} alt="" /></a>
           <div className="views" role="group" aria-label="Show the tapes">
             <button type="button" aria-label="Boxes" aria-pressed={crates} onClick={() => setLook('crates')}>{BOXES}</button>
             <button type="button" aria-label="Scattered" aria-pressed={look === 'pile'} onClick={() => setLook('pile')}>
@@ -663,7 +668,7 @@ export function Ask({ onKeep, onThrow, mix }: { mix: boolean; onKeep: () => void
   return (
     <dialog ref={box} className="ask" aria-labelledby="ask-h" onCancel={(e) => { e.preventDefault(); onKeep(); }}>
       <h2 id="ask-h">{mix ? 'Close your mixtape?' : 'Throw this tape away?'}</h2>
-      <p>Your message and your design will be gone.{mix && ' Your songs stay on the tape.'}</p>
+      <p>{mix ? 'Your voice message will be gone. Everything else is saved.' : 'Your message and your design will be gone.'}</p>
       <div><button type="button" className="btn solid" autoFocus onClick={onKeep}>Keep working on it</button><button type="button" className="lnk" onClick={onThrow}>{mix ? 'Close it' : 'Throw it away'}</button></div>
     </dialog>
   );
@@ -700,6 +705,7 @@ export function Opened({ on, trouble, t, shot, hue, mix, add, playing, sounding,
     phase: r.recording ? 'rec' : take ? 'done' : 'ready', secs: r.secs, level: r.level, take: take?.secs ?? 0, heard, listening,
     onRec: record, onStop: () => (r.recording ? r.stop() : ear.current?.pause()), onPlay: () => { if (take && !listening) listen(); },
   } : undefined;
+  const loves = useLikes('mt-songs', 500);
   const m = t.secs ? `${Math.floor(t.secs / 60)}:${String(t.secs % 60).padStart(2, '0')}` : '';
   const pal = useCoverPalette(t.art), l = lookOf(t), phone = usePhone();
   // Steps 3 and 4 and the link take the deck's place; past step 2 a stray click outside doesn't throw the tape away (the X still does).
@@ -714,7 +720,7 @@ export function Opened({ on, trouble, t, shot, hue, mix, add, playing, sounding,
   const send = later ? fin.button
     : !rec2 && mix ? <button type="button" className="btn solid send under-case" onClick={mix.ids.length > 1 ? toSend : onShut}>{mix.ids.length > 1 ? 'Finish my mixtape →' : 'Add another song'}</button>
     : !rec2 && add?.on ? <button type="button" className="btn solid send under-case" onClick={onShut}>✓ Added. Pick another</button>
-    : !rec2 && add?.making ? <button type="button" className="btn solid send under-case" disabled={!add.room} onClick={add.put}>{add.room || add.busy ? 'Add to my mixtape' : 'Doesn’t fit: tape full'}</button>
+    : !rec2 && add?.making ? <button type="button" className="btn solid send under-case" disabled={!add.room} onClick={add.put}>{add.room || add.busy ? 'Add to my playlist' : 'Doesn’t fit: tape full'}</button>
     : !rec2 ? <button type="button" className="btn solid send under-case" onClick={toSend}>Send this song to{reply && reply.to.length < 9 ? ` ${reply.to}` : '…'}</button>
     : rec2.phase === 'rec' ? <button type="button" className="btn solid send under-case stop" onClick={r.stop}><i className="sq" aria-hidden="true" />Stop recording · {clock(r.secs).slice(1)}</button>
     : rec2.phase === 'done' ? <button type="button" className="btn solid send under-case" onClick={() => setStep(after)}>{nextUp}</button>
@@ -723,13 +729,13 @@ export function Opened({ on, trouble, t, shot, hue, mix, add, playing, sounding,
     <div className="rec-links">
       {add.on ? <><button type="button" className="lnk" onClick={add.open}>Open my mixtape</button> · <button type="button" className="lnk" onClick={add.off}>Take it off</button></>
         : add.making ? <button type="button" className="lnk" onClick={toSend}>Send only this song to a friend</button>
-        : <button type="button" className="lnk" onClick={add.put}>Or start a mixtape with it</button>}
+        : <button type="button" className="lnk" onClick={add.put}>Or add it to my playlist</button>}
     </div>
   ) : (
     <div className="rec-links">
       {rec2.phase === 'ready' && <>
         <button type="button" className="lnk" onClick={() => { setTake(null); setStep(after); }}>Skip, no message</button>
-        <small>By pressing REC you agree your message is kept with the tape for 60 days. We’ll ask to use your microphone. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></small>
+        <small>By pressing REC you agree your message is kept with the tape until you delete it. We’ll ask to use your microphone. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></small>
       </>}
       {rec2.phase === 'rec' && <span className="dim">Stops by itself at {clock(MAX).slice(1)}</span>}
       {rec2.phase === 'done' && <><button type="button" className="lnk" onClick={listen}>{listening ? '❚❚ Pause' : '▶ Listen back'}</button> · <button type="button" className="lnk" onClick={record}>↺ Record again</button></>}
@@ -752,6 +758,7 @@ export function Opened({ on, trouble, t, shot, hue, mix, add, playing, sounding,
     <span className="sub">
       <a href={t.url} target="_blank" rel="noopener">View on Audius</a> · {m} · {t.genre}
       {t.mood ? ` · ${EMOJI[t.mood] || ''} ${t.mood}` : ''}
+      {' · '}<button type="button" className="lnk" aria-pressed={loves.likes.includes(t.id)} onClick={() => loves.flip(t.id)}>{loves.likes.includes(t.id) ? '♥ Liked' : '♡ Like'}</button>
     </span>
   );
   // Phone: the deck edge to edge at the top (the cassette comes up into it from the bottom), then on black: the four steps, send, close.

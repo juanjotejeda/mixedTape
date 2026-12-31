@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { desc, eq, gt, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { AUDIUS_KEY } from '@mixedtape/shared';
 import type { Usage, budget } from './budget';
@@ -71,6 +71,20 @@ export async function adminRoutes(app: FastifyInstance, { db, password, check }:
     if (!Number.isInteger(id)) return reply.status(404).send();
     const r = await db.update(reports).set({ handled: true }).where(eq(reports.id, id)).returning({ id: reports.id });
     return reply.status(r.length ? 204 : 404).send();
+  });
+
+  // Today's mixes: which public mixtapes, in which order. None chosen: the home page shows the newest.
+  const pub = and(eq(tapes.isPublic, true), eq(tapes.status, 'finished'));
+  app.get('/api/admin/mixtapes', limit, async () =>
+    (await db.select({ id: tapes.id, title: tapes.words, by: tapes.fromName, tracks: tapes.tracks, at: tapes.createdAt, pick: tapes.pick }).from(tapes).where(pub).orderBy(desc(tapes.createdAt)).limit(500)).map(({ tracks, ...t }) => ({ ...t, songs: tracks.length })));
+  app.put<{ Body: { ids?: unknown } }>('/api/admin/picks', limit, async (req, reply) => {
+    const ids = req.body?.ids;
+    if (!Array.isArray(ids) || ids.length > 8 || new Set(ids).size !== ids.length || !ids.every((i) => typeof i === 'string' && i.length <= 32)) return reply.status(400).send({ error: 'Choose up to 8 mixtapes' });
+    await db.transaction(async (tx) => {
+      await tx.update(tapes).set({ pick: null }).where(sql`${tapes.pick} is not null`);
+      for (const [i, id] of ids.entries()) await tx.update(tapes).set({ pick: i }).where(and(eq(tapes.id, id), pub));
+    });
+    return reply.status(204).send();
   });
 
   const allWishes = () => db.select().from(wishes).orderBy(desc(wishes.at));

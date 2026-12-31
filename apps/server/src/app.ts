@@ -5,10 +5,11 @@ import Fastify from 'fastify';
 import helmet from '@fastify/helmet';
 import fastifyStatic from '@fastify/static';
 import rateLimit from '@fastify/rate-limit';
+import { accountRoutes, type Mailing } from './accounts';
 import type { Db } from './db';
 import { adminRoutes, audiusUsage } from './admin';
 import { budget, nextMonth } from './budget';
-import { anyPile, PAGES, urlFor } from '@mixedtape/shared';
+import { anyPile, ORIGIN, PAGES, urlFor } from '@mixedtape/shared';
 import { llms, robots, sitemap, withPage } from './seo';
 import { readIndex, tapeRoutes } from './tapes';
 
@@ -20,8 +21,8 @@ export function withStart(html: string, key: string) {
   return html.replace('<head>', () => `<head>\n    <meta name="start" content="${esc(key)}">${key && `\n    <link rel="preload" as="fetch" crossorigin="anonymous" href="${esc(urlFor(key))}">`}`);
 }
 
-type Options = { logger?: boolean; db?: Db; adminPassword?: string; sitePassword?: string; audiusUsage?: typeof audiusUsage };
-export function buildApp({ logger = false, db, adminPassword, sitePassword, audiusUsage: usage }: Options = {}) {
+type Options = { logger?: boolean; db?: Db; adminPassword?: string; sitePassword?: string; mail?: Mailing; audiusUsage?: typeof audiusUsage };
+export function buildApp({ logger = false, db, adminPassword, sitePassword, mail = { site: ORIGIN }, audiusUsage: usage }: Options = {}) {
   const app = Fastify({ logger, trustProxy: true });
 
   // Staging only (SITE_PASSWORD set): the whole site sits behind the browser's login box and stays out of search engines.
@@ -68,7 +69,8 @@ export function buildApp({ logger = false, db, adminPassword, sitePassword, audi
   // Unknown usage unless given one (index.ts passes the real check), so tests never call Audius.
   const check = budget(usage ?? (async () => null));
   app.get('/api/status', async () => ({ locked: (await check()).level === 'locked', back: nextMonth() }));
-  if (db) app.register(tapeRoutes, { db, check, indexHtml: readIndex(`${webDist}/index.html`) });
+  if (db) app.register(accountRoutes, { db, mail });
+  if (db) app.register(tapeRoutes, { db, mail, check, indexHtml: readIndex(`${webDist}/index.html`) });
   if (db) app.register(adminRoutes, { db, password: adminPassword, check });
 
   // Unbuilt routes answer 501 until their part is done.
@@ -96,11 +98,12 @@ export function buildApp({ logger = false, db, adminPassword, sitePassword, audi
     app.get('/sitemap.xml', (_req, reply) => reply.type('application/xml').send(sitemap));
     app.get('/llms.txt', (_req, reply) => reply.type('text/plain; charset=utf-8').send(llms));
     // The web app routes itself: any other path gets index.html, and stays out of search engines. Only the app's own pages are a 200.
+    const unseen = index.replace(/<script[^>]*umami[^>]*><\/script>/, ''); // the log-in link is secret: no visit counting on its page
     app.setNotFoundHandler((req, reply) => {
       const path = req.url.split('?')[0].replace(/(.)\/+$/, '$1');
       if (path in PAGES) return reply.redirect(path, 301);
-      return reply.status(/^\/(make|sent|tapes|admin|t\/[\w-]{1,32}|artist\/\w{1,32})$/.test(path) ? 200 : 404)
-        .type('text/html').header('cache-control', 'no-cache').header('x-robots-tag', 'noindex').send(index);
+      return reply.status(/^\/(make|sent|tapes|login|account|admin|t\/[\w-]{1,32}|artist\/\w{1,32})$/.test(path) ? 200 : 404)
+        .type('text/html').header('cache-control', 'no-cache').header('x-robots-tag', 'noindex').send(path === '/login' ? unseen : index);
     });
   }
 
