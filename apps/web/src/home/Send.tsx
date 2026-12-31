@@ -2,10 +2,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Track } from '../pile/audius';
 import { Ask, Opened } from '../pile/Pile';
+import type { Reply } from '../pile/Finish';
 import type { Mix } from './data';
 
 /** `mix`: a public mixtape, sent on as its maker made it (so no step 3, customizing). Each step is a place in the browser's history, as when picking a song. */
-export function Send({ t, hue, mix, onClose }: { t: Track; hue?: number; mix?: Mix; onClose: () => void }) {
+export function Send({ t, hue, mix, reply = null, onSent, onClose }: { t: Track; hue?: number; mix?: Mix; reply?: Reply | null; onSent?: () => void; onClose: () => void }) {
   const [step, setStep] = useState(2), [asking, setAsking] = useState(false), dirty = useRef(false), thrown = useRef(false);
   const deep = (n: number) => (mix && n > 2 ? n - 2 : n - 1); // how many entries in the history
   const shut = () => { if (dirty.current) setAsking(true); else history.go(-deep(step)); };
@@ -26,7 +27,7 @@ export function Send({ t, hue, mix, onClose }: { t: Track; hue?: number; mix?: M
   }, []);
   const none = () => {};
   return <div className="hm-over">
-    <Opened trouble={null} t={t} hue={hue} on={mix} shot={null} playing={false} sounding={false} wind={null} onToggle={none} onSkip={none} onQuiet={none} onSent={none} onShut={shut} step={step} setStep={go} reply={null} dirty={dirty} />
+    <Opened trouble={null} t={t} hue={hue} on={mix} shot={null} playing={false} sounding={false} wind={null} onToggle={none} onSkip={none} onQuiet={none} onSent={onSent ?? none} onShut={shut} step={step} setStep={go} reply={reply} dirty={dirty} />
     {asking && <Ask onKeep={() => setAsking(false)} onThrow={() => { thrown.current = true; history.go(-deep(step)); }} />}
   </div>;
 }

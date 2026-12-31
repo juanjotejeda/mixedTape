@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Footer } from './Footer';
+import { Page } from './home/Shell';
 import { START } from './pile/audius';
-import logo from './logo.svg';
 
 type Status = { locked: boolean; back: string };
 
@@ -18,12 +18,10 @@ export function Break({ children }: { children: ReactNode }) {
   const back = new Date(`${s.back}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
   return (
     <>
-      <section className="wrap break">
-        <img src={logo} alt="mymixtape.fun" />
-        <h1>We’re taking a short break</h1>
-        <p className="lede">So many tapes were made this month that we’ve used up our music for now. New tapes are back on {back}.</p>
-        <p className="lede">Got a tape from a friend? Open its link: it still plays.</p>
-      </section>
+      <Page title="We’re taking a short break">
+        <p className="hm-say">So many tapes were made this month that we’ve used up our music for now. New tapes are back on {back}.</p>
+        <p className="hm-say">Got a tape from a friend? Open its link: it still plays.</p>
+      </Page>
       <Footer />
     </>
   );

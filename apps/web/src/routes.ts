@@ -3,9 +3,7 @@ export type Page = { name: string; title: string; tapeId?: string };
 
 const pages: Record<string, string> = {
   '/': 'Home',
-  '/songs': 'The pile',
-  '/make': 'Make the tape',
-  '/sent': 'Your tape is ready',
+  '/songs': 'Send one song',
   '/tapes': 'Your tapes',
   '/login': 'Log in',
   '/signup': 'Create your account',

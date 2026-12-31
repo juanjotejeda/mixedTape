@@ -1,13 +1,14 @@
 // The home page and the artist pages. One player for both: going from one to the other keeps the tape playing.
 import { useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from 'react';
-import { MOODS } from '@mixedtape/shared';
+import { MOODS, PAGES } from '@mixedtape/shared';
 import { Footer } from '../Footer';
 import { Paged, pageHref, PAGERS } from '../Paged';
 import { usePhone } from '../phone';
-import { anyPile, belongs, GENRES, getJSON, labelOf, newList, NO_COVER, store, streamUrl, urlFor, type Artist, type Track } from '../pile/audius';
+import { anyPile, belongs, GENRES, getJSON, labelOf, newList, NO_COVER, START, store, streamUrl, urlFor, type Artist, type Track } from '../pile/audius';
 import { Case, Cassette, nextMirror } from '../pile/Case';
 import { Filters, isPick, MIXES } from '../pile/Filters';
 import { insertAfter, primeSounds } from '../pile/insert';
+import type { Reply } from '../pile/Finish';
 import { mins, secsOf, songCount, useTracks } from '../pile/mix';
 import { labelFor, useCoverPalette } from '../pile/palette';
 import { TapeDeck, Ticker, type Wind } from '../pile/Pile';
@@ -33,8 +34,8 @@ type Now = { key: string; title: string; by: string; ids: string[]; mix?: Mix };
 const ofMix = (m: Mix): Now => ({ key: m.id, title: m.title, by: m.by, ids: m.tracks, mix: m });
 const ofSong = (t: Track): Now => ({ key: `s:${t.id}`, title: t.title, by: t.artist, ids: [t.id] });
 
-type Loc = { artist?: string; see: string; q: string; pick: string; kind: string };
-const where = (): Loc => { const p = new URLSearchParams(location.search), pick = p.get('pick') ?? ''; return { artist: /^\/artist\/(\w{1,32})\/?$/.exec(location.pathname)?.[1], see: p.get('see') ?? '', q: p.get('q') ?? '', pick: isPick(pick) ? pick : '', kind: p.get('kind') ?? '' }; };
+type Loc = { artist?: string; send: boolean; see: string; q: string; pick: string; kind: string };
+const where = (): Loc => { const p = new URLSearchParams(location.search), pick = p.get('pick') ?? ''; return { send: /^\/songs\/?$/.test(location.pathname), artist: /^\/artist\/(\w{1,32})\/?$/.exec(location.pathname)?.[1], see: p.get('see') ?? '', q: p.get('q') ?? '', pick: isPick(pick) ? pick : '', kind: p.get('kind') ?? '' }; };
 
 /** A cassette as its maker dressed it. Empty until its cover's colours are known, so it never changes colour on screen. */
 function Tape({ now, wait }: { now: Now; wait?: boolean }) {
@@ -63,7 +64,7 @@ export function Listen() {
   /** Links to these pages change the page without stopping the music. */
   const follow = (e: MouseEvent) => {
     const a = (e.target as Element).closest?.('a'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const href = a.getAttribute('href')!; if (/^\/(\?(see|q|pick)=|artist\/|$)/.test(href)) { e.preventDefault(); go(href); }
+    const href = a.getAttribute('href')!; if (/^\/(\?(see|q|pick)=|artist\/|songs\?send=1|$)/.test(href)) { e.preventDefault(); go(href); }
   };
 
   // ---- The public mixtapes ----
@@ -71,7 +72,7 @@ export function Listen() {
   const load = () => { setList(undefined); fetch('/api/mixtapes').then((r) => (r.ok ? r.json() : null), () => null).then(setList); };
   useEffect(load, []);
   const { today, trending, worth, house } = useMemo(() => shelves(list ?? [], !LIVE), [list]);
-  const shown = useMemo(() => (loc.see || loc.q ? list ?? [] : [...today, ...trending.slice(0, 6), ...worth.slice(0, 3), ...house]), [list, today, trending, worth, house, loc.see, loc.q]);
+  const shown = useMemo(() => (loc.send ? NOMIX : loc.see || loc.q ? list ?? [] : [...today, ...trending.slice(0, 6), ...worth.slice(0, 3), ...house]), [list, today, trending, worth, house, loc.see, loc.q, loc.send]);
   // Whole tapes for what's on the page (their length, their artists); in the long lists only the covers.
   const want = useMemo(() => [...new Set(loc.see || loc.q ? shown.map((m) => m.trackId) : shown.flatMap((m) => m.tracks))], [shown, loc.see, loc.q]);
   const known = useTracks(want);
@@ -79,7 +80,8 @@ export function Listen() {
 
   // ---- The player ----
   const [picked, setPicked] = useState<Now>();
-  const now = picked ?? (today[0] && ofMix(today[0]));
+  const [top, setTop] = useState<Track>(); // sending a song: the first of the list waits in the player
+  const now = picked ?? (loc.send ? top && ofSong(top) : today[0] && ofMix(today[0]));
   const tape = useTracks(now?.ids ?? NONE), songs = tape.songs.filter((t) => !!t);
   const [at, setAt] = useState<string>();
   const song = songs.find((t) => t.id === at) ?? songs[0];
@@ -150,23 +152,35 @@ export function Listen() {
   const [sending, setSending] = useState<Now>();
   const send = (what: Now) => { halt(); quiet(); history.pushState({ send: 2 }, ''); setSending(what); };
 
+  // "Send one back": the song goes to whoever sent this tape. The names come from the server, so they never sit in an address.
+  const [reply, setReply] = useState<Reply | null>(null);
+  useEffect(() => {
+    const id = loc.send && new URLSearchParams(location.search).get('reply');
+    if (id) fetch(`/api/tapes/${encodeURIComponent(id)}`).then((r) => (r.ok ? r.json() : null)).then((t) => t && setReply({ id: t.id, to: t.fromName, from: t.toName })).catch(() => {}); // unknown tape: a normal visit
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const answered = () => { setReply(null); history.replaceState(history.state, '', '/songs?send=1'); };
+  useEffect(() => { if (!loc.artist) document.title = PAGES[loc.send ? '/songs' : '/'].title; }, [loc.send, loc.artist]);
+  const [begin] = useState(() => (START && isPick(START) ? START : anyPile())); // the list the server already asked for, or a surprise
+
   // Mixtapes are made on computers for now; a phone offers a song instead.
   const { tools, toast, draft, open } = useTools();
-  const make = phone ? { href: '/songs?send=1', children: 'Send a song' } : open ? { href: '/songs?edit=1', children: <><b><b className="cut">{draft.title.trim() || 'My mixtape'}</b> ({draft.songs.length})</b></>, title: 'Open your mixtape' } : { href: '/songs?make=1', children: 'Make a mixtape' };
+  const make = phone ? { href: '/songs?send=1', children: 'Send a song' } : open ? { href: '/songs?edit=1', children: 'Continue your mixtape', title: `${draft.title.trim() || 'My mixtape'}, ${songCount(draft.songs.length)}` } : { href: '/songs?make=1', children: 'Make a mixtape' };
   const p: Shelf = { is, put, likes, flip, stop: halt, sample, taste };
-  const find = <div className="hm-seek"><Search key={loc.q} q={loc.q} go={go} /><Filter view={loc.see === 'mixtapes' ? MIXES : loc.pick} mixes={!!list?.length} go={go} /></div>;
+  // While choosing a song to send, the search and the filter stay on that page.
+  const goIn = (href: string) => go(loc.send ? href.replace(/^\/\??/, (m) => (m === '/?' ? '/songs?send=1&' : '/songs?send=1')) : href);
+  const find = <div className="hm-seek"><Search key={loc.q} q={loc.q} go={goIn} songs={loc.send} /><Filter view={loc.see === 'mixtapes' ? MIXES : loc.pick || (loc.send && !loc.q ? begin : '')} mixes={!loc.send && !!list?.length} go={goIn} /></div>;
   const player2 = { player, reels, say, on, toggle, skip };
   return (<ToolsAt value={tools}>
     <div className="hm" inert={!!sending}>
-      <div className="hm-page" onClick={follow}>
+      <div className={`hm-page${loc.send ? ' choosing' : ''}`} onClick={follow}>
         <Mark />
-        <Rail at={loc.artist || loc.q || loc.pick ? undefined : loc.see ? `/?see=${loc.see}` : '/'} />
+        <Rail at={loc.send ? '/songs?send=1' : loc.artist || loc.q || loc.pick ? undefined : loc.see ? `/?see=${loc.see}` : '/'} />
         {loc.artist ? <ArtistPage key={loc.artist} id={loc.artist} mixes={list ?? []} find={find} make={make} p={p} playSong={(t) => (is(`s:${t.id}`) || (on && song?.id === t.id) ? halt() : put(ofSong(t)))} nowSong={on ? song?.id : undefined}>
           {now && <Rack ref={deck} now={now} {...player2} />}
         </ArtistPage> : <>
           <section className="hm-deck" aria-label="Player" ref={deck}>
-            <p className="hm-by">{!now ? list === undefined ? 'Loading today’s mixtape…' : 'The player' : `${now.mix ? today.some((m) => m.id === now.key) ? 'Today’s mixtape' : 'Mixtape' : 'Song'}, by ${now.by}`}</p>
-            <h1 title={now?.title}>{now?.title ?? (list === undefined ? '\u00a0' : 'No tape in yet')}</h1>
+            <p className="hm-by">{!now ? list === undefined && !loc.send ? 'Loading today’s mixtape…' : 'The player' : `${now.mix ? today.some((m) => m.id === now.key) ? 'Today’s mixtape' : 'Mixtape' : 'Song'}, by ${now.by}`}</p>
+            <h1 title={now?.title}>{now?.title ?? (list === undefined || loc.send ? '\u00a0' : 'No tape in yet')}</h1>
             <div className="m-deck">
               <TapeDeck t={song ?? BLANK} first={first} playing={on} wind={wind} onToggle={toggle} onSkip={skip} songs={songs.length > 1} say={say} className={reels} recTip={phone ? 'Send a song with your own message' : 'Record a message on your own mixtape'}>
                 {now && <div className="slot" key={now.key}><Tape now={now} wait /></div>}
@@ -181,8 +195,9 @@ export function Listen() {
             {now && <div className="hm-small">{song && <a href={song.url} target="_blank" rel="noopener">View this song on Audius</a>}{now.mix && <Report key={now.key} id={now.mix.id} />}</div>}
           </section>
           <main>
-            <div className="hm-top">{find}<div><Pill {...make} /><You /></div></div>
-            {list === null ? <p className="hm-say">The mixtapes didn’t load. <button type="button" onClick={load}>Try again</button></p>
+            <div className="hm-top">{find}<div>{!(loc.send && phone) && <Pill {...make} />}<You /></div></div>
+            {loc.send ? <Choose key={loc.q ? `q:${loc.q}` : loc.pick || begin} pick={loc.q ? `q:${loc.q}` : loc.pick || begin} to={reply?.to} p={p} onTop={setTop} send={(t) => send(ofSong(t))} />
+              : list === null ? <p className="hm-say">The mixtapes didn’t load. <button type="button" onClick={load}>Try again</button></p>
               : loc.q ? <Results key={loc.q} q={loc.q} list={list} p={p} />
               : loc.pick ? <Picked key={loc.pick} pick={loc.pick} p={p} />
               : loc.see ? <All see={loc.see} kind={loc.kind} go={go} list={list} trending={trending} worth={worth} p={p} />
@@ -193,16 +208,16 @@ export function Listen() {
       </div>
     </div>
     <div onClick={follow} inert={!!sending}><Footer /></div>
-    {sending && store.byId.get(sending.ids[0]) && <Send t={store.byId.get(sending.ids[0])!} mix={sending.mix} hue={sending.mix ? undefined : spineLook(store.byId.get(sending.ids[0])!.i).colours.h} onClose={() => setSending(undefined)} />}
+    {sending && store.byId.get(sending.ids[0]) && <Send t={store.byId.get(sending.ids[0])!} mix={sending.mix} hue={sending.mix ? undefined : spineLook(store.byId.get(sending.ids[0])!.i).colours.h} reply={sending.mix ? null : reply} onSent={answered} onClose={() => setSending(undefined)} />}
     {toast}
   </ToolsAt>);
 }
 const NONE: string[] = [], NOMIX: Mix[] = [], BLANK = { id: '', title: '', artist: '' } as Track;
 type Shelf = { is: (key: string) => boolean; put: (n: Now, id?: string) => void; sample: (m: Mix) => void; taste?: { key: string; at: number }; likes: string[]; flip: (id: string) => void; stop: () => void };
 
-function Search({ q, go }: { q: string; go: (href: string) => void }) {
+function Search({ q, go, songs }: { q: string; go: (href: string) => void; songs?: boolean }) {
   const find = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const v = String(new FormData(e.currentTarget).get('find') ?? '').trim(); go(v ? `/?${new URLSearchParams({ q: v })}` : '/'); };
-  return <form role="search" className="hm-find" onSubmit={find}><Ic n="find" s={20} /><input name="find" type="search" maxLength={80} defaultValue={q} placeholder="Mood, artist or mixtape" aria-label="Search for a mood, artist or mixtape" autoComplete="off" /></form>;
+  return <form role="search" className="hm-find" onSubmit={find}><Ic n="find" s={20} /><input name="find" type="search" maxLength={80} defaultValue={q} placeholder={songs ? 'Song or artist' : 'Mood, artist or mixtape'} aria-label={songs ? 'Search for a song or artist' : 'Search for a mood, artist or mixtape'} autoComplete="off" /></form>;
 }
 
 /** The filters, opening down from their button. The search sits right beside it, so the panel has none of its own. */
@@ -231,24 +246,43 @@ const Kinds = ({ at, go }: { at?: string; go: (href: string) => void }) => <Drop
 /** Songs, ten to a page: they end level with the bottom of the player beside them. */
 const Songs = ({ songs, row }: { songs: Track[]; row: (t: Track) => ReactNode }) => <Paged as="ol" className="hm-list" rows={10} items={songs} row={row} />;
 
-/** The songs of a filter. */
-function Picked({ pick, p }: { pick: string; p: Shelf }) {
-  const [songs, set] = useState<Track[] | null>(), [again, setAgain] = useState(0), name = labelOf(pick);
+/** The songs of a filter or a search. null: Audius didn't answer. */
+function useSongs(pick: string) {
+  const [songs, set] = useState<Track[] | null>(), [again, setAgain] = useState(0);
   useEffect(() => {
     let gone = false; set(undefined);
     void getJSON(urlFor(pick), 2).then((raw) => { const L = newList(); store.shape((raw ?? []).filter((t) => belongs(pick, t.title)), L); if (!gone) set(raw && L.tracks); });
     return () => { gone = true; };
   }, [pick, again]);
+  return { songs, retry: () => setAgain(again + 1) };
+}
+const NoSongs = ({ songs, retry }: ReturnType<typeof useSongs>) => <p className="hm-say">{songs === undefined ? 'Loading…' : songs ? 'Audius has no songs for this one right now. Try another filter.' : <>Audius didn’t answer. <button type="button" onClick={retry}>Try again</button></>}</p>;
+const songsOf = (pick: string) => (/^(genre|mood|trend):/.test(pick) ? `${labelOf(pick)} songs` : labelOf(pick));
+
+/** Send one song: a click plays it, Send starts sending it. `to`: who gets it, when it's an answer. */
+function Choose({ pick, to, p, onTop, send }: { pick: string; to?: string; p: Shelf; onTop: (t: Track) => void; send: (t: Track) => void }) {
+  const got = useSongs(pick), { songs } = got;
+  useEffect(() => { if (songs?.[0]) onTop(songs[0]); }, [songs]); // eslint-disable-line react-hooks/exhaustive-deps
   return <>
-    <Head title={/^(genre|mood|trend):/.test(pick) ? `${name} songs` : name}><a href="/">Clear filter</a></Head>
+    <div className="hm-lead"><h2>{to ? `Pick a song for ${to}` : 'Send one song'}</h2><p>Pick a song, add a message if you like, and get a link for your friend. It’s free, and you don’t need an account.</p></div>
+    <Head title={pick.startsWith('q:') ? `Songs for “${labelOf(pick)}”` : songsOf(pick)}>{pick.startsWith('q:') && <a href="/songs?send=1">Clear search</a>}</Head>
+    {songs?.length ? <Songs songs={songs} row={(t) => <Row key={t.id} t={t} on={p.is(`s:${t.id}`)} play={() => (p.is(`s:${t.id}`) ? p.stop() : p.put(ofSong(t)))} more={<button type="button" className="soft go1" aria-label={`Send ${t.title}`} onClick={() => send(t)}>Send</button>} />} /> : <NoSongs {...got} />}
+  </>;
+}
+
+/** The songs of a filter. */
+function Picked({ pick, p }: { pick: string; p: Shelf }) {
+  const got = useSongs(pick), { songs } = got;
+  return <>
+    <Head title={songsOf(pick)}><a href="/">Clear filter</a></Head>
     {songs?.length ? <Songs songs={songs} row={(t) => <Row key={t.id} t={t} on={p.is(`s:${t.id}`)} play={() => (p.is(`s:${t.id}`) ? p.stop() : p.put(ofSong(t)))} />} />
-      : <p className="hm-say">{songs === undefined ? 'Loading…' : songs ? 'Audius has no songs for this one right now. Try another filter.' : <>Audius didn’t answer. <button type="button" onClick={() => setAgain(again + 1)}>Try again</button></>}</p>}
+      : <NoSongs {...got} />}
   </>;
 }
 
 /** A song: the round button and the row play it, the artist's name goes to their page. */
-function Row({ t, on, play, sub }: { t: Track; on: boolean; play: () => void; sub?: ReactNode }) {
-  return <Line title={t.title} time={len(t.secs)} on={on} play={play} more={<SongTools t={t} />}>{sub ?? (t.by ? <a href={`/artist/${t.by.id}`}>{t.artist}</a> : t.artist)}</Line>;
+function Row({ t, on, play, sub, more = <SongTools t={t} /> }: { t: Track; on: boolean; play: () => void; sub?: ReactNode; more?: ReactNode }) {
+  return <Line title={t.title} time={len(t.secs)} on={on} play={play} more={more}>{sub ?? (t.by ? <a href={`/artist/${t.by.id}`}>{t.artist}</a> : t.artist)}</Line>;
 }
 const Line = ({ title, time, on, play, more, children }: { more?: ReactNode; title: string; time: string; on: boolean; play: () => void; children: ReactNode }) => (
   <li className="hm-row"><button type="button" className="dot" aria-label={`${on ? 'Stop' : 'Play'} ${title}`} aria-pressed={on} onClick={play}><Tri /></button><span><b>{title}</b><i>{children}</i></span><span className="time">{time}</span>{more}</li>

@@ -1,5 +1,7 @@
 // Legal pages (PRD I-7). Not legal advice: have a privacy lawyer review before public launch (Part 5).
 // The operator's details below are shown publicly, as the law requires for the legal notice.
+import { Info } from '../home/Info';
+
 const OWNER = {
   name: 'Juan Tejeda',
   business: 'AdaptiveFrame',
@@ -9,12 +11,10 @@ const OWNER = {
 const UPDATED = '31 December 2026';
 
 const Mail = () => <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>;
-const Page = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="wrap legal"><h1>{title}</h1>{children}<p className="credits">Last updated {UPDATED}.</p></section>
-);
+const Page = ({ children, ...page }: Parameters<typeof Info>[0]) => <Info {...page}>{children}<p className="small">Last updated {UPDATED}.</p></Info>;
 
 export const ImprintPage = () => (
-  <Page title="Legal notice">
+  <Page at="/imprint" title="Legal notice" says="Who we are" hue={140}>
     <p>{OWNER.name}<br />{OWNER.business}<br />{OWNER.address.map((l) => <span key={l}>{l}<br /></span>)}</p>
     <p>Email: <Mail /></p>
     <p>Responsible for the content: {OWNER.name}, address as above.</p>
@@ -22,8 +22,8 @@ export const ImprintPage = () => (
 );
 
 export const PrivacyPage = () => (
-  <Page title="Privacy policy">
-    <p className="lede">mymixtape.fun keeps as little as it can: no ads, and an account only if you make mixtapes. Analytics cookies only if you allow them.</p>
+  <Page at="/privacy" title="Privacy policy" says="As little as we can" hue={268}>
+    <p className="info-lead">mymixtape.fun keeps as little as it can: no ads, and an account only if you make mixtapes. Analytics cookies only if you allow them.</p>
 
     <h2>Who is responsible</h2>
     <p>{OWNER.name} ({OWNER.business}), {OWNER.address.join(', ')}. Email: <Mail />.</p>
@@ -74,7 +74,7 @@ export const PrivacyPage = () => (
       Legal basis: our legitimate interest in a secure service (Art. 6(1)(f) GDPR).</p>
 
     <h2>Music from Audius</h2>
-    <p>Songs, titles and artwork come straight from Audius. When you look through the pile or play a tape, your browser connects to
+    <p>Songs, titles and artwork come straight from Audius. When you look through the songs or play a tape, your browser connects to
       Audius in the USA, which sees your IP address. We don’t store any of it. See the{' '}
       <a href="https://audius.co/legal/privacy-policy" target="_blank" rel="noopener">Audius Privacy Policy</a> and{' '}
       <a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">Audius API Terms</a>.</p>
@@ -104,7 +104,7 @@ export const PrivacyPage = () => (
 );
 
 export const TermsPage = () => (
-  <Page title="Terms">
+  <Page at="/terms" title="Terms" says="Play nice" hue={24}>
     <h2>What mymixtape.fun is</h2>
     <p>A free website to send one song with a note to a friend as a link, or to make a mixtape with several songs. Anyone who has the link can open the tape.
       Everyone can find a mixtape you make public.</p>
