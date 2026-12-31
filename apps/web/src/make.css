@@ -253,7 +253,8 @@ input.hue.off::-moz-range-thumb{opacity:0}
 /* Your tapes: each cassette as it was sent, with its state beside it. */
 .mine section+section{margin-top:56px}
 .mine h2{margin:0}
-.my-tapes{list-style:none;margin:24px 0 32px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:36px 40px}
+.mine .my-tapes{margin:24px 0 32px}
+.my-tapes{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:36px 40px}
 .my-tapes li{display:grid;grid-template-columns:170px 1fr;gap:20px;align-items:start}
 .my-tapes .my-cass{min-height:104px;filter:drop-shadow(0 10px 12px #0003)}
 .my-tapes .cass{width:100%}

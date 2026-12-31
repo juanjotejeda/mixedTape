@@ -7,7 +7,7 @@ import { draftShape, nickname } from '@mixedtape/shared';
 import { schema, type Db } from './db';
 import type { Post } from './mail';
 
-const { accounts, loginLinks, sessions, drafts, tapes } = schema;
+const { accounts, loginLinks, sessions, drafts, tapes, voices } = schema;
 const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR, LINK = 30 * MIN, STAY = 90 * DAY;
 const PER_DAY = 250, MAX_DRAFTS = 50; // ponytail: a fixed cap on log-in emails a day, so nobody can use up the email service
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
@@ -144,7 +144,9 @@ export async function accountRoutes(app: FastifyInstance, { db, mail: { post, sh
   });
   app.delete<{ Params: { id: string } }>('/api/me/drafts/:id', limit(120), async (req, reply) => {
     const a = await mine(req, reply); if (!a) return reply;
-    await db.delete(drafts).where(and(eq(drafts.accountId, a.id), eq(drafts.id, req.params.id)));
+    const [d] = await db.delete(drafts).where(and(eq(drafts.accountId, a.id), eq(drafts.id, req.params.id))).returning();
+    const ids = d?.data.voices?.map((v) => v.id) ?? [];
+    if (ids.length) await db.delete(voices).where(and(inArray(voices.id, ids), eq(voices.accountId, a.id), isNull(voices.tapeId))); // the ones on a tape by now stay
     return reply.status(204).send();
   });
 }
@@ -152,8 +154,8 @@ export async function accountRoutes(app: FastifyInstance, { db, mail: { post, sh
 /** One email, the first time a friend plays a tape, if its maker has an account and wants it. */
 export async function tellPlayed(db: Db, { post, site }: Mailing, tapeId: string) {
   if (!post) return;
-  const [r] = await db.select({ email: accounts.email, on: accounts.tellPlayed, to: tapes.toName, words: tapes.words, mix: tapes.tracks }).from(tapes).innerJoin(accounts, eq(accounts.id, tapes.accountId)).where(eq(tapes.id, tapeId)).limit(1);
+  const [r] = await db.select({ email: accounts.email, on: accounts.tellPlayed, pub: tapes.isPublic, to: tapes.toName, words: tapes.words, mix: tapes.tracks }).from(tapes).innerJoin(accounts, eq(accounts.id, tapes.accountId)).where(eq(tapes.id, tapeId)).limit(1);
   if (!r?.on) return;
-  const what = r.mix.length ? `your mixtape “${r.words}”` : `your tape for ${r.to}`, who = r.to || 'Someone';
+  const what = r.mix.length ? `your mixtape “${r.words}”` : `your tape for ${r.to}`, who = (!r.pub && r.to) || 'Someone';
   await post({ to: r.email, subject: `${who} played ${what}`, lines: [`${who} just played ${what} for the first time.`], button: ['See your tapes', `${site}/tapes`], end: `You get this once per tape. Turn these emails off under “Your account”: ${site}/account` });
 }

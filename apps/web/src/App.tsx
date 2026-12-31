@@ -17,6 +17,7 @@ const HowPage = lazy(() => import('./pages/How').then((m) => ({ default: m.HowPa
 const PrivacyPage = lazy(() => import('./pages/Legal').then((m) => ({ default: m.PrivacyPage })));
 const TermsPage = lazy(() => import('./pages/Legal').then((m) => ({ default: m.TermsPage })));
 const ImprintPage = lazy(() => import('./pages/Legal').then((m) => ({ default: m.ImprintPage })));
+const MakeTape = lazy(() => import('./home/MakeTape').then((m) => ({ default: m.MakeTape })));
 const MakePage = lazy(() => import('./tape/Make').then((m) => ({ default: m.MakePage })));
 const SentPage = lazy(() => import('./tape/Sent').then((m) => ({ default: m.SentPage })));
 const TapesPage = lazy(() => import('./pages/Tapes').then((m) => ({ default: m.TapesPage })));
@@ -24,9 +25,9 @@ const WishesPage = lazy(() => import('./pages/Wishes').then((m) => ({ default: m
 
 /** Making a mixtape needs an account (docs/prd); picking and sending one song doesn't. */
 function Maker({ children }: { children: ReactNode }) {
-  const me = useMe(), [making] = useState(() => /[?&](make|edit)=/.test(location.search) && !matchMedia(PHONE).matches), out = making && me === null;
-  useEffect(() => { if (out) needAccount(`/songs${location.search}`); }, [out]);
-  return making && !me ? null : children;
+  const me = useMe(), [making] = useState(() => /[?&](make|edit|tape)=/.test(location.search)), [phone] = useState(() => matchMedia(PHONE).matches), out = making && me === null;
+  useEffect(() => { if (making && phone) location.replace('/tapes'); else if (out) needAccount(`/songs${location.search}`); }, [out]); // eslint-disable-line react-hooks/exhaustive-deps
+  return !making ? children : phone ? null : me ? <Suspense><MakeTape /></Suspense> : null;
 }
 
 export function App() {

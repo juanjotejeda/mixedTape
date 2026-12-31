@@ -30,7 +30,7 @@ export const sessions = pgTable('sessions', {
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
 });
 
-// Mixtapes not sent yet. Once there's a link they're a tape, and can't change.
+// Mixtapes not sent yet. Once there's a link they're a tape: its look and title can still change, its songs and messages can't.
 export const drafts = pgTable('drafts', {
   id: varchar('id', { length: 32 }).notNull(), // made up by the browser, so unique per account only
   accountId: varchar('account_id', { length: 32 }).notNull().references(() => accounts.id, { onDelete: 'cascade' }),
@@ -92,15 +92,20 @@ export const reports = pgTable('reports', {
   handled: boolean('handled').notNull().default(false),
 });
 
-// A voice message recorded on the start of the tape. Kept until its sender deletes it.
+// A voice message on a tape, up to a minute. Kept until its sender deletes it. A mixtape can have many, between its songs; while it's being
+// made they belong to its maker's account, and join the tape when it gets its link.
 export const voices = pgTable('voices', {
-  tapeId: varchar('tape_id', { length: 32 }).primaryKey().references(() => tapes.id, { onDelete: 'cascade' }),
+  id: varchar('id', { length: 32 }).primaryKey(),
+  tapeId: varchar('tape_id', { length: 32 }).references(() => tapes.id, { onDelete: 'cascade' }), // null: on a mixtape that isn't sent yet
+  accountId: varchar('account_id', { length: 32 }).references(() => accounts.id, { onDelete: 'cascade' }),
+  after: integer('after').notNull().default(0), // how many songs come before it
+  seq: integer('seq').notNull().default(0), // its place among messages between the same two songs
   audio: bytea('audio').notNull(),
   type: varchar('type', { length: 16 }).notNull(), // audio/webm, audio/mp4 or audio/ogg
   secs: real('secs').notNull(), // from the recorder: WebM files often don't say their own length
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   keep: boolean('keep').notNull().default(false), // false: recorded when we promised to delete it after 60 days, so we do
-});
+}, (t) => [index('voices_tape_id_idx').on(t.tapeId), index('voices_account_id_idx').on(t.accountId)]);
 
 // Feature wishes from the Wishes page. First name only, no email, no IP.
 export const wishes = pgTable('wishes', {

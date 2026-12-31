@@ -27,6 +27,6 @@ export function Send({ t, hue, mix, onClose }: { t: Track; hue?: number; mix?: M
   const none = () => {};
   return <div className="hm-over">
     <Opened trouble={null} t={t} hue={hue} on={mix} shot={null} playing={false} sounding={false} wind={null} onToggle={none} onSkip={none} onQuiet={none} onSent={none} onShut={shut} step={step} setStep={go} reply={null} dirty={dirty} />
-    {asking && <Ask mix={false} onKeep={() => setAsking(false)} onThrow={() => { thrown.current = true; history.go(-deep(step)); }} />}
+    {asking && <Ask onKeep={() => setAsking(false)} onThrow={() => { thrown.current = true; history.go(-deep(step)); }} />}
   </div>;
 }

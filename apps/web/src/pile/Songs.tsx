@@ -1,33 +1,23 @@
-import { useRef } from 'react';
-import { HANDS, inkOn, PAPERS, type Style } from '@mixedtape/shared';
+import { HANDS, inkOn, inOrder, PAPERS, type Msg, type Style } from '@mixedtape/shared';
 import { SongTools } from '../home/SongTools';
 import type { Track } from './audius';
 
-const len = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-const chev = (d: string) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
+const len = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-/** A mixtape's songs in order. Clicking one plays it. With `onMove` they can be dragged or moved with the arrows, and with `onRemove` taken off. */
-export function Songs({ ids, songs, now, playing, down, onPick, onMove, onRemove }: { ids: string[]; songs: (Track | undefined)[]; now?: string; playing: boolean; down?: boolean; onPick?: (t: Track) => void; onMove?: (from: number, to: number) => void; onRemove?: (i: number) => void }) {
-  const drag = useRef<number | null>(null);
+/** A mixtape's songs in order, with the voice messages (from `by`) between them. Clicking one plays it: its id, or `v:` and the message's. */
+export function Songs({ ids, songs, voices, by, now, playing, down, onPick }: { ids: string[]; songs: (Track | undefined)[]; voices?: Msg[]; by?: string; now?: string; playing: boolean; down?: boolean; onPick?: (id: string) => void }) {
   return (
     <ol className="songs">
-      {songs.map((t, i) => (
-        <li key={ids[i]} aria-current={t && t.id === now ? 'true' : undefined} className={t ? undefined : 'lost'} draggable={!!onMove}
-          onDragStart={(e) => { drag.current = i; e.dataTransfer.effectAllowed = 'move'; }} onDragEnd={() => { drag.current = null; }}
-          onDragOver={(e) => { if (drag.current === null || !onMove) return; e.preventDefault(); if (drag.current !== i) { onMove(drag.current, i); drag.current = i; } }}>
-          <span className="n" aria-hidden="true">{t && t.id === now && playing ? '▶\uFE0E' : i + 1}</span>
-          {t && !onPick ? <span className="song"><b>{t.title}</b><span>{t.artist}</span></span> : t && onPick ? <button type="button" className="song" onClick={() => onPick(t)} aria-label={`Play ${t.title} by ${t.artist}`}><b>{t.title}</b><span>{t.artist}</span></button>
-            : <span className="song"><b>{down ? 'Couldn’t load this song' : 'This song is no longer on Audius'}</b></span>}
-          {t && <span className="len">{len(t.secs)}</span>}
-          {t && onPick && !onMove && <a href={t.url} target="_blank" rel="noopener" aria-label={`View ${t.title} on Audius`}>Audius</a>}
-          {t && !onMove && <SongTools t={t} />}
-          {onMove && onRemove && <span className="tools">
-            <button type="button" aria-label={`Move ${t?.title ?? 'song'} up`} disabled={i === 0} onClick={() => onMove(i, i - 1)}>{chev('M6 15l6-6 6 6')}</button>
-            <button type="button" aria-label={`Move ${t?.title ?? 'song'} down`} disabled={i === songs.length - 1} onClick={() => onMove(i, i + 1)}>{chev('M6 9l6 6 6-6')}</button>
-            <button type="button" aria-label={`Take ${t?.title ?? 'song'} off the tape`} onClick={() => onRemove(i)}>{chev('M7 7l10 10M17 7L7 17')}</button>
-          </span>}
-        </li>
-      ))}
+      {inOrder(ids, voices).map(({ id, msg }) => {
+        const i = ids.indexOf(id), t = msg ? undefined : songs[i], title = msg ? `A message from ${by}` : t?.title, words = title ? <><b>{title}</b>{t && <span>{t.artist}</span>}</> : <b>{down ? 'Couldn’t load this song' : 'This song is no longer on Audius'}</b>, on = id === now;
+        return <li key={id} aria-current={on && title ? 'true' : undefined} className={title ? undefined : 'lost'}>
+          <span className="n" aria-hidden="true">{on && playing ? '▶\uFE0E' : msg ? '' : i + 1}</span>
+          {title && onPick ? <button type="button" className="song" onClick={() => onPick(id)} aria-label={`Play ${title}${t ? ` by ${t.artist}` : ''}`}>{words}</button> : <span className="song">{words}</span>}
+          {(msg ?? t) && <span className="len">{len((msg ?? t)!.secs)}</span>}
+          {t && onPick && <a href={t.url} target="_blank" rel="noopener" aria-label={`View ${t.title} on Audius`}>Audius</a>}
+          {t && <SongTools t={t} />}
+        </li>;
+      })}
     </ol>
   );
 }
