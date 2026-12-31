@@ -48,7 +48,7 @@ export const PrivacyPage = () => (
       Your nickname is shown on your mixtapes; your email address is never shown to anyone. In the account we also keep the mixtapes you haven’t finished, and which tapes are yours.
       We need this to give you the account. Legal basis: the agreement with you when you create it (Art. 6(1)(b) GDPR).</p>
     <p>To log in we send you a link by email. We store the address and a scrambled copy of the link for one day. A cookie then keeps you logged in for 90 days, or until you log out. It is needed for that and does nothing else (§ 25(2) TDDDG).
-      The emails are sent for us by Brevo (Sendinblue SAS, Paris, France), which receives your email address and the text of the email.</p>
+      The emails are sent for us by Amazon SES (Amazon Web Services EMEA SARL, Luxembourg, from its data centres in Stockholm, Sweden), which receives your email address and the text of the email.</p>
     <p>You can delete your account yourself under “Your account”. That deletes your email address, your nickname, your unfinished mixtapes and your tapes at once. A copy of a public mixtape that someone sent on to a friend stays, with the nickname of its maker; ask us to delete it.</p>
 
     <h2>When a tape is opened</h2>

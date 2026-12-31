@@ -5,9 +5,9 @@ import { audiusUsage } from './admin';
 import { buildApp } from './app';
 import { ORIGIN } from '@mixedtape/shared';
 import { schema } from './db';
-import { brevo } from './mail';
+import { ses } from './mail';
 
-const { DATABASE_URL, PORT = '3000', ADMIN_PASSWORD, SITE_PASSWORD, BREVO_API_KEY, RAILWAY_PUBLIC_DOMAIN } = process.env;
+const { DATABASE_URL, PORT = '3000', ADMIN_PASSWORD, SITE_PASSWORD, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION, RAILWAY_PUBLIC_DOMAIN } = process.env;
 
 let db;
 if (DATABASE_URL) {
@@ -18,6 +18,7 @@ if (DATABASE_URL) {
 }
 
 // Links in emails point to our own address, set here and never taken from a request. The locked test site without an email service shows the log-in link on the page.
-const mail = { post: BREVO_API_KEY ? brevo(BREVO_API_KEY) : undefined, show: !!SITE_PASSWORD && !BREVO_API_KEY, site: SITE_PASSWORD && RAILWAY_PUBLIC_DOMAIN ? `https://${RAILWAY_PUBLIC_DOMAIN}` : ORIGIN };
+const post = AWS_ACCESS_KEY_ID && AWS_SECRET_ACCESS_KEY ? ses(AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION) : undefined;
+const mail = { post, show: !!SITE_PASSWORD && !post, site: SITE_PASSWORD && RAILWAY_PUBLIC_DOMAIN ? `https://${RAILWAY_PUBLIC_DOMAIN}` : ORIGIN };
 const app = buildApp({ logger: true, db, adminPassword: ADMIN_PASSWORD, sitePassword: SITE_PASSWORD, mail, audiusUsage });
 await app.listen({ port: Number(PORT), host: '0.0.0.0' });
