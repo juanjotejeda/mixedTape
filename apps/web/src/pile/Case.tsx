@@ -52,11 +52,12 @@ export function Cassette({ shell, colours, art, words = '', solo = false, decor 
 // A content node can be down: fall back to the artwork mirrors Audius lists.
 // A node without CORS refuses the cover when asked for it readably: show it anyway, without cover colours.
 export function nextMirror(e: SyntheticEvent<HTMLImageElement>) { tryNext(e.currentTarget); }
-function tryNext(img: HTMLImageElement, hung = false) {
+export function tryNext(img: HTMLImageElement, hung = false) {
   // A failed load may just be missing CORS: retry the same node plainly. A hung node gets nothing from a retry.
   if (img.crossOrigin !== null && !hung) { img.removeAttribute('crossorigin'); img.src = img.src; return; }
   const [next, ...rest] = (img.dataset.mirrors || '').split(' ').filter(Boolean);
-  if (!next) { if (!img.src.endsWith(NO_COVER)) img.src = NO_COVER; return; }
+  const none = img.dataset.none ?? NO_COVER;
+  if (!next) { if (!img.src.endsWith(none)) img.src = none; return; }
   img.dataset.mirrors = rest.join(' ');
   img.src = next + new URL(img.src).pathname;
 }
