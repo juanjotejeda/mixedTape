@@ -102,7 +102,7 @@ export function buildApp({ logger = false, db, adminPassword, sitePassword, mail
     app.setNotFoundHandler((req, reply) => {
       const path = req.url.split('?')[0].replace(/(.)\/+$/, '$1');
       if (path in PAGES) return reply.redirect(path, 301);
-      return reply.status(/^\/(make|sent|tapes|login|account|admin|t\/[\w-]{1,32}|artist\/\w{1,32})$/.test(path) ? 200 : 404)
+      return reply.status(/^\/(make|sent|tapes|login|signup|account|admin|t\/[\w-]{1,32}|artist\/\w{1,32})$/.test(path) ? 200 : 404)
         .type('text/html').header('cache-control', 'no-cache').header('x-robots-tag', 'noindex').send(path === '/login' ? unseen : index);
     });
   }

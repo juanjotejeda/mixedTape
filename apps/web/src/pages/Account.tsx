@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { PLAIN } from '@mixedtape/shared';
-import { api, firstToken, leave, linkToken, setMe, useMe, type Me } from '../account';
+import { api, arrived, firstToken, leave, linkToken, nextStop, setMe, signedUp, signingUp, useMe, type Me } from '../account';
 import { Ic, Mark, Rail } from '../home/Shell';
 import { Cassette } from '../pile/Case';
 
@@ -21,44 +21,46 @@ function Door({ says, by, waiting, account, title, children }: { says: string; b
     <main className="door-main"><div className="door-in"><h1>{title}</h1>{children}</div></main></div></div>;
 }
 
-/** Logging in and signing up are the same: a link by email. Opened from that link, one click finishes it; a new email picks a nickname. */
-export function LoginPage() {
-  const me = useMe(), [token, setToken] = useState(firstToken), [isNew, setNew] = useState(false), [nick, setNick] = useState('');
-  const [sentTo, setSentTo] = useState(''), [test, setTest] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false);
+/** Log in: an email, and a link opens the account. Sign up (`create`): the nickname too. Opened from the link, one click finishes both. */
+export function LoginPage({ create = false }: { create?: boolean }) {
+  const me = useMe(), [token, setToken] = useState(firstToken), [isNew, setNew] = useState(false), [nick, setNick] = useState(signedUp);
+  const [sentTo, setSentTo] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false), [toMix] = useState(() => nextStop().startsWith('/songs'));
   useEffect(() => { const f = () => { const t = linkToken(); if (t) { setToken(t); setNew(false); setErr(''); } }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+  useEffect(() => { if (me) { const to = nextStop() || '/tapes'; arrived(); location.replace(to); } }, [me]);
   const box = useRef<HTMLFormElement>(null);
   useEffect(() => { if (isNew) box.current?.querySelector('input')?.focus(); }, [isNew]);
-  const ask = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault(); const email = String(new FormData(e.currentTarget).get('email')); setBusy(true); setErr('');
-    const r = await api<{ link?: string }>('POST', '/api/login', { email }); setBusy(false);
-    if (!r.ok) return setErr(r.error!);
-    setSentTo(email.trim()); setTest(r.data?.link?.split('#')[1] ?? '');
-  };
-  const open = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true); setErr('');
-    const r = await api<{ me?: Me; isNew?: boolean }>('POST', '/api/login/open', { token, ...(isNew && { nickname: f.get('nickname'), ageConfirmed: f.has('age') }) }); setBusy(false);
+  const enter = async (t: string, nickname: string) => {
+    const r = await api<{ me?: Me; isNew?: boolean }>('POST', '/api/login/open', { token: t, ...(nickname && { nickname, ageConfirmed: true }) }); setBusy(false);
     if (!r.ok) { setErr(r.error!); if (r.status === 410) { setToken(''); setSentTo(''); setNew(false); } return; }
-    if (r.data?.isNew) return setNew(true);
-    setMe(r.data!.me!); location.assign('/tapes');
+    if (r.data?.isNew) { setToken(t); return setNew(true); }
+    setMe(r.data!.me!);
   };
+  const ask = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault(); const email = String(new FormData(e.currentTarget).get('email')).trim(), name = create ? nick.trim() : ''; setBusy(true); setErr('');
+    const r = await api<{ link?: string }>('POST', '/api/login', { email });
+    if (!r.ok) { setBusy(false); return setErr(r.error!); }
+    if (name) signingUp(name);
+    const t = r.data?.link?.split('#')[1]; // only the test site answers with the link: straight in
+    if (t) return enter(t, name);
+    setBusy(false); setSentTo(email);
+  };
+  const open = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); setBusy(true); setErr(''); void enter(token, isNew ? nick.trim() : signedUp()); };
   const say = err && <p className="err" role="alert">{err}</p>;
+  const nickField = <label className="f">Your nickname<input {...NICK} value={nick} onChange={(e) => setNick(e.target.value)} /></label>;
+  const age = <label className="check"><input type="checkbox" name="age" required /> I’m 16 or older.</label>;
+  const terms = <p className="small">By creating an account you agree to the <a href="/terms" target="_blank" rel="noopener">terms</a>. We keep your email and nickname, nothing else about you. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>;
   if (token && isNew) return <Door title="Pick a nickname" says={`Hello, ${nick.trim() || 'you'}`} by={nick}><form onSubmit={open} ref={box}>
-    <p>It goes on your cassettes. It’s the only thing others see of you.</p>
-    <label className="f">Your nickname<input {...NICK} value={nick} onChange={(e) => setNick(e.target.value)} /></label>
-    <label className="check"><input type="checkbox" name="age" required /> I’m 16 or older.</label>
-    <Go busy={busy}>Create my account</Go>{say}
-    <p className="small">By creating an account you agree to the <a href="/terms" target="_blank" rel="noopener">terms</a>. We keep your email and nickname, nothing else about you. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p></form></Door>;
-  if (token) return <Door title="Welcome" says="Ready to play" by=""><form onSubmit={open} ref={box}><p>One more click and you’re in.</p><Go busy={busy}>Log in</Go>{say}</form></Door>;
-  if (sentTo) return <Door title="Look in your inbox" says="Your link is on its way" by="" waiting={!test}>
-    <p>We sent a link to <b>{sentTo}</b>. Open it on this device. It works once, for 30 minutes.</p>
-    {test ? <div className="door-note"><p>This is the test site, so no email was sent. Use this button instead of the one in the email.</p><button type="button" className="pill" onClick={() => setToken(test)}>Log in<Arrow /></button></div>
-      : <p className="small">Not there? Look in your spam folder.</p>}
-    <button type="button" className="see" onClick={() => { setSentTo(''); setTest(''); }}>Use another email</button></Door>;
-  return <Door title="Log in or sign up" says="Put your name on a tape" by="">
-    <form onSubmit={ask}>
-      <p>{me ? <>You’re logged in as {me.nickname}. <a href="/account">Go to your account</a></> : 'We email you a link. No password, and it’s free.'}</p>
-      <label className="f">Your email<input name="email" type="email" maxLength={254} required autoComplete="email" placeholder="name@example.com" /></label><Go busy={busy}>Send me the link</Go>{say}
-      <p className="small">You don’t need an account to listen, to send a song or to make a mixtape.</p></form><Gives /></Door>;
+    <p>This email has no account yet. Pick a nickname to create one. It goes on your cassettes.</p>{nickField}{age}<Go busy={busy}>Create my account</Go>{say}{terms}</form></Door>;
+  if (token) return <Door title={signedUp() ? 'Almost there' : 'Welcome back'} says="Ready to play" by={signedUp()}><form onSubmit={open} ref={box}><p>One more click and you’re in.</p><Go busy={busy}>{signedUp() ? 'Create my account' : 'Log in'}</Go>{say}</form></Door>;
+  if (sentTo) return <Door title="Look in your inbox" says="Your link is on its way" by={create ? nick : ''} waiting>
+    <p>We sent a link to <b>{sentTo}</b>. Open it on this device. It works once, for 30 minutes.</p><p className="small">Not there? Look in your spam folder.</p>
+    <button type="button" className="see" onClick={() => setSentTo('')}>Use another email</button></Door>;
+  const email = <label className="f">Your email<input name="email" type="email" maxLength={254} required autoComplete="email" placeholder="name@example.com" /></label>;
+  if (create) return <Door title="Create your account" says={nick.trim() ? `Hello, ${nick.trim()}` : 'Put your name on a tape'} by={nick}>
+    <form onSubmit={ask}><p>{toMix ? 'You need a free account to make a mixtape. It takes an email and a nickname.' : 'It’s free. All it takes is an email and a nickname.'}</p>
+      {nickField}{email}{age}<Go busy={busy}>Create my account</Go>{say}{terms}</form><p className="door-other">Already have an account? <a href="/login">Log in</a></p><Gives /></Door>;
+  return <Door title="Log in" says="Welcome back" by="">
+    <form onSubmit={ask}><p>We email you a link that logs you in. No password to remember.</p>{email}<Go busy={busy}>Log in</Go>{say}</form><p className="door-other">New here? <a href="/signup">Create a free account</a></p></Door>;
 }
 
 export function AccountPage() {

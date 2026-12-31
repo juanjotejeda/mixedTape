@@ -9,7 +9,7 @@ const user = (o: Partial<User>) => ({ id: 'a', name: 'A', handle: 'a b', ...o })
 describe('shelves', () => {
   it('stay hidden on the live site until there are enough tapes', () => {
     const few = shelves(Array.from({ length: 12 }, (_, i) => mix(i, 1)), false);
-    expect([few.today.length, few.trending.length, few.worth.length]).toEqual([8, 0, 0]);
+    expect([few.today.length, few.trending.length, few.worth.length]).toEqual([6, 0, 0]);
     const many = shelves(Array.from({ length: 40 }, (_, i) => mix(i, i % 2 ? i : 0)), false);
     expect(many.trending.map((m) => m.id).slice(0, 2)).toEqual(['m39', 'm37']);
     expect(many.trending).toHaveLength(20);

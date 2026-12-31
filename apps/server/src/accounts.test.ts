@@ -81,7 +81,8 @@ describe('what belongs to an account', () => {
   });
   it('takes in tapes made before, by their key only', async () => {
     const s = setup(), a = await login(s, 'a2@example.com');
-    const one = (await send(s.app, 'POST', '/api/mixtapes', mix)).json(), other = (await send(s.app, 'POST', '/api/mixtapes', mix)).json();
+    const song = { trackId: 'aaa', sleeve: 'kraft', shell: 'cover', words: 'One', note: 'Hi', fromName: 'Nick', toName: 'Sam', ageConfirmed: true };
+    const one = (await send(s.app, 'POST', '/api/tapes', song)).json(), other = (await send(s.app, 'POST', '/api/tapes', song)).json();
     expect((await send(s.app, 'POST', '/api/me/tapes', [one, { id: other.id, key: 'guess' }], a)).json()).toEqual({ joined: 1 });
     expect((await send(s.app, 'GET', '/api/me/tapes', undefined, a)).json()).toHaveLength(1);
     const b = await login(s, 'b2@example.com');
@@ -130,14 +131,15 @@ describe('the email when a tape is played', () => {
 describe('today’s mixes', () => {
   it('are chosen in the admin and come first, in that order', async () => {
     const { app } = setup(), auth = { authorization: `Bearer ${PW}` }, ids: string[] = [];
-    for (let i = 0; i < 3; i++) ids.push((await send(app, 'POST', '/api/mixtapes', { ...mix, public: true })).json().id);
-    const hidden = (await send(app, 'POST', '/api/mixtapes', mix)).json().id;
+    const maker = await login(setup(), 'picks@example.com');
+    for (let i = 0; i < 3; i++) ids.push((await send(app, 'POST', '/api/mixtapes', { ...mix, public: true }, maker)).json().id);
+    const hidden = (await send(app, 'POST', '/api/mixtapes', mix, maker)).json().id;
     expect((await send(app, 'PUT', '/api/admin/picks', { ids: [ids[0]] })).statusCode).toBe(401);
     expect((await send(app, 'PUT', '/api/admin/picks', { ids: [ids[1], ids[0], hidden] }, '', auth)).statusCode).toBe(204);
     const l = (await send(app, 'GET', '/api/mixtapes')).json() as { id: string; pick: number | null }[];
     expect(l.slice(0, 3).map((m) => [m.id, m.pick])).toEqual([[ids[1], 0], [ids[0], 1], [ids[2], null]]);
     expect(l.some((m) => m.id === hidden)).toBe(false);
-    expect((await send(app, 'PUT', '/api/admin/picks', { ids: Array(9).fill('x') }, '', auth)).statusCode).toBe(400);
+    expect((await send(app, 'PUT', '/api/admin/picks', { ids: ['a', 'b', 'c', 'd', 'e', 'f', 'g'] }, '', auth)).statusCode).toBe(400);
     await send(app, 'PUT', '/api/admin/picks', { ids: [] }, '', auth);
     expect(((await send(app, 'GET', '/api/mixtapes')).json() as { pick: null }[]).every((m) => m.pick === null)).toBe(true);
   });

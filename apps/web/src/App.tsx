@@ -1,6 +1,7 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { PAGES } from '@mixedtape/shared';
-import { loadMe } from './account';
+import { loadMe, needAccount, useMe } from './account';
+import { PHONE } from './phone';
 import { Break } from './Break';
 import { Footer } from './Footer';
 import { PilePage } from './pile/Pile';
@@ -21,15 +22,22 @@ const SentPage = lazy(() => import('./tape/Sent').then((m) => ({ default: m.Sent
 const TapesPage = lazy(() => import('./pages/Tapes').then((m) => ({ default: m.TapesPage })));
 const WishesPage = lazy(() => import('./pages/Wishes').then((m) => ({ default: m.WishesPage })));
 
+/** Making a mixtape needs an account (docs/prd); picking and sending one song doesn't. */
+function Maker({ children }: { children: ReactNode }) {
+  const me = useMe(), [making] = useState(() => /[?&](make|edit)=/.test(location.search) && !matchMedia(PHONE).matches), out = making && me === null;
+  useEffect(() => { if (out) needAccount(`/songs${location.search}`); }, [out]);
+  return making && !me ? null : children;
+}
+
 export function App() {
   const page = route(location.pathname);
   useEffect(() => { if (page.name !== '/admin') void loadMe(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (page.name !== 'tape') document.title = PAGES[page.name]?.title ?? `${page.title} · mymixtape.fun`;
   if (page.name === '/' && /[?&](make|reply)=/.test(location.search)) { location.replace(`/songs${location.search}`); return null; } // links from before the home page changed
   if (page.name === '/') return <Break><Listen /></Break>;
-  if (page.name === '/songs') return <Break><PilePage /></Break>;
+  if (page.name === '/songs') return <Break><Maker><PilePage /></Maker></Break>;
   const body = {
-    '/make': <Break><MakePage /></Break>, '/sent': <SentPage />, tape: <TapePage id={page.tapeId!} />, '/admin': <AdminPage />, '/tapes': <TapesPage />, '/login': <LoginPage />, '/account': <AccountPage />,
+    '/make': <Break><MakePage /></Break>, '/sent': <SentPage />, tape: <TapePage id={page.tapeId!} />, '/admin': <AdminPage />, '/tapes': <TapesPage />, '/login': <LoginPage />, '/signup': <LoginPage create />, '/account': <AccountPage />,
     '/privacy': <PrivacyPage />, '/terms': <TermsPage />, '/imprint': <ImprintPage />, '/wishes': <WishesPage />, '/how-it-works': <HowPage />,
   }[page.name] ?? <section className="wrap"><h1>{page.title}</h1><p className="lede"><a href="/">Go to the home page</a></p></section>;
   return (

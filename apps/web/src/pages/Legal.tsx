@@ -23,7 +23,7 @@ export const ImprintPage = () => (
 
 export const PrivacyPage = () => (
   <Page title="Privacy policy">
-    <p className="lede">mymixtape.fun keeps as little as it can: no ads, and an account only if you want one. Analytics cookies only if you allow them.</p>
+    <p className="lede">mymixtape.fun keeps as little as it can: no ads, and an account only if you make mixtapes. Analytics cookies only if you allow them.</p>
 
     <h2>Who is responsible</h2>
     <p>{OWNER.name} ({OWNER.business}), {OWNER.address.join(', ')}. Email: <Mail />.</p>
@@ -44,7 +44,7 @@ export const PrivacyPage = () => (
       We don’t use the recording to identify you.</p>
 
     <h2>If you have an account</h2>
-    <p>You don’t need one. If you make one, we store your email address, your nickname, whether you want an email when a tape is played, and when you joined. We don’t ask for your name.
+    <p>You only need one to make mixtapes. If you create one, we store your email address, your nickname, whether you want an email when a tape is played, and when you joined. We don’t ask for your name.
       Your nickname is shown on your mixtapes; your email address is never shown to anyone. In the account we also keep the mixtapes you haven’t finished, and which tapes are yours.
       We need this to give you the account. Legal basis: the agreement with you when you create it (Art. 6(1)(b) GDPR).</p>
     <p>To log in we send you a link by email. We store the address and a scrambled copy of the link for one day. A cookie then keeps you logged in for 90 days, or until you log out. It is needed for that and does nothing else (§ 25(2) TDDDG).

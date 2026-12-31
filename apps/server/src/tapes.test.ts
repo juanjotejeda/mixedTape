@@ -206,8 +206,18 @@ describe('voice message', () => {
 
 describe('mixtapes', () => {
   const mix = { tracks: ['aaa', 'bbb', 'ccc'], sleeve: 'kraft', shell: 'cover', words: 'Late drive', fromName: 'DJ Nobody', ageConfirmed: true };
-  const post = (app: ReturnType<typeof buildApp>, body: object) => app.inject({ method: 'POST', url: '/api/mixtapes', payload: body });
+  let cookie = ''; // a maker who is logged in
+  beforeAll(async () => {
+    const app = buildApp({ db, mail: { site: 'https://x.example', show: true } }), { link } = (await app.inject({ method: 'POST', url: '/api/login', payload: { email: 'maker@example.com' } })).json();
+    cookie = String((await app.inject({ method: 'POST', url: '/api/login/open', payload: { token: link.split('#')[1], nickname: 'Maker', ageConfirmed: true } })).headers['set-cookie']).split(';')[0];
+  });
+  const post = (app: ReturnType<typeof buildApp>, body: object, as = cookie) => app.inject({ method: 'POST', url: '/api/mixtapes', payload: body, headers: as ? { cookie: as } : {} });
   const listed = async (app: ReturnType<typeof buildApp>, id: string) => (await app.inject('/api/mixtapes')).json().find((t: { id: string }) => t.id === id);
+  it('needs an account to make one, but not to send one song', async () => {
+    const app = buildApp({ db });
+    expect((await post(app, { sleeve: 'kraft', shell: 'cover', words: 'Mine', fromName: 'Nick', tracks: ['a1'], ageConfirmed: true }, '')).statusCode).toBe(401);
+    expect((await make(app)).statusCode).toBe(201);
+  });
 
   it('keeps the songs in order and never gives the key away', async () => {
     const app = buildApp({ db }), { id, key } = (await post(app, mix)).json(), got = await app.inject(`/api/tapes/${id}`);

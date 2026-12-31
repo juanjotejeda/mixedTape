@@ -26,7 +26,7 @@ export function TapesPage() {
   return (
     <Page at="/tapes" title="Your tapes" acts={phone ? <Pill href="/songs?send=1">Send a song</Pill> : <Pill href="/songs?make=new">New mixtape</Pill>}>
       <div className="mine">
-        {me === null && <p className="hm-say">{here.length || drafts.length ? 'Only this browser keeps these. With a free account you find them on every device. ' : 'What you make and send shows up here. With a free account you find it on every device. '}<a href="/login">Log in or sign up</a></p>}
+        {me === null && <p className="hm-say">{here.length || drafts.length ? 'Only this browser keeps these. With a free account you find them on every device. ' : 'What you make and send shows up here. To make a mixtape you need a free account. '}<a href="/login">Log in</a> or <a href="/signup">create an account</a></p>}
         {drafts.length > 0 && <section><h2>Not sent yet</h2><p className="small">{phone ? 'Mixtapes are made on a computer. Open this page there to go on.' : 'You can change everything until you get the link or make it public.'}</p>
           <ul className="my-tapes">{drafts.map((d) => <Unfinished key={d.id} d={d} phone={phone} />)}</ul></section>}
         {all.length > 0 ? <section><h2>Sent</h2><p className="small">A tape that’s out there stays as it is. Make a copy to change it.</p>

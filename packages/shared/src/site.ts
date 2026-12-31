@@ -5,7 +5,7 @@ export const ORIGIN = 'https://www.mymixtape.fun';
 export const PAGES: Record<string, { title: string; description: string }> = {
   '/': {
     title: 'Mixtapes of songs your friends have never heard | mymixtape.fun',
-    description: 'Play mixtapes full of independent artists in a real cassette player, make your own and send it to a friend. Free, no account and no app needed.',
+    description: 'Play mixtapes full of independent artists in a real cassette player, make your own and send it to a friend. Free, and no app needed.',
   },
   '/songs': {
     title: 'Send a song to a friend on a digital mixtape | mymixtape.fun',
@@ -13,7 +13,7 @@ export const PAGES: Record<string, { title: string; description: string }> = {
   },
   '/how-it-works': {
     title: 'How to send a digital mixtape | mymixtape.fun',
-    description: 'How mymixtape.fun works: pick a song, record a message, customize your cassette and send the link. Free, no sign-up needed, on phone and computer.',
+    description: 'How mymixtape.fun works: pick a song, record a message, customize your cassette and send the link. Free, on phone and computer.',
   },
   '/wishes': { title: 'Wishes: tell us what to build next | mymixtape.fun', description: 'What should mymixtape.fun do next? Tell us which features you would like to see.' },
   '/privacy': { title: 'Privacy policy | mymixtape.fun', description: 'What mymixtape.fun stores when you make or open a tape, and how to have it deleted. No ads.' },
@@ -21,7 +21,7 @@ export const PAGES: Record<string, { title: string; description: string }> = {
   '/imprint': { title: 'Legal notice | mymixtape.fun', description: 'Who runs mymixtape.fun and how to contact us.' },
 };
 
-export const ABOUT = 'mymixtape.fun is a free website for sending a song to a friend on a digital cassette tape. You pick a song, add a voice message and a note, decorate the tape and share it as a link. You can also make a mixtape with up to 120 minutes of songs. You don’t need an account or an app; a free account keeps your tapes together.';
+export const ABOUT = 'mymixtape.fun is a free website for sending a song to a friend on a digital cassette tape. You pick a song, add a voice message and a note, decorate the tape and share it as a link. You can also make a mixtape with up to 120 minutes of songs. Listening and sending a song need no account; making a mixtape needs a free one. There is no app to install.';
 
 export const HOW: [name: string, text: string][] = [
   ['Pick a song you like', 'Browse the pile of tapes by genre, song mood, occasion or how you feel, or search for a song. Press Play to listen first.'],
@@ -32,7 +32,7 @@ export const HOW: [name: string, text: string][] = [
 
 export const FAQ: [question: string, answer: string][] = [
   ['Is mymixtape.fun free?', 'Yes. Making, sending and opening a tape is free, and there are no ads.'],
-  ['Do I need an account or an app?', 'No. mymixtape.fun runs in the browser on phones and computers. A free account is there if you want your tapes in one place on every device: it only needs your email and a nickname. Your friend doesn’t need one either: they open the link and press Play.'],
+  ['Do I need an account or an app?', 'You don’t need an app: mymixtape.fun runs in the browser on phones and computers. Listening and sending a song need no account. To make a mixtape you need a free account: only your email and a nickname, no password. Your friend never needs one: they open the link and press Play.'],
   ['How many songs fit on a tape?', 'You choose. Send one song to one person, or make a mixtape with up to 120 minutes of music. Mixtapes are made on a computer for now and play on phones too.'],
   ['Can other people hear my mixtape?', 'Only if you want. Keep it to people who have the link, or make it public so everyone can find it on the home page. You can take it off the home page again in “Your tapes”.'],
   ['Can I change a mixtape later?', 'Until you get its link or make it public, you can change everything: it waits for you in “Your tapes”. After that it stays as it is, like a real tape. You can make a copy and change that one.'],

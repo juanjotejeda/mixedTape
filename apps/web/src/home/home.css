@@ -194,10 +194,10 @@ body:has(.hm){background:#fff}
 .door-in .f{width:100%;gap:8px;font-size:15px;font-weight:500}
 .door-in .f input{width:100%;height:56px;box-sizing:border-box;padding:0 18px;border:1.5px solid #cfcfcf;border-radius:12px;font-size:18px}
 .door-in .f input:focus{border-color:#ff4400}
-.door-in form+.door-gives{display:none}
+.door-in .door-gives{display:none}
+.door-other{margin-top:28px!important;padding-top:24px;border-top:1px solid #e2e2e2}
 .door-in>.see{margin-top:28px}
 .door-in>.small{margin-top:16px}
-.door-note{display:flex;flex-direction:column;align-items:flex-start;gap:20px;margin-top:28px;padding:24px;border-radius:14px;background:#f3f3f3}
 .door-rows>*{display:block;padding:26px 0;border-top:1px solid #e2e2e2}
 .door-rows>:first-child{padding-top:20px;border:0}
 .door-rows form{gap:0}
@@ -223,7 +223,7 @@ body:has(.hm){background:#fff}
   .door-box>*{max-width:236px}
   .door-says{padding:0 12px;font-size:15px;line-height:34px}
   .hm main.door-main{padding:32px 20px 40px}
-  .door-in form+.door-gives{display:grid;grid-template-columns:1fr;gap:16px;margin-top:36px;color:#1a1a1a}
+  .door-in .door-gives{display:grid;grid-template-columns:1fr;gap:16px;margin-top:36px;color:#1a1a1a}
   .door-in .door-gives li{display:flex;align-items:center;gap:14px}
   .door-in .door-gives svg{flex:none;margin:0;color:#1a1a1a}
 }

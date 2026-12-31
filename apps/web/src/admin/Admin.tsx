@@ -231,13 +231,13 @@ function Mixes({ call }: { call: (method: string, url: string, body?: unknown) =
   if (!all) return <p>Loading…</p>;
   return <>
     <h1>Today’s mixes</h1>
-    <p>{ids.length ? `The home page shows these ${ids.length === 1 ? 'one' : ids.length}, in this order. The first one is in the player. Up to 8.` : 'Nothing chosen, so the home page shows the 8 newest public mixtapes. Choose some below.'}</p>
+    <p>{ids.length ? `The home page shows these ${ids.length === 1 ? 'one' : ids.length}, in this order. The first one is in the player. Up to 6.` : 'Nothing chosen, so the home page shows the 6 newest public mixtapes. Choose some below.'}</p>
     {ids.length > 0 && <table className="adm">{head}<tbody>{ids.map((id, i) => { const m = all.find((x) => x.id === id)!; return <tr key={id}>{info(m)}<td className="acts">
       <button type="button" disabled={!i} aria-label={`Move ${m.title} up`} onClick={() => swap(i, i - 1)}>↑</button><button type="button" disabled={i === ids.length - 1} aria-label={`Move ${m.title} down`} onClick={() => swap(i, i + 1)}>↓</button>
       <button type="button" onClick={() => void save(ids.filter((x) => x !== id))}>Take off</button></td></tr>; })}</tbody></table>}
     <h2>All public mixtapes</h2>
     <input type="search" className="adm-find" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Title or nickname" aria-label="Search the mixtapes" />
-    <table className="adm">{head}<tbody>{rest.shown.length ? rest.shown.map((m) => <tr key={m.id}>{info(m)}<td className="acts"><button type="button" disabled={ids.length >= 8} onClick={() => void save([...ids, m.id])}>Show today</button></td></tr>) : <tr><td colSpan={5}>No other mixtapes.</td></tr>}</tbody></table>
+    <table className="adm">{head}<tbody>{rest.shown.length ? rest.shown.map((m) => <tr key={m.id}>{info(m)}<td className="acts"><button type="button" disabled={ids.length >= 6} onClick={() => void save([...ids, m.id])}>Show today</button></td></tr>) : <tr><td colSpan={5}>No other mixtapes.</td></tr>}</tbody></table>
     {rest.numbers}
   </>;
 }
