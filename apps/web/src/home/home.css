@@ -12,12 +12,12 @@ body:has(.hm){background:#fff}
 .hm h2{margin:0;font-size:24px;font-weight:500;line-height:32px;letter-spacing:-.01em}
 .hm-page{display:flex}
 .hm-mlogo{display:none}
-.hm-mlogo img{display:block;width:88px}
+.hm-mlogo img{display:block;width:46px}
 
 /* The icons down the side; on phones a floating bar at the bottom */
 .hm-rail{position:sticky;top:0;align-self:flex-start;flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;box-sizing:border-box;width:104px;padding:26px 16px}
 .hm-rail .mark{margin-bottom:28px}
-.hm-rail .mark img{display:block;width:72px}
+.hm-rail .mark img{display:block;width:62px}
 .hm-rail a:not(.mark){display:grid;place-items:center;width:46px;height:46px;border-radius:50%}
 .hm-rail a:not(.mark):hover{opacity:1;background:#f3f3f3}
 .hm-rail a[aria-current]:not(.mark),.hm-rail a[aria-current]:not(.mark):hover{background:#1a1a1a;color:#fff}
@@ -64,7 +64,7 @@ body:has(.hm){background:#fff}
 /* The rest of the page */
 .hm main{flex:1 1 0;min-width:0;max-width:none;margin:0;padding:0 clamp(20px,3vw,44px)}
 .hm-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;padding:24px 0 40px}
-.hm-top>div{display:flex;align-items:center;gap:24px}
+.hm-top>div{display:flex;align-items:center;gap:16px}
 .hm-seek{flex:1 1 340px;display:flex;align-items:center;gap:12px;min-width:0}
 .hm-find{flex:1 1 0;min-width:0;max-width:420px;display:flex;flex-direction:row;margin:0;align-items:center;gap:12px;box-sizing:border-box;height:48px;padding:0 18px;border-radius:24px;background:#f3f3f3}
 .hm-find input{flex:1;width:auto;height:auto;min-width:0;padding:0;border:0;outline:0;background:none;color:inherit;font:400 16px Inter,sans-serif}
@@ -134,6 +134,52 @@ body:has(.hm){background:#fff}
 .hm-say :is(a,button),.hm-none a,.bio button{padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:4px}
 .hm .hm-say :is(a,button){min-height:44px}
 
+.hm .see{cursor:pointer}
+.hm .pill .cut{display:inline-block;max-width:150px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.pill:disabled{opacity:.6}
+/* Your tapes, and Log in or the nickname */
+.hm-me{display:flex;gap:8px}
+.hm-in{display:flex;align-items:center;gap:8px;height:48px;padding:0 20px 0 16px;border-radius:24px;background:#f3f3f3;white-space:nowrap}
+.hm-in span{max-width:120px;overflow:hidden;text-overflow:ellipsis}
+/* Like a song, and put it on the open mixtape */
+.hm-row>span.sbtns{flex:none}
+.sbtns:not(.words){position:relative;z-index:1;display:flex;flex:none;gap:0;margin-left:-8px}
+:is(.like1,.add1){position:relative;display:grid;place-items:center;width:40px;height:44px;padding:0;border:0;border-radius:22px;background:none;color:inherit;cursor:pointer;transition:color .15s}
+:is(.like1,.add1):hover{color:#ff4400}
+.like1[aria-pressed=true]{color:#ff108d}
+.like1[aria-pressed=true] svg{fill:currentColor}
+.add1[aria-pressed=true]{color:#ff4400}
+.add1>span{position:absolute;right:38px;top:4px;z-index:2;display:none;height:36px;padding:0 14px;border-radius:18px;background:#1a1a1a;color:#fff;font:400 14px/36px Inter,sans-serif;white-space:nowrap;pointer-events:none}
+.hm-deck .add1>span{background:#fff;color:#1a1a1a}
+.add1:is(:hover,:focus-visible)>span{display:block}
+.sbtns.words{display:flex;gap:4px 20px;margin-top:14px}
+.sbtns.words button{display:flex;align-items:center;gap:8px;width:auto;height:44px;font:400 15px Inter,sans-serif}
+.sbtns.words .add1{flex-direction:row-reverse}
+.sbtns.words .add1>span{position:static;display:block;height:auto;padding:0;background:none;color:inherit;font:inherit}
+.hm-toast{position:fixed;left:50%;bottom:28px;translate:-50% 0;z-index:70;display:flex;align-items:center;gap:20px;box-sizing:border-box;max-width:calc(100vw - 32px);margin:0;padding:14px 22px;border-radius:26px;background:#1a1a1a;color:#fff;font:400 15px/22px Inter,sans-serif;box-shadow:0 12px 34px #0006}
+.hm-toast[hidden]{display:none}
+.hm-toast a{flex:none;color:#fff;text-decoration:underline;text-underline-offset:4px}
+
+/* The pages around it: your tapes, log in, your account */
+.hm main.hm-plain{padding-bottom:32px}
+.hm-plain h1{margin:0;font-size:36px;font-weight:300;line-height:48px;letter-spacing:-.02em}
+.hm-plain .small{margin:4px 0 0;font-size:15px;line-height:22px;color:#636363}
+.hm-plain .small a,.hm-form p a{text-decoration:underline;text-underline-offset:3px}
+.hm-plain .hm-say{margin-top:0}
+.hm-form{max-width:480px;line-height:26px}
+.hm-form form{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+.hm-form form p,.hm-form form .small{margin:0}
+.hm-form .f{width:100%;font-size:15px;font-weight:500}
+.hm-form .f input{height:48px;box-sizing:border-box;border:1.5px solid #d8d8d8}
+.hm-form h2{margin:44px 0 6px;font-size:20px}
+.hm-form>p{margin:8px 0}
+.hm-form ul{display:grid;gap:4px;list-style:disc;padding-left:20px}
+.hm-form>.small{margin-top:16px}
+.hm-form .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.hm .soft{display:inline-flex;align-items:center;height:44px;padding:0 18px;border:0;border-radius:22px;background:#f3f3f3;font-size:16px;font-weight:400;white-space:nowrap}
+.hm .soft:hover{opacity:1;background:#e4e4e4}
+.hm .soft.bad{background:#c0392b;color:#fff}
+
 /* An artist */
 .hm main.hm-art{padding:16px clamp(16px,2.5vw,36px) 0}
 .hm-art .banner{position:relative}
@@ -184,6 +230,7 @@ body:has(.hm){background:#fff}
   .hm-deck{flex-basis:auto;width:calc(100% - 24px);margin:12px 12px 24px;scroll-margin-top:12px}
   .hm main{width:100%;box-sizing:border-box}
   .hm-top{padding-top:8px}
+  .hm-toast{bottom:84px;width:calc(100vw - 32px);justify-content:space-between}
   .hm-top .fpanel{top:66px}
   .hm-case{gap:14px}
   .hm-rack{bottom:82px}

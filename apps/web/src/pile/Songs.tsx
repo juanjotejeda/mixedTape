@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { HANDS, inkOn, PAPERS, type Style } from '@mixedtape/shared';
+import { SongTools } from '../home/SongTools';
 import type { Track } from './audius';
 
 const len = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -19,6 +20,7 @@ export function Songs({ ids, songs, now, playing, down, onPick, onMove, onRemove
             : <span className="song"><b>{down ? 'Couldn’t load this song' : 'This song is no longer on Audius'}</b></span>}
           {t && <span className="len">{len(t.secs)}</span>}
           {t && onPick && !onMove && <a href={t.url} target="_blank" rel="noopener" aria-label={`View ${t.title} on Audius`}>Audius</a>}
+          {t && !onMove && <SongTools t={t} />}
           {onMove && onRemove && <span className="tools">
             <button type="button" aria-label={`Move ${t?.title ?? 'song'} up`} disabled={i === 0} onClick={() => onMove(i, i - 1)}>{chev('M6 15l6-6 6 6')}</button>
             <button type="button" aria-label={`Move ${t?.title ?? 'song'} down`} disabled={i === songs.length - 1} onClick={() => onMove(i, i + 1)}>{chev('M6 9l6 6 6-6')}</button>

@@ -7,6 +7,8 @@ const pages: Record<string, string> = {
   '/make': 'Make the tape',
   '/sent': 'Your tape is ready',
   '/tapes': 'Your tapes',
+  '/login': 'Log in',
+  '/account': 'Your account',
   '/admin': 'Admin',
   '/privacy': 'Privacy policy',
   '/terms': 'Terms',

@@ -12,7 +12,7 @@
 .foot ul{list-style:none;margin:0;padding:0}
 .foot .cols{display:flex;flex-wrap:wrap;gap:44px 72px}
 .foot .lead{flex:1 1 300px}
-.foot .lead img{display:block;width:120px}
+.foot .lead img{display:block;width:72px}
 .foot .lead p{margin:20px 0 24px;max-width:24ch;font-size:22px;font-weight:300;line-height:30px}
 .foot .lists{flex:2 1 520px;display:flex;flex-wrap:wrap;gap:36px 32px}
 .foot nav{flex:1 1 140px}

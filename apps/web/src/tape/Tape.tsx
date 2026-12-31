@@ -7,6 +7,8 @@ import { mins, secsOf, songCount, useTracks } from '../pile/mix';
 import { PLAIN } from '@mixedtape/shared';
 import { CaseBack, Songs } from '../pile/Songs';
 import { TapeDeck, type Wind } from '../pile/Pile';
+import { SongTools, ToolsAt, useTools } from '../home/SongTools';
+import { Mark, Pill, Rail } from '../home/Shell';
 import { usePhone } from '../phone';
 import { insertAfter, primeSounds } from '../pile/insert';
 import cork from './cork.webp';
@@ -82,7 +84,7 @@ type Player = ReturnType<typeof usePlayer>;
  *  Phone: stacked, the deck edge to edge. Desktop: the deck beside the cork, the button and report under the cork. */
 function TapeView({ tape, t, player, back, phone, waiting, mix }: { mix?: Mix; tape: Saved; t: Track | null | undefined; player: Player; back: string; phone: boolean; waiting: boolean }) {
   const cover = mix ? mix.cover : t;
-  const pal = useCoverPalette(cover?.art);
+  const pal = useCoverPalette(cover?.art), { tools, toast } = useTools();
   const look = lookOfTape(tape, cover?.title);
   const first = useRef<HTMLButtonElement>(null);
   const [wind, setWind] = useState<Wind>(null);
@@ -138,19 +140,20 @@ function TapeView({ tape, t, player, back, phone, waiting, mix }: { mix?: Mix; t
     </CaseBack>
   );
   const foot = (<>
-    <a className="btn solid send under-case" href={mix ? own.href : back}>{mix ? own.text : `Send ${name} a tape`}</a>
+    <Pill href={mix ? own.href : back}>{mix ? own.text : `Send ${name} a tape`}</Pill>
     {mix && <p className="credits">Music streams from Audius under the Open Music License. <a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">API Terms</a> · <a href="https://audius.co/legal/privacy-policy" target="_blank" rel="noopener">Audius Privacy Policy</a></p>}
     {!mix && !tape.note && t && <Credits t={t} />}
     <Report id={tape.id} />
   </>);
-  const h1 = !mix && <h1 className="sr">A tape for {tape.toName}, from {name}</h1>;
-  if (phone) return <div className="rcv m-deck">{h1}{deck}{note}{tracks}<div className="m-foot">{foot}</div></div>;
-  return (
-    <div className="rcv m-deck desk">
-      {h1}
-      <div className="row"><div className="dcol">{deck}</div><div className="side">{note}{tracks}{foot}</div></div>
-    </div>
-  );
+  return <ToolsAt value={tools}><div className="hm rcv"><div className="hm-page"><Mark /><Rail />
+    <section className="hm-deck" aria-label="Player">
+      <p className="hm-by">{mix ? `A mixtape by ${tape.madeBy ?? name}` : `From ${name}`}{tape.toName && `, for ${tape.toName}`}</p>
+      <h1>{tape.words || cover?.title || 'A tape for you'}</h1>
+      <div className="m-deck">{deck}</div>
+      {t && <SongTools t={t} words />}
+    </section>
+    <main>{note}{tracks}<div className="foot2">{foot}</div></main>
+  </div></div>{toast}</ToolsAt>;
 }
 
 /** The note in handwriting, as big as fits on the paper (down to a readable size; past that it scrolls). */

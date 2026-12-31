@@ -6,7 +6,7 @@ type Row = { period: string; made: number; opened: number; played: number; repli
 type Stats = { days: Row[]; weeks: Row[]; audius: { remaining: number; limit: number } | null; level: 'ok' | 'warn' | 'locked' };
 type Wish = { id: number; name: string; wish: string; why: string; device: string; at: string };
 type Ga = { configured: false } | { configured: true; error?: string; days: Pair[]; channels: Pair[]; sources: Pair[]; devices: Pair[]; countries: Pair[]; pages: Pair[] };
-type Tab = 'marketing' | 'usage';
+type Tab = 'marketing' | 'usage' | 'mixes';
 type Report = { id: number; tapeId: string; reason: string; at: string; handled: boolean; status: string; fromName: string; toName: string; note: string; words: string };
 
 const KEY = 'mt-admin'; // kept for this browser tab only
@@ -23,6 +23,7 @@ const sum = (rows: Row[], key: keyof Omit<Row, 'period'>) => rows.reduce((a, r) 
 
 const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 const MEGAPHONE = 'M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12';
+const TAPE = 'M5 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM7 11.500a1.700 1.700 0 1 0 3.400 0a1.700 1.700 0 1 0-3.400 0M13.600 11.500a1.700 1.700 0 1 0 3.400 0a1.700 1.700 0 1 0-3.400 0';
 const CHART = 'M4 20V10M10 20V4M16 20v-7M22 20H2';
 
 // Desktop only (PRD I-6). Side menu: Marketing and Platform usage.
@@ -33,12 +34,12 @@ export function AdminPage() {
   const [wishes, setWishes] = useState<Wish[]>([]);
   const someReports = usePages(reports), someWishes = usePages(wishes);
   const [ga, setGa] = useState<Ga | null>(null);
-  const [tab, setTab] = useState<Tab>(() => (location.hash === '#marketing' ? 'marketing' : 'usage'));
+  const [tab, setTab] = useState<Tab>(() => (location.hash === '#marketing' ? 'marketing' : location.hash === '#mixes' ? 'mixes' : 'usage'));
   const go = (t: Tab) => { setTab(t); history.replaceState(null, '', `#${t}`); };
   const [err, setErr] = useState('');
 
-  const call = async (method: string, url: string) => {
-    const r = await fetch(url, { method, headers: { authorization: `Bearer ${pw}` } }).catch(() => null);
+  const call = async (method: string, url: string, body?: unknown) => {
+    const r = await fetch(url, { method, headers: { authorization: `Bearer ${pw}`, ...(body !== undefined && { 'content-type': 'application/json' }) }, body: body === undefined ? undefined : JSON.stringify(body) }).catch(() => null);
     if (r?.status === 401) { sessionStorage.removeItem(KEY); setStats(null); setErr('Wrong password.'); return null; }
     if (!r?.ok) { setErr(r ? (await r.json().catch(() => null))?.error ?? `Error ${r.status}` : 'No connection.'); return null; }
     setErr('');
@@ -206,12 +207,37 @@ export function AdminPage() {
         <b className="side-title">Admin</b>
         <button type="button" aria-current={tab === 'marketing' ? 'page' : undefined} onClick={() => go('marketing')}><Icon d={MEGAPHONE} />Marketing</button>
         <button type="button" aria-current={tab === 'usage' ? 'page' : undefined} onClick={() => go('usage')}><Icon d={CHART} />Platform usage</button>
+        <button type="button" aria-current={tab === 'mixes' ? 'page' : undefined} onClick={() => go('mixes')}><Icon d={TAPE} />Today’s mixes</button>
         <button type="button" className="side-out" onClick={() => { sessionStorage.removeItem(KEY); location.reload(); }}>Log out</button>
       </nav>
       <section className="admin">
         {err && <p className="err" role="alert">{err}</p>}
-        {tab === 'usage' ? usage : marketing}
+        {tab === 'usage' ? usage : tab === 'mixes' ? <Mixes call={call} /> : marketing}
       </section>
     </div>
   );
+}
+
+type PublicMix = { id: string; title: string; by: string; songs: number; at: string; pick: number | null };
+/** Which public mixtapes the home page shows as Today's mixes, in which order. Each click is saved right away. */
+function Mixes({ call }: { call: (method: string, url: string, body?: unknown) => Promise<unknown> }) {
+  const [all, setAll] = useState<PublicMix[]>(), [ids, setIds] = useState<string[]>([]), [q, setQ] = useState('');
+  useEffect(() => { void call('GET', '/api/admin/mixtapes').then((l) => { if (!Array.isArray(l)) return; setAll(l); setIds((l as PublicMix[]).filter((m) => m.pick !== null).sort((a, b) => a.pick! - b.pick!).map((m) => m.id)); }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const save = async (next: string[]) => { const was = ids; setIds(next); if (!(await call('PUT', '/api/admin/picks', { ids: next }))) setIds(was); };
+  const swap = (i: number, to: number) => { const l = [...ids]; [l[i], l[to]] = [l[to], l[i]]; void save(l); };
+  const word = q.trim().toLowerCase(), rest = usePages((all ?? []).filter((m) => !ids.includes(m.id) && `${m.title} ${m.by}`.toLowerCase().includes(word)));
+  const info = (m: PublicMix) => <><td><a href={`/t/${m.id}`} target="_blank" rel="noopener">{m.title}</a></td><td>{m.by}</td><td>{m.songs}</td><td>{new Date(m.at).toLocaleDateString('en-GB')}</td></>;
+  const head = <thead><tr><th>Title</th><th>By</th><th>Songs</th><th>Made</th><th /></tr></thead>;
+  if (!all) return <p>Loading…</p>;
+  return <>
+    <h1>Today’s mixes</h1>
+    <p>{ids.length ? `The home page shows these ${ids.length === 1 ? 'one' : ids.length}, in this order. The first one is in the player. Up to 8.` : 'Nothing chosen, so the home page shows the 8 newest public mixtapes. Choose some below.'}</p>
+    {ids.length > 0 && <table className="adm">{head}<tbody>{ids.map((id, i) => { const m = all.find((x) => x.id === id)!; return <tr key={id}>{info(m)}<td className="acts">
+      <button type="button" disabled={!i} aria-label={`Move ${m.title} up`} onClick={() => swap(i, i - 1)}>↑</button><button type="button" disabled={i === ids.length - 1} aria-label={`Move ${m.title} down`} onClick={() => swap(i, i + 1)}>↓</button>
+      <button type="button" onClick={() => void save(ids.filter((x) => x !== id))}>Take off</button></td></tr>; })}</tbody></table>}
+    <h2>All public mixtapes</h2>
+    <input type="search" className="adm-find" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Title or nickname" aria-label="Search the mixtapes" />
+    <table className="adm">{head}<tbody>{rest.shown.length ? rest.shown.map((m) => <tr key={m.id}>{info(m)}<td className="acts"><button type="button" disabled={ids.length >= 8} onClick={() => void save([...ids, m.id])}>Show today</button></td></tr>) : <tr><td colSpan={5}>No other mixtapes.</td></tr>}</tbody></table>
+    {rest.numbers}
+  </>;
 }

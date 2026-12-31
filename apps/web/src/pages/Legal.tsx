@@ -6,7 +6,7 @@ const OWNER = {
   address: ['Winsstr. 14', '10405 Berlin', 'Germany'],
   email: 'hello@mymixtape.fun',
 };
-const UPDATED = '28 December 2026';
+const UPDATED = '31 December 2026';
 
 const Mail = () => <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>;
 const Page = ({ title, children }: { title: string; children: React.ReactNode }) => (
@@ -23,7 +23,7 @@ export const ImprintPage = () => (
 
 export const PrivacyPage = () => (
   <Page title="Privacy policy">
-    <p className="lede">mymixtape.fun keeps as little as it can: no accounts and no ads. Analytics cookies only if you allow them.</p>
+    <p className="lede">mymixtape.fun keeps as little as it can: no ads, and an account only if you want one. Analytics cookies only if you allow them.</p>
 
     <h2>Who is responsible</h2>
     <p>{OWNER.name} ({OWNER.business}), {OWNER.address.join(', ')}. Email: <Mail />.</p>
@@ -34,14 +34,22 @@ export const PrivacyPage = () => (
       We keep a tape until you ask us to delete it, or until we remove it.</p>
     <p>For a mixtape we store the ids of its songs, its title, your nickname and the look of the cassette, and a friend’s first name and a note if you add them.
       If you make it public, everyone can see the title, the nickname, the songs and the cassette on our home page. A public mixtape has no friend’s name, note or voice message.
-      Your browser keeps a mixtape you haven’t finished, and a key that lets you take it off the home page or delete it under “Your tapes”.
-      If you like artists, your browser keeps their Audius ids, so the hearts are still there next time. When you send on a public mixtape from the home page, we store a private copy of it with your nickname, your friend’s name, your note and your voice message, and count on the original that it was sent, without who or to whom.</p>
+      Your browser keeps the mixtapes you haven’t finished, and a key that lets you take it off the home page or delete it under “Your tapes”.
+      If you like artists or songs, your browser keeps their Audius ids, so the hearts are still there next time. When you send on a public mixtape from the home page, we store a private copy of it with your nickname, your friend’s name, your note and your voice message, and count on the original that it was sent, without who or to whom.</p>
 
     <h2>Voice messages</h2>
     <p>If you record a voice message for a tape, we store the recording with the tape so your friend can hear it. We only record after you agree and press Record,
       and only up to 1 minute. Legal basis: your consent (Art. 6(1)(a) GDPR), which you can withdraw at any time by asking us to delete it.
-      We delete every voice message 60 days after it was recorded. Copies in our host’s database backups disappear when those backups expire.
+      We keep it with the tape until you delete it under “Your tapes” or ask us to. Messages recorded before 1 January 2027 are deleted 60 days after they were recorded, as we said then. Copies in our host’s database backups disappear when those backups expire.
       We don’t use the recording to identify you.</p>
+
+    <h2>If you have an account</h2>
+    <p>You don’t need one. If you make one, we store your email address, your nickname, whether you want an email when a tape is played, and when you joined. We don’t ask for your name.
+      Your nickname is shown on your mixtapes; your email address is never shown to anyone. In the account we also keep the mixtapes you haven’t finished, and which tapes are yours.
+      We need this to give you the account. Legal basis: the agreement with you when you create it (Art. 6(1)(b) GDPR).</p>
+    <p>To log in we send you a link by email. We store the address and a scrambled copy of the link for one day. A cookie then keeps you logged in for 90 days, or until you log out. It is needed for that and does nothing else (§ 25(2) TDDDG).
+      The emails are sent for us by Brevo (Sendinblue SAS, Paris, France), which receives your email address and the text of the email.</p>
+    <p>You can delete your account yourself under “Your account”. That deletes your email address, your nickname, your unfinished mixtapes and your tapes at once. A copy of a public mixtape that someone sent on to a friend stays, with the nickname of its maker; ask us to delete it.</p>
 
     <h2>When a tape is opened</h2>
     <p>For each tape we count when it was opened, played and answered with a tape back, with the time.
@@ -51,7 +59,7 @@ export const PrivacyPage = () => (
     <h2>Your tapes</h2>
     <p>So you can find your links again and see if a tape was played, your browser keeps a list of the last 50 tapes made in it: each tape’s id,
       the two first names and the day. The list stays in your browser; we don’t receive it. It is needed for the “Your tapes” page (§ 25(2) TDDDG).
-      Clear it there at any time with “Clear the list”.</p>
+      If you log in, the tapes made in this browser move to your account and leave this list.</p>
 
     <h2>Reports</h2>
     <p>If you report a tape, we store what you wrote and the time, to review the tape.</p>
