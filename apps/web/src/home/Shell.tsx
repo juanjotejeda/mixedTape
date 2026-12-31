@@ -34,7 +34,7 @@ export const Mark = () => <a href="/" className="hm-mlogo" aria-label="mymixtape
 /** Logged in: your tapes and your account, as icons, so a long nickname never matters here. Logged out: Log in, and no tapes. */
 export function You() {
   const me = useMe();
-  return <span className="hm-me" style={me === undefined ? { visibility: 'hidden' } : undefined}>{me && <a className="hm-you" href="/tapes" aria-label="Your tapes" data-tip="Your tapes"><Ic n="tape" /></a>}
+  return <span className="hm-me" style={me === undefined ? { visibility: 'hidden' } : undefined}>{me && <a className="hm-you" href="/tapes" aria-label="Your tapes" data-tip="Your tapes" aria-current={/^\/tapes\/?$/.test(location.pathname) ? 'page' : undefined}><Ic n="tape" /></a>}
     {me ? <a className="hm-you" href="/account" aria-label="Your account" data-tip="Your account"><Ic n="user" /></a> : <a className="hm-in" href="/login"><Ic n="user" s={18} />Log in</a>}</span>;
 }
 
