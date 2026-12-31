@@ -65,13 +65,15 @@ export async function tapeRoutes(app: FastifyInstance, { db, mail, check, indexH
   // A mixtape: several songs, a title and a nickname. Its key goes back once, to the maker's browser; only its hash is kept.
   app.post('/api/mixtapes', { bodyLimit: 1_500_000, config: { rateLimit: { max: 20, timeWindow: '1 hour' } } }, async (req, reply) => {
     if (check && (await check()).level === 'locked') return reply.status(503).send({ error: 'We’re taking a short break. Try again next month.' });
+    const maker = await whoIs(db, req);
+    if (!maker) return reply.status(401).send({ error: 'You need a free account to make a mixtape. Log in and try again: your mixtape is saved.' });
     const parsed = newMixtape.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.issues[0].message, field: parsed.error.issues[0].path.join('.') });
     const { public: isPublic, ageConfirmed: _, ...v } = parsed.data;
     const voice = isPublic ? null : readVoice((req.body as { voice?: unknown }).voice);
     if (typeof voice === 'string') return reply.status(400).send({ error: voice, field: 'voice' });
     const id = randomBytes(12).toString('base64url'), key = randomBytes(24).toString('base64url');
-    await db.insert(tapes).values({ ...v, ...(isPublic ? { toName: '', note: '' } : {}), id, trackId: v.tracks[0], isPublic, keyHash: sha(key), accountId: (await whoIs(db, req))?.id });
+    await db.insert(tapes).values({ ...v, ...(isPublic ? { toName: '', note: '' } : {}), id, trackId: v.tracks[0], isPublic, keyHash: sha(key), accountId: maker.id });
     if (voice) await db.insert(voices).values({ tapeId: id, keep: true, ...voice });
     return reply.status(201).send({ id, key });
   });

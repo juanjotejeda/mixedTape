@@ -98,7 +98,7 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
           <label className="f">A note (optional)<textarea name="note" rows={2} maxLength={NOTE_MAX} value={d.note} onChange={set('note')} /></label>
         </div>}
       <label className="check"><input type="checkbox" required checked={d.ageConfirmed} onChange={(e) => setD({ ...d, ageConfirmed: e.target.checked })} /> I’m 16 or older.</label>
-      <p className="fine">Once you get the link, your mixtape can’t be changed anymore. You can still make a copy and change that. We keep what you see here so the link works. No account needed. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>
+      <p className="fine">Once you get the link, your mixtape can’t be changed anymore. You can still make a copy and change that. We keep what you see here so the link works. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>
       {err && <p className="err" role="alert">{err}</p>}
     </form>
   ) : step === 4 ? (

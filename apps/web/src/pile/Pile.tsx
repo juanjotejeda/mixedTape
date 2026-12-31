@@ -21,6 +21,7 @@ import deckImg from './deck.webp';
 import { TAPE } from './tapeLayers';
 import keyDown from './key-down.webp';
 import { Footer } from '../Footer';
+import { needAccount, useMe } from '../account';
 import { useLikes } from '../home/data';
 import { PHONE, usePhone } from '../phone';
 import { Shelf } from './Shelf';
@@ -86,6 +87,7 @@ export function PilePage() {
   }, []);
   // A mixtape in the making (computers only for now): its songs, whether the player shows it, and which song is in.
   const draft = useDraft(), mixTracks = useTracks(draft.songs);
+  const me = useMe(), making = draft.on && !!me; // without an account: one song only
   const mixSongs = mixTracks.songs.filter((t) => !!t);
   const [mixing, setMixing] = useState(false), [nowId, setNow] = useState<string>();
   const now = mixSongs.find((t) => t.id === nowId) ?? mixSongs[0];
@@ -506,7 +508,7 @@ export function PilePage() {
             {phone || reply ? <button type="button" className="go" autoFocus onClick={() => setIntro(false)}>{reply ? `Pick a song for ${reply.to}` : 'Pick a song'}</button>
               : <div className="ways">
                 <button type="button" className="go" autoFocus onClick={() => setIntro(false)}>Send one song</button>
-                <button type="button" className="go alt" onClick={(e) => { e.stopPropagation(); setDraft({ on: true }); setIntro(false); }}>Make a mixtape</button>
+                <button type="button" className="go alt" onClick={(e) => { e.stopPropagation(); if (!me) return needAccount('/songs?make=1'); setDraft({ on: true }); setIntro(false); }}>Make a mixtape</button>
               </div>}
           </div>
         </div>
@@ -560,7 +562,7 @@ export function PilePage() {
           <button type="button" className="chip big" onClick={() => pick('trend:Trending')}>🔥 Trending</button>
         </div>}
       </div>
-      {!phone && !intro && !reply && draft.on && !mixing && (!open || step === 1) && (draft.songs.length
+      {!phone && !intro && !reply && making && !mixing && (!open || step === 1) && (draft.songs.length
         ? <button type="button" className="mixbar" onClick={openMix}>
           <b>{draft.title || 'My mixtape'}</b>
           <span aria-live="polite">{songCount(draft.songs.length)}{mixTracks.state === 'ok' ? `, ${mins(secsOf(mixSongs))} of 120 min` : mixTracks.state === 'down' ? '. Click to load them again' : ''}</span>
@@ -576,8 +578,8 @@ export function PilePage() {
             <i className="full" style={{ '--full': secsOf(mixSongs) / MIX_SECS } as React.CSSProperties} />
             <button type="button" className="lnk" onClick={shut}>+ Add another song</button>
           </section>) } : undefined}
-        add={phone || reply || mixing ? undefined : { making: draft.on, on: draft.songs.includes(open.id), room: mixTracks.state === 'ok' && fits(mixSongs, open) && draft.songs.length < MIX_SONGS, busy: mixTracks.state !== 'ok',
-          put: () => { if (!getDraft().songs.includes(open.id)) setDraft({ on: true, songs: [...getDraft().songs, open.id] }); }, off: () => offTape(open.id), open: openMix }} playing={playing} sounding={sounding} wind={wind} onToggle={() => toggle(mixing && now ? now : open)} onSkip={skip} onShut={shut} onQuiet={() => { hold(); stop(); }} step={step} setStep={goStep} reply={reply} onSent={mixing ? () => { mixSent.current = true; } : answered} dirty={dirty} />}
+        add={phone || reply || mixing ? undefined : { making, on: making && draft.songs.includes(open.id), room: mixTracks.state === 'ok' && fits(mixSongs, open) && draft.songs.length < MIX_SONGS, busy: mixTracks.state !== 'ok',
+          put: () => { if (!getDraft().songs.includes(open.id)) setDraft({ on: true, songs: [...getDraft().songs, open.id] }); if (!me) needAccount('/songs?edit=1'); }, off: () => offTape(open.id), open: openMix }} playing={playing} sounding={sounding} wind={wind} onToggle={() => toggle(mixing && now ? now : open)} onSkip={skip} onShut={shut} onQuiet={() => { hold(); stop(); }} step={step} setStep={goStep} reply={reply} onSent={mixing ? () => { mixSent.current = true; } : answered} dirty={dirty} />}
       {asking && <Ask mix={mixing} onKeep={() => setAsking(false)} onThrow={throwAway} />}
       <audio ref={audio} crossOrigin="anonymous" preload="auto" onEnded={onEnded} />
     </>

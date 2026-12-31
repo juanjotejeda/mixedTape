@@ -79,7 +79,7 @@ export async function adminRoutes(app: FastifyInstance, { db, password, check }:
     (await db.select({ id: tapes.id, title: tapes.words, by: tapes.fromName, tracks: tapes.tracks, at: tapes.createdAt, pick: tapes.pick }).from(tapes).where(pub).orderBy(desc(tapes.createdAt)).limit(500)).map(({ tracks, ...t }) => ({ ...t, songs: tracks.length })));
   app.put<{ Body: { ids?: unknown } }>('/api/admin/picks', limit, async (req, reply) => {
     const ids = req.body?.ids;
-    if (!Array.isArray(ids) || ids.length > 8 || new Set(ids).size !== ids.length || !ids.every((i) => typeof i === 'string' && i.length <= 32)) return reply.status(400).send({ error: 'Choose up to 8 mixtapes' });
+    if (!Array.isArray(ids) || ids.length > 6 || new Set(ids).size !== ids.length || !ids.every((i) => typeof i === 'string' && i.length <= 32)) return reply.status(400).send({ error: 'Choose up to 6 mixtapes' });
     await db.transaction(async (tx) => {
       await tx.update(tapes).set({ pick: null }).where(sql`${tapes.pick} is not null`);
       for (const [i, id] of ids.entries()) await tx.update(tapes).set({ pick: i }).where(and(eq(tapes.id, id), pub));

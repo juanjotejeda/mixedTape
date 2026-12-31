@@ -1,7 +1,7 @@
 // The two buttons every song has: like it, and put it on the open mixtape.
 import { createContext, useContext, useEffect, useState } from 'react';
 import { MIX_SECS, MIX_SONGS } from '@mixedtape/shared';
-import { myNick } from '../account';
+import { myNick, needAccount, useMe } from '../account';
 import { usePhone } from '../phone';
 import type { Track } from '../pile/audius';
 import { getDraft, mins, secsOf, setDraft, songCount, useDraft, useTracks } from '../pile/mix';
@@ -14,13 +14,14 @@ const ToolsIn = createContext<Tools | null>(null), NONE: string[] = [];
 export const ToolsAt = ToolsIn.Provider;
 
 export function useTools() {
-  const phone = usePhone(), loved = useLikes('mt-songs', 500);
+  const me = useMe(), phone = usePhone(), loved = useLikes('mt-songs', 500);
   // The open one, if there is one: songs from anywhere on these pages go on it.
-  const draft = useDraft(), mine = useTracks(phone ? NONE : draft.songs), open = !phone && draft.songs.length > 0;
+  const draft = useDraft(), mine = useTracks(phone ? NONE : draft.songs), open = !phone && !!me && draft.songs.length > 0;
   const [said, setSaid] = useState<{ text: string; n: number }>(), tellMe = (text: string) => setSaid((o) => ({ text, n: (o?.n ?? 0) + 1 }));
   useEffect(() => { if (!said) return; const id = setTimeout(() => setSaid(undefined), 6000); return () => clearTimeout(id); }, [said]);
-  const tools: Tools = { liked: (id) => loved.likes.includes(id), like: loved.flip, on: (id) => draft.songs.includes(id), add: phone ? undefined : (t) => {
+  const tools: Tools = { liked: (id) => loved.likes.includes(id), like: loved.flip, on: (id) => !!me && draft.songs.includes(id), add: phone ? undefined : (t) => {
     const l = getDraft().songs, secs = secsOf(mine.songs.filter((x) => !!x));
+    if (!me) { if (!l.includes(t.id) && l.length < MIX_SONGS) setDraft({ on: true, songs: [...l, t.id] }); return needAccount('/songs?edit=1'); } // the song is on it when they come back
     if (l.includes(t.id)) { setDraft({ songs: l.filter((x) => x !== t.id) }); return tellMe(`“${t.title}” is off your playlist.`); }
     if (secs + t.secs > MIX_SECS || l.length >= MIX_SONGS) return tellMe(`“${t.title}” doesn’t fit anymore: a tape holds 120 minutes.`);
     setDraft({ on: true, songs: [...l, t.id], ...(!l.length && !getDraft().nick && { nick: myNick() }) });
