@@ -4,9 +4,9 @@ import { Case } from '../pile/Case';
 import { shellOf, type Look } from '../pile/looks';
 import { readable, useCoverPalette } from '../pile/palette';
 import { levels, watchSound, whenReady } from '../pile/sound';
-import { labelColour, type DecorItem, type Style } from '@mixedtape/shared';
+import { labelColour, type DecorItem, type Msg, type Style } from '@mixedtape/shared';
 
-export type SavedTape = { id: string; trackId: string; tracks?: string[]; public?: boolean; sleeve: string; shell: string; words: string; note: string; label?: string; hue?: number | null; clear?: number | null; sticker?: boolean; style?: Style | null; decor?: DecorItem[]; fromName: string; madeBy?: string | null; toName: string; played?: boolean; voice?: number | null };
+export type SavedTape = { id: string; trackId: string; tracks?: string[]; public?: boolean; sleeve: string; shell: string; words: string; note: string; label?: string; hue?: number | null; clear?: number | null; sticker?: boolean; style?: Style | null; decor?: DecorItem[]; fromName: string; madeBy?: string | null; toName: string; played?: boolean; voice?: number | null; voices?: Msg[] };
 
 /** The tape's name goes on the cassette label: the song's title until the sender names it. */
 export const lookOfTape = (t: Pick<SavedTape, 'shell' | 'words' | 'toName' | 'decor' | 'label'>, song?: string): Look =>
@@ -32,13 +32,14 @@ export function useTape(id: string | null) {
  *  `sounding` is true only while sound actually comes out (not while loading), for the turning reels.
  *  With an `intro` (a voice message), the tape is the voice then the song, with one clock: the same
  *  audio element switches from one to the other, so phones keep playing without another tap.
- *  On a mixtape, `onEnd` moves on to the next song and gives its id (none: the tape is over). */
-export function usePlayer(trackId?: string, onFirstPlay?: () => void, intro?: { url: string; secs: number }, onEnd?: () => string | undefined) {
+ *  On a mixtape, `onEnd` moves on to the next song and gives its id (none: the tape is over). `urlOf`: where a song or voice message is played from. */
+export function usePlayer(trackId?: string, onFirstPlay?: () => void, intro?: { url: string; secs: number }, onEnd?: () => string | undefined, urlOf = streamUrl) {
   const audio = useRef<HTMLAudioElement | null>(null);
   const first = useRef(onFirstPlay);
   first.current = onFirstPlay;
   const over = useRef(onEnd);
   over.current = onEnd;
+  const from = useRef(urlOf); from.current = urlOf;
   const lead = intro?.secs ?? 0; // seconds of voice before the song
   const live = useRef({ trackId, intro, lead, playing: false });
   const part = useRef<'intro' | 'song'>(intro ? 'intro' : 'song');
@@ -62,7 +63,7 @@ export function usePlayer(trackId?: string, onFirstPlay?: () => void, intro?: { 
     fetch(intro.url).then((r) => (r.ok ? r.blob() : null)).then((b) => { if (b && !gone) voice.current = url = URL.createObjectURL(b); }, () => {});
     return () => { gone = true; voice.current = null; if (url) URL.revokeObjectURL(url); };
   }, [intro?.url]);
-  const srcOf = (p: 'intro' | 'song') => (p === 'intro' ? voice.current ?? live.current.intro!.url : streamUrl(live.current.trackId!));
+  const srcOf = (p: 'intro' | 'song') => (p === 'intro' ? voice.current ?? live.current.intro!.url : from.current(live.current.trackId!));
   // The voice arrives with the tape, after the page starts: a tape that hasn't started yet begins with it.
   useEffect(() => {
     const a = audio.current;

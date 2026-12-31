@@ -227,9 +227,9 @@ describe('mixtapes', () => {
     expect(await listed(app, id)).toBeUndefined(); // link only
     expect((await app.inject(`/api/tapes/${id}/preview.png`)).statusCode).toBe(200);
   });
-  it('refuses one song, repeats, too many songs, no title and no nickname', async () => {
+  it('refuses no songs, repeats, too many songs, no title and no nickname', async () => {
     const app = buildApp({ db });
-    for (const bad of [{ tracks: ['aaa'] }, { tracks: ['aaa', 'aaa'] }, { tracks: Array.from({ length: 121 }, (_, i) => `t${i}`) }, { words: ' ' }, { fromName: '' }, { tracks: ['a/b', 'c'] }])
+    for (const bad of [{ tracks: [] }, { tracks: ['aaa', 'aaa'] }, { tracks: Array.from({ length: 121 }, (_, i) => `t${i}`) }, { words: ' ' }, { fromName: '' }, { tracks: ['a/b', 'c'] }])
       expect((await post(app, { ...mix, ...bad })).statusCode).toBe(400);
   });
   it('a public one is listed, without anything meant for one person', async () => {
@@ -262,9 +262,67 @@ describe('mixtapes', () => {
     expect((await del(key)).statusCode).toBe(204);
     expect((await app.inject(`/api/tapes/${id}`)).statusCode).toBe(404);
   });
-  it('a tape with a note for a friend stays private, and one switched off leaves the list', async () => {
-    const app = buildApp({ db }), a = (await post(app, { ...mix, toName: 'Sam', note: 'hi' })).json(), b = (await post(app, { ...mix, public: true })).json();
-    expect((await app.inject({ method: 'PUT', url: `/api/mixtapes/${a.id}/public`, payload: { public: true }, headers: { 'x-tape-key': a.key } })).statusCode).toBe(409);
+  const webm = (n: number) => Buffer.concat([Buffer.from([0x1a, 0x45, 0xdf, 0xa3]), Buffer.alloc(2000, n)]);
+  const say = async (app: ReturnType<typeof buildApp>, n: number, as = cookie) => (await app.inject({ method: 'POST', url: '/api/me/voices', payload: { data: webm(n).toString('base64'), secs: n }, headers: { cookie: as } }));
+  const get = (app: ReturnType<typeof buildApp>, url: string, as = cookie) => app.inject({ url, headers: { cookie: as } });
+  it('has as many voice messages as its maker likes, at their place between the songs', async () => {
+    const app = buildApp({ db }), [a, b, c] = [(await say(app, 5)).json().id, (await say(app, 6)).json().id, (await say(app, 7)).json().id];
+    expect((await say(app, 5, '')).statusCode).toBe(401);
+    expect((await get(app, `/api/me/voices/${a}`)).rawPayload.equals(webm(5))).toBe(true);
+    expect((await get(app, `/api/me/voices/${a}`, '')).statusCode).toBe(404); // nobody else's ears, not even logged out
+    const { id } = (await post(app, { ...mix, voices: [{ id: b, after: 0 }, { id: c, after: 2 }, { id: a, after: 2 }] })).json();
+    const t = (await app.inject(`/api/tapes/${id}`)).json();
+    expect(t.voices).toEqual([{ id: b, secs: 6, after: 0 }, { id: c, secs: 7, after: 2 }, { id: a, secs: 5, after: 2 }]);
+    expect((await app.inject(`/api/tapes/${id}/voice?m=${a}`)).rawPayload.equals(webm(5))).toBe(true);
+    // on a tape now: not on a second one, and not deleted with the unfinished mixtape
+    expect((await post(app, { ...mix, voices: [{ id: a, after: 0 }] })).statusCode).toBe(409);
+    await app.inject({ method: 'DELETE', url: `/api/me/voices/${a}`, headers: { cookie } });
+    expect((await app.inject(`/api/tapes/${id}`)).json().voices).toHaveLength(3);
+    const copy = (await app.inject({ method: 'POST', url: `/api/me/tapes/${id}/voices`, headers: { cookie } })).json();
+    expect(copy.map((v: { secs: number; after: number }) => [v.secs, v.after])).toEqual([[6, 0], [7, 2], [5, 2]]);
+    expect((await post(app, { ...mix, voices: copy.map((v: { id: string }) => ({ id: v.id, after: 0 })) })).statusCode).toBe(201);
+  });
+  it('keeps the name, the note and the messages to itself while it is public', async () => {
+    const app = buildApp({ db }), m = (await say(app, 9)).json().id, { id, key } = (await post(app, { ...mix, toName: 'Sam', note: 'hi', voices: [{ id: m, after: 1 }] })).json();
+    const pub = (on: boolean) => app.inject({ method: 'PUT', url: `/api/mixtapes/${id}/public`, payload: { public: on }, headers: { 'x-tape-key': key } });
+    expect((await pub(true)).statusCode).toBe(204);
+    const open = await app.inject(`/api/tapes/${id}`);
+    expect(open.json()).toMatchObject({ public: true, toName: '', note: '', voice: null, voices: [] });
+    expect((await app.inject(`/api/tapes/${id}/voice?m=${m}`)).statusCode).toBe(404);
+    expect((await get(app, `/api/me/tapes/${id}`)).json()).toMatchObject({ toName: 'Sam', note: 'hi', voices: [{ id: m }] });
+    expect((await get(app, `/api/me/tapes/${id}`, '')).statusCode).toBe(404);
+    expect((await pub(false)).statusCode).toBe(204);
+    expect((await app.inject(`/api/tapes/${id}`)).json()).toMatchObject({ toName: 'Sam', note: 'hi', voice: 9 });
+  });
+  it('can be dressed again by its maker, and by nobody else', async () => {
+    const app = buildApp({ db }), { id } = (await post(app, { ...mix, hue: 20 })).json(), page = async () => /preview\.png\?v=(\w+)/.exec((await app.inject(`/t/${id}`)).body)?.[1];
+    const look = (as: string, body = {}) => app.inject({ method: 'PUT', url: `/api/mixtapes/${id}/look`, payload: { words: 'New name', hue: 200, clear: 5, sticker: false, tracks: ['X9'], ...body }, headers: { cookie: as } });
+    const before = await page();
+    expect((await look('')).statusCode).toBe(404);
+    expect((await look(cookie, { words: '' })).statusCode).toBe(400);
+    expect((await look(cookie)).statusCode).toBe(204);
+    expect((await app.inject(`/api/tapes/${id}`)).json()).toMatchObject({ words: 'New name', hue: 200, clear: 5, sticker: false, style: null, tracks: mix.tracks });
+    if (before) expect(await page()).not.toBe(before);
+  });
+  it('one song for a friend and a mixtape sent on never become public', async () => {
+    const app = buildApp({ db }), one = (await make(app)).json(), pub = (await post(app, { ...mix, public: true })).json().id;
+    const on = (await app.inject({ method: 'POST', url: `/api/mixtapes/${pub}/send`, payload: { fromName: 'Eta', toName: 'Sam', ageConfirmed: true } })).json();
+    for (const t of [one, on]) expect((await app.inject({ method: 'PUT', url: `/api/mixtapes/${t.id}/public`, payload: { public: true }, headers: { 'x-tape-key': t.key } })).statusCode).toBe(409);
+  });
+  it('forgets recordings no mixtape has anymore after a day, and only those', async () => {
+    const app = buildApp({ db }), [kept, lost, fresh, sent] = await Promise.all([1, 2, 3, 4].map(async (n) => (await say(app, n)).json().id as string));
+    await app.inject({ method: 'PUT', url: '/api/me/drafts/d1', payload: { at: Date.now(), data: { songs: ['aaa'], title: '', nick: '', voices: [{ id: kept, secs: 1, after: 0 }] } }, headers: { cookie } });
+    await post(app, { ...mix, voices: [{ id: sent, after: 0 }] });
+    for (const id of [kept, lost, sent]) await db.update(schema.voices).set({ createdAt: new Date(Date.now() - 2 * 864e5) }).where(eq(schema.voices.id, id));
+    const there = async (id: string) => (await get(app, `/api/me/voices/${id}`)).statusCode === 200;
+    await buildApp({ db }).ready(); // cleans up at start
+    await expect.poll(() => there(lost)).toBe(false);
+    expect([await there(kept), await there(fresh), await there(sent)]).toEqual([true, true, true]);
+    await app.inject({ method: 'DELETE', url: '/api/me/drafts/d1', headers: { cookie } });
+    expect(await there(kept)).toBe(false); // deleted with its unfinished mixtape, right away
+  });
+  it('one switched off leaves the list', async () => {
+    const app = buildApp({ db }), b = (await post(app, { ...mix, public: true })).json();
     await db.update(schema.tapes).set({ status: 'disabled' }).where(eq(schema.tapes.id, b.id));
     expect(await listed(app, b.id)).toBeUndefined();
   });

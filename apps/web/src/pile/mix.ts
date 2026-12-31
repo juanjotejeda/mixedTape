@@ -1,7 +1,7 @@
 // The mixtapes someone is making. They stay in this browser, and in their account if they have one (account.ts), until they're sent:
 // song ids and the maker's own words and look, nothing from Audius (API Terms).
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { MIX_SECS, type DraftData } from '@mixedtape/shared';
+import { keepPlace, MIX_SECS, talk, type DraftData, type Msg } from '@mixedtape/shared';
 import { getTracks, store, type Track } from './audius';
 
 /** `on`: making one, even with no songs yet. `at`: last changed. `saved`: the account has it too. */
@@ -15,9 +15,11 @@ export function readDraft(raw: unknown): Draft {
     if (!d || !Array.isArray(d.songs)) return EMPTY;
     const songs = [...new Set(d.songs.filter((s) => typeof s === 'string' && /^[A-Za-z0-9]{1,64}$/.test(s)))], text = (v: unknown, n: number) => (typeof v === 'string' ? v.slice(0, n) : '');
     return { id: text(d.id, 32) || newId(), at: typeof d.at === 'number' ? d.at : 0, on: d.on === true || songs.length > 0, songs, title: text(d.title, 30), nick: text(d.nick, 30),
-      ...(d.saved === true && { saved: true }), ...(d.toName && { toName: text(d.toName, 30) }), ...(d.note && { note: text(d.note, 5000) }), ...(d.open === true && { open: true }), ...(d.look && typeof d.look === 'object' && { look: d.look }) };
+      ...(d.saved === true && { saved: true }), ...(d.toName && { toName: text(d.toName, 30) }), ...(d.note && { note: text(d.note, 5000) }), ...(d.open === true && { open: true }), ...(d.look && typeof d.look === 'object' && { look: d.look }),
+      ...(d.mood && { mood: text(d.mood, 40) }), ...(d.voices?.length && { voices: readMsgs(d.voices) }) };
   } catch { return EMPTY; }
 }
+const readMsgs = (v: unknown): Msg[] => (Array.isArray(v) ? v : []).filter((m): m is Msg => typeof m?.id === 'string' && /^[\w-]{1,32}$/.test(m.id) && typeof m.secs === 'number' && Number.isInteger(m.after) && m.after >= 0);
 const stored = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };
 const write = (key: string, v: unknown) => { try { if (v) localStorage.setItem(key, JSON.stringify(v)); else localStorage.removeItem(key); } catch { /* blocked: this visit only */ } };
 
@@ -26,7 +28,7 @@ export const net = { save: (_d: Draft) => {}, drop: (_id: string) => {} };
 let draft: Draft | undefined, list: Draft[] | undefined;
 const hear = new Set<() => void>(), tell = () => hear.forEach((f) => f());
 const listen = (f: () => void) => { hear.add(f); return () => { hear.delete(f); }; };
-const full = (d: Draft) => d.songs.length > 0 || !!d.title.trim();
+const full = (d: Draft) => d.songs.length > 0 || !!d.voices?.length || !!d.title.trim();
 const sent = new Set<string>();
 
 /** The one that's open: songs are added to it. */
@@ -42,6 +44,7 @@ export function getDrafts(): Draft[] {
 const setList = (l: Draft[]) => { list = l; write(LIST, l.length ? l : null); };
 
 export function setDraft(p: Partial<Draft>) {
+  if (p.songs && !p.voices && getDraft().voices) p = { ...p, voices: keepPlace(getDraft().songs, p.songs, getDraft().voices!) }; // messages stay between their songs
   const was = getDraft(), others = getDrafts().filter((d) => d.id !== was.id);
   draft = { ...was, ...p, id: was.id || newId(), at: Math.max(Date.now(), was.at + 1) };
   if (!sent.has(draft.id)) {
@@ -94,7 +97,8 @@ export function moved<T>(l: T[], from: number, to: number) {
   return r;
 }
 export const secsOf = (l: Track[]) => l.reduce((s, t) => s + t.secs, 0);
-export const fits = (l: Track[], t: Track) => secsOf(l) + t.secs <= MIX_SECS;
+/** Does it still fit, with the voice messages on the tape? */
+export const fits = (l: Track[], t: Track, msgs?: Msg[]) => secsOf(l) + talk(msgs) + t.secs <= MIX_SECS;
 export const mins = (s: number) => Math.round(s / 60);
 export const songCount = (n: number) => `${n} ${n === 1 ? 'song' : 'songs'}`;
 

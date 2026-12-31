@@ -10,8 +10,8 @@ const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n
 const round = (n: number) => Math.round(n * 10) / 10;
 
 /** A big cassette to decorate: tap a sticker, then drag it anywhere. The selected one gets handles: turn (top), size (corner), remove (×).
- *  `children` come after the stickers. */
-export function Deck({ shell, art, name, onName, labelColour, decor, onChange, children, photo = false, colours, hue, onHue, clear, onClear, sticker, onSticker, words, dress, by, rich }: { by?: string; dress?: Style | null; rich?: Rich; hue?: number; onHue?: (h: number) => void; clear?: number; onClear?: (c: number) => void; sticker?: boolean; onSticker?: (on: boolean) => void; words?: string; shell: string; art?: string; name?: string; onName?: (v: string) => void; labelColour?: string; decor: DecorItem[]; onChange: (d: DecorItem[]) => void; children?: React.ReactNode; photo?: boolean; colours?: ShellColors }) {
+ *  `below` comes right under the cassette, `children` after the stickers. */
+export function Deck({ shell, art, name, onName, labelColour, decor, onChange, children, photo = false, colours, hue, onHue, clear, onClear, sticker, onSticker, words, dress, by, rich, below }: { below?: React.ReactNode; by?: string; dress?: Style | null; rich?: Rich; hue?: number; onHue?: (h: number) => void; clear?: number; onClear?: (c: number) => void; sticker?: boolean; onSticker?: (on: boolean) => void; words?: string; shell: string; art?: string; name?: string; onName?: (v: string) => void; labelColour?: string; decor: DecorItem[]; onChange: (d: DecorItem[]) => void; children?: React.ReactNode; photo?: boolean; colours?: ShellColors }) {
   useEffect(() => { if (onClear) for (const u of [TAPE.solid, TAPE.glass]) new Image().src = u; }, [!onClear]); // the slider's two ends, ready before it is moved
   const box = useRef<HTMLDivElement>(null);
   const tape = useRef<HTMLDivElement>(null);
@@ -116,6 +116,7 @@ export function Deck({ shell, art, name, onName, labelColour, decor, onChange, c
           </div>
         </div>
       </div>}
+      {below}
       {rich && <div className="tabs" role="tablist" aria-label="Customize">{(['Looks', 'Cassette', 'Label', ...(rich.back ? ['Case' as const] : [])] as const).map((t) => <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => show(t)}>{t}</button>)}</div>}
       {rich && tab === 'Looks' && <LooksTab rich={rich} />}
       {rich && tab === 'Label' && <LabelTab rich={rich} on={!!sticker} onOn={onSticker!} drawing={drawing} setDrawing={(on) => { setSel(null); setDrawing(on); }} />}

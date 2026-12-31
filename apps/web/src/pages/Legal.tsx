@@ -33,13 +33,13 @@ export const PrivacyPage = () => (
       We need these so the link works. Legal basis: you asked us to make the tape (Art. 6(1)(b) GDPR).
       We keep a tape until you ask us to delete it, or until we remove it.</p>
     <p>For a mixtape we store the ids of its songs, its title, your nickname and the look of the cassette, and a friend’s first name and a note if you add them.
-      If you make it public, everyone can see the title, the nickname, the songs and the cassette on our home page. A public mixtape has no friend’s name, note or voice message.
-      You take it off the home page or delete it under “Your tapes” in your account. While you make it, your browser keeps a copy of it.
+      If you make it public, everyone can see the title, the nickname, the songs and the cassette on our home page. While it is public, nobody else gets to see its friend’s name or note, or to hear its voice messages. We keep them in case you make it private again.
+      You make it private again or delete it under “Your tapes” in your account. While you make it, your browser keeps a copy of it.
       If you like artists or songs, your browser keeps their Audius ids, so the hearts are still there next time. When you send on a public mixtape from the home page, we store a private copy of it with your nickname, your friend’s name, your note and your voice message, and count on the original that it was sent, without who or to whom.</p>
 
     <h2>Voice messages</h2>
-    <p>If you record a voice message for a tape, we store the recording with the tape so your friend can hear it. We only record after you agree and press Record,
-      and only up to 1 minute. Legal basis: your consent (Art. 6(1)(a) GDPR), which you can withdraw at any time by asking us to delete it.
+    <p>If you record a voice message for a tape, we store the recording with the tape so your friend can hear it. We only record after you press Record,
+      and only up to 1 minute at a time. A mixtape can have several messages: they are saved in your account as soon as you stop recording, and one you take off the unfinished tape is deleted. Legal basis: your consent (Art. 6(1)(a) GDPR), which you can withdraw at any time by asking us to delete it.
       We keep it with the tape until you delete it in your account under “Your tapes”, or ask us to, which works without an account too. Messages recorded before 1 January 2027 are deleted 60 days after they were recorded, as we said then. Copies in our host’s database backups disappear when those backups expire.
       We don’t use the recording to identify you.</p>
 

@@ -1,6 +1,6 @@
 // The two buttons every song has: like it, and put it on the open mixtape.
 import { createContext, useContext, useEffect, useState } from 'react';
-import { MIX_SECS, MIX_SONGS } from '@mixedtape/shared';
+import { MIX_SECS, MIX_SONGS, talk } from '@mixedtape/shared';
 import { myNick, needAccount, useMe } from '../account';
 import { usePhone } from '../phone';
 import type { Track } from '../pile/audius';
@@ -20,7 +20,7 @@ export function useTools() {
   const [said, setSaid] = useState<{ text: string; n: number }>(), tellMe = (text: string) => setSaid((o) => ({ text, n: (o?.n ?? 0) + 1 }));
   useEffect(() => { if (!said) return; const id = setTimeout(() => setSaid(undefined), 6000); return () => clearTimeout(id); }, [said]);
   const tools: Tools = { liked: (id) => loved.likes.includes(id), like: loved.flip, on: (id) => !!me && draft.songs.includes(id), add: phone ? undefined : (t) => {
-    const l = getDraft().songs, secs = secsOf(mine.songs.filter((x) => !!x));
+    const l = getDraft().songs, secs = secsOf(mine.songs.filter((x) => !!x)) + talk(getDraft().voices);
     if (!me) { if (!l.includes(t.id) && l.length < MIX_SONGS) setDraft({ on: true, songs: [...l, t.id] }); return needAccount('/songs?edit=1'); } // the song is on it when they come back
     if (l.includes(t.id)) { setDraft({ songs: l.filter((x) => x !== t.id) }); return tellMe(`“${t.title}” is off your mix tape.`); }
     if (secs + t.secs > MIX_SECS || l.length >= MIX_SONGS) return tellMe(`“${t.title}” doesn’t fit anymore: a tape holds 120 minutes.`);

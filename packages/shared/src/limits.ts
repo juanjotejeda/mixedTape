@@ -12,3 +12,4 @@ export const NOTE_MAX = 300;
 /** A mixtape holds up to 120 minutes, like a C120. */
 export const MIX_SECS = 120 * 60;
 export const MIX_SONGS = 120;
+export const MIX_VOICES = 120; // voice messages, a minute each: they count in the 120 minutes

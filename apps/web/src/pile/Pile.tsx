@@ -12,11 +12,9 @@ import { Filters, MIXES } from './Filters';
 import { insertAfter, primeSounds } from './insert';
 import { whirr } from '../tape/Player';
 import { MAX, useRecorder, type VoiceTake } from '../tape/Voice';
-import { Dressed, useFinish, type MixOut, type Reply } from './Finish';
+import { Dressed, useFinish, type Reply } from './Finish';
 import type { Mix as Mixtape } from '../home/data';
-import { windMs } from '../tape/wind';
-import { clearDraft, fits, getDraft, mins, moved, secsOf, setDraft, songCount, startDraft, useDraft, useTracks } from './mix';
-import { Songs } from './Songs';
+import { fits, getDraft, mins, secsOf, setDraft, songCount, useDraft, useTracks } from './mix';
 import deckImg from './deck.webp';
 import { TAPE } from './tapeLayers';
 import keyDown from './key-down.webp';
@@ -30,7 +28,7 @@ import type { Flight, From } from './flight3d';
 import { glide, releaseSpeed } from './fling';
 import xIcon from './x.svg';
 import { intoBoxes, PER_BOX } from './boxes';
-import { MIX_SECS, MIX_SONGS } from '@mixedtape/shared';
+import { MIX_SECS, MIX_SONGS, talk } from '@mixedtape/shared';
 import { bounds, grid as gridOf, ITEM_H, layout, place } from './layout';
 import { lookOf } from './looks';
 import { labelFor, paletteFor, useCoverPalette } from './palette';
@@ -85,19 +83,10 @@ export function PilePage() {
     const id = new URLSearchParams(location.search).get('reply');
     if (id) fetch(`/api/tapes/${encodeURIComponent(id)}`).then((r) => (r.ok ? r.json() : null)).then((t) => t && setReply({ id: t.id, to: t.fromName, from: t.toName })).catch(() => {}); // unknown tape: a normal visit
   }, []);
-  // A mixtape in the making (computers only for now): its songs, whether the player shows it, and which song is in.
+  // A mixtape in the making (home/MakeTape.tsx; computers only for now): any song here can go on it.
   const draft = useDraft(), mixTracks = useTracks(draft.songs);
-  const me = useMe(), making = draft.on && !!me; // without an account: one song only
+  const me = useMe(), making = !!me && draft.songs.length > 0; // songs go on it from here too
   const mixSongs = mixTracks.songs.filter((t) => !!t);
-  const [mixing, setMixing] = useState(false), [nowId, setNow] = useState<string>();
-  const now = mixSongs.find((t) => t.id === nowId) ?? mixSongs[0];
-  const mixSent = useRef(false); // finished: closing it starts a new one
-  const reopen = useRef(false); // from the home page or Your tapes: straight to the mixtape
-  useEffect(() => {
-    const q = new URLSearchParams(location.search); if (!q.has('make') && !q.has('edit')) return;
-    if (q.get('make') === 'new') startDraft(); else setDraft({ on: true });
-    reopen.current = q.has('edit') && !matchMedia(PHONE).matches; history.replaceState(history.state, '', '/songs');
-  }, []);
   const answered = () => { setReply(null); history.replaceState(history.state, '', '/songs'); };
   const [playing, setPlaying] = useState(false);
   const [sounding, setSounding] = useState(false); // audio actually coming out: drives the reels
@@ -324,10 +313,7 @@ export function PilePage() {
   function skip(dir: 'ff' | 'rw') {
     const a = audio.current!;
     if (!a.paused) { resume.current = true; a.pause(); }
-    if (mixing) { // a mixtape winds to the next or the previous song
-      const to = mixSongs[mixSongs.indexOf(now) + (dir === 'ff' ? 1 : -1)] ?? (dir === 'rw' ? now : undefined);
-      if (to) { setNow(to.id); a.src = streamUrl(to.id); }
-    } else a.currentTime = dir === 'ff' ? Math.min(a.currentTime + 15, a.duration || a.currentTime + 15) : Math.max(0, a.currentTime - 15);
+    a.currentTime = dir === 'ff' ? Math.min(a.currentTime + 15, a.duration || a.currentTime + 15) : Math.max(0, a.currentTime - 15);
     windOn(dir, 700);
   }
   function windOn(dir: 'ff' | 'rw', ms: number) {
@@ -373,28 +359,7 @@ export function PilePage() {
     el.style.visibility = 'hidden';
     return { flight: f, from: { ...from, art: img.complete && img.naturalWidth ? img : undefined }, back: () => { el.style.visibility = ''; } };
   };
-  /** Opens the mixtape in the player with its songs beside it; from a song that's open, in its place. Nothing plays until PLAY or a song is clicked. */
-  const openMix = () => {
-    if (!mixSongs.length) return mixTracks.retry();
-    hold(); stop(); shot.current?.back(); shot.current = null;
-    if (!open) { visit.current = Date.now(); history.pushState({ step: 1, visit: visit.current }, ''); }
-    dirty.current = false; setStep(1); setNow(mixSongs[0].id); setOpen(mixSongs[0]); setMixing(true);
-  };
-  useEffect(() => { if (reopen.current && mixTracks.state === 'ok' && mixSongs.length) { reopen.current = false; openMix(); } }, [mixTracks.state, mixSongs.length]); // eslint-disable-line react-hooks/exhaustive-deps
-  // A song clicked on the mixtape: the tape winds to it, then it plays. The song is started and held in the click, so iPhones let it play after.
-  const playSong = (t: Track) => {
-    const n = mixSongs.indexOf(t) - mixSongs.indexOf(now), a = audio.current!;
-    if (!n) { hold(); if (!playing) toggle(t); return; }
-    hold(); a.pause(); setPlaying(false); setNow(t.id); a.src = streamUrl(t.id); void a.play().catch(() => {}); a.pause();
-    resume.current = true; windOn(n > 0 ? 'ff' : 'rw', windMs(n));
-  };
-  const offTape = (id: string) => {
-    const songs = draft.songs.filter((s) => s !== id);
-    if (mixing && id === now?.id) stop();
-    setDraft({ songs });
-    if (mixing && !mixSongs.some((t) => t.id !== id)) { dirty.current = false; history.go(-step); }
-  };
-  const onEnded = () => { const next = mixing && mixSongs[mixSongs.indexOf(now) + 1]; if (next) { setNow(next.id); play(next); } else setPlaying(false); };
+  const onEnded = () => setPlaying(false);
   const openCase = (t: Track, hue?: number, tile?: HTMLElement) => {
     if (t.mix) { location.assign(`/t/${t.mix}`); return; } // someone's mixtape: its own page plays it, with their cassette
     const el = document.activeElement as HTMLElement | null;
@@ -420,8 +385,7 @@ export function PilePage() {
   const put = () => {
     if (!reply && location.search.includes('reply=')) history.replaceState(null, '', '/songs'); // answered: a reload starts fresh
     shot.current?.back(); shot.current = null;
-    if (mixSent.current) { mixSent.current = false; clearDraft(); }
-    hold(); stop(); setOpen(null); setMixing(false); setAsking(false); dirty.current = false; setTimeout(() => openedFrom.current?.focus());
+    hold(); stop(); setOpen(null); setAsking(false); dirty.current = false; setTimeout(() => openedFrom.current?.focus());
   };
   /** The X, Escape or a click outside. Asks first when there's something to lose. */
   const shut = () => { if (dirty.current) setAsking(true); else history.go(-step); };
@@ -508,7 +472,7 @@ export function PilePage() {
             {phone || reply ? <button type="button" className="go" autoFocus onClick={() => setIntro(false)}>{reply ? `Pick a song for ${reply.to}` : 'Pick a song'}</button>
               : <div className="ways">
                 <button type="button" className="go" autoFocus onClick={() => setIntro(false)}>Send one song</button>
-                <button type="button" className="go alt" onClick={(e) => { e.stopPropagation(); if (!me) return needAccount('/songs?make=1'); setDraft({ on: true }); setIntro(false); }}>Make a mixtape</button>
+                <button type="button" className="go alt" onClick={(e) => { e.stopPropagation(); if (me) location.assign('/songs?make=1'); else needAccount('/songs?make=1'); }}>Make a mixtape</button>
               </div>}
           </div>
         </div>
@@ -562,25 +526,17 @@ export function PilePage() {
           <button type="button" className="chip big" onClick={() => pick('trend:Trending')}>🔥 Trending</button>
         </div>}
       </div>
-      {!phone && !intro && !reply && making && !mixing && (!open || step === 1) && (draft.songs.length
-        ? <button type="button" className="mixbar" onClick={openMix}>
+      {!phone && !intro && !reply && making && (!open || step === 1) &&
+        <a className="mixbar" href="/songs?edit=1">
           <b>{draft.title || 'My mixtape'}</b>
-          <span aria-live="polite">{songCount(draft.songs.length)}{mixTracks.state === 'ok' ? `, ${mins(secsOf(mixSongs))} of 120 min` : mixTracks.state === 'down' ? '. Click to load them again' : ''}</span>
-          <i style={{ '--full': secsOf(mixSongs) / MIX_SECS } as React.CSSProperties} />
-        </button>
-        : <p className="mixbar none"><b>My mixtape</b><span>Click a tape to add your first song</span><button type="button" onClick={clearDraft} aria-label="Stop making a mixtape"><img src={xIcon} alt="" /></button></p>)}
-      {open && <Opened trouble={trouble} key={mixing ? 'mix' : open.id} t={mixing ? mixSongs[0] ?? open : open} shot={shot.current} hue={mixing ? spineLook((mixSongs[0] ?? open).i).colours.h : openHue}
-        mix={mixing && now ? { ids: mixSongs.map((t) => t.id), songs: mixSongs, title: draft.title.trim(), nick: draft.nick.trim(), now, secs: secsOf(mixSongs), panel: (
-          <section className="mixlist" aria-label="Your mixtape">
-            <input type="text" maxLength={30} value={draft.title} placeholder="Title of your mixtape" aria-label="Title of your mixtape" autoComplete="off" onChange={(e) => setDraft({ title: e.target.value })} />
-            <Songs ids={draft.songs} songs={mixTracks.songs} now={now.id} playing={playing} down={mixTracks.state === 'down'} onPick={playSong} onMove={(a, b) => setDraft({ songs: moved(draft.songs, a, b) })} onRemove={(i) => offTape(draft.songs[i])} />
-            <p>{songCount(mixSongs.length)}, {mins(secsOf(mixSongs))} of 120 min</p>
-            <i className="full" style={{ '--full': secsOf(mixSongs) / MIX_SECS } as React.CSSProperties} />
-            <button type="button" className="lnk" onClick={shut}>+ Add another song</button>
-          </section>) } : undefined}
-        add={phone || reply || mixing ? undefined : { making, on: making && draft.songs.includes(open.id), room: mixTracks.state === 'ok' && fits(mixSongs, open) && draft.songs.length < MIX_SONGS, busy: mixTracks.state !== 'ok',
-          put: () => { if (!getDraft().songs.includes(open.id)) setDraft({ on: true, songs: [...getDraft().songs, open.id] }); if (!me) needAccount('/songs?edit=1'); }, off: () => offTape(open.id), open: openMix }} playing={playing} sounding={sounding} wind={wind} onToggle={() => toggle(mixing && now ? now : open)} onSkip={skip} onShut={shut} onQuiet={() => { hold(); stop(); }} step={step} setStep={goStep} reply={reply} onSent={mixing ? () => { mixSent.current = true; } : answered} dirty={dirty} />}
-      {asking && <Ask mix={mixing} onKeep={() => setAsking(false)} onThrow={throwAway} />}
+          <span aria-live="polite">{songCount(draft.songs.length)}{mixTracks.state === 'ok' ? `, ${mins(secsOf(mixSongs) + talk(draft.voices))} of 120 min` : ''}</span>
+          <i style={{ '--full': (secsOf(mixSongs) + talk(draft.voices)) / MIX_SECS } as React.CSSProperties} />
+        </a>}
+      {open && <Opened trouble={trouble} key={open.id} t={open} shot={shot.current} hue={openHue}
+        add={phone || reply ? undefined : { on: making && draft.songs.includes(open.id), room: mixTracks.state === 'ok' && fits(mixSongs, open, draft.voices) && draft.songs.length < MIX_SONGS, busy: mixTracks.state !== 'ok',
+          put: () => { if (!getDraft().songs.includes(open.id)) setDraft({ on: true, songs: [...getDraft().songs, open.id] }); if (!me) needAccount('/songs?edit=1'); }, off: () => setDraft({ songs: draft.songs.filter((s) => s !== open.id) }) }}
+        playing={playing} sounding={sounding} wind={wind} onToggle={() => toggle(open)} onSkip={skip} onShut={shut} onQuiet={() => { hold(); stop(); }} step={step} setStep={goStep} reply={reply} onSent={answered} dirty={dirty} />}
+      {asking && <Ask onKeep={() => setAsking(false)} onThrow={throwAway} />}
       <audio ref={audio} crossOrigin="anonymous" preload="auto" onEnded={onEnded} />
     </>
   );
@@ -590,7 +546,6 @@ const line = { width: 26, height: 26, viewBox: '0 0 24 24', fill: 'none', stroke
 const BOXES = <svg {...line}><path d="M3 9h18v10H3zM5.5 9V5.5h3V9M10.5 9V4.5h3V9M15.500 9V5.500h3V9" /></svg>;
 
 export type Wind = 'ff' | 'rw' | null; // which way the tape is winding
-const MIX_STEPS = ['Pick your songs', 'Record a message', 'Customize your tape', 'Name it & share'];
 const M_STEPS = ['Pick a song you like', 'Record a message', 'Customize your tape', 'Write a note & send'];
 
 // The ring round the key in focus is for people on a keyboard: opening a tape with a click focuses PLAY too, without the ring.
@@ -664,23 +619,22 @@ export function TapeDeck({ t, playing, wind, onToggle, onSkip, first, rec2, say,
 }
 
 /** Closing would lose a message or a design: ask first. The browser's own dialog, so focus stays in it and Escape keeps the tape. */
-export function Ask({ onKeep, onThrow, mix }: { mix: boolean; onKeep: () => void; onThrow: () => void }) {
+export function Ask({ onKeep, onThrow }: { onKeep: () => void; onThrow: () => void }) {
   const box = useRef<HTMLDialogElement>(null);
   useEffect(() => { box.current?.showModal(); }, []);
   return (
     <dialog ref={box} className="ask" aria-labelledby="ask-h" onCancel={(e) => { e.preventDefault(); onKeep(); }}>
-      <h2 id="ask-h">{mix ? 'Close your mixtape?' : 'Throw this tape away?'}</h2>
-      <p>{mix ? 'Your voice message will be gone. Everything else is saved.' : 'Your message and your design will be gone.'}</p>
-      <div><button type="button" className="btn solid" autoFocus onClick={onKeep}>Keep working on it</button><button type="button" className="lnk" onClick={onThrow}>{mix ? 'Close it' : 'Throw it away'}</button></div>
+      <h2 id="ask-h">Throw this tape away?</h2>
+      <p>Your message and your design will be gone.</p>
+      <div><button type="button" className="btn solid" autoFocus onClick={onKeep}>Keep working on it</button><button type="button" className="lnk" onClick={onThrow}>Throw it away</button></div>
     </dialog>
   );
 }
 
-type InMix = MixOut & { now: Track; secs: number; panel: React.ReactNode };
-type Add = { making: boolean; on: boolean; room: boolean; busy: boolean; put: () => void; off: () => void; open: () => void };
+type Add = { on: boolean; room: boolean; busy: boolean; put: () => void; off: () => void };
 const ON_STEPS = ['Pick a tape you like', 'Record a message', 'Write a note', 'Send it'];
 /** `on`: a public mixtape being sent on to a friend; `t` is its first song. */
-export function Opened({ on, trouble, t, shot, hue, mix, add, playing, sounding, wind, onToggle, onSkip, onShut, onQuiet, step, setStep, reply, onSent, dirty }: { on?: Mixtape; trouble: 'slow' | 'failed' | null; mix?: InMix; add?: Add; shot: Shot | null; step: number; setStep: (n: number) => void; reply: Reply | null; onSent: () => void; dirty: React.RefObject<boolean>; t: Track; hue?: number; playing: boolean; sounding: boolean; wind: Wind; onToggle: () => void; onSkip: (dir: 'ff' | 'rw') => void; onShut: () => void; onQuiet: () => void }) {
+export function Opened({ on, trouble, t, shot, hue, add, playing, sounding, wind, onToggle, onSkip, onShut, onQuiet, step, setStep, reply, onSent, dirty }: { on?: Mixtape; trouble: 'slow' | 'failed' | null; add?: Add; shot: Shot | null; step: number; setStep: (n: number) => void; reply: Reply | null; onSent: () => void; dirty: React.RefObject<boolean>; t: Track; hue?: number; playing: boolean; sounding: boolean; wind: Wind; onToggle: () => void; onSkip: (dir: 'ff' | 'rw') => void; onShut: () => void; onQuiet: () => void }) {
   const first = useRef<HTMLButtonElement>(null);
   // Step 1 listens to the song; step 2 records a message on the deck (the song stops, so the microphone doesn't hear it).
   const [take, setTake] = useState<VoiceTake | null>(null);
@@ -712,26 +666,23 @@ export function Opened({ on, trouble, t, shot, hue, mix, add, playing, sounding,
   const pal = useCoverPalette(t.art), l = lookOf(t), phone = usePhone();
   // Steps 3 and 4 and the link take the deck's place; past step 2 a stray click outside doesn't throw the tape away (the X still does).
   const later = step > 2;
-  const fin = useFinish(t, l.label ?? labelFor(pal), pal, take, step, setStep, onShut, hue, reply, onSent, mix, on);
+  const fin = useFinish(t, l.label ?? labelFor(pal), pal, take, step, setStep, onShut, hue, reply, onSent, on);
   const after = on ? 4 : 3, nextUp = on ? 'Write a note →' : 'Customize your tape →';
   dirty.current = step < 5 && (!!take || r.recording || fin.touched);
   const shut = later ? undefined : onShut;
   const reels = rec2 ? `reels${r.recording || listening ? ' on' : ''}` : `reels${sounding ? ' on' : ''}${wind ? ` ${wind}` : ''}`;
-  const deck = { t: mix?.now ?? t, playing, wind, onToggle, onSkip, first, rec2, songs: !!mix, say: trouble === 'slow' ? 'LOADING…' : trouble ? 'THIS SONG WON’T LOAD. PRESS PLAY TO TRY AGAIN, OR PICK ANOTHER' : mix && `${mix.ids.indexOf(mix.now.id) + 1}/${mix.ids.length} ${mix.now.title} – ${mix.now.artist}` };
+  const deck = { t, playing, wind, onToggle, onSkip, first, rec2, say: trouble === 'slow' ? 'LOADING…' : trouble ? 'THIS SONG WON’T LOAD. PRESS PLAY TO TRY AGAIN, OR PICK ANOTHER' : undefined };
   const toSend = () => { onQuiet(); setStep(2); };
   const send = later ? fin.button
-    : !rec2 && mix ? <button type="button" className="btn solid send under-case" onClick={mix.ids.length > 1 ? toSend : onShut}>{mix.ids.length > 1 ? 'Finish my mixtape →' : 'Add another song'}</button>
-    : !rec2 && add?.on ? <button type="button" className="btn solid send under-case" onClick={onShut}>✓ Added. Pick another</button>
-    : !rec2 && add?.making ? <button type="button" className="btn solid send under-case" disabled={!add.room} onClick={add.put}>{add.room || add.busy ? 'Add to my Mix Tape' : 'Doesn’t fit: tape full'}</button>
     : !rec2 ? <button type="button" className="btn solid send under-case" onClick={toSend}>Send this song to{reply && reply.to.length < 9 ? ` ${reply.to}` : '…'}</button>
     : rec2.phase === 'rec' ? <button type="button" className="btn solid send under-case stop" onClick={r.stop}><i className="sq" aria-hidden="true" />Stop recording · {clock(r.secs).slice(1)}</button>
     : rec2.phase === 'done' ? <button type="button" className="btn solid send under-case" onClick={() => setStep(after)}>{nextUp}</button>
     : <button type="button" className="btn solid send under-case" onClick={record}><i className="rd" aria-hidden="true" />Record a message</button>;
   const links = later ? fin.links : !rec2 ? add && (
     <div className="rec-links">
-      {add.on ? <><button type="button" className="lnk" onClick={add.open}>Open my mixtape</button> · <button type="button" className="lnk" onClick={add.off}>Take it off</button></>
-        : add.making ? <button type="button" className="lnk" onClick={toSend}>Send only this song to a friend</button>
-        : <button type="button" className="lnk" onClick={add.put}>Or add it to my Mix Tape</button>}
+      {add.on ? <><a className="lnk" href="/songs?edit=1">Open my mixtape</a> · <button type="button" className="lnk" onClick={add.off}>Take it off</button></>
+        : add.room ? <button type="button" className="lnk" onClick={add.put}>Or add it to my Mix Tape</button>
+        : !add.busy && <span className="dim">Your mixtape is full.</span>}
     </div>
   ) : (
     <div className="rec-links">
@@ -751,12 +702,12 @@ export function Opened({ on, trouble, t, shot, hue, mix, add, playing, sounding,
   const now = on && step > 2 ? step - 2 : step - 1; // the steps done get a tick, the line is yellow up to this one (5, the link: all four done)
   const steps = (
     <ol className="m-steps" aria-label="Making a tape" style={{ '--at': now } as React.CSSProperties}>
-      {(on ? ON_STEPS : mix ? MIX_STEPS : M_STEPS).map((name, i) => <li key={name} className={i < now ? 'done' : undefined} aria-current={i === now ? 'step' : undefined}>
+      {(on ? ON_STEPS : M_STEPS).map((name, i) => <li key={name} className={i < now ? 'done' : undefined} aria-current={i === now ? 'step' : undefined}>
         {i < now ? <button type="button" className="back-to" onClick={() => back(on && i > 1 ? i + 2 : i + 1)} aria-label={`Back to: ${name}`}><b>✓</b>{name}</button> : <><b>{i < now ? '✓' : i + 1}</b>{name}</>}
       </li>)}
     </ol>
   );
-  const sub = on ? <span className="sub">{songCount(on.tracks.length)} · Music from Audius</span> : mix ? <span className="sub">{songCount(mix.ids.length)} · {mins(mix.secs)} of 120 min · Music from Audius</span> : (
+  const sub = on ? <span className="sub">{songCount(on.tracks.length)} · Music from Audius</span> : (
     <span className="sub">
       <a href={t.url} target="_blank" rel="noopener">View on Audius</a> · {m} · {t.genre}
       {t.mood ? ` · ${EMOJI[t.mood] || ''} ${t.mood}` : ''}
@@ -784,19 +735,18 @@ export function Opened({ on, trouble, t, shot, hue, mix, add, playing, sounding,
   // Desktop: the case beside the deck; the cassette leaves the case for the deck's window.
   // Sizes in deck units: case 166 wide, 34 gap, deck 326 x 340, then the steps and the Audius line under the deck (66 units + 42 px, pile.css).
   // As big as fits.
-  const k = Math.max(0.6, Math.min(1.6, (innerHeight - 176) / 406, (innerWidth - (mix ? 600 : 64)) / 526)).toFixed(2);
+  const k = Math.max(0.6, Math.min(1.6, (innerHeight - 176) / 406, (innerWidth - 64) / 526)).toFixed(2);
   return (
     <div className={`overlay${by3d ? ' by3d' : ''}${flying ? ' flying' : ''}`} role="dialog" aria-modal="true" aria-label={t.title}>
       <button type="button" className="backdrop" aria-label="Put the tape back" onClick={shut} tabIndex={later ? -1 : undefined} />
-      <div className={`stage deckview ${reels}${later ? ' later' : ''}${mix && step === 1 ? ' mixing' : ''}`} style={{ '--k': k } as React.CSSProperties}>
+      <div className={`stage deckview ${reels}${later ? ' later' : ''}`} style={{ '--k': k } as React.CSSProperties}>
         <div className="lift" ref={lift}>
           {!later && <TapeDeck {...deck} />}
-          <Case t={mix ? { ...t, title: mix.title || 'My mixtape', artist: mix.nick || 'me' } : on ? { ...t, title: on.title, artist: on.by } : t} tape={on && <Dressed m={on} art={t.art} pal={pal} />} out />
+          <Case t={on ? { ...t, title: on.title, artist: on.by } : t} tape={on && <Dressed m={on} art={t.art} pal={pal} />} out />
           {!later && <span className="dshade" aria-hidden="true" />}
           {note}
         </div>
         {later && <div className="fin">{fin.panel}</div>}
-        {step === 1 && mix?.panel}
         <button type="button" className="close" onClick={onShut} aria-label="Close"><img src={xIcon} alt="" /></button>
         {send}
         {links}

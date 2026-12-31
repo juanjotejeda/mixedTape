@@ -1,8 +1,8 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { and, asc, count, desc, eq, gt, inArray, isNull, lt, or, sql } from 'drizzle-orm';
-import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { newMixtape, newTape, sendOn } from '@mixedtape/shared';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { newLook, newMixtape, newTape, sendOn } from '@mixedtape/shared';
 import { tellPlayed, whoIs, type Mailing } from './accounts';
 import { schema, type Db } from './db';
 import type { budget } from './budget';
@@ -29,20 +29,23 @@ const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 const ID = /^[A-Za-z0-9_-]{1,32}$/;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-/** What anyone with the link may see. Never the emails. */
-async function publicTape(db: Db, id: string) {
+/** What anyone with the link may see. Never the emails. A public tape shows nothing meant for one person, except to its maker (`own`). */
+async function publicTape(db: Db, id: string, own = false) {
   if (!ID.test(id)) return null;
   const [t] = await db.select().from(tapes).where(eq(tapes.id, id)).limit(1);
   if (!t || t.status !== 'finished') return null;
-  const [v] = await db.select({ secs: voices.secs }).from(voices).where(and(eq(voices.tapeId, id), or(voices.keep, gt(voices.createdAt, fresh())))).limit(1);
-  return { voice: v ? Math.round(v.secs * 10) / 10 : null, id: t.id, trackId: t.trackId, tracks: t.tracks, public: t.isPublic, sleeve: t.sleeve, shell: t.shell, words: t.words, note: t.note, label: t.label, hue: t.hue, clear: t.clear, sticker: t.sticker, style: t.style, decor: t.decor, fromName: t.fromName, toName: t.toName, madeBy: t.madeBy, played: t.firstPlayedAt !== null };
+  const all = !t.isPublic || own;
+  const msgs = all ? (await db.select({ id: voices.id, secs: voices.secs, after: voices.after }).from(voices).where(and(eq(voices.tapeId, id), or(voices.keep, gt(voices.createdAt, fresh())))).orderBy(voices.after, voices.seq)).map((v) => ({ ...v, secs: Math.round(v.secs * 10) / 10 })) : [];
+  return { voice: msgs[0]?.secs ?? null, voices: msgs, id: t.id, trackId: t.trackId, tracks: t.tracks, public: t.isPublic, sleeve: t.sleeve, shell: t.shell, words: t.words, note: all ? t.note : '', label: t.label, hue: t.hue, clear: t.clear, sticker: t.sticker, style: t.style, decor: t.decor, fromName: t.fromName, toName: all ? t.toName : '', madeBy: t.madeBy, played: t.firstPlayedAt !== null };
 }
 
 export async function tapeRoutes(app: FastifyInstance, { db, mail, check, indexHtml }: { db: Db; mail: Mailing; check?: ReturnType<typeof budget>; indexHtml?: string }) {
   // Voice messages with the 60-day promise go once a day (and at start).
   const sweep = () => db.delete(voices).where(and(eq(voices.keep, false), lt(voices.createdAt, fresh()))).catch((e) => app.log.error(e));
-  void sweep();
-  setInterval(sweep, 864e5).unref();
+  // Messages recorded for a mixtape that was never sent, and that no unfinished mixtape has anymore.
+  const lost = () => db.delete(voices).where(and(isNull(voices.tapeId), lt(voices.createdAt, new Date(Date.now() - 864e5)), sql`not exists (select 1 from ${schema.drafts} d where d.account_id = ${voices.accountId} and d.data::text like '%' || ${voices.id} || '%')`)).catch((e) => app.log.error(e));
+  void sweep(); void lost();
+  setInterval(() => { void sweep(); void lost(); }, 864e5).unref();
 
   app.post('/api/tapes', { bodyLimit: 1_500_000, config: { rateLimit: { max: 20, timeWindow: '1 hour' } } }, async (req, reply) => {
     if (check && (await check()).level === 'locked') return reply.status(503).send({ error: 'We’re taking a short break. Try again next month.' });
@@ -57,7 +60,7 @@ export async function tapeRoutes(app: FastifyInstance, { db, mail, check, indexH
       id, trackId: v.trackId, sleeve: v.sleeve, shell: v.shell, words: v.words, note: v.note, label: v.label, hue: v.hue ?? null, clear: v.clear ?? null, sticker: v.sticker, style: v.style, decor: v.decor,
       fromName: v.fromName, toName: v.toName, replyTo: answers?.id ?? null, keyHash: sha(key), accountId: (await whoIs(db, req))?.id,
     });
-    if (voice) await db.insert(voices).values({ tapeId: id, keep: true, ...voice });
+    if (voice) await db.insert(voices).values({ id, tapeId: id, keep: true, ...voice });
     if (answers) await db.insert(tapeEvents).values({ tapeId: answers.id, type: 'replied' });
     return reply.status(201).send({ id, key });
   });
@@ -69,12 +72,12 @@ export async function tapeRoutes(app: FastifyInstance, { db, mail, check, indexH
     if (!maker) return reply.status(401).send({ error: 'You need a free account to make a mixtape. Log in and try again: your mixtape is saved.' });
     const parsed = newMixtape.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.issues[0].message, field: parsed.error.issues[0].path.join('.') });
-    const { public: isPublic, ageConfirmed: _, ...v } = parsed.data;
-    const voice = isPublic ? null : readVoice((req.body as { voice?: unknown }).voice);
-    if (typeof voice === 'string') return reply.status(400).send({ error: voice, field: 'voice' });
+    const { public: isPublic, voices: msgs, ...v } = parsed.data, ids = msgs.map((m) => m.id);
+    const theirs = and(inArray(voices.id, ids), eq(voices.accountId, maker.id), isNull(voices.tapeId));
+    if (ids.length && (await db.select({ id: voices.id }).from(voices).where(theirs)).length !== ids.length) return reply.status(409).send({ error: 'One of your voice messages isn’t here anymore. Take it off the tape and record it again.', field: 'voices' });
     const id = randomBytes(12).toString('base64url'), key = randomBytes(24).toString('base64url');
-    await db.insert(tapes).values({ ...v, ...(isPublic ? { toName: '', note: '' } : {}), id, trackId: v.tracks[0], isPublic, keyHash: sha(key), accountId: maker.id });
-    if (voice) await db.insert(voices).values({ tapeId: id, keep: true, ...voice });
+    await db.insert(tapes).values({ ...v, id, trackId: v.tracks[0], isPublic, keyHash: sha(key), accountId: maker.id });
+    for (const [seq, m] of msgs.entries()) await db.update(voices).set({ tapeId: id, after: Math.min(m.after, v.tracks.length), seq }).where(and(eq(voices.id, m.id), theirs));
     return reply.status(201).send({ id, key });
   });
 
@@ -90,7 +93,7 @@ export async function tapeRoutes(app: FastifyInstance, { db, mail, check, indexH
     const { trackId, tracks, sleeve, shell, words, label, hue, clear, sticker, style, decor } = t, { fromName, toName, note } = parsed.data;
     const id = randomBytes(12).toString('base64url'), key = randomBytes(24).toString('base64url');
     await db.insert(tapes).values({ trackId, tracks, sleeve, shell, words, label, hue, clear, sticker, style, decor, fromName, toName, note, id, madeBy: t.fromName, keyHash: sha(key), accountId: (await whoIs(db, req))?.id });
-    if (voice) await db.insert(voices).values({ tapeId: id, keep: true, ...voice });
+    if (voice) await db.insert(voices).values({ id, tapeId: id, keep: true, ...voice });
     await db.insert(tapeEvents).values({ tapeId: t.id, type: 'delivered' });
     return reply.status(201).send({ id, key });
   });
@@ -117,11 +120,61 @@ export async function tapeRoutes(app: FastifyInstance, { db, mail, check, indexH
   app.put<{ Params: { id: string }; Body: { public?: unknown } }>('/api/mixtapes/:id/public', few, async (req, reply) => {
     const t = await mine(req), on = req.body?.public;
     if (!t || typeof on !== 'boolean') return reply.status(404).send({ error: 'Not found' });
-    const [voice] = on ? await db.select({ id: voices.tapeId }).from(voices).where(eq(voices.tapeId, t.id)).limit(1) : [];
-    if (on && (t.toName || t.note || voice)) return reply.status(409).send({ error: 'This tape has a message for one person, so it can’t be public.' });
+    if (on && (!t.tracks.length || t.madeBy)) return reply.status(409).send({ error: 'Only a mixtape you made yourself can be public.' }); // not one song for a friend, not someone else's sent on
     await db.update(tapes).set({ isPublic: on }).where(eq(tapes.id, t.id));
     return reply.status(204).send();
   });
+  // Its maker can always dress it again. The songs and messages stay as they are.
+  app.put<{ Params: { id: string } }>('/api/mixtapes/:id/look', few, async (req, reply) => {
+    const t = await mine(req);
+    if (!t?.tracks.length || t.madeBy) return reply.status(404).send({ error: 'Not found' });
+    const got = newLook.safeParse(req.body);
+    if (!got.success) return reply.status(400).send({ error: got.error.issues[0].message, field: got.error.issues[0].path.join('.') });
+    const { hue = null, clear = null, style = null, ...rest } = got.data;
+    await db.update(tapes).set({ ...rest, hue, clear, style }).where(eq(tapes.id, t.id));
+    return reply.status(204).send();
+  });
+  /** The whole tape for its maker, also what a public one keeps to itself. */
+  app.get<{ Params: { id: string } }>('/api/me/tapes/:id', async (req, reply) => {
+    const t = await mine(req);
+    return (t && (await publicTape(db, t.id, true))) || reply.status(404).send({ error: 'Not found' });
+  });
+  // A copy of its messages, for a new mixtape made from it.
+  app.post<{ Params: { id: string } }>('/api/me/tapes/:id/voices', few, async (req, reply) => {
+    const t = await mine(req), me = await whoIs(db, req);
+    if (!t || !me) return reply.status(404).send({ error: 'Not found' });
+    const out = [];
+    for (const v of await db.select().from(voices).where(eq(voices.tapeId, t.id)).orderBy(voices.after, voices.seq)) {
+      const id = randomBytes(12).toString('base64url');
+      await db.insert(voices).values({ id, accountId: me.id, audio: v.audio, type: v.type, secs: v.secs, keep: true });
+      out.push({ id, secs: v.secs, after: v.after });
+    }
+    return out;
+  });
+  // A message for a mixtape in the making, stored as soon as it's recorded.
+  app.post('/api/me/voices', { bodyLimit: 1_500_000, config: { rateLimit: { max: 150, timeWindow: '1 hour' } } }, async (req, reply) => {
+    if (check && (await check()).level === 'locked') return reply.status(503).send({ error: 'We’re taking a short break. Try again next month.' });
+    const me = await whoIs(db, req);
+    if (!me) return reply.status(401).send({ error: 'Log in first' });
+    const voice = readVoice(req.body);
+    if (!voice || typeof voice === 'string') return reply.status(400).send({ error: voice || 'No voice message' });
+    if ((await db.select({ n: count() }).from(voices).where(and(eq(voices.accountId, me.id), isNull(voices.tapeId))))[0].n >= 300) return reply.status(409).send({ error: 'You have 300 voice messages on unfinished mixtapes. Finish or delete one first.' });
+    const id = randomBytes(12).toString('base64url');
+    await db.insert(voices).values({ id, accountId: me.id, keep: true, ...voice });
+    return reply.status(201).send({ id, secs: voice.secs });
+  });
+  app.delete<{ Params: { id: string } }>('/api/me/voices/:id', { config: { rateLimit: { max: 300, timeWindow: '1 hour' } } }, async (req, reply) => {
+    const me = await whoIs(db, req);
+    if (me) await db.delete(voices).where(and(eq(voices.id, req.params.id), eq(voices.accountId, me.id), isNull(voices.tapeId)));
+    return reply.status(204).send();
+  });
+  // Its maker listens back, before and after sending.
+  app.get<{ Params: { id: string } }>('/api/me/voices/:id', async (req, reply) => {
+    const me = await whoIs(db, req);
+    const [v] = me && ID.test(req.params.id) ? await db.select({ v: voices, owner: tapes.accountId }).from(voices).leftJoin(tapes, eq(tapes.id, voices.tapeId)).where(eq(voices.id, req.params.id)).limit(1) : [];
+    return !v || (v.v.tapeId ? v.owner : v.v.accountId) !== me!.id ? reply.status(404).send({ error: 'No voice message' }) : play(req, reply, v.v);
+  });
+
   app.delete<{ Params: { id: string } }>('/api/mixtapes/:id', few, async (req, reply) => {
     const t = await mine(req);
     if (!t) return reply.status(404).send({ error: 'Not found' });
@@ -141,11 +194,14 @@ export async function tapeRoutes(app: FastifyInstance, { db, mail, check, indexH
     return t ?? reply.status(404).send({ error: 'This tape isn’t here.' });
   });
 
-  // The voice message, with byte ranges: Safari won't play audio without them.
-  app.get<{ Params: { id: string } }>('/api/tapes/:id/voice', async (req, reply) => {
-    const t = await publicTape(db, req.params.id);
-    const [v] = t?.voice ? await db.select().from(voices).where(eq(voices.tapeId, t.id)).limit(1) : [];
-    if (!v) return reply.status(404).send({ error: 'No voice message' });
+  // A voice message of a tape (`m`; without it the first one).
+  app.get<{ Params: { id: string }; Querystring: { m?: string } }>('/api/tapes/:id/voice', async (req, reply) => {
+    const t = await publicTape(db, req.params.id), m = req.query.m ? t?.voices.find((x) => x.id === req.query.m) : t?.voices[0];
+    const [v] = m ? await db.select().from(voices).where(eq(voices.id, m.id)).limit(1) : [];
+    return v ? play(req, reply, v) : reply.status(404).send({ error: 'No voice message' });
+  });
+  // With byte ranges: Safari won't play audio without them.
+  function play(req: FastifyRequest, reply: FastifyReply, v: { audio: Buffer; type: string }) {
     const all = v.audio.length;
     reply.type(v.type).header('accept-ranges', 'bytes').header('cache-control', 'private, no-cache');
     const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
@@ -154,7 +210,7 @@ export async function tapeRoutes(app: FastifyInstance, { db, mail, check, indexH
     const end = m[1] && m[2] ? Math.min(Number(m[2]), all - 1) : all - 1;
     if (start > end || start >= all) return reply.status(416).header('content-range', `bytes */${all}`).send();
     return reply.status(206).header('content-range', `bytes ${start}-${end}/${all}`).send(v.audio.subarray(start, end + 1));
-  });
+  }
 
   // What the friend did with the tape. No IP, no device: just the kind and the time.
   app.post<{ Params: { id: string }; Body: { type?: string } }>('/api/tapes/:id/events', { config: { rateLimit: { max: 60, timeWindow: '1 hour' } } }, async (req, reply) => {
@@ -188,13 +244,14 @@ export async function tapeRoutes(app: FastifyInstance, { db, mail, check, indexH
     return reply.status(201).send({ ok: true });
   });
 
-  // Finished tapes never change, so their picture can be cached for good.
+  // The picture is cached for good: a new look has a new address (`v`).
+  const lookId = (t: NonNullable<Awaited<ReturnType<typeof publicTape>>>) => sha(JSON.stringify([t.words, t.hue, t.clear, t.sticker, t.style, t.decor])).slice(0, 8);
   const pngs = new Map<string, Buffer>(); // ponytail: up to 100 (about 50 MB), then starts over; an LRU if redrawing gets slow
   app.get<{ Params: { id: string } }>('/api/tapes/:id/preview.png', async (req, reply) => {
     const t = await publicTape(db, req.params.id);
     if (!t) return reply.status(404).send({ error: 'Not found' });
-    let png = pngs.get(t.id);
-    if (!png) { if (pngs.size >= 100) pngs.clear(); png = await renderPreview(t); pngs.set(t.id, png); }
+    const key = t.id + lookId(t); let png = pngs.get(key);
+    if (!png) { if (pngs.size >= 100) pngs.clear(); png = await renderPreview(t); pngs.set(key, png); }
     return reply.type('image/png').header('cache-control', 'public, max-age=31536000, immutable')
       .header('cross-origin-resource-policy', 'cross-origin').send(png); // chat apps load it from their own site
   });
@@ -209,8 +266,8 @@ export async function tapeRoutes(app: FastifyInstance, { db, mail, check, indexH
     const mix = t.tracks.length;
     const title = esc(mix ? `${t.words}, a mixtape by ${t.madeBy ?? t.fromName}` : `A tape for ${t.toName}, from ${t.fromName}`);
     const tags = `<meta property="og:title" content="${title}">
-    <meta property="og:description" content="${mix ? `${mix} songs. Open it to play the tape.` : 'Open it to play the song.'}">
-    <meta property="og:image" content="${base}/api/tapes/${t.id}/preview.png?v=9">
+    <meta property="og:description" content="${mix ? `${mix} ${mix === 1 ? 'song' : 'songs'}. Open it to play the tape.` : 'Open it to play the song.'}">
+    <meta property="og:image" content="${base}/api/tapes/${t.id}/preview.png?v=9${lookId(t)}">
     <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
     <meta property="og:url" content="${base}/t/${t.id}"><meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">`;

@@ -32,7 +32,7 @@ const W = 610, H = (W * 976) / 1590, X = 56, Y = (630 - H) / 2;
 
 export async function renderPreview(t: PreviewTape): Promise<Buffer> {
   const label = t.words || `For ${t.toName}`;
-  const n = t.tracks?.length, [top, name1, below] = n ? ['A mixtape by', t.madeBy ?? t.fromName, `${n} songs`] : ['A tape for', t.toName, `from ${t.fromName}`];
+  const n = t.tracks?.length, [top, name1, below] = n ? ['A mixtape by', t.madeBy ?? t.fromName, `${n} ${n === 1 ? 'song' : 'songs'}`] : ['A tape for', t.toName, `from ${t.fromName}`];
   const size = (s: string, max: number, room: number) => Math.round(Math.min(max, (room / s.length) * 1.75)); // long names shrink to stay on one line
   const text = await satori(div({ width: 1200, height: 630, position: 'relative', fontFamily: 'Inter' }, [
     div({ position: 'absolute', left: 716, top: 0, width: 440, height: 630, flexDirection: 'column', justifyContent: 'center' }, [
