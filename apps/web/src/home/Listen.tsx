@@ -18,7 +18,7 @@ import { lookOfTape, usePlayer } from '../tape/common';
 import { whirr } from '../tape/Player';
 import { windMs } from '../tape/wind';
 import { count, Report } from '../tape/Tape';
-import { getUsers, shelves, support, useArtist, useKind, useLikes, liked as likedIn, useSimilar, webUrl, tally, type Mix, type User } from './data';
+import { getUsers, shelves, sorted, SORTS, support, useArtist, useKind, useLikes, liked as likedIn, useSimilar, webUrl, tally, toArtist, type Mix, type User } from './data';
 import { Meters } from './Meters';
 import { Send } from './Send';
 import { SongTools, ToolsAt, useTools } from './SongTools';
@@ -37,8 +37,8 @@ export type Now = { key: string; title: string; by: string; ids: string[]; mix?:
 const ofMix = (m: Mix): Now => ({ key: m.id, title: m.title, by: m.by, ids: m.tracks, mix: m });
 const ofSong = (t: Track): Now => ({ key: `s:${t.id}`, title: t.title, by: t.artist, ids: [t.id] });
 
-type Loc = { artist?: string; send: boolean; mine: boolean; see: string; q: string; pick: string; kind: string };
-const where = (): Loc => { const p = new URLSearchParams(location.search), pick = p.get('pick') ?? ''; return { send: /^\/songs\/?$/.test(location.pathname), mine: /^\/tapes\/?$/.test(location.pathname), artist: /^\/artist\/(\w{1,32})\/?$/.exec(location.pathname)?.[1], see: p.get('see') ?? '', q: p.get('q') ?? '', pick: isPick(pick) ? pick : '', kind: p.get('kind') ?? '' }; };
+type Loc = { artist?: string; send: boolean; mine: boolean; see: string; q: string; pick: string; kind: string; sort: string };
+const where = (): Loc => { const p = new URLSearchParams(location.search), pick = p.get('pick') ?? ''; return { send: /^\/songs\/?$/.test(location.pathname), mine: /^\/tapes\/?$/.test(location.pathname), artist: /^\/artist\/(\w{1,32})\/?$/.exec(location.pathname)?.[1], see: p.get('see') ?? '', q: p.get('q') ?? '', pick: isPick(pick) ? pick : '', kind: p.get('kind') ?? '', sort: p.get('sort') ?? '' }; };
 
 /** A cassette as its maker dressed it. Empty until its cover's colours are known, so it never changes colour on screen. */
 export function Tape({ now, wait }: { now: Now; wait?: boolean }) {
@@ -206,7 +206,7 @@ export function Listen() {
               : list === null ? <p className="hm-say">The mixtapes didn’t load. <button type="button" onClick={load}>Try again</button></p>
               : loc.q ? <Results key={loc.q} q={loc.q} list={list} p={p} />
               : loc.pick ? <Picked key={loc.pick} pick={loc.pick} p={p} />
-              : loc.see ? <All see={loc.see} kind={loc.kind} go={go} list={list} trending={trending} worth={worth} p={p} />
+              : loc.see ? <All see={loc.see} kind={loc.kind} sort={loc.sort} go={go} list={list} trending={trending} worth={worth} p={p} />
               : list && !list.length ? <p className="hm-say">No public mixtapes yet. <a href={make.href}>{make.children}</a></p>
               : <Shelves today={today} trending={trending} worth={worth} house={house} p={p} />}
           </main>
@@ -228,7 +228,7 @@ function Search({ q, go, songs }: { q: string; go: (href: string) => void; songs
 }
 
 /** The filters, opening down from their button. The search sits right beside it, so the panel has none of its own. */
-function Drop({ text, name, children }: { text: string; name: string; children: (close: () => void) => ReactNode }) {
+function Drop({ text, name, d = 'M3 4h18l-7 8.5V19l-4 2v-8.5Z', children }: { text: string; name: string; d?: string; children: (close: () => void) => ReactNode }) {
   const [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -238,7 +238,7 @@ function Drop({ text, name, children }: { text: string; name: string; children: 
     return () => { removeEventListener('keydown', key); removeEventListener('pointerdown', away); removeEventListener('focusin', away); };
   }, [open]);
   return <div className="hm-filter" ref={box}>
-    <button type="button" className="fbtn" ref={btn} aria-expanded={open} onClick={() => setOpen(!open)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5Z" /></svg>{text}</button>
+    <button type="button" className="fbtn" ref={btn} aria-expanded={open} onClick={() => setOpen(!open)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>{text}</button>
     {open && <div className="fpanel" role="dialog" aria-label={name}>{children(() => { setOpen(false); btn.current?.focus({ preventScroll: true }); })}</div>}
   </div>;
 }
@@ -249,6 +249,9 @@ function Filter({ view, mixes, go }: { view: string; mixes: boolean; go: (href: 
 /** The artists page: which kind of music. The same button and panel as the filter. */
 const Kinds = ({ at, go }: { at?: string; go: (href: string) => void }) => <Drop text={at ?? 'Categories'} name="Kinds of music">{(close) => <><p className="flabel">Kind of music</p>
   <div className="chips">{[undefined, ...GENRES].map((g) => <button key={g ?? ''} type="button" className={`chip ${g === at ? 'sel' : ''}`} aria-pressed={g === at} onClick={() => { close(); go(`/?${new URLSearchParams({ see: 'artists', ...(g && { kind: g }) })}`); }}>{g ?? 'All on our tapes'}</button>)}</div></>}</Drop>;
+/** The Mixtapes page: in which order. */
+const Sort = ({ at, go }: { at: string; go: (href: string) => void }) => <Drop text={`Sort: ${SORTS.find(([k]) => k === at)![1].replace(/ (this week|to friends)$/, '')}`} name="Sort the mixtapes" d="M7 4v16M3.500 16.500L7 20l3.500-3.500M17 20V4M13.500 7.500L17 4l3.500 3.500">{(close) => <><p className="flabel">Sort by</p>
+  <div className="chips">{SORTS.map(([k, text]) => <button key={k} type="button" className={`chip ${k === at ? 'sel' : ''}`} aria-pressed={k === at} onClick={() => { close(); go(`/?see=mixtapes${k === SORTS[0][0] ? '' : `&sort=${k}`}`); }}>{text}</button>)}</div></>}</Drop>;
 
 /** Songs, ten to a page: they end level with the bottom of the player beside them. */
 const Songs = ({ songs, row }: { songs: Track[]; row: (t: Track) => ReactNode }) => <Paged as="ol" className="hm-list" rows={10} items={songs} row={row} />;
@@ -343,9 +346,8 @@ function Shelves({ today, trending, worth, house, p }: { today: Mix[]; trending:
   </>;
 }
 
-const toArtist = (u: User): Artist => ({ id: u.id, name: u.name, pic: u.profile_picture?.['480x480'], mirrors: u.profile_picture?.mirrors ?? [] });
 /** One shelf in full. */
-function All({ see, kind, go, list, trending, worth, p }: { see: string; kind: string; go: (href: string) => void; list?: Mix[]; trending: Mix[]; worth: Mix[]; p: Shelf }) {
+function All({ see, kind, sort, go, list, trending, worth, p }: { see: string; kind: string; sort: string; go: (href: string) => void; list?: Mix[]; trending: Mix[]; worth: Mix[]; p: Shelf }) {
   const people = useTracks(useMemo(() => (see === 'artists' ? [...new Set((list ?? []).slice(0, 24).flatMap((m) => m.tracks))] : NONE), [see, list]));
   const [liked, setLiked] = useState<User[] | null>(), ids = p.likes.join();
   useEffect(() => { if (see === 'likes') void (ids ? getUsers(`/users?${ids.split(',').map((id) => `id=${id}`).join('&')}`) : Promise.resolve([])).then(setLiked); }, [see, ids]);
@@ -366,7 +368,8 @@ function All({ see, kind, go, list, trending, worth, p }: { see: string; kind: s
   }
   if (see === 'trending') return <><Head title="Trending" /><Paged as="ol" className="hm-list" rows={10} items={trending} row={(m) => <TapeRow key={m.id} m={m} p={p} />} /></>;
   if (see === 'worth') return <><Head title="Worth a listen" /><Paged className="hm-cases many" rows={4} items={worth} row={(m) => <Box key={m.id} m={m} i={worth.indexOf(m)} p={p} />} /></>;
-  return <><Head title="Mixtapes" /><Paged as="div" className="hm-tiles" rows={3} items={list ?? NOMIX} row={(m) => <Tile key={m.id} m={m} p={p} />} /></>;
+  const by = SORTS.find(([k]) => k === sort)?.[0] ?? SORTS[0][0];
+  return <><Head title="Mixtapes"><Sort at={by} go={go} /></Head><Paged key={by} as="div" className="hm-tiles" rows={3} items={sorted(list ?? NOMIX, by)} row={(m) => <Tile key={m.id} m={m} p={p} />} /></>;
 }
 
 /** Mixtapes by title, maker or artist; artists; and songs (of a mood, when the word is one). */
