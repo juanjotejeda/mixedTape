@@ -127,8 +127,9 @@ export function MakeTape() {
     if (fresh && f !== (d.mood && feel)) { clunk.current?.(); if (!on) clunk.current = insertAfter(0, () => {}); }
     setDraft({ on: true, nick: me.nickname, mood: `${f}: ${w}`, ...(fresh && { look: lookOf(presetFor(f)) }) });
   };
-  const dress = (p: Partial<Look>) => { const l = { ...look, ...p }; if (shared) setDraftLook({ look: l, title }); else setDraft({ look: l }); };
-  const rename = (t: string) => (shared ? setDraftLook({ look, title: t }) : setDraft({ title: t }));
+  // One click can change two things (a label also switches the label on), so each builds on the latest look, not on the one last drawn.
+  const dress = (p: Partial<Look>) => (shared ? setDraftLook((v) => ({ title: v?.title ?? title, look: { ...(v?.look ?? look), ...p } })) : setDraft({ look: { ...(getDraft().look ?? look), ...p } }));
+  const rename = (t: string) => (shared ? setDraftLook((v) => ({ look: v?.look ?? look, title: t })) : setDraft({ title: t }));
 
   // ---- Getting the link, and after ----
   const [busy, setBusy] = useState(false), [err, setErr] = useState('');
