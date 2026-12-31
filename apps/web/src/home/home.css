@@ -24,8 +24,8 @@ body:has(.hm){background:#fff}
 
 /* What an icon is, at once: beside the menu, above it when it's the bar at the bottom, under the two icons at the top */
 .hm [data-tip]{position:relative}
-.hm [data-tip]::after{content:attr(data-tip);position:absolute;z-index:7;padding:0 16px;border-radius:20px;background:#ff4400;color:#fff;font-size:16px;font-weight:500;line-height:40px;white-space:nowrap;box-shadow:0 6px 18px #0004;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .08s}
-.hm-rail [data-tip]::after{left:calc(100% + 10px);top:3px}
+.hm [data-tip]::after{content:attr(data-tip);position:absolute;z-index:7;padding:0 12px;border-radius:15px;background:#ff4400;color:#fff;font-size:14px;font-weight:500;line-height:30px;white-space:nowrap;box-shadow:0 6px 18px #0004;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .08s}
+.hm-rail [data-tip]::after{left:calc(100% + 10px);top:8px}
 .hm-you[data-tip]::after{right:0;top:calc(100% + 8px)}
 .hm [data-tip]:focus-visible::after{opacity:1;visibility:visible}
 @media (hover:hover){.hm [data-tip]:hover{opacity:1}.hm [data-tip]:hover::after{opacity:1;visibility:visible}}
