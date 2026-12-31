@@ -187,14 +187,20 @@ describe('voice message', () => {
     expect((await make(app, { ...tape, voice: { ...voice, secs: 75 } })).statusCode).toBe(400);
   });
 
-  it('is gone after 60 days, kept before', async () => {
-    const app = buildApp({ db });
-    const { id } = (await make(app, { ...tape, voice })).json();
-    await db.update(schema.voices).set({ createdAt: new Date(Date.now() - 59 * 864e5) }).where(eq(schema.voices.tapeId, id));
-    expect((await app.inject(`/api/tapes/${id}`)).json().voice).not.toBeNull();
-    await db.update(schema.voices).set({ createdAt: new Date(Date.now() - 61 * 864e5) }).where(eq(schema.voices.tapeId, id));
-    expect((await app.inject(`/api/tapes/${id}`)).json().voice).toBeNull();
+  it('stays, and only its sender can take it off the tape', async () => {
+    const app = buildApp({ db }), { id, key } = (await make(app, { ...tape, voice })).json();
+    const old = (days: number, keep: boolean) => db.update(schema.voices).set({ keep, createdAt: new Date(Date.now() - days * 864e5) }).where(eq(schema.voices.tapeId, id));
+    const has = async () => (await app.inject(`/api/tapes/${id}`)).json().voice !== null;
+    await old(400, true); expect(await has()).toBe(true);
+    // Recorded under the old promise: deleted after 60 days.
+    await old(59, false); expect(await has()).toBe(true);
+    await old(61, false); expect(await has()).toBe(false);
     expect((await app.inject(`/api/tapes/${id}/voice`)).statusCode).toBe(404);
+    await old(1, true);
+    const off = (k: string) => app.inject({ method: 'DELETE', url: `/api/mixtapes/${id}/voice`, headers: { 'x-tape-key': k } });
+    expect((await off('guess')).statusCode).toBe(404); expect(await has()).toBe(true);
+    expect((await off(key)).statusCode).toBe(204); expect(await has()).toBe(false);
+    expect((await app.inject(`/api/tapes/${id}`)).statusCode).toBe(200); // the tape itself stays
   });
 });
 
@@ -218,7 +224,7 @@ describe('mixtapes', () => {
   });
   it('a public one is listed, without anything meant for one person', async () => {
     const app = buildApp({ db }), { id } = (await post(app, { ...mix, public: true, toName: 'Sam', note: 'only for you', voice: { data: 'x', secs: 5 } })).json();
-    expect(await listed(app, id)).toEqual({ id, title: 'Late drive', by: 'DJ Nobody', trackId: 'aaa', tracks: ['aaa', 'bbb', 'ccc'], shell: 'cover', label: 'cream', hue: null, clear: null, sticker: true, style: null, decor: [], sent: 0, plays: 0 });
+    expect(await listed(app, id)).toEqual({ id, title: 'Late drive', by: 'DJ Nobody', trackId: 'aaa', tracks: ['aaa', 'bbb', 'ccc'], shell: 'cover', label: 'cream', hue: null, clear: null, sticker: true, style: null, decor: [], pick: null, sent: 0, plays: 0 });
     expect((await app.inject(`/api/tapes/${id}`)).json()).toMatchObject({ toName: '', note: '', voice: null });
   });
   it('sends a public one on as a private copy for one friend, and counts it', async () => {
