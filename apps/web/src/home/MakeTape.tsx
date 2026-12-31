@@ -189,7 +189,7 @@ export function MakeTape() {
     <section className="mk-in">
       {!loc.id && <nav aria-label="Steps" className="mk-steps">{STEPS.map((n, i) => <button key={n} type="button" aria-current={step === i + 1 ? 'step' : undefined} disabled={i > 0 && !picked} onClick={() => go(i + 1)}>{n}</button>)}</nav>}
       {step === 1 && <>
-        <h1>How do you feel today?</h1><p className="mk-sub">Pick the tape that fits. We find songs to go with it.</p>
+        <h1>Let’s make a mixtape.</h1><p className="mk-sub">First, choose a tape that captures how you feel right now.</p>
         <div className="mk-feels">{FEELS.map((f) => { const l = lookOf(presetFor(f)); return <button key={f} type="button" aria-pressed={!!d.mood && feel === f} aria-label={f} onClick={() => pickFeel(f)}><Cassette solo photo shell="cover" words={f} hue={l.hue!} clear={l.clear} dress={l.style} decor={l.decor} /></button>; })}</div>
         {d.mood && <><h2>You feel {feel.toLowerCase()}. What should the music do?</h2>
           <div className="mk-two">{WAYS.map((w) => <button key={w} type="button" className="mk-way" onClick={() => { pickFeel(feel, w); setAsked(false); go(2); }}><span><b>{big(w)}</b><span>{moodSongs(`${feel}: ${w}`)}</span></span><i><Ic n="go" s={18} /></i></button>)}</div></>}
