@@ -131,7 +131,7 @@ body:has(.hm){background:#fff}
 .hm-faces b{margin-top:10px;font-size:15px;font-weight:500;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .heart{position:absolute;right:0;top:0;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none}
 .heart span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0003}
-.hm :is(.heart,.like)[aria-pressed=true] svg{fill:#ff108d;stroke:#ff108d}
+.hm :is(.heart,.like)[aria-pressed=true] svg{color:#ff108d;fill:currentColor}
 .hm-say{margin:24px 0;font-size:17px;line-height:28px;max-width:52ch}
 .hm-say :is(a,button),.hm-none a,.bio button{padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:4px}
 .hm .hm-say :is(a,button){min-height:44px}
