@@ -100,6 +100,8 @@ body:has(.hm){background:#fff}
 .hm-blank{aspect-ratio:1590/976;border-radius:8px;background:#f3f3f3}
 .hm-two{display:flex;flex-wrap:wrap;gap:52px 56px;margin-top:56px}
 .hm-two:empty{display:none}
+.hm-house{margin-top:56px}
+.hm-case .why{margin:6px 0 0;font-size:15px;line-height:22px;overflow-wrap:anywhere}
 .hm-two>section{flex:1 1 320px;min-width:0}
 .hm-cases{display:grid;gap:24px}
 .hm-cases.many{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:36px 32px}

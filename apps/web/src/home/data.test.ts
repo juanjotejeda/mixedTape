@@ -16,6 +16,14 @@ describe('shelves', () => {
     expect(many.worth[0].plays).toBe(0);
   });
 });
+describe('recommended by us', () => {
+  it('have their own place and are not under Worth a listen', () => {
+    const l = Array.from({ length: 9 }, (_, i) => ({ ...mix(i), why: i === 0 ? 'For late trains.' : null })), s = shelves(l, true);
+    expect(s.house.map((m) => m.id)).toEqual(['m0']);
+    expect(s.today.map((m) => m.id)).toEqual(['m1', 'm2', 'm3', 'm4', 'm5', 'm6']);
+    expect(s.worth.map((m) => m.id)).toEqual(['m7', 'm8']);
+  });
+});
 describe('support button', () => {
   it('goes to a payment page, else the website, else Audius', () => {
     expect(support(user({ donation: 'patreon.com/vela', website: 'https://vela.example.com' }))).toEqual({ href: 'https://patreon.com/vela', text: 'Support on Patreon' });

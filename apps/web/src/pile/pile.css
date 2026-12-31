@@ -328,7 +328,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .deckview .send.under-case.stop,.m-foot .send.under-case.stop{background:#e5352b;color:#fff}
 .deckview .send.under-case.stop:hover{background:#cf2c23}
 .rec-links{font:400 14px/1.4 Inter,sans-serif;color:#c9c5bc;text-align:center}
-.rec-links .lnk{padding:0;border:0;background:none;font:inherit;color:#fff;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+:is(.rec-links,.sub) .lnk{padding:0;border:0;background:none;font:inherit;color:#fff;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .rec-links small{display:block;margin-top:8px;font-size:12.5px;color:#8e8e93}
 .rec-links small a{color:inherit}
 .rec-links .dim{color:#8e8e93}
