@@ -15,12 +15,20 @@ body:has(.hm){background:#fff}
 .hm-mlogo img{display:block;width:46px}
 
 /* The icons down the side; on phones a floating bar at the bottom */
-.hm-rail{position:sticky;top:0;align-self:flex-start;flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;box-sizing:border-box;width:104px;padding:26px 16px}
+.hm-rail{position:sticky;top:0;z-index:6;align-self:flex-start;flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;box-sizing:border-box;width:104px;padding:26px 16px}
 .hm-rail .mark{margin-bottom:28px}
 .hm-rail .mark img{display:block;width:62px}
 .hm-rail a:not(.mark){display:grid;place-items:center;width:46px;height:46px;border-radius:50%}
 .hm-rail a:not(.mark):hover{opacity:1;background:#f3f3f3}
 .hm-rail a[aria-current]:not(.mark),.hm-rail a[aria-current]:not(.mark):hover{background:#1a1a1a;color:#fff}
+
+/* What an icon is, at once: beside the menu, above it when it's the bar at the bottom, under the two icons at the top */
+.hm [data-tip]{position:relative}
+.hm [data-tip]::after{content:attr(data-tip);position:absolute;z-index:7;padding:0 16px;border-radius:20px;background:#ff4400;color:#fff;font-size:16px;font-weight:500;line-height:40px;white-space:nowrap;box-shadow:0 6px 18px #0004;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .08s}
+.hm-rail [data-tip]::after{left:calc(100% + 10px);top:3px}
+.hm-you[data-tip]::after{right:0;top:calc(100% + 8px)}
+.hm [data-tip]:focus-visible::after{opacity:1;visibility:visible}
+@media (hover:hover){.hm [data-tip]:hover{opacity:1}.hm [data-tip]:hover::after{opacity:1;visibility:visible}}
 
 /* The player */
 .hm-deck,.hm-rack{background:#29292a repeating-linear-gradient(0deg,#ffffff07 0 1px,#00000010 1px 3px);color:#fff}
@@ -276,6 +284,7 @@ body:has(.hm){background:#fff}
   .hm-mlogo{display:block;padding:18px 20px 4px}
   .hm-rail{order:2;position:sticky;bottom:12px;top:auto;z-index:4;flex-direction:row;align-self:center;width:auto;margin-bottom:12px;padding:6px;border-radius:30px;background:#fff;box-shadow:0 8px 30px #0003}
   .hm-rail .mark,.hm-rack .hm-meters{display:none}
+  .hm-rail [data-tip]::after{left:50%;top:auto;bottom:calc(100% + 14px);translate:-50% 0}
   .hm-deck{flex-basis:auto;width:calc(100% - 24px);margin:12px 12px 24px;scroll-margin-top:12px}
   .hm main{width:100%;box-sizing:border-box}
   .hm-top{padding-top:8px}
