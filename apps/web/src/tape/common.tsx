@@ -119,9 +119,10 @@ export function usePlayer(trackId?: string, onFirstPlay?: () => void, intro?: { 
     a.ondurationchange = () => { if (part.current === 'song') setSongDur(Number.isFinite(a.duration) ? a.duration : 0); };
     return () => { clearTimeout(retry); clearInterval(clock); unwatch(); a.pause(); a.removeAttribute('src'); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // `live`, never this render's own values: a song is often started from a click that came before the page redrew.
   const toggle = () => {
     const a = audio.current!;
-    if (playing || !trackId) { a.pause(); setPlaying(false); return Promise.resolve(false); }
+    if (live.current.playing || !live.current.trackId) { a.pause(); setPlaying(false); return Promise.resolve(false); }
     if (!a.src) a.src = srcOf(part.current);
     setPlaying(true);
     return a.play().then(() => { setPlaying(true); return true; }, (e) => { failed(e); return e?.name === 'AbortError'; });
@@ -133,7 +134,8 @@ export function usePlayer(trackId?: string, onFirstPlay?: () => void, intro?: { 
     a.src = srcOf('song');
     if (on) { setPlaying(true); void a.play().catch(failed); }
   };
-  const stop = () => { audio.current?.pause(); setPlaying(false); };
+  const stops = useRef(0);
+  const stop = () => { stops.current++; live.current.playing = false; audio.current?.pause(); setPlaying(false); };
   /** Asks the browser whether sound may start, without a note of it playing (resolves false: needs a tap first). Then loads the music. */
   const probe = () => {
     const a = audio.current!;
@@ -142,8 +144,8 @@ export function usePlayer(trackId?: string, onFirstPlay?: () => void, intro?: { 
     const p = a.play(); a.pause();
     return p.then(() => true, (e) => e?.name !== 'NotAllowedError').then((ok) => { if (ok) void whenReady(a, 0); return ok; });
   };
-  /** Starts once enough has loaded to play through (at most `ms` of waiting). */
-  const playReady = (ms?: number) => whenReady(audio.current!, ms).then(play);
+  /** Starts once enough has loaded to play through (at most `ms` of waiting). Resolves undefined when it was stopped while waiting: then it stays quiet. */
+  const playReady = (ms?: number) => { const n = stops.current; return whenReady(audio.current!, ms).then(() => (n === stops.current ? play() : undefined)); };
   /** Resolves false when the browser refuses (no tap on the page yet). */
   const play = () => (live.current.playing ? Promise.resolve(true) : toggle()); // live: callers may hold an older render's play
   /** Jump to a second on the whole tape (voice + song), clamped. Crossing the start of the song switches the sound. */

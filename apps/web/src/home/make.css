@@ -49,7 +49,7 @@
 .hm .mk-steps [aria-current]{border-color:#ff4400;color:#1a1a1a}
 
 .mk-feels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 18px;margin-top:30px}
-.hm .mk-feels button{padding:0;border:0;background:none;text-align:left;transition:translate .15s}
+.hm .mk-feels button{padding:0;border:0;background:none;text-align:center;transition:translate .15s}
 .mk-feels button>span{display:block;border-radius:12px;filter:drop-shadow(0 8px 10px #0003)}
 .mk-feels b{margin-top:14px;font-size:18px;font-weight:500;line-height:26px}
 .mk-feels button:hover{translate:0 -4px}
