@@ -118,7 +118,7 @@
 .mk-dress .pens button{width:44px}
 .mk-dress .tool{padding:0 14px;font-weight:500}
 .mk-dress .pens i{background:#1a1a1a}
-.mk-dress .designs :is(svg,span){height:44px}
+.mk-dress .designs button>:is(svg,span,i){height:44px}
 .mk-dress .editor :is(.designs,.hands,.pens,.papers) button:hover{border-color:#1a1a1a}
 .mk-dress .editor :is(.designs,.hands,.pens,.papers) [aria-pressed=true]{border-color:#ff4400}
 .mk-dress .switch input:not(:checked){background:#b9b9b9}

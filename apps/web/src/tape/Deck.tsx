@@ -119,7 +119,7 @@ export function Deck({ shell, art, name, onName, labelColour, decor, onChange, c
       {below}
       {rich && <div className="tabs" role="tablist" aria-label="Customize">{(['Looks', 'Cassette', 'Label', ...(rich.back ? ['Case' as const] : [])] as const).map((t) => <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => show(t)}>{t}</button>)}</div>}
       {rich && tab === 'Looks' && <LooksTab rich={rich} />}
-      {rich && tab === 'Label' && <LabelTab rich={rich} on={!!sticker} onOn={onSticker!} drawing={drawing} setDrawing={(on) => { setSel(null); setDrawing(on); }} />}
+      {rich && tab === 'Label' && <LabelTab rich={rich} hue={hue} clear={clear} on={!!sticker} onOn={onSticker!} drawing={drawing} setDrawing={(on) => { setSel(null); setDrawing(on); }} />}
       {rich && tab === 'Case' && <PaperTab rich={rich} />}
       {(!rich || tab === 'Cassette') && <>
       {onHue && <div className="hues">
