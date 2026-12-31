@@ -137,10 +137,9 @@ body:has(.hm){background:#fff}
 .hm .see{cursor:pointer}
 .hm .pill .cut{display:inline-block;max-width:150px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
 .pill:disabled{opacity:.6}
-/* Your tapes, and Log in or the nickname */
+/* Your tapes and your account, or Log in */
 .hm-me{display:flex;gap:8px}
 .hm-in{display:flex;align-items:center;gap:8px;height:48px;padding:0 20px 0 16px;border-radius:24px;background:#f3f3f3;white-space:nowrap}
-.hm-in span{max-width:120px;overflow:hidden;text-overflow:ellipsis}
 /* Like a song, and put it on the open mixtape */
 .hm-row>span.sbtns{flex:none}
 .sbtns:not(.words){position:relative;z-index:1;display:flex;flex:none;gap:0;margin-left:-8px}
