@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { CLEAR, NOTE_MAX, PLAIN, type DecorItem, type ShellColors, type Style } from '@mixedtape/shared';
 import { copyText } from '../copy';
-import { myNick } from '../account';
+import { myNick, useMe } from '../account';
 import { getDraft, sentDraft, setDraft, songCount } from './mix';
 import { rememberTape, sentTapes } from '../sentTapes';
 import type { Track } from './audius';
@@ -46,6 +46,7 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
   const [err, setErr] = useState('');
   const link = `${location.origin}/t/${id}`;
   const now = JSON.stringify({ look: { hue, clear, sticker, style, decor: d.decor }, toName: d.toName, note: d.note, open }), last = useRef(now);
+  const me = useMe();
   useEffect(() => { if (mix && !id && now !== last.current) { last.current = now; setDraft(JSON.parse(now)); } }, [now]); // eslint-disable-line react-hooks/exhaustive-deps
   const [msg, setMsg] = useState<string | null>(null); // null: the ready-made message, until it's edited
   const text = msg ?? (mix ? `${d.toName && !open ? `Hey ${d.toName}, ` : ''}I made a mixtape: “${mix.title}”. Listen to it here: ${link}` : `Hey ${d.toName}, I’m sending you this tape. Check it out: ${link}`);
@@ -141,7 +142,7 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
             : copied ? <span role="status">{phone ? 'Done!' : 'Copied! Paste it in your favorite messaging app.'}{(!mix || (d.toName && !open)) && ` ${d.toName} is going to love it.`}</span>
             : <span className="dim">Anyone with the link can play the tape.</span>}
           <span className="more">Send with <a className="lnk" href={`https://wa.me/?text=${encodeURIComponent(withLink)}`} target="_blank" rel="noopener">WhatsApp</a> or <a className="lnk" href={`mailto:?subject=${encodeURIComponent(mix ? mix.title : `A tape for ${d.toName}`)}&body=${encodeURIComponent(withLink)}`}>email</a></span>
-          <span className="more">{mix ? 'Find it again in ' : `See when ${d.toName} plays it in `}<a className="lnk" href="/tapes">Your tapes</a></span>
+          <span className="more">{me ? <>{mix ? 'Find it again in ' : `See when ${d.toName} plays it in `}<a className="lnk" href="/tapes">Your tapes</a></> : <>Want to know when {d.toName} plays it? <a className="lnk" href="/signup">Create a free account</a></>}</span>
         </>}
     </div>
   );

@@ -40,9 +40,9 @@ export const FAQ: [question: string, answer: string][] = [
   ['Can I send a Christmas song?', 'Yes. Search for Christmas or any other occasion, record your wishes and send the tape as a musical greeting card.'],
   ['Can I find a song for how I feel?', 'Yes. Open Filter and tap how you feel today, such as sad, stressed or in love. Then choose songs that stay with the feeling or songs that change it. We don’t save what you tap.'],
   ['Which occasions can I send a song for?', 'Birthdays, weddings, a thank you, a sorry, a good night or just “miss you”. Open Filter and look under “Say it with a song”.'],
-  ['How do I know my friend played the tape?', 'Open “Your tapes”. It lists the tapes you sent and shows which ones were played. With an account you can also get an email the first time a tape is played.'],
+  ['How do I know my friend played the tape?', 'With a free account you see it in “Your tapes”, and you get an email the first time a tape is played. A song you sent before you had an account joins it when you create one in the same browser.'],
   ['Can my friend send a tape back?', 'Yes. After opening your tape they can make one for you.'],
   ['Who can open my tape?', 'Anyone who has its link. A public mixtape is also on our home page. We ask search engines not to list tapes.'],
-  ['How long does a tape last?', 'For good, with its voice message, until you delete it in “Your tapes” or ask us to.'],
+  ['How long does a tape last?', 'For good, with its voice message, until you delete it in your account or ask us to.'],
   ['How old do I have to be?', 'You must be 16 or older to make a tape.'],
 ];

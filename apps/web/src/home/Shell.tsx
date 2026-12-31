@@ -18,18 +18,18 @@ export const Pill = ({ children, ...a }: { children: ReactNode } & React.AnchorH
 
 /** The menu down the side (along the bottom on phones). `at`: where we are. */
 export function Rail({ at }: { at?: string }) {
-  const phone = usePhone();
+  const phone = usePhone(), me = useMe();
   const all: [keyof typeof ICONS, string, string][] = [['home', 'Home', '/'], ['tape', 'Mixtapes', '/?see=mixtapes'], ['heart', 'What you like', '/?see=likes'],
-    ...(phone ? [] : [['plus', 'Make a mixtape', '/songs?make=1'] as [keyof typeof ICONS, string, string]]), ['send', 'Send a song', '/songs?send=1'], ...(phone ? [['user', 'Your tapes', '/tapes'] as [keyof typeof ICONS, string, string]] : [])];
+    ...(phone ? [] : [['plus', 'Make a mixtape', '/songs?make=1'] as [keyof typeof ICONS, string, string]]), ['send', 'Send a song', '/songs?send=1'], ...(phone ? [(me ? ['user', 'Your tapes', '/tapes'] : ['user', 'Log in', '/login']) as [keyof typeof ICONS, string, string]] : [])];
   return <nav aria-label="Main" className="hm-rail"><a href="/" aria-label="mymixtape.fun, home" className="mark"><img src={logo} alt="" /></a>
     {all.map(([n, name, href]) => <a key={n} href={href} aria-label={name} title={name} aria-current={href === at ? 'page' : undefined}><Ic n={n} /></a>)}</nav>;
 }
 export const Mark = () => <a href="/" className="hm-mlogo" aria-label="mymixtape.fun, home"><img src={logo} alt="" /></a>;
 
-/** Your tapes, and Log in or your nickname. */
+/** Logged in: your tapes and your nickname. Logged out: Log in, and no tapes. */
 export function You() {
   const me = useMe();
-  return <span className="hm-me"><a className="hm-you" href="/tapes" aria-label="Your tapes" title="Your tapes"><Ic n="tape" /></a>
+  return <span className="hm-me" style={me === undefined ? { visibility: 'hidden' } : undefined}>{me && <a className="hm-you" href="/tapes" aria-label="Your tapes" title="Your tapes"><Ic n="tape" /></a>}
     <a className="hm-in" href={me ? '/account' : '/login'} title={me ? 'Your account' : undefined}><Ic n="user" s={18} /><span>{me ? me.nickname : 'Log in'}</span></a></span>;
 }
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useMe } from './account';
 import { cookieSettings } from './Consent';
 import { usePhone } from './phone';
 import logo from './logo-white.svg';
@@ -9,7 +10,7 @@ const LIVE = /(^|\.)mymixtape\.fun$/.test(location.hostname);
 /** The black footer at the end of every page. `peek`: the page is a full screen of tapes, so only the footer's top edge shows until it's opened. */
 export function Footer({ peek, inert }: { peek?: boolean; inert?: boolean }) {
   // Mixtapes are made on computers for now; a phone offers a song instead.
-  const phone = usePhone(), box = useRef<HTMLElement>(null), [up, setUp] = useState(false);
+  const me = useMe(), phone = usePhone(), box = useRef<HTMLElement>(null), [up, setUp] = useState(false);
   useEffect(() => {
     if (!peek) return;
     const f = () => setUp(scrollY > 40); addEventListener('scroll', f, { passive: true });
@@ -23,7 +24,7 @@ export function Footer({ peek, inert }: { peek?: boolean; inert?: boolean }) {
       <div className="cols"><div className="lead"><a href="/" aria-label="mymixtape.fun, home"><img src={logo} alt="" /></a><p>Make a tape of songs your friends have never heard.</p>
         <a className="pill" href={phone ? '/songs?send=1' : '/songs?make=1'}>{phone ? 'Send a song' : 'Make a mixtape'}<span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17L17 7M8.500 7H17v8.500" /></svg></span></a></div>
         <div className="lists">{col('Listen', ([['Mixtapes', '/?see=mixtapes'], ['Trending', '/?see=trending'], ['Worth a listen', '/?see=worth'], ['Artists', '/?see=artists']] as [string, string][]).filter(([, h]) => !LIVE || !/trending|worth/.test(h)))}
-          {col('Make', [...(phone ? [] : [['Make a mixtape', '/songs?make=1'] as [string, string]]), ['Send one song', '/songs?send=1'], ['Your tapes', '/tapes'], ['Your account', '/account']])}
+          {col('Make', [...(phone ? [] : [['Make a mixtape', '/songs?make=1'] as [string, string]]), ['Send one song', '/songs?send=1'], ...(me ? [['Your tapes', '/tapes'], ['Your account', '/account']] : [['Log in', '/login'], ['Create an account', '/signup']]) as [string, string][]])}
           {col('About', [['How it works', '/how-it-works'], ['Wishes', '/wishes'], ['Audius', 'https://audius.co']])}
           {col('Legal', [['Privacy', '/privacy'], ['Terms', '/terms'], ['Legal notice', '/imprint']], <li><button type="button" onClick={cookieSettings}>Cookie settings</button></li>)}</div></div>
       <div className="end"><span>Songs and artwork come live from Audius. The music belongs to the artists.</span><span><a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">Audius API Terms</a><a href="https://audius.co/legal/privacy-policy" target="_blank" rel="noopener">Audius privacy policy</a></span></div>
