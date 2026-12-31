@@ -26,7 +26,7 @@ export function LoginPage({ create = false }: { create?: boolean }) {
   const me = useMe(), [token, setToken] = useState(firstToken), [isNew, setNew] = useState(false), [nick, setNick] = useState(signedUp);
   const [sentTo, setSentTo] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false), [toMix] = useState(() => nextStop().startsWith('/songs'));
   useEffect(() => { const f = () => { const t = linkToken(); if (t) { setToken(t); setNew(false); setErr(''); } }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
-  useEffect(() => { if (me) { const to = nextStop() || '/tapes'; arrived(); location.replace(to); } }, [me]);
+  useEffect(() => { if (me) { const to = nextStop() || '/'; arrived(); location.replace(to); } }, [me]);
   const box = useRef<HTMLFormElement>(null);
   useEffect(() => { if (isNew) box.current?.querySelector('input')?.focus(); }, [isNew]);
   const enter = async (t: string, nickname: string) => {
