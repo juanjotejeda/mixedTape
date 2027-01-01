@@ -27,7 +27,6 @@ import './home.css';
 
 const Mine = lazy(() => import('./Mine'));
 
-const LIVE = /(^|\.)mymixtape\.fun$/.test(location.hostname);
 export const Tri = ({ s = 15 }) => <svg aria-hidden="true" width={s} height={s} viewBox="0 0 20 20" fill="currentColor"><path d="M6 3.5l10 6.500-10 6.500z" /></svg>;
 const len = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -76,7 +75,7 @@ export function Listen() {
   const [list, setList] = useState<Mix[] | null>(); // null: no answer
   const load = () => { setList(undefined); fetch('/api/mixtapes').then((r) => (r.ok ? r.json() : null), () => null).then(setList); };
   useEffect(load, []);
-  const { today, trending, worth, house } = useMemo(() => shelves(list ?? [], !LIVE), [list]);
+  const { today, trending, worth, house } = useMemo(() => shelves(list ?? [], true), [list]);
   const shown = useMemo(() => (loc.send || loc.mine ? NOMIX : loc.see || loc.q ? list ?? [] : [...today, ...trending.slice(0, 6), ...worth.slice(0, 3), ...house]), [list, today, trending, worth, house, loc.see, loc.q, loc.send, loc.mine]);
   // Whole tapes for what's on the page (their length, their artists); in the long lists only the covers.
   const want = useMemo(() => [...new Set(loc.see || loc.q ? shown.map((m) => m.trackId) : shown.flatMap((m) => m.tracks))], [shown, loc.see, loc.q]);
