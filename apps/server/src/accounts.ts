@@ -3,7 +3,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { and, count, desc, eq, gt, inArray, isNull, lt } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { draftShape, nickname } from '@mixedtape/shared';
+import { draftShape, NEWS, nickname } from '@mixedtape/shared';
 import { schema, type Db } from './db';
 import type { Post } from './mail';
 
@@ -38,7 +38,9 @@ export async function accountRoutes(app: FastifyInstance, { db, mail: { post, sh
   setInterval(() => void sweep().catch((e) => app.log.error(e)), HOUR).unref();
   app.addHook('onRequest', async (_req, reply) => { reply.header('cache-control', 'no-store'); });
   const limit = (max: number) => ({ config: { rateLimit: { max, timeWindow: '1 hour' } } });
-  const pub = (a: typeof accounts.$inferSelect) => ({ email: a.email, nickname: a.nickname, tellPlayed: a.tellPlayed });
+  const pub = (a: typeof accounts.$inferSelect) => ({ email: a.email, nickname: a.nickname, tellPlayed: a.tellPlayed, news: !!a.newsAt });
+  /** News by email: a yes is saved with its time and words, a no clears both. The address is proven by then, from the emailed link. */
+  const wants = (yes: boolean) => (yes ? { newsAt: new Date(), newsText: NEWS } : { newsAt: null, newsText: null });
   const bad = (reply: FastifyReply, error: string, status = 400) => reply.status(status).send({ error });
 
   app.get('/api/me', async (req) => { const a = await whoIs(db, req); return { me: a && pub(a) }; });
@@ -64,7 +66,7 @@ export async function accountRoutes(app: FastifyInstance, { db, mail: { post, sh
   });
 
   // From a button on the page the link opens, never from opening it: mail programs open links by themselves. A new email picks a nickname first.
-  app.post<{ Body: { token?: unknown; nickname?: unknown; ageConfirmed?: unknown } }>('/api/login/open', limit(30), async (req, reply) => {
+  app.post<{ Body: { token?: unknown; nickname?: unknown; ageConfirmed?: unknown; news?: unknown } }>('/api/login/open', limit(30), async (req, reply) => {
     const t = req.body?.token, gone = 'This link doesn’t work anymore. Ask for a new one.';
     if (typeof t !== 'string' || !TOKEN.test(t)) return bad(reply, gone, 410);
     const good = and(eq(loginLinks.tokenHash, sha(t)), isNull(loginLinks.usedAt), gt(loginLinks.createdAt, ago(LINK)));
@@ -80,6 +82,7 @@ export async function accountRoutes(app: FastifyInstance, { db, mail: { post, sh
       await db.insert(accounts).values({ id: randomBytes(12).toString('base64url'), email: l.email, nickname: nick.data }).onConflictDoNothing();
       [a] = await db.select().from(accounts).where(eq(accounts.email, l.email)).limit(1);
     }
+    if (req.body?.news === true && !a.newsAt) [a] = await db.update(accounts).set(wants(true)).where(eq(accounts.id, a.id)).returning(); // ticked when signing up, and the page behind the link said so again
     const s = token();
     await db.insert(sessions).values({ tokenHash: sha(s), accountId: a.id, expiresAt: new Date(Date.now() + STAY) });
     setCookie(req, reply, s, STAY);
@@ -97,9 +100,9 @@ export async function accountRoutes(app: FastifyInstance, { db, mail: { post, sh
 
   app.patch('/api/me', limit(60), async (req, reply) => {
     const a = await mine(req, reply); if (!a) return reply;
-    const got = z.object({ nickname: nickname.optional(), tellPlayed: z.boolean().optional() }).safeParse(req.body);
+    const got = z.object({ nickname: nickname.optional(), tellPlayed: z.boolean().optional(), news: z.boolean().optional() }).safeParse(req.body);
     if (!got.success) return bad(reply, got.error.issues[0].message);
-    const set = Object.fromEntries(Object.entries(got.data).filter(([, v]) => v !== undefined));
+    const { news, ...rest } = got.data, set = { ...Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined)), ...(news !== undefined && news !== !!a.newsAt && wants(news)) };
     const [b] = Object.keys(set).length ? await db.update(accounts).set(set).where(eq(accounts.id, a.id)).returning() : [a];
     return { me: pub(b) };
   });
