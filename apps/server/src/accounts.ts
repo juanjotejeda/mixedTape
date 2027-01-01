@@ -7,7 +7,7 @@ import { draftShape, NEWS, nickname } from '@mixedtape/shared';
 import { schema, type Db } from './db';
 import type { Post } from './mail';
 
-const { accounts, loginLinks, sessions, drafts, tapes, voices } = schema;
+const { accounts, loginLinks, newsPeople, sessions, drafts, tapes, voices } = schema;
 const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR, LINK = 30 * MIN;
 export const STAY = 90 * DAY; // how long a log-in lasts
 const PER_DAY = 250, MAX_DRAFTS = 50; // ponytail: a fixed cap on log-in emails a day, so nobody can use up the email service
@@ -33,7 +33,7 @@ export async function whoIs(db: Db, req: FastifyRequest) {
 export type Mailing = { post?: Post; show?: boolean; site: string };
 
 export async function accountRoutes(app: FastifyInstance, { db, mail: { post, show, site } }: { db: Db; mail: Mailing }) {
-  const sweep = async () => { await db.delete(loginLinks).where(lt(loginLinks.createdAt, ago(DAY))); await db.delete(sessions).where(lt(sessions.expiresAt, new Date())); };
+  const sweep = async () => { await db.delete(loginLinks).where(lt(loginLinks.createdAt, ago(DAY))); await db.delete(sessions).where(lt(sessions.expiresAt, new Date())); await db.delete(newsPeople).where(and(isNull(newsPeople.newsAt), lt(newsPeople.askedAt, ago(7 * DAY)))); };
   void sweep().catch((e) => app.log.error(e));
   setInterval(() => void sweep().catch((e) => app.log.error(e)), HOUR).unref();
   app.addHook('onRequest', async (_req, reply) => { reply.header('cache-control', 'no-store'); });
@@ -83,10 +83,44 @@ export async function accountRoutes(app: FastifyInstance, { db, mail: { post, sh
       [a] = await db.select().from(accounts).where(eq(accounts.email, l.email)).limit(1);
     }
     if (req.body?.news === true && !a.newsAt) [a] = await db.update(accounts).set(wants(true)).where(eq(accounts.id, a.id)).returning(); // ticked when signing up, and the page behind the link said so again
+    const [early] = await db.delete(newsPeople).where(eq(newsPeople.email, a.email)).returning(); // asked for news before having an account: a confirmed yes moves along, so there's one switch
+    if (early?.newsAt && !a.newsAt) [a] = await db.update(accounts).set({ newsAt: early.newsAt, newsText: early.newsText }).where(eq(accounts.id, a.id)).returning();
     const s = token();
     await db.insert(sessions).values({ tokenHash: sha(s), accountId: a.id, expiresAt: new Date(Date.now() + STAY) });
     setCookie(req, reply, s, STAY);
     return { me: pub(a) };
+  });
+
+  // News without an account. The answer is always the same, so it never says who is on the list.
+  app.post<{ Body: { email?: unknown } }>('/api/news', limit(5), async (req, reply) => {
+    const got = z.string().trim().toLowerCase().max(254).pipe(z.email()).safeParse(req.body?.email);
+    if (!got.success) return bad(reply, 'That doesn’t look like an email address');
+    if (!post && !show) return bad(reply, 'This isn’t ready yet. Try again later.', 503);
+    const email = got.data, [was] = await db.select().from(newsPeople).where(eq(newsPeople.email, email)).limit(1);
+    const [a] = await db.select({ at: accounts.newsAt }).from(accounts).where(eq(accounts.email, email)).limit(1);
+    if (was?.newsAt || a?.at || (was && was.askedAt > ago(HOUR))) return {}; // has it already, or was asked a moment ago
+    if ((await db.select({ n: count() }).from(newsPeople).where(gt(newsPeople.askedAt, ago(DAY))))[0].n >= PER_DAY) return bad(reply, 'Too many people are signing up today. Try again tomorrow.', 503);
+    const t = token(), row = { tokenHash: sha(t), askedAt: new Date(), newsText: NEWS }, link = `${site}/news#${t}`;
+    await db.insert(newsPeople).values({ email, ...row }).onConflictDoUpdate({ target: newsPeople.email, set: row });
+    if (!post) return { link };
+    try {
+      await post({ to: email, subject: 'Do you want news from mymixtape.fun?', lines: ['Someone, hopefully you, asked us to send news about mymixtape.fun to this address. Please confirm it.'], button: ['Yes, send me news', link], end: 'It wasn’t you? Then ignore this email: you won’t get any news, and we delete your address after a week. The same link also turns the news off again later.' });
+    } catch (e) {
+      req.log.error(e); await db.delete(newsPeople).where(eq(newsPeople.tokenHash, row.tokenHash));
+      return bad(reply, 'The email couldn’t be sent. Try again in a few minutes.', 502);
+    }
+    return {};
+  });
+  // From a button, like logging in. `on: false`: no more news, and the address is gone.
+  app.post<{ Body: { token?: unknown; on?: unknown } }>('/api/news/confirm', limit(30), async (req, reply) => {
+    const { token: t, on } = req.body ?? {}, gone = 'This link doesn’t work anymore. If you have an account, you can turn news on and off there.';
+    if (typeof t !== 'string' || !TOKEN.test(t) || typeof on !== 'boolean') return bad(reply, gone, 410);
+    const here = eq(newsPeople.tokenHash, sha(t)), [p] = await db.select().from(newsPeople).where(here).limit(1);
+    if (!p) return bad(reply, gone, 410);
+    if (!on) await db.delete(newsPeople).where(here);
+    else if ((await db.update(accounts).set(wants(true)).where(eq(accounts.email, p.email)).returning({ id: accounts.id })).length) await db.delete(newsPeople).where(here); // has an account by now: its switch takes over
+    else if (!p.newsAt) await db.update(newsPeople).set({ newsAt: new Date() }).where(here);
+    return reply.status(204).send();
   });
 
   app.post('/api/logout', limit(60), async (req, reply) => {
@@ -111,6 +145,7 @@ export async function accountRoutes(app: FastifyInstance, { db, mail: { post, sh
   app.delete('/api/me', limit(10), async (req, reply) => {
     const a = await mine(req, reply); if (!a) return reply;
     await db.delete(loginLinks).where(eq(loginLinks.email, a.email));
+    await db.delete(newsPeople).where(eq(newsPeople.email, a.email));
     await db.delete(accounts).where(eq(accounts.id, a.id));
     return setCookie(req, reply, '', 0).status(204).send();
   });

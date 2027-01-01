@@ -20,6 +20,18 @@
 .foot li :is(a,button){display:inline-block;padding:6px 0;border:0;background:none;font:inherit;line-height:24px;color:#d8d8d8;cursor:pointer}
 .foot .end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 28px;margin-top:48px;padding-top:24px;border-top:1px solid #ffffff2e;font-size:14px;line-height:24px;color:#cfcfcf}
 .foot .end a+a{margin-left:24px}
+/* News by email, under the orange button */
+.foot .news{margin-top:32px;max-width:340px}
+.foot .news label{display:block;margin-bottom:10px;font-size:16px;font-weight:600;line-height:24px}
+.foot .news div{display:flex;gap:8px}
+.foot .news input{flex:1;min-width:0;box-sizing:border-box;height:48px;padding:0 16px;border:0;border-radius:24px;background:#fff;color:#1a1a1a;font:inherit}
+.foot .news input:focus-visible{outline:3px solid #ff4400;outline-offset:3px}
+.foot .news button{height:48px;padding:0 20px;border:0;border-radius:24px;background:#3a3a3a;color:#fff;font:inherit;white-space:nowrap;cursor:pointer;transition:background-color .15s}
+.foot .news button:hover{background:#4a4a4a}
+.foot .news p{margin:10px 0 0;max-width:none;font-size:14px;font-weight:400;line-height:20px;color:#ffb199}
+.foot .news small{display:block;margin-top:10px;font-size:14px;line-height:20px;color:#cfcfcf}
+.foot .lead .news-say{margin:32px 0 0;max-width:340px;font-size:16px;font-weight:400;line-height:24px;color:#d8d8d8}
+.foot .news small a:not(.pill),.foot .news-say a:not(.pill){text-decoration:underline;text-underline-offset:3px}
 /* A short page: the footer still sits at the bottom of the screen */
 #root:has(>.foot){min-height:100vh;min-height:100dvh}
 #root>.foot:not(.peek){position:sticky;top:100vh}
