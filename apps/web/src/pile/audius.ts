@@ -8,7 +8,7 @@ import { API, APP, AUDIUS_KEY as KEY, OCCASIONS } from '@mixedtape/shared';
 export { anyPile, API, EMOJI, FEELINGS, feelMoods, GENRES, MOODS, OCCASIONS, urlFor } from '@mixedtape/shared';
 
 /** Who made a song: their Audius id, name and picture. */
-export type Artist = { id: string; name: string; pic?: string; mirrors: string[] };
+export type Artist = { id: string; name: string; pic?: string; mirrors: string[]; fans?: number };
 export type Track = {
   id: string; i: number; title: string; artist: string; genre: string; mood?: string;
   art: string; mirrors: string[]; url: string; secs: number;
@@ -18,7 +18,7 @@ export type Track = {
 export type List = { tracks: Track[]; seen: Set<string>; failed: boolean; done?: boolean; part?: boolean };
 export type Raw = {
   id: string; title: string; genre?: string; mood?: string; duration?: number; permalink?: string;
-  is_streamable?: boolean; release_date?: string; user?: { id?: string; name?: string; profile_picture?: (Record<string, string> & { mirrors?: string[] }) | null }; artwork?: Record<string, string> & { mirrors?: string[] };
+  is_streamable?: boolean; release_date?: string; user?: { id?: string; name?: string; follower_count?: number; profile_picture?: (Record<string, string> & { mirrors?: string[] }) | null }; artwork?: Record<string, string> & { mirrors?: string[] };
 };
 
 /** The genre or mood the server picked for this visit ("genre:House"). It is only there on the home page while the site is open,
@@ -43,7 +43,7 @@ export class Store {
       if (!x) {
         x = { id: t.id, i: this.counter++, title: t.title, artist: t.user?.name || 'Unknown', genre: t.genre || 'Other', mood: t.mood,
           art, mirrors: t.artwork?.mirrors || [], url: 'https://audius.co' + (t.permalink || ''), secs: t.duration || 0, year: /^(19|20)\d\d/.exec(t.release_date ?? '')?.[0],
-          by: t.user?.id ? { id: t.user.id, name: t.user.name || 'Unknown', pic: t.user.profile_picture?.['480x480'], mirrors: t.user.profile_picture?.mirrors || [] } : undefined };
+          by: t.user?.id ? { id: t.user.id, name: t.user.name || 'Unknown', pic: t.user.profile_picture?.['480x480'], mirrors: t.user.profile_picture?.mirrors || [], fans: t.user.follower_count } : undefined };
         this.byId.set(t.id, x);
         if (x.mirrors.length) mirrorsOf.set(art, x.mirrors);
       }
