@@ -56,8 +56,8 @@ export function Listen() {
   const go = (href: string) => {
     const was = location.href; history.pushState(null, '', href); setLoc(where());
     const [a, b] = [new URL(was), new URL(location.href)], turned = PAGERS.find((n) => a.searchParams.get(n) !== b.searchParams.get(n));
-    const resort = a.searchParams.get('see') === b.searchParams.get('see') && a.searchParams.get('sort') !== b.searchParams.get('sort');
-    for (const n of [...PAGERS, 'sort']) { a.searchParams.delete(n); b.searchParams.delete(n); }
+    const resort = a.searchParams.get('see') === b.searchParams.get('see') && ['sort', 'kind'].some((n) => a.searchParams.get(n) !== b.searchParams.get(n));
+    for (const n of [...PAGERS, 'sort', ...(a.searchParams.get('see') === 'likes' ? ['kind'] : [])]) { a.searchParams.delete(n); b.searchParams.delete(n); }
     if (turned && a.href === b.href) return void setTimeout(() => { // another page of the same list: back to its first row
       const el = document.querySelector(`[data-pages=${turned}]`); if (!el) return;
       if (el.getBoundingClientRect().top + scrollY < 400) scrollTo(0, 0); else el.scrollIntoView();
@@ -254,10 +254,12 @@ const Kinds = ({ at, go }: { at?: string; go: (href: string) => void }) => <Drop
 /** In which order a long list goes: kept in the address, and the list (`pages`: its page number there) starts again at its first page. The first choice is how it opens. */
 const pickSort = (sorts: Sorts, at: string) => sorts.find(([k]) => k === at) ?? sorts[0];
 type Sorts = readonly (readonly [key: string, text: string])[];
-const Sort = ({ sorts, at, what, pages, go }: { sorts: Sorts; at: string; what: string; pages: string; go: (href: string) => void }) => {
-  const href = (k: string) => { const q = new URLSearchParams(location.search); q.delete(pages); if (k === sorts[0][0]) q.delete('sort'); else q.set('sort', k); return `/?${q}`; }, now = pickSort(sorts, at);
-  return <Drop text={`Sort: ${now[1].replace(/ (this week|to friends)$/, '')}`} name={`Sort the ${what}`} d="M7 4v16M3.500 16.500L7 20l3.500-3.500M17 20V4M13.500 7.500L17 4l3.500 3.500">{(close) => <><p className="flabel">Sort by</p>
-    <div className="chips">{sorts.map(([k, text]) => <button key={k} type="button" className={`chip ${k === now[0] ? 'sel' : ''}`} aria-pressed={k === now[0]} onClick={() => { close(); go(href(k)); }}>{text}</button>)}</div></>}</Drop>;
+/** `kinds`: genres to choose from as well, and the one chosen. */
+const Sort = ({ sorts, at, what, pages, kinds, go }: { sorts: Sorts; at: string; what: string; pages: string; kinds?: { all: string[]; at?: string }; go: (href: string) => void }) => {
+  const href = (name: 'sort' | 'kind', v?: string) => { const q = new URLSearchParams(location.search); q.delete(pages); if (v) q.set(name, v); else q.delete(name); return `/?${q}`; }, now = pickSort(sorts, at);
+  return <Drop text={kinds?.at ?? `Sort: ${now[1].replace(/ (this week|to friends)$/, '')}`} name={`Sort the ${what}`} d="M7 4v16M3.500 16.500L7 20l3.500-3.500M17 20V4M13.500 7.500L17 4l3.500 3.500">{(close) => <><p className="flabel">Sort by</p>
+    <div className="chips">{sorts.map(([k, text]) => <button key={k} type="button" className={`chip ${k === now[0] ? 'sel' : ''}`} aria-pressed={k === now[0]} onClick={() => { close(); go(href('sort', k === sorts[0][0] ? undefined : k)); }}>{text}</button>)}</div>
+    {kinds && kinds.all.length > 1 && <><p className="flabel">Genre</p><div className="chips">{[undefined, ...kinds.all].map((g) => <button key={g ?? ''} type="button" className={`chip ${g === kinds.at ? 'sel' : ''}`} aria-pressed={g === kinds.at} onClick={() => { close(); go(href('kind', g)); }}>{g ?? 'All'}</button>)}</div></>}</>}</Drop>;
 };
 
 /** Songs, ten to a page: they end level with the bottom of the player beside them. */
@@ -360,12 +362,13 @@ function All({ see, kind, sort, go, list, trending, worth, p }: { see: string; k
   useEffect(() => { if (see === 'likes') void (ids ? getUsers(`/users?${ids.split(',').map((id) => `id=${id}`).join('&')}`) : Promise.resolve([])).then(setLiked); }, [see, ids]);
   const at = GENRES.find((g) => g === kind), theirs = useKind(see === 'artists' ? at : undefined);
   const similar = useSimilar(p.likes, see === 'likes')?.filter((a) => !p.likes.includes(a.id));
+  const genres = [...new Set(similar?.flatMap((a) => a.kinds ?? []))].sort(), genre = genres.find((g) => g === kind);
   const [kept] = useState(() => likedIn('mt-songs')), mySongs = useTracks(see === 'likes' ? kept : NONE); // chosen when the page opens, so a song doesn't jump away when its heart is taken off
   if (see === 'likes') return <><Head title="Songs you like" />{mySongs.songs.some((t) => !!t) ? <Paged as="ol" name="tapes" className="hm-list" rows={10} items={mySongs.songs.filter((t) => !!t)} row={(t) => <Row key={t.id} t={t} on={p.is(`s:${t.id}`)} play={() => (p.is(`s:${t.id}`) ? p.stop() : p.put(ofSong(t)))} />} />
     : <p className="hm-say">{!kept.length || mySongs.state === 'ok' ? 'Tap the heart on a song and it shows up here.' : mySongs.state === 'down' ? 'Audius didn’t answer. Try again in a moment.' : 'Loading…'}</p>}
     <section className="hm-artists"><Head title="Artists you like" />{liked?.length ? <Paged className="hm-faces" rows={3} items={liked.filter((u) => p.likes.includes(u.id))} row={(u) => <Face key={u.id} a={toArtist(u)} p={p} />} />
     : <p className="hm-say">{liked === undefined ? 'Loading…' : liked === null ? 'Audius didn’t answer. Try again in a moment.' : 'Tap the heart on an artist and they show up here. Both lists stay in this browser.'}</p>}</section>
-    {!!similar?.length && ids && <section className="hm-artists"><Head title="Artists you might like"><Sort sorts={ARTIST_SORTS} at={sort} what="artists" pages="artists" go={go} /></Head><Paged name="artists" className="hm-faces" rows={2} items={sortedArtists(similar, sort)} row={(a) => <Face key={a.id} a={a} p={p} />} /></section>}</>;
+    {!!similar?.length && ids && <section className="hm-artists"><Head title="Artists you might like"><Sort sorts={ARTIST_SORTS} at={sort} what="artists" pages="artists" kinds={{ all: genres, at: genre }} go={go} /></Head><Paged name="artists" className="hm-faces" rows={2} items={sortedArtists(genre ? similar.filter((a) => a.kinds?.includes(genre)) : similar, sort)} row={(a) => <Face key={a.id} a={a} p={p} />} /></section>}</>;
   if (see === 'artists') {
     // A kind of music: the artists on our tapes who make it, then the ones on Audius.
     const shown = [...new Map([...artistsOf(list ?? [], at), ...((at && theirs) || [])].map((a) => [a.id, a])).values()];

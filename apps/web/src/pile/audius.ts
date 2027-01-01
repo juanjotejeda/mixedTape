@@ -8,7 +8,7 @@ import { API, APP, AUDIUS_KEY as KEY, OCCASIONS } from '@mixedtape/shared';
 export { anyPile, API, EMOJI, FEELINGS, feelMoods, GENRES, MOODS, OCCASIONS, urlFor } from '@mixedtape/shared';
 
 /** Who made a song: their Audius id, name and picture. */
-export type Artist = { id: string; name: string; pic?: string; mirrors: string[]; fans?: number };
+export type Artist = { id: string; name: string; pic?: string; mirrors: string[]; fans?: number; kinds?: string[] };
 export type Track = {
   id: string; i: number; title: string; artist: string; genre: string; mood?: string;
   art: string; mirrors: string[]; url: string; secs: number;
