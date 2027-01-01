@@ -7,6 +7,10 @@ import './footer.css';
 
 const LIVE = /(^|\.)mymixtape\.fun$/.test(location.hostname);
 
+const COFFEE = 'https://buymeacoffee.com/mymixtape.fun';
+/** A quiet thank-you line once a tape is ready. A plain link: nothing loads from there, so no cookies. */
+export const Coffee = ({ className }: { className: string }) => <p className={className}>mymixtape.fun is free. If you like it, <a href={COFFEE} target="_blank" rel="noopener">buy me a coffee</a>.</p>;
+
 /** The black footer at the end of every page. `peek`: the page is a full screen of tapes, so only the footer's top edge shows until it's opened. */
 export function Footer({ peek, inert }: { peek?: boolean; inert?: boolean }) {
   // Mixtapes are made on computers for now; a phone offers a song instead.
@@ -25,7 +29,7 @@ export function Footer({ peek, inert }: { peek?: boolean; inert?: boolean }) {
         <a className="pill" href={phone ? '/songs?send=1' : '/songs?make=1'}>{phone ? 'Send a song' : 'Make a mixtape'}<span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17L17 7M8.500 7H17v8.500" /></svg></span></a></div>
         <div className="lists">{col('Listen', ([['Mixtapes', '/?see=mixtapes'], ['Trending Mix Tapes', '/?see=trending'], ['Worth a listen', '/?see=worth'], ['Artists', '/?see=artists']] as [string, string][]).filter(([, h]) => !LIVE || !/trending|worth/.test(h)))}
           {col('Make', [...(phone ? [] : [['Make a mixtape', '/songs?make=1'] as [string, string]]), ['Send one song', '/songs?send=1'], ...(me ? [['Your tapes', '/tapes'], ['Your account', '/account']] : [['Log in', '/login'], ['Create an account', '/signup']]) as [string, string][]])}
-          {col('About', [['How it works', '/how-it-works'], ['Wishes', '/wishes'], ['Audius', 'https://audius.co']])}
+          {col('About', [['How it works', '/how-it-works'], ['Wishes', '/wishes'], ['Audius', 'https://audius.co']], <li><a href={COFFEE} target="_blank" rel="noopener">Buy me a coffee</a></li>)}
           {col('Legal', [['Privacy', '/privacy'], ['Terms', '/terms'], ['Imprint (Impressum)', '/imprint']], <li><button type="button" onClick={cookieSettings}>Cookie settings</button></li>)}</div></div>
       <div className="end"><span>Songs and artwork come live from Audius. The music belongs to the artists.</span><span><a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">Audius API Terms</a><a href="https://audius.co/legal/privacy-policy" target="_blank" rel="noopener">Audius privacy policy</a></span></div>
     </div>

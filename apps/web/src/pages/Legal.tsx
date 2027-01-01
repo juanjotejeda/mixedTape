@@ -108,6 +108,7 @@ export const PrivacyPage = () => (
       cannot recognise you on a later visit. Legal basis: our legitimate interest in knowing how mymixtape.fun is used
       (Art. 6(1)(f) GDPR).</p>
     <p>We use no ads. Fonts are served from our own server.</p>
+    <p>“Buy me a coffee” is a plain link: nothing is sent to that service until you click it. After that, the privacy policy of Buy Me a Coffee applies. They handle the payment and show us your name, your message and the amount.</p>
 
     <h2>Age</h2>
     <p>You must be 16 or older to make a tape.</p>
