@@ -348,7 +348,7 @@ function Shelves({ today, trending, worth, house, p }: { today: Mix[]; trending:
     <div className="hm-tiles">{today.length ? today.slice(at, at + 4).map((m) => <Tile key={m.id} m={m} p={p} />) : [0, 1, 2, 3].map((i) => <span key={i} className="hm-blank" />)}</div>
     {house.length > 0 && <section className="hm-house"><Head title="House recommendations" /><ul className="hm-cases many">{house.map((m, i) => <Box key={m.id} m={m} i={i} p={p} />)}</ul></section>}
     <div className="hm-two">
-      {trending.length > 0 && <section><Head title="Trending" all="/?see=trending" /><ol className="hm-list">{trending.slice(0, 6).map((m) => <TapeRow key={m.id} m={m} p={p} />)}</ol></section>}
+      {trending.length > 0 && <section><Head title="Trending Mix Tapes" all="/?see=trending" /><ol className="hm-list">{trending.slice(0, 6).map((m) => <TapeRow key={m.id} m={m} p={p} />)}</ol></section>}
       {worth.length > 0 && <section><Head title="Worth a listen" all="/?see=worth" /><ul className="hm-cases">{worth.slice(0, 3).map((m, i) => <Box key={m.id} m={m} i={i} p={p} />)}</ul></section>}
     </div>
     {artists.length > 0 && <section className="hm-artists"><Head title="Artists on today’s tapes" all="/?see=artists" /><ul className="hm-faces">{artists.map((a) => <Face key={a.id} a={a} p={p} />)}</ul></section>}
@@ -377,7 +377,7 @@ function All({ see, kind, sort, go, list, trending, worth, p }: { see: string; k
     return <><Head title={at ? `${at} artists` : 'Artists on our tapes'}><Kinds at={at} go={go} /></Head>
       {shown.length > 0 && <Paged key={at} className="hm-faces" rows={3} items={shown} row={(a) => <Face key={a.id} a={a} p={p} />} />}{say && <p className="hm-say">{say}</p>}</>;
   }
-  if (see === 'trending') return <><Head title="Trending" /><Paged as="ol" className="hm-list" rows={10} items={trending} row={(m) => <TapeRow key={m.id} m={m} p={p} />} /></>;
+  if (see === 'trending') return <><Head title="Trending Mix Tapes" /><Paged as="ol" className="hm-list" rows={10} items={trending} row={(m) => <TapeRow key={m.id} m={m} p={p} />} /></>;
   if (see === 'worth') return <><Head title="Worth a listen" /><Paged className="hm-cases many" rows={4} items={worth} row={(m) => <Box key={m.id} m={m} i={worth.indexOf(m)} p={p} />} /></>;
   const by = pickSort(SORTS, sort)[0];
   return <><Head title="Mixtapes"><Sort sorts={SORTS} at={by} what="mixtapes" pages="page" go={go} /></Head><Paged key={by} as="div" className="hm-tiles" rows={3} items={sorted(list ?? NOMIX, by)} row={(m) => <Tile key={m.id} m={m} p={p} />} /></>;
