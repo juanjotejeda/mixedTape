@@ -93,7 +93,7 @@ async function heard(genre: string, time: 'month' | 'allTime', limit: number): P
 }
 /** Artists on Audius who make this kind of music: the ones played most this month, then the most played ever,
  *  added behind as they come in. Undefined: loading. Null: no answer.
- *  ponytail: about a hundred per genre; Audius gives songs by genre, not a list of all its artists. */
+ *  Last the most followed ones. ponytail: 200 of those; Audius has more behind a higher offset. */
 export function useKind(genre?: string) {
   const [got, set] = useState<{ genre: string; artists: Artist[] | null }>();
   useEffect(() => {
@@ -101,7 +101,7 @@ export function useKind(genre?: string) {
     let gone = false;
     const month = heard(genre, 'month', 100), ever = heard(genre, 'allTime', 100);
     void month.then((l) => { if (!gone && l) set({ genre, artists: inTurn([l], 200) }); });
-    void Promise.all([month, ever]).then(([a, b]) => { if (!gone) set({ genre, artists: a || b ? inTurn([[...(a ?? []), ...(b ?? [])]], 200) : null }); });
+    void Promise.all([month, ever, followed(genre, 0), followed(genre, 100)]).then(([a, b, ...fans]) => { const all = [...(a ?? []), ...(b ?? []), ...fans.flat()]; if (!gone) set({ genre, artists: a || b || all.length ? inTurn([all]) : null }); });
     return () => { gone = true; };
   }, [genre]);
   return got?.genre === genre ? got?.artists : undefined;
