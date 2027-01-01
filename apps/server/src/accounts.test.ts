@@ -84,6 +84,35 @@ describe('news by email', () => {
   });
 });
 
+describe('news without an account', () => {
+  const who = async (email: string) => (await db.select().from(schema.newsPeople).where(eq(schema.newsPeople.email, email)))[0];
+  const answer = (app: App, token: string, on: boolean) => send(app, 'POST', '/api/news/confirm', { token, on });
+  it('needs a yes from the email, once asked an hour, and the same link ends it', async () => {
+    const s = setup(), ask = (email: string) => send(s.app, 'POST', '/api/news', { email });
+    expect((await ask('nope')).statusCode).toBe(400);
+    expect((await ask(' Reader@Example.com')).json()).toEqual({}); // never the link
+    expect((await ask('reader@example.com')).json()).toEqual({});
+    expect(s.sent).toHaveLength(1);
+    expect(s.sent[0].button[1]).toMatch(/^https:\/\/site\.example\/news#[\w-]{43}$/);
+    expect((await who('reader@example.com')).newsAt).toBeNull();
+    expect((await answer(s.app, 'x'.repeat(43), true)).statusCode).toBe(410);
+    expect((await answer(s.app, tokenOf(s.sent[0]), true)).statusCode).toBe(204);
+    expect(await who('reader@example.com')).toMatchObject({ newsAt: expect.any(Date), newsText: 'Email me news about mymixtape.fun' });
+    expect((await answer(s.app, tokenOf(s.sent[0]), false)).statusCode).toBe(204);
+    expect(await who('reader@example.com')).toBeUndefined();
+  });
+  it('moves into the account when they make one, but only a confirmed yes', async () => {
+    const s = setup();
+    for (const [email, yes] of [['later@example.com', true], ['unsure@example.com', false]] as const) {
+      await send(s.app, 'POST', '/api/news', { email });
+      if (yes) await answer(s.app, tokenOf(s.sent.at(-1)!), true);
+      const cookie = await login(s, email);
+      expect((await send(s.app, 'GET', '/api/me', undefined, cookie)).json().me.news).toBe(yes);
+      expect(await who(email)).toBeUndefined();
+    }
+  });
+});
+
 describe('what belongs to an account', () => {
   it('needs a log-in', async () => {
     const { app } = setup();
