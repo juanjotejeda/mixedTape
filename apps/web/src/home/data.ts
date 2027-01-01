@@ -23,9 +23,12 @@ export function sorted(list: Mix[], by: string) {
   return by === 'played' ? l.sort((a, b) => b.plays - a.plays) : by === 'sent' ? l.sort((a, b) => b.sent - a.sent) : by === 'long' ? l.sort((a, b) => b.tracks.length - a.tracks.length)
     : by === 'az' ? l.sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true })) : l;
 }
+/** The same for the artists you might like. */
+export const ARTIST_SORTS = [['best', 'Suggested'], ['fans', 'Most followed'], ['az', 'Name, A to Z']] as const;
+export const sortedArtists = (l: Artist[], by: string) => (by === 'fans' ? [...l].sort((a, b) => (b.fans ?? 0) - (a.fans ?? 0)) : by === 'az' ? [...l].sort((a, b) => a.name.trim().localeCompare(b.name.trim(), undefined, { sensitivity: 'base', numeric: true, ignorePunctuation: true })) : l);
 
 export type User = { id: string; name: string; handle: string; bio?: string | null; location?: string | null; website?: string | null; donation?: string | null;
-  instagram_handle?: string | null; tiktok_handle?: string | null; twitter_handle?: string | null; track_count?: number; profile_picture?: Pic | null; cover_photo?: Pic | null };
+  instagram_handle?: string | null; tiktok_handle?: string | null; twitter_handle?: string | null; track_count?: number; follower_count?: number; profile_picture?: Pic | null; cover_photo?: Pic | null };
 type Pic = Record<string, string> & { mirrors?: string[] };
 
 /** What someone typed as a web address, if it's a normal one. Never javascript:, a login or plain words. */
@@ -116,9 +119,9 @@ export function inTurn(lists: { by?: Artist }[][], max = Infinity): Artist[] {
   for (let i = 0; i < Math.max(0, ...lists.map((l) => l.length)); i++) for (const l of lists) { const a = l[i]?.by; if (a && !m.has(a.id)) m.set(a.id, a); }
   return [...m.values()].slice(0, max);
 }
-export const toArtist = (u: User): Artist => ({ id: u.id, name: u.name, pic: u.profile_picture?.['480x480'], mirrors: u.profile_picture?.mirrors ?? [] });
-/** The most followed artists of a genre who have songs and a name one can read, a hundred from `offset`. */
-const followed = async (genre: string, offset: number) => ((await getUsers(`/users/genre/top?${new URLSearchParams({ genre, limit: '100', offset: String(offset) })}`)) ?? []).filter((u) => u.track_count && /[\p{L}\p{N}\p{S}]/u.test(u.name)).map((u) => ({ by: toArtist(u) }));
+export const toArtist = (u: User): Artist => ({ id: u.id, name: u.name, pic: u.profile_picture?.['480x480'], mirrors: u.profile_picture?.mirrors ?? [], fans: u.follower_count });
+/** The most followed artists of a genre who have songs and a name one can read (not Audius itself), a hundred from `offset`. */
+const followed = async (genre: string, offset: number) => ((await getUsers(`/users/genre/top?${new URLSearchParams({ genre, limit: '100', offset: String(offset) })}`)) ?? []).filter((u) => u.track_count && u.handle !== 'Audius' && /[\p{L}\p{N}\p{S}]/u.test(u.name)).map((u) => ({ by: toArtist(u) }));
 /** Artists like the ones someone likes: whose songs are played most this month, in the genres of the liked ones.
  *  Behind them, as they come in, the most followed artists of those genres.
  *  Audius' own "related" list isn't used: half of the people on it have no songs. Chosen once per visit to the page, so nothing jumps

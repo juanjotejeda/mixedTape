@@ -18,7 +18,7 @@ import { lookOfTape, usePlayer } from '../tape/common';
 import { whirr } from '../tape/Player';
 import { windMs } from '../tape/wind';
 import { count, Report } from '../tape/Tape';
-import { getUsers, shelves, sorted, SORTS, support, useArtist, useKind, useLikes, liked as likedIn, useSimilar, webUrl, tally, toArtist, type Mix, type User } from './data';
+import { getUsers, shelves, sorted, SORTS, sortedArtists, ARTIST_SORTS, support, useArtist, useKind, useLikes, liked as likedIn, useSimilar, webUrl, tally, toArtist, type Mix, type User } from './data';
 import { Meters } from './Meters';
 import { Send } from './Send';
 import { SongTools, ToolsAt, useTools } from './SongTools';
@@ -56,11 +56,13 @@ export function Listen() {
   const go = (href: string) => {
     const was = location.href; history.pushState(null, '', href); setLoc(where());
     const [a, b] = [new URL(was), new URL(location.href)], turned = PAGERS.find((n) => a.searchParams.get(n) !== b.searchParams.get(n));
-    for (const n of PAGERS) { a.searchParams.delete(n); b.searchParams.delete(n); }
+    const resort = a.searchParams.get('see') === b.searchParams.get('see') && a.searchParams.get('sort') !== b.searchParams.get('sort');
+    for (const n of [...PAGERS, 'sort']) { a.searchParams.delete(n); b.searchParams.delete(n); }
     if (turned && a.href === b.href) return void setTimeout(() => { // another page of the same list: back to its first row
       const el = document.querySelector(`[data-pages=${turned}]`); if (!el) return;
       if (el.getBoundingClientRect().top + scrollY < 400) scrollTo(0, 0); else el.scrollIntoView();
     });
+    if (resort && a.href === b.href) return; // the same list in another order: stay where it is
     scrollTo(0, 0);
     if (innerWidth <= 820 && /\?|^\/tapes/.test(href)) setTimeout(() => document.querySelector('.hm-top')?.scrollIntoView()); // lists sit under the player on phones
   };
@@ -249,9 +251,14 @@ function Filter({ view, mixes, go }: { view: string; mixes: boolean; go: (href: 
 /** The artists page: which kind of music. The same button and panel as the filter. */
 const Kinds = ({ at, go }: { at?: string; go: (href: string) => void }) => <Drop text={at ?? 'Categories'} name="Kinds of music">{(close) => <><p className="flabel">Kind of music</p>
   <div className="chips">{[undefined, ...GENRES].map((g) => <button key={g ?? ''} type="button" className={`chip ${g === at ? 'sel' : ''}`} aria-pressed={g === at} onClick={() => { close(); go(`/?${new URLSearchParams({ see: 'artists', ...(g && { kind: g }) })}`); }}>{g ?? 'All on our tapes'}</button>)}</div></>}</Drop>;
-/** The Mixtapes page: in which order. */
-const Sort = ({ at, go }: { at: string; go: (href: string) => void }) => <Drop text={`Sort: ${SORTS.find(([k]) => k === at)![1].replace(/ (this week|to friends)$/, '')}`} name="Sort the mixtapes" d="M7 4v16M3.500 16.500L7 20l3.500-3.500M17 20V4M13.500 7.500L17 4l3.500 3.500">{(close) => <><p className="flabel">Sort by</p>
-  <div className="chips">{SORTS.map(([k, text]) => <button key={k} type="button" className={`chip ${k === at ? 'sel' : ''}`} aria-pressed={k === at} onClick={() => { close(); go(`/?see=mixtapes${k === SORTS[0][0] ? '' : `&sort=${k}`}`); }}>{text}</button>)}</div></>}</Drop>;
+/** In which order a long list goes: kept in the address, and the list (`pages`: its page number there) starts again at its first page. The first choice is how it opens. */
+const pickSort = (sorts: Sorts, at: string) => sorts.find(([k]) => k === at) ?? sorts[0];
+type Sorts = readonly (readonly [key: string, text: string])[];
+const Sort = ({ sorts, at, what, pages, go }: { sorts: Sorts; at: string; what: string; pages: string; go: (href: string) => void }) => {
+  const href = (k: string) => { const q = new URLSearchParams(location.search); q.delete(pages); if (k === sorts[0][0]) q.delete('sort'); else q.set('sort', k); return `/?${q}`; }, now = pickSort(sorts, at);
+  return <Drop text={`Sort: ${now[1].replace(/ (this week|to friends)$/, '')}`} name={`Sort the ${what}`} d="M7 4v16M3.500 16.500L7 20l3.500-3.500M17 20V4M13.500 7.500L17 4l3.500 3.500">{(close) => <><p className="flabel">Sort by</p>
+    <div className="chips">{sorts.map(([k, text]) => <button key={k} type="button" className={`chip ${k === now[0] ? 'sel' : ''}`} aria-pressed={k === now[0]} onClick={() => { close(); go(href(k)); }}>{text}</button>)}</div></>}</Drop>;
+};
 
 /** Songs, ten to a page: they end level with the bottom of the player beside them. */
 const Songs = ({ songs, row }: { songs: Track[]; row: (t: Track) => ReactNode }) => <Paged as="ol" className="hm-list" rows={10} items={songs} row={row} />;
@@ -358,7 +365,7 @@ function All({ see, kind, sort, go, list, trending, worth, p }: { see: string; k
     : <p className="hm-say">{!kept.length || mySongs.state === 'ok' ? 'Tap the heart on a song and it shows up here.' : mySongs.state === 'down' ? 'Audius didn’t answer. Try again in a moment.' : 'Loading…'}</p>}
     <section className="hm-artists"><Head title="Artists you like" />{liked?.length ? <Paged className="hm-faces" rows={3} items={liked.filter((u) => p.likes.includes(u.id))} row={(u) => <Face key={u.id} a={toArtist(u)} p={p} />} />
     : <p className="hm-say">{liked === undefined ? 'Loading…' : liked === null ? 'Audius didn’t answer. Try again in a moment.' : 'Tap the heart on an artist and they show up here. Both lists stay in this browser.'}</p>}</section>
-    {!!similar?.length && ids && <section className="hm-artists"><Head title="Artists you might like" /><Paged name="artists" className="hm-faces" rows={2} items={similar} row={(a) => <Face key={a.id} a={a} p={p} />} /></section>}</>;
+    {!!similar?.length && ids && <section className="hm-artists"><Head title="Artists you might like"><Sort sorts={ARTIST_SORTS} at={sort} what="artists" pages="artists" go={go} /></Head><Paged name="artists" className="hm-faces" rows={2} items={sortedArtists(similar, sort)} row={(a) => <Face key={a.id} a={a} p={p} />} /></section>}</>;
   if (see === 'artists') {
     // A kind of music: the artists on our tapes who make it, then the ones on Audius.
     const shown = [...new Map([...artistsOf(list ?? [], at), ...((at && theirs) || [])].map((a) => [a.id, a])).values()];
@@ -368,8 +375,8 @@ function All({ see, kind, sort, go, list, trending, worth, p }: { see: string; k
   }
   if (see === 'trending') return <><Head title="Trending" /><Paged as="ol" className="hm-list" rows={10} items={trending} row={(m) => <TapeRow key={m.id} m={m} p={p} />} /></>;
   if (see === 'worth') return <><Head title="Worth a listen" /><Paged className="hm-cases many" rows={4} items={worth} row={(m) => <Box key={m.id} m={m} i={worth.indexOf(m)} p={p} />} /></>;
-  const by = SORTS.find(([k]) => k === sort)?.[0] ?? SORTS[0][0];
-  return <><Head title="Mixtapes"><Sort at={by} go={go} /></Head><Paged key={by} as="div" className="hm-tiles" rows={3} items={sorted(list ?? NOMIX, by)} row={(m) => <Tile key={m.id} m={m} p={p} />} /></>;
+  const by = pickSort(SORTS, sort)[0];
+  return <><Head title="Mixtapes"><Sort sorts={SORTS} at={by} what="mixtapes" pages="page" go={go} /></Head><Paged key={by} as="div" className="hm-tiles" rows={3} items={sorted(list ?? NOMIX, by)} row={(m) => <Tile key={m.id} m={m} p={p} />} /></>;
 }
 
 /** Mixtapes by title, maker or artist; artists; and songs (of a mood, when the word is one). */
