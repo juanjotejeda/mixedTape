@@ -8,6 +8,7 @@ const OWNER = {
   business: 'AdaptiveFrame',
   address: ['Winsstr. 14', '10405 Berlin', 'Germany'],
   email: 'hello@mymixtape.fun',
+  vat: 'DE466374206',
 };
 const UPDATED = '1 January 2027';
 
@@ -19,6 +20,7 @@ export const ImprintPage = () => (
     <p>Information according to § 5 DDG</p>
     <p>{OWNER.name}<br />{OWNER.business}<br />{OWNER.address.map((l) => <span key={l}>{l}<br /></span>)}</p>
     <p>Email: <Mail /></p>
+    <p>VAT identification number (USt-IdNr.): {OWNER.vat}</p>
     <p>Responsible for the content: {OWNER.name}, address as above.</p>
     <h2>Write to us</h2>
     <ContactForm />
