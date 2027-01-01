@@ -92,6 +92,7 @@ body:has(.hm){background:#fff}
 .hm-you[aria-current]{background:#1a1a1a;color:#fff}
 .hm-head{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;margin-bottom:18px}
 .hm-head:has(.fbtn){position:relative}
+.hm-head .fbtn{flex:none;white-space:nowrap}
 .hm .hm-head .fpanel{top:58px;left:auto;right:0}
 .hm-head>a,.hm .see{padding:10px 0;border:0;background:none;font-size:15px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
 .hm-arrows{display:flex;gap:8px}
