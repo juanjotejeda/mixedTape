@@ -53,6 +53,7 @@ describe('home page', () => {
   it('arrives with its list picked and already being fetched, from the same address the page uses', () => {
     const html = withStart('<head></head>', 'genre:R&B/Soul');
     expect(html).toContain('<meta name="start" content="genre:R&amp;B/Soul">');
+    expect(withStart('<head></head>', '')).toBe('<head>\n    <meta name="start" content=""></head>'); // the home page: open, nothing to fetch yet
     expect(html.match(/href="([^"]+)"/)![1].replace(/&amp;/g, '&')).toBe(urlFor('genre:R&B/Soul'));
   });
 });

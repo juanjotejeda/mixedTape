@@ -2,14 +2,16 @@
 export type Page = { name: string; title: string; tapeId?: string };
 
 const pages: Record<string, string> = {
-  '/': 'The pile',
-  '/make': 'Make the tape',
-  '/sent': 'Your tape is ready',
+  '/': 'Home',
+  '/songs': 'Send one song',
   '/tapes': 'Your tapes',
+  '/login': 'Log in',
+  '/signup': 'Create your account',
+  '/account': 'Your account',
   '/admin': 'Admin',
   '/privacy': 'Privacy policy',
   '/terms': 'Terms',
-  '/imprint': 'Legal notice',
+  '/imprint': 'Imprint (Impressum)',
   '/wishes': 'Wishes',
   '/how-it-works': 'How it works',
 };
@@ -17,6 +19,7 @@ const pages: Record<string, string> = {
 export function route(path: string): Page {
   const tape = path.match(/^\/t\/([A-Za-z0-9_-]{1,32})\/?$/);
   if (tape) return { name: 'tape', title: 'A tape for you', tapeId: tape[1] };
+  if (/^\/artist\/\w{1,32}\/?$/.test(path)) return { name: '/', title: 'Artist' };
   const p = path.length > 1 ? path.replace(/\/$/, '') : path;
   return p in pages ? { name: p, title: pages[p] } : { name: 'notfound', title: 'Nothing here' };
 }

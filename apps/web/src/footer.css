@@ -1,0 +1,43 @@
+/* Every pill-shaped button is at most 48px high, with 16px regular lettering, like the Filter button. Small choices (.chip) may be lower. */
+/* The black footer at the end of every page, and the orange pill button it shares with the home page */
+.pill{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;height:48px;padding:0 6px 0 20px;border:0;border-radius:24px;background:#ff4400;color:#fff;font:400 16px/1.4 Inter,system-ui,sans-serif;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .15s}
+.pill:hover{background:#e03c00}
+.pill b{font-weight:400}
+.pill>span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#1a1a1a}
+.foot{position:relative;margin:72px 0 0;background:#1a1a1a;color:#fff;font:400 16px/1.4 Inter,system-ui,sans-serif}
+.foot .in{padding:60px clamp(20px,3vw,44px) 32px 104px}
+.foot a:not(.pill){color:inherit;text-decoration:none;transition:opacity .15s}
+.foot a:not(.pill):hover{opacity:.7}
+.foot :is(a,button):focus-visible{outline:3px solid #ff4400;outline-offset:3px}
+.foot ul{list-style:none;margin:0;padding:0}
+.foot .cols{display:flex;flex-wrap:wrap;gap:44px 72px}
+.foot .lead{flex:1 1 300px}
+.foot .lead img{display:block;width:72px}
+.foot .lead p{margin:20px 0 24px;max-width:24ch;font-size:22px;font-weight:300;line-height:30px}
+.foot .lists{flex:2 1 520px;display:flex;flex-wrap:wrap;gap:36px 32px}
+.foot nav{flex:1 1 140px}
+.foot h2{margin:0 0 10px;color:#fff;font-size:17px;font-weight:600;line-height:24px}
+.foot li :is(a,button){display:inline-block;padding:6px 0;border:0;background:none;font:inherit;line-height:24px;color:#d8d8d8;cursor:pointer}
+.foot .end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 28px;margin-top:48px;padding-top:24px;border-top:1px solid #ffffff2e;font-size:14px;line-height:24px;color:#cfcfcf}
+.foot .end a+a{margin-left:24px}
+/* A short page: the footer still sits at the bottom of the screen */
+#root:has(>.foot){min-height:100vh;min-height:100dvh}
+#root>.foot:not(.peek){position:sticky;top:100vh}
+#root>.wrap:has(~.foot){padding-bottom:0}
+#root>.rcv~.foot{margin-top:0;border-top:1px solid #ffffff2e}
+/* A full screen of tapes: the footer's top edge along the bottom; scrolling or the button brings up the rest */
+#root:has(>.foot.peek){min-height:0}
+.foot.peek{z-index:40;margin-top:calc(100vh - 60px)}
+.foot .more{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:60px;padding:0;border:0;background:none;color:#fff;font:inherit;cursor:pointer}
+.foot .more:hover{background:#ffffff14}
+.foot .more:focus-visible{outline-offset:-4px}
+.foot .more svg{transition:rotate .2s}
+.foot .more[aria-expanded=true] svg{rotate:180deg}
+.foot.peek .in{padding-top:24px}
+.shelf>.foot{margin-top:24px}
+.shelf>.foot .in{padding-bottom:112px} /* clear of the filter button */
+@media (max-width:820px){
+  .foot{margin-top:40px}
+  .foot .in{padding-left:20px}
+  .foot nav{flex-basis:120px}
+}

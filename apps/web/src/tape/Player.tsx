@@ -27,10 +27,10 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).
 type Player = ReturnType<typeof usePlayer>;
 
 let ctx: AudioContext | undefined;
-/** The winding sound of a deck on FF / REW: a key clunk, motor hum and tape hiss sweeping up (FF) or down (REW). Made on the fly, no file. */
-export function whirr(ff: boolean) {
+/** The winding sound of a deck on FF / REW: a key clunk, motor hum and tape hiss sweeping up (FF) or down (REW). Made on the fly, no file. Gives a way to cut it short. */
+export function whirr(ff: boolean, ms = 700) {
   ctx ??= new AudioContext();
-  const c = ctx, t = c.currentTime, len = 0.7;
+  const c = ctx, t = c.currentTime, len = ms / 1000;
   const [lo, hi] = ff ? [0, 1] : [1, 0];
   const out = c.createGain(); out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(0.3, t + 0.04);
   out.gain.setValueAtTime(0.3, t + len - 0.15); out.gain.linearRampToValueAtTime(0, t + len); out.connect(c.destination);
@@ -46,6 +46,7 @@ export function whirr(ff: boolean) {
   const key = c.createOscillator(); key.type = 'square'; key.frequency.value = 120; // the clunk of the key going down
   const kg = c.createGain(); kg.gain.setValueAtTime(0.25, t); kg.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
   key.connect(kg).connect(c.destination); key.start(t); key.stop(t + 0.06);
+  return () => out.disconnect();
 }
 
 /** The cassette deck the friend plays the tape in: the tape in the well, REW / FF / STOP / PLAY,

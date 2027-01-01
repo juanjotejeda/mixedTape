@@ -156,7 +156,7 @@ Browser ──► mixedTape service (Node, Railway EU) ──► Postgres (Railw
 | Database | Postgres on Railway, EU region | GDPR |
 | DB access | Drizzle with migrations | Typed, versioned |
 | Validation | Zod schemas shared by web and server | One definition of a tape |
-| Email | **Brevo** (EU, chosen 2026-12-10) | GDPR, signed data processing agreement |
+| Email | **Amazon SES** (Stockholm, chosen 2026-12-31) | GDPR, signed data processing agreement |
 | Repo | `apps/web`, `apps/server`, `packages/shared` | Shared types |
 
 ## T-1. Data (and nothing more)
@@ -265,7 +265,7 @@ Lawyer review, processing agreements, backups tested, rate limits tested, emails
 # Open questions
 
 1. **Sender confirm step** for "Email it": needed to stop abuse. OK? (WhatsApp and Copy link need no confirm.)
-2. **Sending address** for Brevo on mymixtape.fun (e.g. tapes@mymixtape.fun).
+2. **Sending address** for Amazon SES: hello@mymixtape.fun.
 3. **Where you operate from** (legal notice, supervisory authority).
 4. **Repo visibility:** public now; fine as long as no secrets are committed. Keep it public?
 5. **Abuse via links:** anyone with a link can play the tape. Fine for one song and a note?

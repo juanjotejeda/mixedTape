@@ -3,8 +3,9 @@ import { route } from './routes';
 
 describe('route', () => {
   it('finds each page', () => {
-    expect(route('/').title).toBe('The pile');
-    expect(route('/make/').title).toBe('Make the tape');
+    expect(route('/songs').title).toBe('Send one song');
+    expect(route('/artist/WgjyZZk').name).toBe('/'); // the home page's component shows it
+    expect(route('/wishes/').title).toBe('Wishes');
   });
   it('reads the tape id from a smart link', () => {
     expect(route('/t/Ab3_x-9')).toMatchObject({ name: 'tape', tapeId: 'Ab3_x-9' });

@@ -6,7 +6,8 @@ export const MAX = 60;
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 /** The microphone side of recording, shared by the deck (step 2) and the make page: start, level, time, the take or what went wrong. */
-export function useRecorder(onTake: (t: VoiceTake) => void) {
+export function useRecorder(onTake: (t: VoiceTake) => void, max = MAX) {
+  const most = useRef(max); most.current = max;
   const [secs, setSecs] = useState(0);
   const [rec, setRec] = useState<MediaRecorder | null>(null);
   const [err, setErr] = useState('');
@@ -57,7 +58,7 @@ export function useRecorder(onTake: (t: VoiceTake) => void) {
       const rms = Math.sqrt(sum / buf.length);
       loudest = Math.max(loudest, rms);
       setLevel(Math.min(1, rms * 8));
-      if (s >= MAX) r.stop(); // the timer ends the take at 1:00
+      if (s >= most.current && r.state === 'recording') r.stop(); // the timer ends the take at 1:00, or when the tape is full
     }, 100);
     r.ondataavailable = (e) => chunks.push(e.data);
     r.onstop = () => {
@@ -65,7 +66,7 @@ export function useRecorder(onTake: (t: VoiceTake) => void) {
       stream.getTracks().forEach((t) => t.stop());
       void ac.close();
       setLevel(0);
-      const s = Math.min(MAX, (performance.now() - t0) / 1000);
+      const s = Math.min(most.current, (performance.now() - t0) / 1000);
       setRec(null);
       if (loudest < 0.004) setErr('silent');
       else if (s >= 1) onTake({ blob: new Blob(chunks, { type: r.mimeType }), secs: s });
@@ -95,7 +96,7 @@ export function VoiceRecorder({ take, onTake, skip }: { take: VoiceTake | null; 
     <div className="voice-rec">
       {!take && !rec && (
         <label className="check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-          I agree that my voice message is kept with the tape and deleted after 60 days. Check the box to continue.</label>
+          I agree that my voice message is kept with the tape until I delete it. Check the box to continue.</label>
       )}
       {!rec && mics.length > 1 && (
         <label className="f mic-pick">Pick your microphone (don’t forget to accept if the pop-up comes up)

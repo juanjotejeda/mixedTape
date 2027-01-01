@@ -5,9 +5,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 /* Heading stays at the top and fades while cassettes pass behind it; the bar (filters, zoom, credits) sits 5% up from the bottom */
 .dock{position:fixed;left:0;right:0;bottom:5vh;z-index:30;max-width:1280px;margin:0 auto;padding:0 32px;pointer-events:none}
 .dock .bar{pointer-events:auto}
-/* Logo stands at the left end of the bar, in front of it and taller than it */
 .dock .bar{padding-left:176px}
-.logo{position:absolute;left:18px;bottom:10px;height:250px;width:auto;z-index:1;pointer-events:none;filter:drop-shadow(0 6px 10px rgb(0 0 0/.18))}
 /* Filter bar */
 .bar{position:relative;z-index:30;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px;border-radius:14px;background:#fff;border:1px solid #e2dfd8;box-shadow:0 4px 14px rgb(0 0 0/.05)}
 .dd-wrap{position:relative}
@@ -45,7 +43,6 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .zoom button:hover{background:#f3f1ec}
 .zoom .all{font-size:14px;font-weight:600}
 .zoom output{min-width:52px;text-align:center;font-size:14px;color:#55524c}
-.credit{flex-basis:100%;margin:0;padding-top:10px;border-top:1px solid #efede8;font-size:12px;color:#77736b;text-align:left}
 .narrow{display:none}
 
 /* Case: References/case.svg, 166x262. Its outline (with the notch) masks the art and the grey; the art fills the white square on top. */
@@ -95,9 +92,9 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .info .btn.ghost{border-color:#f6f4ef;color:#f6f4ef}
 .info .btn.ghost:hover{background:rgb(255 255 255/.1)}
 .info .btn.solid{background:#f6f4ef;color:#1c1b19;margin-left:6px}
-.info .btn.send{height:52px;padding:0 24px;border-radius:26px;font-size:18px;font-weight:700} /* the big one, in the cassette's colour */
+.info .btn.send{height:48px;padding:0 20px;border-radius:24px;font-size:16px;font-weight:400} /* the big one, in the cassette's colour */
 @keyframes rise{from{opacity:0;translate:0 16px}}
-.btn{height:48px;padding:0 20px;border-radius:24px;font-size:15px;font-weight:600;cursor:pointer}
+.btn{height:48px;padding:0 20px;border-radius:24px;font-size:16px;font-weight:400;cursor:pointer}
 .btn.ghost{border:1.5px solid #1c1b19;background:transparent;color:#1c1b19}
 .btn.solid{border:0;background:#1c1b19;color:#fbfaf7}
 /* Close: white X above the cassette's top-right corner, level with the top of the case */
@@ -117,18 +114,16 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
   /* Phone dock (mobile canvas): legal line under the bar, dropdowns share the row, pinch replaces the zoom buttons */
   .dock{bottom:68px}
   .dock .bar{padding-left:104px;min-height:96px}
-  .logo{left:10px;height:150px}
   .wide,.zoom{display:none}
   .narrow{display:inline}
   .dd-wrap{flex:1}
   .dd{width:100%;justify-content:space-between}
   .panel{bottom:calc(100% + 6px);left:0;right:0;width:auto;max-height:50vh}
   .count{flex-basis:100%;margin:0;font-size:13px}
-  .credit{position:absolute;top:calc(100% + 8px);left:-6px;right:-6px;padding:4px 0;border:0;border-radius:8px;background:rgb(239 237 232/.9);font-size:11px;line-height:1.5;color:#55524c;text-align:center}
   .overlay{gap:16px;padding:12px}
   /* Opened case on a phone: buttons stacked, full width, bigger to tap */
   .info .ctl{flex-direction:column;align-self:stretch;gap:10px;padding:0 8px}
-  .info .btn{height:52px;border-radius:26px;font-size:16px;font-weight:600}
+  .info .btn{height:48px;border-radius:24px;font-size:16px;font-weight:400}
   .info .btn.ghost{border-width:1.5px}
   .info .btn.solid{margin-left:0}
 }
@@ -143,7 +138,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .overlay .findbar{position:relative;display:flex;flex-direction:row;align-items:center;gap:12px;width:min(640px,100%);padding:10px 10px 10px 22px;background:#fff;border-radius:16px;box-shadow:0 20px 50px rgb(0 0 0/.35);color:#1c1b19;animation:fade .3s ease-out both}
 .findbar input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:20px;font-weight:600;color:inherit;padding:12px 0}
 .findbar input::-webkit-search-cancel-button{cursor:pointer}
-.findbar .btn{flex:none;height:52px;padding:0 22px}
+.findbar .btn{flex:none}
 /* Opened song on a phone (only rendered there): cover across the top, the cassette over its lower part, then the words and buttons. */
 .overlay.m-open{justify-content:flex-start;gap:0;padding:0;overflow-y:auto}
 .m-open .backdrop{position:fixed;background:rgb(16 14 12/.9)}
@@ -156,7 +151,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .m-title{margin:0;font-size:23px;font-weight:700;line-height:1.15;color:#fff}
 .m-artist{margin:4px 0 0;font-size:14px;color:#f6f4ef}
 .m-open .info .ctl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px;padding:0 6px}
-.m-open .info .btn{height:52px;border-radius:26px;font-size:19px;font-weight:700}
+.m-open .info .btn{height:48px;border-radius:24px;font-size:16px;font-weight:400}
 .m-open .info .btn.send{grid-column:1/-1;margin:6px -6px 0}
 .m-open .info .sub{margin-top:15px;font-size:14px;color:#e9e6df}
 .m-open .info .sub a{color:#e9e6df}
@@ -280,9 +275,9 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .deckview .close{right:-56px}
 @media (prefers-reduced-motion: reduce){.overlay .deckview .plastic.out .cass,.dshade{animation:none}}
 /* Under the case, as wide as the (.92-scaled) case, its bottom on the deck's bottom edge; always this yellow (the mockup), whatever the tape's colour. */
-.deckview .send.under-case{position:absolute;left:calc(13.3px * var(--k));width:calc(152.7px * var(--k));bottom:0;height:52px;padding:0;border-radius:26px;font-size:clamp(14px,calc(11.5px * var(--k)),18px);font-weight:700;white-space:nowrap;pointer-events:auto;
-  background:#ffc301;color:#000;animation:rise .4s .15s ease-out both}
-.deckview .send.under-case:hover{background:#f0b400}
+.deckview .send.under-case{position:absolute;left:calc(13.3px * var(--k));width:calc(152.7px * var(--k));bottom:0;height:48px;padding:0;border-radius:24px;font-size:16px;font-weight:400;white-space:nowrap;pointer-events:auto;
+  background:#ff4400;color:#fff;animation:rise .4s .15s ease-out both}
+.deckview .send.under-case:hover{background:#e03c00}
 /* Phone opened song: the cover fills what the deck and the send strip leave; the deck edge to edge; the cassette comes up from the bottom into its window. */
 .m-deck .backdrop{background:#000}
 .m-deck>.deck{position:relative;left:auto;width:100%;z-index:1}
@@ -292,7 +287,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .m-deck .deck .dshade{left:12.75%;top:12.44%;width:76.92%;animation-delay:1.15s}
 .m-deck .deck::before,.m-deck .cass.photo .hub::after{animation-delay:1.15s}
 .m-foot{align-self:stretch;flex:1 0 auto;z-index:2;display:flex;flex-direction:column;align-items:center;gap:20px;padding:28px 24px calc(16px + env(safe-area-inset-bottom));background:#000}
-.m-foot .send.under-case{width:100%;height:56px;border-radius:28px;font-size:19px;font-weight:700;background:#ffc301;color:#000;border:0}
+.m-foot .send.under-case{width:100%;height:48px;border-radius:24px;font-size:16px;font-weight:400;background:#ff4400;color:#fff;border:0}
 .m-foot .sub{font-size:13px;color:#c9c5bc;text-align:center}
 .m-foot .sub a{color:#c9c5bc}
 @media (prefers-reduced-motion: reduce){.m-deck .deck .slot,.deck::before,:is(.deckview,.m-deck) .cass.photo .hub::after{animation:none}}
@@ -302,7 +297,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .m-steps li{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 2px}
 .m-steps b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff;color:#000;font-size:17px;font-weight:700}
 .m-steps li:not([aria-current]){color:#8e8e93} /* the steps still to come: grey words */
-.m-steps [aria-current] b{background:#ffc301;color:#000}
+.m-steps [aria-current] b{background:#ff4400;color:#fff}
 .m-foot .close.mx{position:static;width:44px;height:44px;padding:8px}
 /* Desktop: the same four steps under the deck, as wide as the deck and scaled with it (--k), then the Audius line.
    The stage keeps room for both below it (the steps are 66 units tall with their gap; 42 px for the Audius line). */
@@ -333,7 +328,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .deckview .send.under-case.stop,.m-foot .send.under-case.stop{background:#e5352b;color:#fff}
 .deckview .send.under-case.stop:hover{background:#cf2c23}
 .rec-links{font:400 14px/1.4 Inter,sans-serif;color:#c9c5bc;text-align:center}
-.rec-links .lnk{padding:0;border:0;background:none;font:inherit;color:#fff;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+:is(.rec-links,.sub) .lnk{padding:0;border:0;background:none;font:inherit;color:#fff;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .rec-links small{display:block;margin-top:8px;font-size:12.5px;color:#8e8e93}
 .rec-links small a{color:inherit}
 .rec-links .dim{color:#8e8e93}
@@ -345,7 +340,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .deckview .msg-label{left:367.1px;top:70.6px} /* the label's middle, above its line (cassette at 241.6, 42.2, 251 wide) */
 .m-deck .slot .msg-label{left:50%;top:18.4%;font-size:2.9cqw}
 /* Steps done get a tick; the line is yellow up to the step you're on. */
-.m-steps::after{content:'';position:absolute;top:17px;left:12.5%;width:calc(25% * var(--at,0));height:6px;background:#ffc301}
+.m-steps::after{content:'';position:absolute;top:17px;left:12.5%;width:calc(25% * var(--at,0));height:6px;background:#ff4400}
 .deckview .m-steps::after{top:calc(12.5px * var(--k));height:calc(5px * var(--k))}
 .m-steps li{z-index:1}
 .m-steps li.done{color:#fff}
@@ -385,7 +380,7 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .link-row{display:flex;gap:8px;width:100%}
 .link-row .link-in{flex:1;min-width:0;width:auto}
 .ico{flex:none;width:46px;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:#fff;color:#1c1b19;cursor:pointer}
-.ico:hover{background:#ffc301}
+.ico:hover{background:#ff4400;color:#fff}
 .ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* Dragging a sticker from the tray: the copy under the pointer. */
 .editor .stk button{touch-action:none}
@@ -393,11 +388,11 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 /* The tape's name on the photo cassette's label. */
 .editor .on-photo .label-in{left:11.6%;right:11.5%;width:auto;top:13%;height:10.8%;font-size:6cqw;padding:0 1%}
 /* The deck's button: a little smaller type, so "Stop recording · 0:12" keeps clear of the edges. */
-.deckview .send.under-case{font-size:clamp(13px,calc(10.3px * var(--k)),16px);padding:0 12px}
+.deckview .send.under-case{padding:0 8px}
 /* Earlier steps can be clicked to go back. */
 .m-steps .back-to{display:flex;flex-direction:column;align-items:center;gap:inherit;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer;pointer-events:auto}
-.m-steps .back-to:hover b{background:#ffc301}
-.m-steps .back-to:focus-visible{outline:2px solid #ffc301;outline-offset:4px;border-radius:8px}
+.m-steps .back-to:hover b{background:#ff4400;color:#fff}
+.m-steps .back-to:focus-visible{outline:2px solid #ff4400;outline-offset:4px;border-radius:8px}
 /* Long names on the photo label: start at the left edge and end in …, not cut at both sides. */
 .cass.photo .ct{display:block;align-content:center;text-align:center;box-sizing:border-box;padding:0 1.2%}
 /* Handwriting on the cassette label (test): the tape's name and the message note. */
@@ -411,20 +406,23 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
    The bar stays lit in front; a click anywhere puts it all away. */
 .intro{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:24px 24px 230px;background:rgb(30 29 27/.84);cursor:pointer;animation:fade .3s ease both}
 .intro .in{width:min(650px,46vw,calc((100vh - 270px) * 1.05));container-type:inline-size;display:flex;flex-direction:column;align-items:center}
-.intro .big-logo{display:block;width:69cqw;height:auto;margin-bottom:7cqw;filter:drop-shadow(0 10px 24px rgb(0 0 0/.35))}
+/* Same spot as on the other pages. */
+.corner{position:fixed;left:21px;top:26px;z-index:12}
+.corner img{display:block;width:62px}
+@media (max-width:820px){.corner{display:none}}
+.intro .big-logo{display:block;width:auto;height:43cqw;margin-bottom:7cqw}
 .intro .m-steps{align-self:stretch;font-size:max(12px,3.4cqw);color:#fff}
 .intro .m-steps li{gap:2.6cqw}
 .intro .m-steps li:not([aria-current]){color:#b5b3ae}
 .intro .m-steps::before{top:5.15cqw;height:2.3cqw}
 .intro .m-steps b{width:12.6cqw;height:12.6cqw;font-size:5cqw}
-.intro .go{margin-top:5.5cqw;width:74.6cqw;height:13.8cqw;border:0;border-radius:999px;background:#ffc301;color:#000;font:700 5cqw/1 Inter,sans-serif;cursor:pointer;transition:scale .15s ease}
+.intro .go{margin-top:5.5cqw;width:74.6cqw;height:48px;border:0;border-radius:999px;background:#ff4400;color:#fff;font:400 16px/1 Inter,sans-serif;cursor:pointer;transition:scale .15s ease}
 .intro .go:hover{scale:1.03}
-.dock.welcome .logo{display:none}
 .dock.welcome .bar{padding-left:16px}
 /* Desktop: scattered or grid, two round buttons at the start of the bar; the one showing has a red ring. */
 .views{display:flex;gap:12px;margin-right:6px}
 .views button{display:grid;place-items:center;width:48px;height:48px;padding:0;border:1.5px solid #d6d3cc;border-radius:50%;background:#fff;color:#1c1b19;cursor:pointer}
-.views button[aria-pressed=true]{border-color:#fff;outline:3px solid #e8435a;outline-offset:2px}
+.views button[aria-pressed=true]{background:#1a1a1a;color:#fff}
 @media (max-width:600px){
   .views{display:none}
   .intro{padding:16px 16px 250px}
@@ -433,7 +431,7 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 }
 @media (prefers-reduced-motion:reduce){.intro{animation:none}}
 /* Desktop filter: one Filter button opens one panel (search, quick picks, genre and mood chips); what's showing sits beside it as a pill. */
-.fbtn{display:flex;align-items:center;gap:8px;height:48px;padding:0 20px;border:1.5px solid #1c1b19;border-radius:999px;background:#fff;color:#1c1b19;font-size:16px;font-weight:600;cursor:pointer}
+.fbtn{display:flex;align-items:center;gap:8px;height:48px;padding:0 20px;border:1.5px solid #1c1b19;border-radius:999px;background:#fff;color:#1c1b19;font-size:16px;font-weight:400;cursor:pointer}
 .fbtn[aria-expanded=true]{background:#1c1b19;color:#fff}
 .fpanel{position:absolute;bottom:calc(100% + 14px);left:0;z-index:40;width:min(620px,calc(100vw - 64px));max-height:min(560px,calc(100vh - 220px));overflow-y:auto;padding:18px;border-radius:16px;background:#fff;border:1px solid #e2dfd8;box-shadow:0 18px 40px rgb(0 0 0/.18)}
 .fsearch{display:flex;flex-direction:row;align-items:center;margin:0;gap:8px;height:44px;padding:0 16px;border:1.5px solid #d6d3cc;border-radius:999px;color:#77736b}
@@ -445,7 +443,7 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 .chip:hover{border-color:#1c1b19}
 .chip.big{height:40px;padding:0 16px;border:0;background:#f3f1ec;font-size:15px;font-weight:600}
 .chip.big:hover{background:#e8e5de}
-.chip.sel,.chip.big.sel{background:#ffc301;border-color:#ffc301;font-weight:600}
+.chip.sel,.chip.big.sel{background:#ff4400;border-color:#ff4400;color:#fff}
 .showing{display:flex;align-items:center;gap:4px;height:34px;padding:0 6px 0 14px;border-radius:999px;background:#fff4cc;color:#5a4300;font-size:14px;font-weight:600}
 .showing:not(:has(button)){padding-right:14px}
 .showing button{display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;font-size:18px;cursor:pointer}
@@ -455,13 +453,12 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 @media (min-width:601px){
   .dock{bottom:90px}
   .dock .bar,.dock.welcome .bar{justify-content:center;gap:22px;padding:0;background:none;border:0;box-shadow:none}
-  .dock .logo,.dock .count,.dock .wide,.zoom .all{display:none}
+  .dock .count,.dock .wide,.zoom .all{display:none}
   .views{gap:14px;margin:0}
   .views button{width:56px;height:56px;border:0;box-shadow:0 4px 14px rgb(0 0 0/.14)}
   .views button svg{width:26px;height:26px}
-  .views button[aria-pressed=true]{outline:4px solid #e8435a;outline-offset:5px}
-  .fbtn{height:56px;padding:0 34px 0 28px;border:0;font-size:22px;gap:10px;box-shadow:0 4px 14px rgb(0 0 0/.14)}
-  .fbtn svg{width:24px;height:24px}
+  .views button[aria-pressed=true]{background:#1a1a1a;color:#fff}
+  .fbtn{border:0;box-shadow:0 4px 14px rgb(0 0 0/.14)}
   .fbtn[aria-expanded=true]{background:#fff;color:#1c1b19;outline:3px solid #1c1b19}
   .showing{height:56px;padding:0 10px 0 22px;font-size:18px;box-shadow:0 4px 14px rgb(0 0 0/.14)}
   .showing:not(:has(button)){padding-right:22px}
@@ -470,12 +467,9 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
   .zoom{height:56px;gap:0;padding:0 12px;border-radius:999px;background:#fff;box-shadow:0 4px 14px rgb(0 0 0/.14)}
   .zoom button{min-width:48px;height:48px;border-radius:50%;font-size:30px;line-height:1}
   .zoom output{min-width:86px;font-size:21px;color:#1c1b19}
-  .credit{position:fixed;left:0;right:0;bottom:0;z-index:30;height:60px;display:flex;align-items:center;justify-content:center;gap:0 4px;flex-wrap:wrap;padding:0 16px;border:0;background:#fff;font-size:16px;color:#55524c;text-align:center}
-  .credit a{color:#3d3b37}
   .intro{padding-bottom:250px}
   .intro .in{width:min(650px,46vw,calc((100vh - 290px) * 1.05))}
 }
-@media (max-width:600px){.credit .dot{display:none}}
 /* Exact numbers from the mockup (2000 x 1000): controls 58 tall, 87 under the yellow button and 29 over the 60-tall footer strip;
    gaps 18 / 21 / 26; the welcome sits on the controls, so its logo starts 130 from the top on a 1000-tall screen. */
 .intro{place-items:end center;padding:24px 24px 234px;background:rgb(30 29 27/.87)}
@@ -487,21 +481,17 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
   .views button{width:58px;height:58px}
   .views button:first-child svg{width:36px;height:36px}
   .views button:last-child svg{width:26px;height:26px}
-  .views button[aria-pressed=true]{outline:5px solid #e0405a;outline-offset:5px}
+  .views button[aria-pressed=true]{background:#1a1a1a;color:#fff}
   .views + .dd-wrap{margin-left:21px}
-  .fbtn{height:58px;padding:0 30px 0 34px;font-size:26px;font-weight:500}
-  .fbtn svg{width:28px;height:28px}
   .showing{height:58px;margin-left:26px}
   .zoom{height:58px;margin-left:26px;padding:0 18px}
   .zoom button{min-width:62px;height:52px;font-size:40px;font-weight:300}
   .zoom output{min-width:82px;font-size:22px}
-  .credit{font-size:16px;color:#5f5c56}
 }
 /* Mockup: the steps run wider than the button (739 of 650), and the controls row starts at the yellow button's left edge. */
 .intro .m-steps{margin:0 -6.85cqw;margin-top:.5cqw}
 @media (min-width:601px){
   .dock .bar,.dock.welcome .bar{justify-content:flex-start;padding-left:calc(50% - .373 * min(650px,46vw,calc((100vh - 258px) / .98)) + 2px)}
-  .fbtn{padding:0 32px 0 37px}
   .zoom{padding:0 14px}
 }
 .intro .m-steps{translate:-2.15cqw 0}
@@ -518,13 +508,12 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 @keyframes tick{0%,15%{translate:0}100%{translate:-50%}}
 @media (prefers-reduced-motion: reduce){.deck .lcd .tick.on .track{animation:none}}
 @media (min-width:601px){
-  .views button[aria-pressed=true]{outline:3px solid #e0405a;outline-offset:2px}
-  .fbtn{font-size:21px;font-weight:400}
+  .views button[aria-pressed=true]{background:#1a1a1a;color:#fff}
 }
 @media (min-width:601px){.dock .bar,.dock.welcome .bar{justify-content:center;padding-left:0;padding-right:0}}
 /* The controls row at 80% (the Filter panel keeps its size); the gap before Filter shrinks with it. */
 @media (min-width:601px){
-  .views,.fbtn,.zoom{zoom:.8}
+  .views,.zoom{zoom:.8276} /* 48px, like the Filter button */
   .views + .dd-wrap{margin-left:17px}
 }
 /* Grid view: each genre's name and count over its rows, flush with the first tape. */
@@ -569,7 +558,6 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 .d-neon i{background:linear-gradient(var(--b),var(--c));mask:repeating-linear-gradient(#000 0 3px,transparent 3px 6px);clip-path:polygon(38% 0,100% 0,62% 100%,0 100%)}
 .d-sun i{background:radial-gradient(circle at 50% 100%,var(--c) 10px,var(--a) 10.5px 13px,var(--b) 13.5px 19px,var(--a) 19.5px 22px,var(--c) 22.5px 28px,transparent 28.5px)}
 .spine:active{translate:6px 0;transition:translate .1s}
-.shelf > footer.credit.page-foot{margin:24px 0 104px}
 
 /* The filter button: white, round, ☰; it squashes and turns into ✕ while the white screen is up. */
 .fab{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));translate:-50% 0;z-index:45;display:grid;place-content:center;gap:3.6px;width:64px;height:64px;padding:0;border:0;border-radius:50%;background:#fff;box-shadow:0 4px 16px rgb(0 0 0/.28);cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -604,12 +592,12 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 @media (max-width:600px){
   .intro{padding:24px 24px 110px}
   .intro .in{width:calc(100vw - 48px)}
-  .intro .big-logo{width:96%;margin-bottom:32px}
+  .intro .big-logo{height:240px;margin-bottom:32px}
   .intro .m-steps{font-size:13px}
   .intro .m-steps li{gap:8px}
   .intro .m-steps::before{top:17px;height:6px}
   .intro .m-steps b{width:40px;height:40px;font-size:17px}
-  .intro .go{margin-top:32px;width:100%;height:54px;font-size:20px}
+  .intro .go{margin-top:32px;width:100%}
 }
 
 /* The welcome sits in the middle of the screen at any size. Desktop: if the middle would cover the controls, it moves up just enough
@@ -631,6 +619,8 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 .link-row .ico{height:46px}
 .link-row .msg-in{text-align:left;resize:none;line-height:1.4}
 .ready .link-row{width:78%}
+.ready .coffee{margin:0;font-size:16px;color:#c9c5bc}
+.ready .coffee a{color:#fff;text-decoration:underline;text-underline-offset:3px}
 
 /* A song is open: the controls behind it step aside, so they don't show through between the steps. */
 .dock.behind .views,.dock.behind .dd-wrap,.dock.behind .zoom{visibility:hidden}
@@ -652,7 +642,7 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 .ask h2{margin:0 0 8px;font:700 22px/1.2 Inter,sans-serif}
 .ask p{margin:0 0 24px;font-size:16px;color:#55524c}
 .ask>div{display:flex;flex-direction:column;align-items:center;gap:16px}
-.ask .btn.solid{align-self:stretch;background:#ffc301;border-color:#ffc301;color:#000}
+.ask .btn.solid{align-self:stretch;background:#ff4400;border-color:#ff4400;color:#fff}
 .ask .lnk{padding:4px;border:0;background:none;font:400 15px Inter,sans-serif;color:#1c1b19;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 /* Phones: the message box is as tall as its text, so the link isn't cut off. */
 @media (max-width:600px){.link-row .msg-in{field-sizing:content;min-height:150px}}
@@ -662,7 +652,7 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 .feel button{display:flex;flex-direction:column;gap:3px;padding:12px 16px;border:1.5px solid #1c1b19;border-radius:14px;background:#fff;color:#55524c;font:400 13px/1.3 Inter,sans-serif;text-align:left;cursor:pointer}
 .feel b{font-size:16px;color:#1c1b19}
 .feel button:hover{background:#fff4cc}
-.feel .sel{border-color:#ffc301;background:#ffc301;color:#1c1b19}
+.feel .sel{border-color:#ff4400;background:#ff4400;color:#fff}
 
 /* The home's boxes of tapes in 3D (crates3d.ts). */
 .crates{position:fixed;inset:0;z-index:2;background:#4a3524}
@@ -671,7 +661,7 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 .crates-say{position:fixed;left:50%;top:24px;z-index:2;translate:-50% 0;display:flex;align-items:center;margin:0;height:46px;padding:0 20px;border-radius:999px;background:#1c1b19;color:#fff;font-size:16px;white-space:nowrap;pointer-events:none}
 .pinch{display:flex;align-items:center;gap:10px}
 span+.pinch{margin-left:16px;padding-left:16px;border-left:1px solid rgb(255 255 255/.3)}
-.pinch svg{color:#ffc301}
+.pinch svg{color:#ff4400}
 .pinch g{animation:pinch 1.6s ease-in-out 6 both;--by:-4px}
 .pinch g+g{--by:4px}
 @keyframes pinch{0%,100%{transform:none}50%{transform:translate(var(--by),calc(var(--by)*-1))}}
@@ -690,3 +680,85 @@ span+.pinch{margin-left:16px;padding-left:16px;border-left:1px solid rgb(255 255
 .overlay.by3d .deck::before,.overlay.by3d .deckview .cass.photo .hub::after{animation-delay:0s}
 .overlay.flying .sleeve{visibility:hidden}
 .overlay.flying .dshade,.overlay.flying .deck::before{display:none}
+
+/* Making a mixtape (computers): two ways in on the welcome, the tape filling up in the corner, its songs beside the player. */
+.intro .ways{display:flex;gap:3cqw;width:100%;justify-content:center}
+.intro .ways .go{width:45cqw}
+.intro .go.alt{background:#fff;color:#1a1a1a}
+.mixbar{position:fixed;text-decoration:none;right:24px;top:24px;z-index:52;box-sizing:border-box;width:264px;margin:0;padding:10px 16px 12px;border:0;border-radius:14px;background:#1c1b19;color:#fff;font:400 14px/1.35 Inter,sans-serif;text-align:left;box-shadow:0 6px 20px rgb(0 0 0/.3);display:grid;gap:2px}
+a.mixbar:hover{background:#33312d}
+.mixbar b{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mixbar span{color:#d9d5cc}
+.mixbar i{display:block;height:6px;margin-top:6px;border-radius:3px;background:linear-gradient(#ff4400,#ff4400) 0/calc(100% * var(--full)) 100% no-repeat,#55524c}
+.stage.deckview{transition:margin-right .4s cubic-bezier(.4,0,.2,1)}
+.songs{flex:1;min-height:0;overflow-y:auto;margin:0;padding:0;list-style:none}
+.songs li{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;align-items:center;gap:8px;min-height:52px;border-bottom:1px solid rgb(255 255 255/.16)}
+.songs .n{color:#a9a59c;font-variant-numeric:tabular-nums}
+.songs .song{display:grid;gap:1px;min-width:0;padding:7px 0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.songs button.song{cursor:pointer}
+.songs button.song:hover b{text-decoration:underline;text-underline-offset:3px}
+.songs .song>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.songs b{font-size:15px;font-weight:600}
+.songs .song span,.songs .len,.songs a{font-size:13px;color:#a9a59c}
+.songs [aria-current] :is(b,.n){color:#ff4400}
+.songs .lost b{font-weight:400;color:#a9a59c}
+.songs :is(button,a):focus-visible,.mixbar:focus-visible{outline:2px solid #ff4400;outline-offset:-2px}
+.ready .made{margin:-12px 0 0;font-size:16px;color:#c9c5bc}
+
+/* Customizing on a computer: tabs under the cassette, then that tab's controls. */
+.editor .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-bottom:1px solid #6d6a64}
+.editor .tabs button{height:34px;padding:0;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:none;color:#c9c5bc;font:600 14px Inter,sans-serif;cursor:pointer}
+.editor .tabs button:hover{color:#fff}
+.editor .tabs [aria-selected=true]{border-color:#ff4400;color:#fff}
+.editor .hint{font-size:13px;line-height:1.35}
+.looks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.looks button{display:flex;align-items:center;gap:8px;min-width:0;height:42px;padding:0 6px;border:1.5px solid #6d6a64;border-radius:8px;background:none;color:#fff;font:500 12px/1.15 Inter,sans-serif;text-align:left;cursor:pointer}
+.looks .mini{flex:none;width:46px;pointer-events:none}
+.designs{display:grid;grid-template-columns:repeat(11,1fr);gap:6px}
+.designs{flex:none}
+.designs button{display:block;min-width:0;padding:2px;border:1.5px solid transparent;border-radius:6px;background:none;cursor:pointer}
+.designs button>:is(svg,span,i){display:block;width:100%;height:28px;border-radius:3px;background:#57534b}
+.designs i{display:grid!important;place-items:center;overflow:hidden;background:none!important}
+.designs button>span{background:#57534b 50% 25.4%/113% 165.4% no-repeat}
+.write{display:flex;align-items:center;gap:8px;min-height:32px;color:#fff;font:500 13px Inter,sans-serif}
+.hands{display:flex;gap:6px;flex:1}
+.hands button{flex:1;height:32px;padding:0;border:1.5px solid #6d6a64;border-radius:8px;background:#fbf6e6;color:#1c1b19;line-height:1;cursor:pointer}
+.write .switch{display:flex;align-items:center;gap:8px;cursor:pointer}
+.write .switch input{-webkit-appearance:none;appearance:none;flex:none;width:42px;height:24px;margin:0;border-radius:12px;background:#55524c;cursor:pointer}
+.write .switch input::before{content:'';display:block;width:18px;height:18px;margin:3px;border-radius:50%;background:#fff;transition:translate .15s}
+.write .switch input:checked{background:#ff4400}
+.write .switch input:checked::before{translate:18px 0}
+.pens{display:flex;gap:5px}
+.pens button{display:grid;place-items:center;width:30px;height:32px;padding:0;border:1.5px solid #6d6a64;border-radius:8px;background:none;cursor:pointer}
+.pens i{display:block;width:18px;border-radius:9px;background:#fff}
+.inks{display:flex;gap:7px;margin:0 4px}
+.inks .tone{width:24px;height:24px}
+.tool{height:32px;padding:0 9px;border:1.5px solid #6d6a64;border-radius:8px;background:none;color:#fff;font:600 13px Inter,sans-serif;cursor:pointer}
+.papers{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.papers button{display:grid;gap:5px;justify-items:center;padding:6px 4px;border:1.5px solid #6d6a64;border-radius:8px;background:none;color:#fff;font:500 12px Inter,sans-serif;cursor:pointer}
+.papers i{display:block;width:100%;height:26px;padding:0;border-radius:3px;box-shadow:none}
+.editor :is(.looks,.designs,.hands,.pens,.papers) button:hover{border-color:#fff}
+.editor :is(.looks,.designs,.hands,.pens,.papers) [aria-pressed=true],.tool[aria-pressed=true]{border-color:#ff4400;box-shadow:0 0 0 1px #ff4400}
+.editor :is(.tabs,.looks,.designs,.write,.papers) :is(button,input):focus-visible{outline:2px solid #ff4400;outline-offset:2px}
+.sheet-draw{position:absolute;inset:0;z-index:5;width:100%;height:100%;cursor:crosshair;touch-action:none}
+/* The back of the case: paper behind clear plastic, written by hand. */
+.caseback{--rule:rgb(40 60 110/.2);--dim:rgb(28 27 25/.68);box-sizing:border-box;align-self:stretch;display:flex;flex-direction:column;padding:20px 24px 16px;border-radius:5px;color:var(--ink);background:var(--paper);box-shadow:inset 0 0 0 1px rgb(255 255 255/.5),0 0 0 6px rgb(255 255 255/.13),0 0 0 7px rgb(255 255 255/.3),0 12px 30px rgb(0 0 0/.45)}
+.caseback.grid{background:linear-gradient(rgb(60 120 180/.16) 1px,transparent 1px) 0 0/14px 14px,linear-gradient(90deg,rgb(60 120 180/.16) 1px,transparent 1px) 0 0/14px 14px,var(--paper)}
+.caseback.lined{border-left:0;background:linear-gradient(90deg,transparent 47px,rgb(214 70 70/.4) 47px 48.5px,transparent 48.5px),var(--paper)}
+.papers i.lined{background:repeating-linear-gradient(transparent 0 6px,rgb(40 60 110/.35) 6px 7px),var(--paper)}
+.caseback.kraft{--rule:rgb(70 40 15/.3)}
+.caseback.night{--rule:rgb(255 255 255/.2);--dim:rgb(255 255 255/.72)}
+.caseback h1{margin:0;padding:0 0 2px 36px;font:400 calc(28px*var(--hs))/1.25 var(--hand);overflow-wrap:anywhere}
+.caseback p{margin:0;padding:0 0 6px 36px;font:400 14px/1.4 Inter,sans-serif;color:var(--dim)}
+.caseback .songs li{grid-template-columns:28px minmax(0,1fr) auto auto;min-height:46px;border-color:var(--rule)}
+.caseback .songs b{font:400 calc(20px*var(--hs))/1.25 var(--hand);color:var(--ink)}
+.caseback .songs .n{font:400 calc(18px*var(--hs))/1 var(--hand);color:var(--ink)}
+.caseback .songs .song{padding:4px 0}
+.caseback .songs :is(.song span,.len,a){color:var(--dim)}
+.caseback .songs [aria-current] b{justify-self:start;max-width:100%;color:#1c1b19;background:linear-gradient(transparent 12%,#ffd84a 12% 90%,transparent 90%);padding:0 4px;margin-left:-4px}
+.caseback .songs [aria-current] .n{color:var(--ink)}
+.songs li:has(>.sbtns){grid-template-columns:28px minmax(0,1fr) auto auto auto}
+.editor .caseback{flex:none;aspect-ratio:1590/976;min-height:0;overflow:hidden;padding:14px 20px 10px}
+.editor .caseback .songs li{min-height:40px}
+.deckview .fin:has(.tabs){justify-content:flex-start} /* the cassette stays put from tab to tab */
+@media (max-height:725px){.editor:has(.tabs)>:first-child{width:84%;align-self:center}}

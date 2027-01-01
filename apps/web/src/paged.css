@@ -1,0 +1,6 @@
+/* Page numbers under a list; the first number lines up with the list's left edge */
+.paged{scroll-margin-top:124px}
+.pages{display:flex;flex-wrap:nowrap;gap:6px;margin:24px 0 0;font:400 16px/1.4 Inter,system-ui,sans-serif}
+.pages>*{display:grid;place-items:center;flex:0 1 44px;min-width:0;aspect-ratio:1;border-radius:50%;color:#1a1a1a;font-variant-numeric:tabular-nums;text-decoration:none}
+.pages a:hover{background:#f3f3f3}
+.pages a[aria-current],.pages a[aria-current]:hover{background:#1a1a1a;color:#fff;opacity:1}
