@@ -21,9 +21,9 @@
 .foot .end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 28px;margin-top:48px;padding-top:24px;border-top:1px solid #ffffff2e;font-size:14px;line-height:24px;color:#cfcfcf}
 .foot .end a+a{margin-left:24px}
 /* News by email, under the orange button */
-.foot .news{margin-top:32px;max-width:340px}
+.foot .news{display:block;margin-top:32px;max-width:340px}
 .foot .news label{display:block;margin-bottom:10px;font-size:16px;font-weight:600;line-height:24px}
-.foot .news div{display:flex;gap:8px}
+.foot .news div{display:flex;gap:8px;margin:0}
 .foot .news input{flex:1;min-width:0;box-sizing:border-box;height:48px;padding:0 16px;border:0;border-radius:24px;background:#fff;color:#1a1a1a;font:inherit}
 .foot .news input:focus-visible{outline:3px solid #ff4400;outline-offset:3px}
 .foot .news button{height:48px;padding:0 20px;border:0;border-radius:24px;background:#3a3a3a;color:#fff;font:inherit;white-space:nowrap;cursor:pointer;transition:background-color .15s}
