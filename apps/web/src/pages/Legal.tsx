@@ -1,6 +1,7 @@
 // Legal pages (PRD I-7). Not legal advice: have a privacy lawyer review before public launch (Part 5).
 // The operator's details below are shown publicly, as the law requires for the imprint.
 import { ContactForm } from './Contact';
+import { Coffee } from '../Footer';
 import { Info } from '../home/Info';
 
 const OWNER = {
@@ -22,6 +23,7 @@ export const ImprintPage = () => (
     <p>Email: <Mail /></p>
     <p>VAT identification number (USt-IdNr.)<br />{OWNER.vat}</p>
     <p>Responsible for the content: {OWNER.name}, address as above.</p>
+    <Coffee />
     <h2>Write to us</h2>
     <ContactForm />
   </Page>

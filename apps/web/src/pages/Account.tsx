@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { PLAIN } from '@mixedtape/shared';
 import { api, arrived, firstToken, leave, linkToken, setMe, signedUp, signingUp, useMe, type Me } from '../account';
+import { Coffee } from '../Footer';
 import { Ic, Mark, Rail } from '../home/Shell';
 import { Cassette } from '../pile/Case';
 
@@ -78,6 +79,7 @@ export function AccountPage() {
       <div><h2>Email</h2><p className="door-mail">{me.email}</p><p className="small">Only you and we can see it.</p></div>
       <label className="door-switch"><span><b>Tell me when my tape is played</b><span className="small">One email, the first time someone plays it.</span></span>
         <input type="checkbox" role="switch" checked={me.tellPlayed} onChange={(e) => void change({ tellPlayed: e.target.checked }, '')} /></label>
+      <div><h2>Support mymixtape.fun</h2><Coffee className="small" /></div>
       <div className="door-acts"><a className="soft" href="/tapes">Your tapes</a><button type="button" className="soft" onClick={() => void go('logout')}>Log out</button></div>
       <div><h2>Delete your account</h2><p className="small">Your email, your nickname, your unfinished mixtapes and every tape in your account go. The links you sent stop working. It can’t be undone.</p>
         {sure ? <div className="door-acts"><button type="button" className="soft bad" onClick={() => void go('delete')}>Yes, delete everything</button><button type="button" className="soft" onClick={() => setSure(false)}>Keep my account</button></div>

@@ -9,7 +9,7 @@ const LIVE = /(^|\.)mymixtape\.fun$/.test(location.hostname);
 
 const COFFEE = 'https://buymeacoffee.com/mymixtape.fun';
 /** A quiet thank-you line once a tape is ready. A plain link: nothing loads from there, so no cookies. */
-export const Coffee = ({ className }: { className: string }) => <p className={className}>mymixtape.fun is free. If you like it, <a href={COFFEE} target="_blank" rel="noopener">buy me a coffee</a>.</p>;
+export const Coffee = ({ className }: { className?: string }) => <p className={className}>mymixtape.fun is free. If you like it, <a href={COFFEE} target="_blank" rel="noopener">{'buy\u00a0me\u00a0a\u00a0coffee'}</a>.</p>;
 
 /** The black footer at the end of every page. `peek`: the page is a full screen of tapes, so only the footer's top edge shows until it's opened. */
 export function Footer({ peek, inert }: { peek?: boolean; inert?: boolean }) {
