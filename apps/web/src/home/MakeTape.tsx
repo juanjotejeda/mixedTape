@@ -219,6 +219,7 @@ export function MakeTape() {
           <div className="mk-show"><div>{tape()}</div><div><b>{name}</b><span>{nick}, {mins(secsOf(known))} min</span><p>Everyone sees the title, your nickname, the songs and the tape. Voice messages and notes are only for private tapes.</p></div></div></>}
         {err && <p className="mk-err" role="alert">{err}</p>}
         <div className="mk-foot mk-end"><p className="mk-sub">You can switch between private and public later.</p><Go disabled={busy} onClick={() => void send()}>{busy ? 'One moment…' : open ? 'Put it on the homepage' : 'Get the link'}</Go></div>
+        <Coffee className="mk-sub mk-coffee" />
       </>}
       {step === 5 && shared && <>
         <h1>{open ? 'Your tape is on the homepage' : 'Your tape is ready to send'}</h1><p className="mk-sub">{open ? 'Anyone can play it now. You can also share the link.' : 'Only people with this link can hear it.'}</p>

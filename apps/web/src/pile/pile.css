@@ -620,7 +620,7 @@ img.ghost{position:fixed;z-index:100;translate:-50% -50%;pointer-events:none;fil
 .link-row .msg-in{text-align:left;resize:none;line-height:1.4}
 .ready .link-row{width:78%}
 .ready .coffee{margin:0;font-size:16px;color:#c9c5bc}
-.ready .coffee a{white-space:nowrap;color:#fff;text-decoration:underline;text-underline-offset:3px}
+.ready .coffee a{color:#fff;text-decoration:underline;text-underline-offset:3px}
 
 /* A song is open: the controls behind it step aside, so they don't show through between the steps. */
 .dock.behind .views,.dock.behind .dd-wrap,.dock.behind .zoom{visibility:hidden}
