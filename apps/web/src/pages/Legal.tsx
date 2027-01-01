@@ -57,6 +57,8 @@ export const PrivacyPage = () => (
       We need this to give you the account. Legal basis: the agreement with you when you create it (Art. 6(1)(b) GDPR).</p>
     <p>To log in we send you a link by email. We store the address and a scrambled copy of the link for one day. A cookie then keeps you logged in for 90 days, or until you log out. It is needed for that and does nothing else (§ 25(2) TDDDG).
       The emails are sent for us by Amazon SES (Amazon Web Services EMEA SARL, Luxembourg, from its data centres in Stockholm, Sweden), which receives your email address and the text of the email.</p>
+    <p>News by email: only if you tick the box when you create your account, or turn it on under “Your account”. We then send you news about mymixtape.fun now and then, and keep when you said yes and the words you said yes to, so we can show it.
+      Legal basis: your consent (Art. 6(1)(a) GDPR, § 7 UWG). You can withdraw it at any time by turning it off under “Your account” or writing to us; we then delete that record. Amazon SES sends these emails too.</p>
     <p>You can delete your account yourself under “Your account”. That deletes your email address, your nickname, your unfinished mixtapes and your tapes at once. A copy of a public mixtape that someone sent on to a friend stays, with the nickname of its maker; ask us to delete it.</p>
 
     <h2>When a tape is opened</h2>

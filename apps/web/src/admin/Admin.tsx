@@ -18,7 +18,7 @@ type Latest = { at: string; what: string; id?: string; title?: string; name?: st
 type Numbers = {
   days: number; audius: { remaining: number; limit: number } | null; level: 'ok' | 'warn' | 'locked'; latest: Latest[]; songs: Song[]; artists: { id: string; likes: number }[];
   series: Record<'accounts' | 'mixtapes' | 'sentOn' | 'songsSent' | 'opened' | 'played' | 'replied' | 'voices' | 'songs' | 'previews' | 'likes' | 'artistLikes', Series>;
-  people: { list: Person[]; made: number; started: number; loggedIn: number; noEmails: number };
+  people: { list: Person[]; made: number; started: number; loggedIn: number; noEmails: number; news: number };
   tapes: { mixtapes: number; public: number; drafts: number; songs: number; withVoice: number; stickers: number; drawn: number; noLabel: number; ones: number; onesVoice: number; onesNote: number; onesAccount: number; replies: number; funnel: number[]; list: Tape[] };
   health: { reports: number; messages: number; gone: number; voices: number; voiceMinutes: number; voiceBytes: number; links: { asked: number; used: number }; picks: number };
 };
@@ -129,7 +129,7 @@ const PEOPLE: Col<Person>[] = [
 ];
 function People({ got: { people: p, series: s } }: { got: Numbers }) {
   const all = p.list.length, quiet = all - p.made - p.started;
-  return <><Tiles><Tile name="Accounts" n={nice(all)} note={`${nice(s.accounts.now)} new in these days`} /><Tile name="Made a mixtape" n={nice(p.made)} note={all ? `${share(p.made, all)} of all accounts` : 'No accounts yet'} /><Tile name="Logged in now" n={nice(p.loggedIn)} note="A log-in lasts 90 days" /><Tile name="Switched our email off" n={nice(p.noEmails)} note="The one about the first play" /></Tiles>
+  return <><Tiles><Tile name="Accounts" n={nice(all)} note={`${nice(s.accounts.now)} new in these days`} /><Tile name="Made a mixtape" n={nice(p.made)} note={all ? `${share(p.made, all)} of all accounts` : 'No accounts yet'} /><Tile name="Logged in now" n={nice(p.loggedIn)} note="A log-in lasts 90 days" /><Tile name="Want news by email" n={nice(p.news)} note={`${nice(p.noEmails)} switched off the email about the first play`} /></Tiles>
     <div className="ad-grid"><Card title="New accounts per day"><Columns data={s.accounts.days} /></Card><Card title="How far people get"><Bars of={all} data={[['Finished a mixtape', p.made], ['Only started one', p.started], ['No mixtape yet', quiet]]} /></Card>
       <Card wide title="Everyone" note="Since the beginning. “Sent” is songs and mixtapes sent to a friend, “Plays” is how often their tapes were played."><Sheet rows={p.list} cols={PEOPLE} by={1} empty="No accounts yet." find="Nickname" /></Card></div></>;
 }

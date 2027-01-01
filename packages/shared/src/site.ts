@@ -59,3 +59,6 @@ export const FAQ: [question: string, answer: string][] = [
   ['How long does a tape last?', 'For good, with its voice message, until you delete it in your account or ask us to.'],
   ['How old do I have to be?', 'You must be 16 or older to make a tape.'],
 ];
+
+/** What people agree to when they want news by email. Saved with their yes, so a new wording never changes an old one. */
+export const NEWS = 'Email me news about mymixtape.fun';
