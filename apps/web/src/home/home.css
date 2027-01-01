@@ -13,6 +13,9 @@ body:has(.hm){background:#fff}
 .hm-page{display:flex}
 .hm-mlogo{display:none}
 .hm-mlogo img{display:block;width:46px}
+/* The welcome next to the logo: the home page on phones only */
+.hm-hi{display:contents}
+.hm-hi>div{display:none}
 
 /* The icons down the side; on phones a floating bar at the bottom */
 .hm-rail{position:sticky;top:0;z-index:6;align-self:flex-start;flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;box-sizing:border-box;width:104px;padding:26px 16px}
@@ -398,4 +401,11 @@ body:has(.hm-over){overflow:hidden}
   .info-box a{padding:8px 0;border:0;font-size:16px}
   .info-text .info-lead{font-size:19px;line-height:30px}
   .hm main.hm-plain{padding-top:16px}
+}
+@media (max-width:600px){
+  .hm-hi{display:flex;gap:20px;padding:18px 20px 4px}
+  .hm-hi .hm-mlogo{flex:none;padding:0}
+  .hm-hi>div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+  .hm-hi p{margin:0;font-size:18px;font-weight:300;line-height:24px;letter-spacing:-.2px}
+  .hm-hi p+p{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:400;line-height:20px;letter-spacing:0;color:#5f5f5f}
 }
