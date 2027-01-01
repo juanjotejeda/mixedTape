@@ -44,7 +44,7 @@ export const HOW: [name: string, text: string][] = [
 ];
 
 export const FAQ: [question: string, answer: string][] = [
-  ['Is mymixtape.fun free?', 'Yes. Making, sending and opening a tape is free, and there are no ads.'],
+  ['Is mymixtape.fun free?', 'Yes. Making, sending and opening a tape is free, and there are no ads. If you like the site, you can buy its maker a coffee. That money goes to mymixtape.fun, not to the artists.'],
   ['Do I need an account or an app?', 'You don’t need an app: mymixtape.fun runs in the browser on phones and computers. Listening and sending a song need no account. To make a mixtape you need a free account: only your email and a nickname, no password. Your friend never needs one: they open the link and press Play.'],
   ['How many songs fit on a tape?', 'You choose. Send one song to one person, or make a mixtape with up to 120 minutes of music. Mixtapes are made on a computer for now and play on phones too.'],
   ['Can other people hear my mixtape?', 'Only if you want. Keep it to people who have the link, or make it public so everyone can find it on the homepage and in search engines like Google. You can switch between the two whenever you want in “Your tapes”. The note and the voice messages of a mixtape are never public.'],

@@ -33,6 +33,8 @@
 .mk-in>h2{margin:36px 0 14px;font-size:22px;line-height:30px}
 .hm .mk-in p{max-width:none}
 .mk-sub{color:#5a5a5a}
+.hm .mk-coffee{margin-top:24px}
+.hm .mk-coffee a{text-decoration:underline;text-underline-offset:3px}
 .mk-in>h1+.mk-sub{margin-top:12px}
 .mk-end{margin-top:auto!important;padding-top:28px}
 .mk-foot{display:flex;align-items:center;justify-content:space-between;gap:20px}

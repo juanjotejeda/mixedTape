@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CLEAR, FEELINGS, inOrder, LOOKS, MIX_SECS, MIX_SONGS, MIX_VOICES, NOTE_MAX, PLAIN, takeApart, talk, type DraftData, type Item, type Msg } from '@mixedtape/shared';
 import { api, useMe } from '../account';
 import { copyText } from '../copy';
-import { Footer } from '../Footer';
+import { Coffee, Footer } from '../Footer';
 import { usePages } from '../Paged';
 import { feelMoods, GENRES, getJSON, newList, store, streamUrl, urlFor, type Track } from '../pile/audius';
 import { Cassette, photoHue } from '../pile/Case';
@@ -231,6 +231,7 @@ export function MakeTape() {
         </ul>
         {err && <p className="mk-err" role="alert">{err}</p>}
         <p className="mk-end"><button type="button" className="soft" onClick={restart}>Make another mixtape</button></p>
+        <Coffee className="mk-sub mk-coffee" />
       </>}
     </section>
     <p className="hm-toast" role="status" hidden={!gone}>{gone && <><span>{gone.name} is off your tape.</span><button type="button" onClick={back}>Put it back</button></>}</p>

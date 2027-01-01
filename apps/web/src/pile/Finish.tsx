@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { CLEAR, NOTE_MAX, PLAIN, type DecorItem, type ShellColors, type Style } from '@mixedtape/shared';
 import { copyText } from '../copy';
+import { Coffee } from '../Footer';
 import { myNick, needAccount, useMe } from '../account';
 import { getDraft, songCount, startDraft } from './mix';
 import { rememberTape, sentTapes } from '../sentTapes';
@@ -98,6 +99,7 @@ export function useFinish(t: Track, label: string, pal: ShellColors | undefined,
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
         </button>
       </div>
+      <Coffee className="coffee" />
     </div>
   );
   const button = step === 3 ? <button type="button" className="btn solid send under-case" onClick={() => go(4)}>Write a note →</button>
