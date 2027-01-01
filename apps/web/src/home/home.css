@@ -39,7 +39,7 @@ body:has(.hm){background:#fff}
 .hm-by{margin:0 0 4px;font-size:15px;line-height:22px;color:#d8d8d8}
 .hm-deck h1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:0 0 20px;color:#fff;font-size:20px;font-weight:500;line-height:28px;letter-spacing:-.01em;overflow-wrap:anywhere}
 .hm-deck .deck .slot{animation:hm-in .5s cubic-bezier(.3,.7,.3,1) both}
-.hm-deck .deck::before,.hm-deck .dshade,.hm-deck .cass.photo .hub::after{animation:none}
+.hm-deck .dshade,.hm-deck .cass.photo .hub::after{animation:none}
 @keyframes hm-in{from{translate:0 -12%;opacity:0}}
 .hm-meters{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:22px}
 .hm-meters svg{display:block;width:100%}
@@ -338,7 +338,7 @@ body:has(.hm){background:#fff}
 /* Sending, over the page: the deck and its steps in this page's colours. The tape is already in the deck, so nothing flies in. */
 body:has(.hm-over){overflow:hidden}
 .hm-over .overlay:not(.m-open)>.backdrop{background:rgb(20 20 20/.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-.hm-over :is(.lift,.box,.cass,.slot,.dshade,.deck),.hm-over .deck::before,.hm-over .sleeve::before,.hm-over .sleeve::after,.hm-over .hub::after{animation:none!important}
+.hm-over :is(.lift,.box,.cass,.slot,.dshade,.deck),.hm-over .sleeve::before,.hm-over .sleeve::after,.hm-over .hub::after{animation:none!important}
 .hm-over .overlay .send.under-case:not(.stop){background:#ff4400;color:#fff}
 .hm-over .overlay .send.under-case:not(.stop):hover{background:#e03c00}
 .hm-over .overlay .send.under-case .rd{background:#fff}

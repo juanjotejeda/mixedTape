@@ -255,8 +255,6 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .deck .key[aria-pressed=true] svg,.deck .key:active svg{stroke:#e2e2e2}
 .deck .key:focus-visible{outline:none}
 :root[data-by=keys] .deck .key:focus-visible{outline:2px solid #f2a91d;outline-offset:-2px}
-/* Behind the see-through cassette, once it is in: dark, so the deck's insides don't show through it. */
-.deck::before{content:'';position:absolute;left:13.9%;top:13%;width:74.7%;height:44.1%;border-radius:1cqw;background:rgb(6 6 7/.9);animation:fade .15s 2.15s both}
 /* The player's drive wheels in the reels' holes: their six wings sit between the reels' teeth, so both turn together. There once the cassette is in. */
 :is(.deckview,.m-deck) .cass .spindle{display:none}
 :is(.deckview,.m-deck) .cass.photo .hub::after{content:'';position:absolute;inset:0;animation:fade .15s 2.15s both;background:url(./tape-drive.webp) center/100%}
@@ -285,12 +283,12 @@ h1{color:var(--shell,inherit);margin:8px 0;font-family:Inter,sans-serif;font-wei
 .m-deck .deck .slot .cass{width:100%}
 @keyframes deck-up{from{translate:0 100vh}}
 .m-deck .deck .dshade{left:12.75%;top:12.44%;width:76.92%;animation-delay:1.15s}
-.m-deck .deck::before,.m-deck .cass.photo .hub::after{animation-delay:1.15s}
+.m-deck .cass.photo .hub::after{animation-delay:1.15s}
 .m-foot{align-self:stretch;flex:1 0 auto;z-index:2;display:flex;flex-direction:column;align-items:center;gap:20px;padding:28px 24px calc(16px + env(safe-area-inset-bottom));background:#000}
 .m-foot .send.under-case{width:100%;height:48px;border-radius:24px;font-size:16px;font-weight:400;background:#ff4400;color:#fff;border:0}
 .m-foot .sub{font-size:13px;color:#c9c5bc;text-align:center}
 .m-foot .sub a{color:#c9c5bc}
-@media (prefers-reduced-motion: reduce){.m-deck .deck .slot,.deck::before,:is(.deckview,.m-deck) .cass.photo .hub::after{animation:none}}
+@media (prefers-reduced-motion: reduce){.m-deck .deck .slot,:is(.deckview,.m-deck) .cass.photo .hub::after{animation:none}}
 /* Phone: the four steps as a line of numbered dots, step 1 lit (in the send button's yellow). */
 .m-steps{position:relative;align-self:stretch;display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:0;list-style:none;color:#fff;font:400 13px/1.2 Inter,sans-serif;text-align:center}
 .m-steps::before{content:'';position:absolute;top:17px;left:12.5%;right:12.5%;height:6px;background:#fff}
@@ -677,9 +675,9 @@ span+.pinch{margin-left:16px;padding-left:16px;border-left:1px solid rgb(255 255
 .overlay.by3d :is(.lift,.plastic.out .box,.plastic.out .cass){animation:none}
 .overlay.by3d .deck{animation:fade .45s ease-out both}
 .overlay.by3d .dshade{animation:fade .4s both}
-.overlay.by3d .deck::before,.overlay.by3d .deckview .cass.photo .hub::after{animation-delay:0s}
+.overlay.by3d .deckview .cass.photo .hub::after{animation-delay:0s}
 .overlay.flying .sleeve{visibility:hidden}
-.overlay.flying .dshade,.overlay.flying .deck::before{display:none}
+.overlay.flying .dshade{display:none}
 
 /* Making a mixtape (computers): two ways in on the welcome, the tape filling up in the corner, its songs beside the player. */
 .intro .ways{display:flex;gap:3cqw;width:100%;justify-content:center}
