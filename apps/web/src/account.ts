@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { getDraft, leaveDrafts, markSaved, net, setDraft, takeIn, type Draft } from './pile/mix';
 import { forgetTape, sentTapes, type Sent } from './sentTapes';
 
-export type Me = { email: string; nickname: string; tellPlayed: boolean };
+export type Me = { email: string; nickname: string; tellPlayed: boolean; news: boolean };
 let me: Me | null | undefined; // undefined: asking
 const hear = new Set<() => void>();
 export const setMe = (m: Me | null) => { me = m; hear.forEach((f) => f()); };
@@ -16,8 +16,9 @@ const kept = <T>(key: string) => { try { const v = JSON.parse(localStorage.getIt
 /** Making a mixtape needs an account. Logging in always ends on the home page: what they started waits there, under "Continue your mixtape". */
 export const needAccount = () => location.assign('/signup?mix=1');
 export const arrived = () => keep('mt-signup', null);
-/** The sign-up form's nickname, until the emailed link is opened. */
-export const signingUp = (nickname: string) => keep('mt-signup', { nickname });
+/** The sign-up form's nickname and whether they want news, until the emailed link is opened. */
+export const signingUp = (nickname: string, news: boolean) => keep('mt-signup', { nickname, news });
+export const signedNews = () => kept<{ news?: boolean }>('mt-signup')?.news === true;
 export const signedUp = () => { const n = kept<{ nickname?: string }>('mt-signup')?.nickname; return typeof n === 'string' ? n : ''; };
 
 /** The secret part of a log-in link. Taken out of the address before anything else on the page can see it. */

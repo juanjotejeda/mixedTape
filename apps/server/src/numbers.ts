@@ -18,7 +18,7 @@ export async function numbers(db: Db, days: number) {
   const [all, people, open, unfinished, heard, sums, byDay, gone, spoken, links] = await Promise.all([
     db.select({ id: tapes.id, day: dayOf(tapes.createdAt), at: tapes.createdAt, one: tapes.trackId, tracks: tapes.tracks, status: tapes.status, public: tapes.isPublic, madeBy: tapes.madeBy, account: tapes.accountId, title: tapes.words, by: tapes.fromName, played: tapes.firstPlayedAt, replyTo: tapes.replyTo,
       sticker: tapes.sticker, noted: sql<boolean>`${tapes.note} <> ''`, stickers: sql<boolean>`jsonb_array_length(${tapes.decor}) > 0`, drawn: sql<boolean>`coalesce(jsonb_array_length(${tapes.style}->'draw') > 0, false)` }).from(tapes),
-    db.select({ id: accounts.id, name: accounts.nickname, at: accounts.createdAt, tell: accounts.tellPlayed }).from(accounts).orderBy(desc(accounts.createdAt)),
+    db.select({ id: accounts.id, name: accounts.nickname, at: accounts.createdAt, tell: accounts.tellPlayed, news: accounts.newsAt }).from(accounts).orderBy(desc(accounts.createdAt)),
     db.select({ id: sessions.accountId, until: sql<string>`max(${sessions.expiresAt})` }).from(sessions).where(gt(sessions.expiresAt, new Date())).groupBy(sessions.accountId),
     db.select({ id: drafts.accountId, n: count() }).from(drafts).groupBy(drafts.accountId),
     db.select({ id: tapeEvents.tapeId, type: tapeEvents.type, n: count(), now: sql<number>`count(*) filter (where ${dayOf(tapeEvents.at)} >= ${since})::int` }).from(tapeEvents).groupBy(tapeEvents.tapeId, tapeEvents.type),
@@ -70,7 +70,7 @@ export async function numbers(db: Db, days: number) {
 
   return {
     days, series, latest,
-    people: { list: accountsOut, made: n(accountsOut, (a) => a.mixtapes), started: n(accountsOut, (a) => !a.mixtapes && a.drafts), loggedIn: open.length, noEmails: n(people, (a) => !a.tell) },
+    people: { list: accountsOut, made: n(accountsOut, (a) => a.mixtapes), started: n(accountsOut, (a) => !a.mixtapes && a.drafts), loggedIn: open.length, noEmails: n(people, (a) => !a.tell), news: n(people, (a) => !!a.news) },
     tapes: {
       mixtapes: mixes.length, public: n(mixes, (t) => t.public), drafts: unfinished.reduce((a, u) => a + u.n, 0), songs: mixes.reduce((a, t) => a + t.tracks.length, 0), withVoice: n(mixes, (t) => said.has(t.id)),
       stickers: n(mixes, (t) => t.stickers), drawn: n(mixes, (t) => t.drawn), noLabel: n(mixes, (t) => !t.sticker),

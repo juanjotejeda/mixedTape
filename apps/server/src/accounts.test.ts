@@ -42,7 +42,7 @@ describe('logging in', () => {
     expect((await send(s.app, 'POST', '/api/login/open', { token })).json()).toEqual({ isNew: true });
     expect((await send(s.app, 'POST', '/api/login/open', { token, nickname: 'Mo' })).statusCode).toBe(400); // age
     const r = await send(s.app, 'POST', '/api/login/open', { token, nickname: 'Mo', ageConfirmed: true }, '', { 'x-forwarded-proto': 'https' });
-    expect(r.json().me).toEqual({ email: 'new@example.com', nickname: 'Mo', tellPlayed: true });
+    expect(r.json().me).toEqual({ email: 'new@example.com', nickname: 'Mo', tellPlayed: true, news: false });
     expect(r.headers['set-cookie']).toMatch(/HttpOnly; SameSite=Lax; Max-Age=\d+; Secure/);
     expect((await send(s.app, 'POST', '/api/login/open', { token, nickname: 'Mo', ageConfirmed: true })).statusCode).toBe(410);
     const cookie = String(r.headers['set-cookie']).split(';')[0];
@@ -63,6 +63,24 @@ describe('logging in', () => {
     const r = await send(buildApp({ db }), 'POST', '/api/login', { email: 'a@example.com' });
     expect(r.statusCode).toBe(503);
     expect(r.body).not.toContain('#');
+  });
+});
+
+describe('news by email', () => {
+  const row = async (email: string) => (await db.select().from(schema.accounts).where(eq(schema.accounts.email, email)))[0];
+  it('only for a clear yes, kept with its time and words, and off again at once', async () => {
+    const s = setup(), cookie = await login(s, 'quiet@example.com');
+    expect((await row('quiet@example.com')).newsAt).toBeNull();
+    await send(s.app, 'POST', '/api/login', { email: 'news@example.com' });
+    const open = (more: object) => send(s.app, 'POST', '/api/login/open', { token: tokenOf(s.sent.at(-1)!), nickname: 'N', ageConfirmed: true, ...more });
+    expect((await open({ news: true })).json().me.news).toBe(true);
+    expect(await row('news@example.com')).toMatchObject({ newsAt: expect.any(Date), newsText: 'Email me news about mymixtape.fun' });
+    expect((await send(s.app, 'PATCH', '/api/me', { news: true }, cookie)).json().me.news).toBe(true);
+    const at = (await row('quiet@example.com')).newsAt;
+    await send(s.app, 'PATCH', '/api/me', { news: true, nickname: 'Q' }, cookie);
+    expect((await row('quiet@example.com')).newsAt).toEqual(at); // the first yes counts
+    expect((await send(s.app, 'PATCH', '/api/me', { news: false }, cookie)).json().me.news).toBe(false);
+    expect(await row('quiet@example.com')).toMatchObject({ newsAt: null, newsText: null, nickname: 'Q' });
   });
 });
 

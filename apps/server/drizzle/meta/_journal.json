@@ -120,6 +120,13 @@
       "when": 1798780002000,
       "tag": "0016_first_mixtapes",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798780003000,
+      "tag": "0017_news",
+      "breakpoints": true
     }
   ]
 }

@@ -13,6 +13,8 @@ export const accounts = pgTable('accounts', {
   email: varchar('email', { length: 254 }).notNull().unique(), // lower case
   nickname: varchar('nickname', { length: 30 }).notNull(),
   tellPlayed: boolean('tell_played').notNull().default(true), // one email when a tape is played for the first time
+  newsAt: timestamp('news_at', { withTimezone: true }), // when they said yes to news by email; null: no news
+  newsText: varchar('news_text', { length: 200 }), // the words they said yes to
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
