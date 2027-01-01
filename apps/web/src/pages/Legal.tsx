@@ -37,7 +37,7 @@ export const PrivacyPage = () => (
       We need these so the link works. Legal basis: you asked us to make the tape (Art. 6(1)(b) GDPR).
       We keep a tape until you ask us to delete it, or until we remove it.</p>
     <p>For a mixtape we store the ids of its songs, its title, your nickname and the look of the cassette, and a friend’s first name and a note if you add them.
-      If you make it public, everyone can see the title, the nickname, the songs and the cassette on our home page. While it is public, nobody else gets to see its friend’s name or note, or to hear its voice messages. We keep them in case you make it private again.
+      If you make it public, everyone can see the title, the nickname, the songs and the cassette on our home page, and search engines like Google can list it with its title and the nickname. If you make it private or delete it, we ask them to take it out; that can take them a few weeks. While it is public, nobody else gets to see its friend’s name or note, or to hear its voice messages. We keep them in case you make it private again.
       You make it private again or delete it under “Your tapes” in your account. While you make it, your browser keeps a copy of it.
       If you like artists or songs, your browser keeps their Audius ids, so the hearts are still there next time. We don’t know what you like, only how many likes a song or artist got. When you send on a public mixtape from the home page, we store a private copy of it with your nickname, your friend’s name, your note and your voice message, and count on the original that it was sent, without who or to whom.</p>
 
