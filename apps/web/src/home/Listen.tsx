@@ -179,7 +179,9 @@ export function Listen() {
   return (<ToolsAt value={tools}>
     <div className="hm" inert={!!sending}>
       <div className={`hm-page${loc.send ? ' choosing' : ''}`} onClick={follow}>
-        <Mark />
+        {loc.mine || loc.send || loc.artist || loc.q || loc.pick || loc.see ? <Mark /> : <div className="hm-hi"><Mark /><div>
+          <p>Welcome! Discover music you’ve never heard and send it to a friend, with your own voice on it.</p>
+          <p>Scroll down and press play<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff4400" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M6 13l6 6 6-6" /></svg></p></div></div>}
         <Rail at={loc.mine ? '/tapes' : loc.send ? '/songs?send=1' : loc.artist || loc.q || loc.pick ? undefined : loc.see ? `/?see=${loc.see}` : '/'} />
         {loc.artist ? <ArtistPage key={loc.artist} id={loc.artist} mixes={list ?? []} find={find} make={make} p={p} playSong={(t) => (is(`s:${t.id}`) || (on && song?.id === t.id) ? halt() : put(ofSong(t)))} nowSong={on ? song?.id : undefined}>
           {now && <Rack ref={deck} now={now} {...player2} />}
