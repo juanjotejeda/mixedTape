@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { pagesOf } from '../Paged';
 import type { Track } from '../pile/audius';
-import { inTurn, tasteOf, readLikes, shelves, sorted, sortedArtists, support, webUrl, type Mix, type User } from './data';
+import { inTurn, tasteOf, readLikes, shelves, sorted, sortedArtists, withKinds, support, webUrl, type Mix, type User } from './data';
 
 const mix = (i: number, plays = 0) => ({ id: `m${i}`, plays, sent: 0 }) as Mix;
 const user = (o: Partial<User>) => ({ id: 'a', name: 'A', handle: 'a b', ...o }) as User;
@@ -36,6 +36,10 @@ describe('sorting the mixtapes', () => {
 it('artists can go by followers or name', () => {
   const l = [{ id: 'a', name: 'zed', fans: 5 }, { id: 'b', name: ' Ana' }, { id: 'c', name: '"bo"', fans: 9 }].map((a) => ({ ...a, mirrors: [] })), by = (k: string) => sortedArtists(l, k).map((a) => a.id).join('');
   expect([by('best'), by('fans'), by('az')]).toEqual(['abc', 'cab', 'bca']);
+});
+it('artists know every genre they were found under', () => {
+  const a = { id: 'a', name: 'A', mirrors: [] }, b = { id: 'b', name: 'B', mirrors: [] };
+  expect(withKinds([a, b], ['House', 'Techno'], [[{ by: a }], [{ by: b }, { by: a }]]).map((x) => x.kinds)).toEqual([['House', 'Techno'], ['Techno']]);
 });
 describe('support button', () => {
   it('goes to a payment page, else the website, else Audius', () => {

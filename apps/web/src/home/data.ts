@@ -122,6 +122,11 @@ export function inTurn(lists: { by?: Artist }[][], max = Infinity): Artist[] {
 export const toArtist = (u: User): Artist => ({ id: u.id, name: u.name, pic: u.profile_picture?.['480x480'], mirrors: u.profile_picture?.mirrors ?? [], fans: u.follower_count });
 /** The most followed artists of a genre who have songs and a name one can read (not Audius itself), a hundred from `offset`. */
 const followed = async (genre: string, offset: number) => ((await getUsers(`/users/genre/top?${new URLSearchParams({ genre, limit: '100', offset: String(offset) })}`)) ?? []).filter((u) => u.track_count && u.handle !== 'Audius' && /[\p{L}\p{N}\p{S}]/u.test(u.name)).map((u) => ({ by: toArtist(u) }));
+/** These artists, each with the genres they were found under. `lists`: one per genre, in the same order. */
+export function withKinds(artists: Artist[], genres: string[], lists: { by?: Artist }[][]): Artist[] {
+  const ids = lists.map((l) => new Set(l.map((t) => t.by?.id)));
+  return artists.map((a) => ({ ...a, kinds: genres.filter((_, i) => ids[i].has(a.id)) }));
+}
 /** Artists like the ones someone likes: whose songs are played most this month, in the genres of the liked ones.
  *  Behind them, as they come in, the most followed artists of those genres.
  *  Audius' own "related" list isn't used: half of the people on it have no songs. Chosen once per visit to the page, so nothing jumps
@@ -135,11 +140,11 @@ export function useSimilar(likes: string[], on: boolean) {
     void (async () => {
       const songs = await Promise.all(from.slice(0, 6).map((id) => ask(`/users/${encodeURIComponent(id)}/tracks?limit=50&sort=plays`)));
       const taste = tasteOf(songs.map((l) => l ?? [])), fresh = (lists: { by?: Artist }[][]) => inTurn(lists.map((l) => l.filter((t) => !from.includes(t.by?.id ?? ''))));
-      const first = fresh(await Promise.all(taste.map(async (g) => (await heard(g, 'month', 100)) ?? [])));
+      const month = await Promise.all(taste.map(async (g) => (await heard(g, 'month', 100)) ?? [])), first = fresh(month);
       if (gone) return;
-      if (first.length) set(first);
-      const more = fresh(await Promise.all(taste.map(async (g) => (await Promise.all([0, 100].map((o) => followed(g, o)))).flat())));
-      if (!gone) set(inTurn([[...first, ...more].map((by) => ({ by }))]));
+      if (first.length) set(withKinds(first, taste, month));
+      const fans = await Promise.all(taste.map(async (g) => (await Promise.all([0, 100].map((o) => followed(g, o)))).flat()));
+      if (!gone) set(withKinds(inTurn([[...first, ...fresh(fans)].map((by) => ({ by }))]), taste, taste.map((_, i) => [...month[i], ...fans[i]])));
     })();
     return () => { gone = true; set(undefined); };
   }, [any]);
