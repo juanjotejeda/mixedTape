@@ -9,6 +9,7 @@ import { schema, type Db } from './db';
 import { TALLY, tally } from './numbers';
 import type { budget } from './budget';
 import { renderPreview } from './preview';
+import { withMix, type Mix } from './seo';
 
 const { tapes, tapeEvents, reports, voices, wishes, messages } = schema;
 const KEEP_VOICE = 60 * 864e5; // only for messages recorded when we promised to delete them after 60 days; the rest stay until their sender deletes them
@@ -32,6 +33,10 @@ const ID = /^[A-Za-z0-9_-]{1,32}$/;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 /** What anyone with the link may see. Never the emails. A public tape shows nothing meant for one person, except to its maker (`own`). */
+/** Every public mixtape, newest first, for search engines. ponytail: the newest 5000; a sitemap file holds 50000. */
+export const publicMixes = async (db: Db): Promise<Mix[]> => (await db.select({ id: tapes.id, title: tapes.words, by: tapes.fromName, tracks: tapes.tracks }).from(tapes)
+  .where(and(eq(tapes.isPublic, true), eq(tapes.status, 'finished'))).orderBy(desc(tapes.createdAt)).limit(5000)).map(({ tracks, ...m }) => ({ ...m, songs: tracks.length }));
+
 async function publicTape(db: Db, id: string, own = false) {
   if (!ID.test(id)) return null;
   const [t] = await db.select().from(tapes).where(eq(tapes.id, id)).limit(1);
@@ -282,8 +287,8 @@ export async function tapeRoutes(app: FastifyInstance, { db, mail, check, indexH
   // The smart link: the web app's page, plus the tags chat apps read for the preview.
   app.get<{ Params: { id: string } }>('/t/:id', async (req, reply) => {
     if (!indexHtml) return reply.callNotFound();
-    reply.header('x-robots-tag', 'noindex'); // a tape is for one person: names and notes stay out of search engines
     const t = await publicTape(db, req.params.id);
+    if (!t?.public) reply.header('x-robots-tag', 'noindex'); // for one person: names and notes stay out of search engines
     if (!t) return reply.status(404).type('text/html').send(indexHtml);
     const base = `${req.protocol}://${req.host}`;
     const mix = t.tracks.length;
@@ -294,7 +299,8 @@ export async function tapeRoutes(app: FastifyInstance, { db, mail, check, indexH
     <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
     <meta property="og:url" content="${base}/t/${t.id}"><meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">`;
-    return reply.type('text/html').send(withTags(indexHtml, tags).replace(/<title>.*<\/title>/, `<title>${title}</title>`));
+    const html = withTags(indexHtml, tags).replace(/<title>.*<\/title>/, () => `<title>${title}</title>`);
+    return reply.type('text/html').send(t.public ? withMix(html, { id: t.id, title: t.words, by: t.fromName, songs: mix }) : html);
   });
 }
 

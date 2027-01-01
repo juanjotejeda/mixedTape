@@ -210,7 +210,7 @@ export function MakeTape() {
       </>}
       {step === 4 && <>
         <h1>Who can hear it?</h1>
-        <div className="mk-two mk-who">{([['Private', 'Only people with the link can hear it. It never shows up on the site.', false], ['Public', 'It shows up on the homepage. Everyone can play it and send it on.', true]] as const).map(([n, text, p]) => <button key={n} type="button" aria-pressed={open === p} onClick={() => setDraft({ open: p })}><b>{n}</b><span>{text}</span></button>)}</div>
+        <div className="mk-two mk-who">{([['Private', 'Only people with the link can hear it. It never shows up on the site.', false], ['Public', 'It shows up on the homepage and in search engines. Everyone can play it and send it on.', true]] as const).map(([n, text, p]) => <button key={n} type="button" aria-pressed={open === p} onClick={() => setDraft({ open: p })}><b>{n}</b><span>{text}</span></button>)}</div>
         {!open ? <div className="mk-form">
           <label className="mk-f">Who is it for? (optional)<input type="text" maxLength={30} autoComplete="off" placeholder="Their first name" value={d.toName ?? ''} onChange={(e) => setDraft({ toName: e.target.value.replace(/\s/g, '') })} /></label>
           <label className="mk-f">A note (optional)<textarea rows={3} maxLength={NOTE_MAX} value={d.note ?? ''} onChange={(e) => setDraft({ note: e.target.value })} /></label>

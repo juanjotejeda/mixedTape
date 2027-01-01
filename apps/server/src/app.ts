@@ -11,6 +11,7 @@ import { adminRoutes, audiusUsage } from './admin';
 import { budget, nextMonth } from './budget';
 import { anyPile, ORIGIN, PAGES, urlFor } from '@mixedtape/shared';
 import { llms, robots, sitemap, withPage } from './seo';
+import { publicMixes } from './tapes';
 import { readIndex, tapeRoutes } from './tapes';
 
 const webDist = fileURLToPath(new URL('../../web/dist', import.meta.url));
@@ -84,18 +85,19 @@ export function buildApp({ logger = false, db, adminPassword, sitePassword, mail
     // While the site is open, the song picker arrives with its genre picked and the browser already fetching that list; the home page only learns it's open.
     // Audius slow to say how much budget is left: send the plain page, which asks by itself.
     const index = readIndex(`${webDist}/index.html`)!, start = { '/': () => '', '/songs': anyPile };
-    for (const [path, pick] of Object.entries(start)) { const html = withPage(index, path); app.get(path, async (_req, reply) => {
+    for (const [path, pick] of Object.entries(start)) { const html = withPage(index, path); app.get<{ Querystring: { see?: string } }>(path, async (req, reply) => {
+      const page = path === '/' && req.query.see === 'mixtapes' ? withPage(index, '/?see=mixtapes', db && (await publicMixes(db))) : html; // the list of mixtapes is a page of its own
       const open = (await Promise.race([check(), new Promise<null>((ok) => setTimeout(ok, 300, null))]))?.level;
-      return reply.type('text/html').header('cache-control', 'no-cache').send(open && open !== 'locked' ? withStart(html, pick()) : html);
+      return reply.type('text/html').header('cache-control', 'no-cache').send(open && open !== 'locked' ? withStart(page, pick()) : page);
     }); }
     // The home page's link preview: chat apps show it from their own site.
     app.get('/og.jpg', (_req, reply) => reply.header('cross-origin-resource-policy', 'cross-origin').header('cache-control', 'public, max-age=86400').sendFile('og.jpg'));
-    for (const path of Object.keys(PAGES)) if (!(path in start)) {
+    for (const path of Object.keys(PAGES)) if (!(path in start) && !path.includes('?')) {
       const html = withPage(index, path);
       app.get(path, (_req, reply) => reply.type('text/html').header('cache-control', 'no-cache').send(html));
     }
     app.get('/robots.txt', (_req, reply) => reply.type('text/plain').send(robots));
-    app.get('/sitemap.xml', (_req, reply) => reply.type('application/xml').send(sitemap));
+    app.get('/sitemap.xml', async (_req, reply) => reply.type('application/xml').send(sitemap(db && (await publicMixes(db)))));
     app.get('/llms.txt', (_req, reply) => reply.type('text/plain; charset=utf-8').send(llms));
     // The web app routes itself: any other path gets index.html, and stays out of search engines. Only the app's own pages are a 200.
     const unseen = index.replace(/<script[^>]*umami[^>]*><\/script>/, ''); // the log-in link is secret: no visit counting on its page

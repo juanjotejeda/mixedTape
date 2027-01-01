@@ -165,7 +165,7 @@ export function Listen() {
     if (id) fetch(`/api/tapes/${encodeURIComponent(id)}`).then((r) => (r.ok ? r.json() : null)).then((t) => t && setReply({ id: t.id, to: t.fromName, from: t.toName })).catch(() => {}); // unknown tape: a normal visit
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const answered = () => { setReply(null); history.replaceState(history.state, '', '/songs?send=1'); };
-  useEffect(() => { if (!loc.artist) document.title = loc.mine ? 'Your tapes · mymixtape.fun' : PAGES[loc.send ? '/songs' : '/'].title; }, [loc.send, loc.mine, loc.artist]);
+  useEffect(() => { if (!loc.artist) document.title = loc.mine ? 'Your tapes · mymixtape.fun' : PAGES[loc.send ? '/songs' : loc.see === 'mixtapes' ? '/?see=mixtapes' : '/'].title; }, [loc.send, loc.mine, loc.artist, loc.see]);
   useEffect(() => { if (loc.mine && innerWidth <= 820) document.querySelector('.hm-top')?.scrollIntoView(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [begin] = useState(() => (START && isPick(START) ? START : anyPile())); // the list the server already asked for, or a surprise
 

@@ -294,6 +294,14 @@ describe('mixtapes', () => {
     expect((await pub(false)).statusCode).toBe(204);
     expect((await app.inject(`/api/tapes/${id}`)).json()).toMatchObject({ toName: 'Sam', note: 'hi', voice: 9 });
   });
+  it('search engines get a mixtape only while it is public, and never its friend or note', async () => {
+    const app = buildApp({ db }), { id, key } = (await post(app, { ...mix, toName: 'Bobbie', note: 'only for you' })).json();
+    const pub = (on: boolean) => app.inject({ method: 'PUT', url: `/api/mixtapes/${id}/public`, payload: { public: on }, headers: { 'x-tape-key': key } });
+    const seen = async () => { const r = await app.inject(`/t/${id}`), list = (await app.inject('/?see=mixtapes')).body + (await app.inject('/sitemap.xml')).body; return { hidden: r.headers['x-robots-tag'] === 'noindex', own: r.body.includes('canonical'), listed: list.includes(`/t/${id}`), leak: /Bobbie|only for you/.test(r.body + list) }; };
+    await pub(false); expect(await seen()).toEqual({ hidden: true, own: false, listed: false, leak: false });
+    await pub(true); expect(await seen()).toEqual({ hidden: false, own: true, listed: true, leak: false });
+    await pub(false); expect(await seen()).toMatchObject({ hidden: true, listed: false });
+  });
   it('can be dressed again by its maker, and by nobody else', async () => {
     const app = buildApp({ db }), { id } = (await post(app, { ...mix, hue: 20 })).json(), page = async () => /preview\.png\?v=(\w+)/.exec((await app.inject(`/t/${id}`)).body)?.[1];
     const look = (as: string, body = {}) => app.inject({ method: 'PUT', url: `/api/mixtapes/${id}/look`, payload: { words: 'New name', hue: 200, clear: 5, sticker: false, tracks: ['X9'], ...body }, headers: { cookie: as } });
