@@ -18,6 +18,15 @@ export const accounts = pgTable('accounts', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+// People without an account who want news, from the footer. Nobody gets news before they confirm from the email; not confirmed within a week: deleted.
+export const newsPeople = pgTable('news_people', {
+  email: varchar('email', { length: 254 }).primaryKey(), // lower case
+  tokenHash: varchar('token_hash', { length: 64 }).notNull().unique(), // the emailed link: says yes, and later no
+  askedAt: timestamp('asked_at', { withTimezone: true }).notNull().defaultNow(),
+  newsAt: timestamp('news_at', { withTimezone: true }), // when they confirmed; null: not yet
+  newsText: varchar('news_text', { length: 200 }).notNull(),
+});
+
 // Links sent by email to log in: once, within half an hour. Only the hash is stored; deleted after a day.
 export const loginLinks = pgTable('login_links', {
   tokenHash: varchar('token_hash', { length: 64 }).primaryKey(),

@@ -28,6 +28,9 @@ export function linkToken() {
   return t;
 }
 export const firstToken = linkToken();
+/** The same for the link that confirms news by email. */
+export const newsToken = location.pathname === '/news' && /^#[\w-]{43}$/.test(location.hash) ? location.hash.slice(1) : '';
+if (newsToken) history.replaceState(null, '', '/news');
 
 export async function api<T>(method: string, url: string, body?: unknown): Promise<{ ok: boolean; status: number; data?: T; error?: string }> {
   const r = await fetch(url, { method, ...(body !== undefined && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }) }).catch(() => null);

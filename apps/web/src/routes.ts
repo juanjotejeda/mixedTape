@@ -7,6 +7,7 @@ const pages: Record<string, string> = {
   '/tapes': 'Your tapes',
   '/login': 'Log in',
   '/signup': 'Create your account',
+  '/news': 'News by email',
   '/account': 'Your account',
   '/admin': 'Admin',
   '/privacy': 'Privacy policy',

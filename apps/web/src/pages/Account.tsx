@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { NEWS, PLAIN } from '@mixedtape/shared';
-import { api, arrived, firstToken, leave, linkToken, setMe, signedNews, signedUp, signingUp, useMe, type Me } from '../account';
+import { api, arrived, firstToken, leave, linkToken, newsToken, setMe, signedNews, signedUp, signingUp, useMe, type Me } from '../account';
 import { Coffee } from '../Footer';
 import { Ic, Mark, Rail } from '../home/Shell';
 import { Cassette } from '../pile/Case';
@@ -90,4 +90,15 @@ export function AccountPage() {
     </div>
     {err && <p className="err" role="alert">{err}</p>}
   </Door>;
+}
+
+/** Opened from the email to someone who asked for news in the footer: one click says yes, and the same link says no later. */
+export function NewsPage() {
+  const [at, setAt] = useState<'ask' | 'on' | 'off'>('ask'), [err, setErr] = useState(newsToken ? '' : 'This link doesn’t work anymore. Ask for a new one at the bottom of any page.'), [busy, setBusy] = useState(false);
+  const say = async (on: boolean) => { setBusy(true); setErr(''); const r = await api('POST', '/api/news/confirm', { token: newsToken, on }); setBusy(false); if (r.ok) setAt(on ? 'on' : 'off'); else setErr(r.error!); };
+  return <Door account title={at === 'on' ? 'You’re on the list' : at === 'off' ? 'No more news' : 'News by email'} says={at === 'on' ? 'Thank you' : 'mymixtape.fun'} by="">
+    {at === 'off' ? <p>We won’t send you any news, and your address is deleted.</p> : at === 'on' ? <p>We’ll email you news about mymixtape.fun now and then. To stop, open the link in our email again.</p>
+      : newsToken && <form onSubmit={(e) => { e.preventDefault(); void say(true); }}><p>Do you want news about mymixtape.fun by email, now and then?</p><Go busy={busy}>Yes, send me news</Go></form>}
+    {err && <p className="err" role="alert">{err}</p>}
+    {newsToken && at !== 'off' && <p className="door-other"><button type="button" className="see" disabled={busy} onClick={() => void say(false)}>{at === 'on' ? 'Turn it off again' : 'No news, delete my address'}</button></p>}</Door>;
 }
