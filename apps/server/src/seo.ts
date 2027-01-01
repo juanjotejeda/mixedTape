@@ -12,7 +12,7 @@ function facts(path: string) {
   if (path === '/') return [org,
     { '@type': 'WebSite', '@id': `${ORIGIN}/#site`, name: 'mymixtape.fun', url: `${ORIGIN}/`, inLanguage: 'en', publisher: { '@id': org['@id'] } },
     { '@type': 'WebApplication', name: 'mymixtape.fun', url: `${ORIGIN}/`, description: ABOUT, applicationCategory: 'MultimediaApplication', operatingSystem: 'Any (web browser)',
-      image: `${ORIGIN}/og.jpg`, isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, featureList: [...HOW_MIX, ...HOW].map(([n]) => n), publisher: { '@id': org['@id'] } }];
+      image: `${ORIGIN}/og.jpg?v=2`, isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, featureList: [...HOW_MIX, ...HOW].map(([n]) => n), publisher: { '@id': org['@id'] } }];
   if (path === '/how-it-works') return [{ '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }];
 }
 
@@ -36,7 +36,7 @@ export function withPage(html: string, path: string, mixes: Mix[] = []) {
     <link rel="canonical" href="${url}">
     <meta property="og:title" content="${esc(title.replace(' | mymixtape.fun', ''))}">
     <meta property="og:description" content="${esc(description)}">
-    <meta property="og:image" content="${ORIGIN}/og.jpg">
+    <meta property="og:image" content="${ORIGIN}/og.jpg?v=2">
     <meta property="og:site_name" content="mymixtape.fun">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:alt" content="A red cassette in a tape deck, next to the mymixtape.fun logo">
