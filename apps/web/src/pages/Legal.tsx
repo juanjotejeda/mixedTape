@@ -83,6 +83,8 @@ export const PrivacyPage = () => (
     <p>If you send a wish on the Wishes page, we store your first name (if you give one), what you wrote, the device you picked and the time,
       to plan new features. Legal basis: our legitimate interest in improving mymixtape.fun (Art. 6(1)(f) GDPR). Email us to delete yours.</p>
 
+    <h2>Free videos for artists</h2>
+    <p>On the page for artists, your browser makes the video on your own device. Your song file, what you type and the finished video aren’t sent to us. We only count how many videos were made for a song, and how often a link from a video was opened, without storing who it was.</p>
     <h2>Artists we write to</h2>
     <p>If we like a song, we may make a tape for its artist and ask whether we can use a short part of it in a video about mymixtape.fun. We then keep which song it is, why we like it, when we wrote, and the artist’s answer with its date and where it came from. Legal basis: our legitimate interest in asking and in being able to prove a permission (Art. 6(1)(f) GDPR).
       After a no, or without an answer, we delete all of it after six months, except the song’s Audius number, so we don’t ask again. We keep a yes for as long as we use the song and may need to prove it. Artists can object at any time by writing to us.</p>

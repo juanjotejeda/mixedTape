@@ -68,7 +68,7 @@ export function useArtist(id?: string) {
 }
 
 /** One more for the admin's numbers: a song played, a 30-second listen, a like (`off`: taken back). Only what, never who. */
-export const tally = (what: 'song' | 'preview' | 'like' | 'artist', id: string, off = false) => void fetch('/api/tally', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ what, id, off }), keepalive: true }).catch(() => {});
+export const tally = (what: 'song' | 'preview' | 'like' | 'artist' | 'clip' | 'visit', id: string, off = false) => void fetch('/api/tally', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ what, id, off }), keepalive: true }).catch(() => {});
 
 const LIKES = 'mt-likes';
 export function readLikes(raw: string | null): string[] {

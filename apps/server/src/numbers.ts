@@ -88,7 +88,7 @@ export async function numbers(db: Db, days: number) {
 }
 
 /** What people do that no tape remembers: play a song, take a 30-second listen, like a song or an artist. A number per day and Audius id, never who. */
-export const TALLY = ['song', 'preview', 'like', 'artist'] as const;
+export const TALLY = ['song', 'preview', 'like', 'artist', 'clip', 'visit'] as const; // clip: an artist made a video of this song; visit: someone came from one
 export async function tally(db: Db, what: (typeof TALLY)[number], id: string, n: 1 | -1) {
   await db.insert(tallies).values({ day: today(), what, id, n }).onConflictDoUpdate({ target: [tallies.what, tallies.day, tallies.id], set: { n: sql`${tallies.n} + ${n}` } });
 }

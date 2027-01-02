@@ -85,6 +85,10 @@ export function Listen() {
   // ---- The player ----
   const [picked, setPicked] = useState<Now>();
   const [top, setTop] = useState<Now>(); // sending a song, or your tapes: the first of the list waits in the player
+  // A link from an artist's video: that song waits in the player. Counted once, and never by who.
+  const [asked] = useState(() => (loc.artist && /^\w{1,32}$/.exec(new URLSearchParams(location.search).get('song') ?? '')?.[0]) || undefined), wanted = useTracks(useMemo(() => (asked ? [asked] : NONE), [asked])).songs[0];
+  useEffect(() => { if (wanted) setPicked((was) => was ?? ofSong(wanted)); }, [wanted]);
+  useEffect(() => { const q = new URLSearchParams(location.search); if (asked && q.get('v')) { tally('visit', asked); q.delete('v'); history.replaceState(history.state, '', `${location.pathname}?${q}`); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const now = picked ?? (loc.send || loc.mine ? top : today[0] && ofMix(today[0]));
   const tape = useTracks(now?.ids ?? NONE), songs = tape.songs.filter((t) => !!t);
   const [at, setAt] = useState<string>();
@@ -432,7 +436,7 @@ function ArtistPage({ id, mixes, find, make, p, playSong, nowSong, children }: {
       <div className="who">
         <Pic className="pic" src={pic} mirrors={u?.profile_picture?.mirrors} none={got ? undefined : NOTHING} />
         <div className="name"><h1>{name ?? (got ? 'This artist' : '\u00a0')}</h1><p>{[u?.location?.trim(), on.length > 0 && `On ${on.length} ${on.length === 1 ? 'mixtape' : 'mixtapes'} here`].filter(Boolean).join('. ') || '\u00a0'}</p></div>
-        <div className="acts"><button type="button" className="like" aria-pressed={liked} onClick={() => p.flip(id)}><Ic n="heart" s={20} />{liked ? 'Liked' : 'Like'}</button>{help && <Pill href={help.href} target="_blank" rel="noopener nofollow">{help.text}</Pill>}</div>
+        <div className="acts"><button type="button" className="like" aria-pressed={liked} onClick={() => p.flip(id)}><Ic n="heart" s={20} />{liked ? 'Liked' : 'Like'}</button><a className="soft" href={`/artists?artist=${id}`}>Is this you? Get a free video</a>{help && <Pill href={help.href} target="_blank" rel="noopener nofollow">{help.text}</Pill>}</div>
       </div>
       {got && !u && <p className="hm-say">Audius didn’t answer, so this artist’s details are missing right now. Try again in a moment.</p>}
       <div className="hm-two">

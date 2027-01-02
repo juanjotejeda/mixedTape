@@ -35,7 +35,7 @@ describe('admin', () => {
     for (const type of ['opened', 'opened', 'played']) await a.inject({ method: 'POST', url: `/api/tapes/${id}/events`, payload: { type } });
     await a.inject({ method: 'POST', url: '/api/tapes', payload: { ...tape, words: 'Our secret', replyTo: id } });
     const say = (payload: object) => a.inject({ method: 'POST', url: '/api/tally', payload });
-    for (const p of [{ what: 'song', id: 'QVkPv' }, { what: 'song', id: 'QVkPv' }, { what: 'like', id: 'QVkPv' }, { what: 'like', id: 'zzz' }, { what: 'like', id: 'zzz', off: true }, { what: 'artist', id: 'bob' }]) expect((await say(p)).statusCode).toBe(204);
+    for (const p of [{ what: 'song', id: 'QVkPv' }, { what: 'song', id: 'QVkPv' }, { what: 'like', id: 'QVkPv' }, { what: 'like', id: 'zzz' }, { what: 'like', id: 'zzz', off: true }, { what: 'artist', id: 'bob' }, { what: 'clip', id: 'QVkPv' }, { what: 'visit', id: 'QVkPv' }]) expect((await say(p)).statusCode).toBe(204);
     for (const p of [{ what: 'secret', id: 'a' }, { what: 'song', id: 'a b' }, { what: 'song' }]) expect((await say(p)).statusCode).toBe(400);
     const r = await get(), today = new Date().toISOString().slice(0, 10);
     expect(r.series.songsSent.days).toHaveLength(28);
