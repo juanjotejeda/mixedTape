@@ -8,6 +8,7 @@ import logo from '../logo.svg';
 import { NO_COVER, type Track } from '../pile/audius';
 import { useTracks } from '../pile/mix';
 import { ago, Bars, Card, Columns, date, Meter, nice, share, Sheet, Tile, Tiles, type Col, type Pair, type Series } from './charts';
+import { Promotion, todosOf, type Promo } from './Promo';
 import './admin.css';
 
 type Call = (method: string, url: string, body?: unknown) => Promise<unknown>;
@@ -32,13 +33,13 @@ type GoneTape = { id: string; title: string; by: string; public: boolean; songs:
 const KEY = 'mt-admin'; // the password, kept for this browser tab only
 // The sections: address, name, icon, and whether the days can be chosen there.
 const SECTIONS = [
-  ['overview', 'Overview', ICONS.home, true], ['people', 'People', ICONS.user, true], ['tapes', 'Mixtapes', ICONS.tape, true], ['songs', 'Music', 'mix', true],
+  ['overview', 'Overview', ICONS.home, true], ['promotion', 'Promotion', 'M4 10v4h3l8 4V6l-8 4zM18 9.500c1.200 1.500 1.200 3.500 0 5M7.500 14.500l1.500 5h2.500l-1.200-4', false], ['people', 'People', ICONS.user, true], ['tapes', 'Mixtapes', ICONS.tape, true], ['songs', 'Music', 'mix', true],
   ['visitors', 'Visitors', ICONS.globe, true], ['homepage', 'Homepage', 'M12 4l2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z', false],
   ['inbox', 'Inbox', 'M5 5.500h14a1.500 1.500 0 0 1 1.500 1.500v10a1.500 1.500 0 0 1-1.500 1.500H5A1.500 1.500 0 0 1 3.500 17V7A1.500 1.500 0 0 1 5 5.500zM4 7l8 6 8-6', false], ['health', 'Health', 'M3 12h4l2.500-6 5 12 2.500-6h4', false],
 ] as const;
 type At = (typeof SECTIONS)[number][0];
 const OLD: Record<string, At> = { usage: 'overview', marketing: 'visitors', mixes: 'homepage' }; // addresses from before
-const where = (): At => { const h = location.hash.slice(1); return SECTIONS.find(([k]) => k === h)?.[0] ?? OLD[h] ?? 'overview'; };
+const where = (): At => { const h = location.hash.slice(1).split('/')[0]; return SECTIONS.find(([k]) => k === h)?.[0] ?? OLD[h] ?? 'overview'; };
 const Icon = ({ d }: { d: string }) => d === 'mix' ? <Ic n="mix" /> : <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.700" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 const Out = ({ href, children }: { href: string; children: ReactNode }) => <a className="ad-link" href={href} target="_blank" rel="noopener">{children}</a>;
 
@@ -49,7 +50,7 @@ const BROWSERS: Record<string, string> = { crios: 'Chrome on iPhone', ios: 'Safa
 
 export function AdminPage() {
   const [pw, setPw] = useState(() => sessionStorage.getItem(KEY) ?? ''), [days, setDays] = useState(28), [at, setAt] = useState(where);
-  const [got, setGot] = useState<Numbers | null>(null), [visits, setVisits] = useState<Visits | null>(null), [reports, setReports] = useState<Report[]>([]), [wishes, setWishes] = useState<Wish[]>([]), [gone, setGone] = useState<GoneTape[]>([]), [messages, setMessages] = useState<Message[]>([]);
+  const [got, setGot] = useState<Numbers | null>(null), [visits, setVisits] = useState<Visits | null>(null), [reports, setReports] = useState<Report[]>([]), [wishes, setWishes] = useState<Wish[]>([]), [gone, setGone] = useState<GoneTape[]>([]), [messages, setMessages] = useState<Message[]>([]), [promo, setPromo] = useState<Promo | null>(null);
   const [busy, setBusy] = useState(false), [err, setErr] = useState('');
   useEffect(() => { const turn = () => { setAt(where()); scrollTo(0, 0); }; addEventListener('hashchange', turn); return () => removeEventListener('hashchange', turn); }, []);
 
@@ -66,27 +67,29 @@ export function AdminPage() {
     const s = await call('GET', `/api/admin/numbers?days=${span}`) as Numbers | null;
     if (s) {
       sessionStorage.setItem(KEY, pw); setGot(s); setDays(span);
-      const [v, r, w, g, m] = await Promise.all(['visits?days=' + span, 'reports', 'wishes', 'gone', 'messages'].map((p) => call('GET', `/api/admin/${p}`)));
-      setVisits(v as Visits | null); setReports((r ?? []) as Report[]); setWishes((w ?? []) as Wish[]); setGone((g ?? []) as GoneTape[]); setMessages((m ?? []) as Message[]);
+      const [v, r, w, g, m, p] = await Promise.all(['visits?days=' + span, 'reports', 'wishes', 'gone', 'messages', 'promo'].map((p) => call('GET', `/api/admin/${p}`)));
+      setVisits(v as Visits | null); setReports((r ?? []) as Report[]); setWishes((w ?? []) as Wish[]); setGone((g ?? []) as GoneTape[]); setMessages((m ?? []) as Message[]); setPromo(p as Promo | null);
     }
     setBusy(false);
   };
   useEffect(() => { if (pw) void load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const act = async (method: string, url: string, ask?: string) => { if (ask && !confirm(ask)) return false; const ok = await call(method, url); if (ok) void load(); return !!ok; };
 
+  const promote = async (method: string, url: string, body?: unknown) => { if (!(await call(method, url, body))) return false; setPromo(await call('GET', '/api/admin/promo') as Promo | null); return true; };
+
   if (!got) return <div className="hm ad-door"><form onSubmit={(e) => { e.preventDefault(); void load(); }}>
     <img src={logo} alt="mymixtape.fun" /><h1>Admin</h1>
     <label>Password<input type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} required /></label>
     <p className="err" role="alert">{err}</p><button className="ad-go" disabled={busy}>{busy ? 'Opening…' : 'Open'}</button></form></div>;
 
-  const todo = got.health.reports + got.health.messages, [, name, , span] = SECTIONS.find(([k]) => k === at)!;
+  const todo: Partial<Record<At, number>> = { inbox: got.health.reports + got.health.messages, promotion: todosOf(promo).length }, [, name, , span] = SECTIONS.find(([k]) => k === at)!;
   return <div className="hm ad">
     <nav className="ad-rail" aria-label="Admin"><a className="mark" href="/" aria-label="mymixtape.fun, to the site"><img src={logo} alt="" /></a>
-      {SECTIONS.map(([k, n, d]) => <a key={k} href={`#${k}`} aria-label={n} aria-current={k === at ? 'page' : undefined}><Icon d={d} /><span>{n}</span>{k === 'inbox' && todo > 0 && <em aria-label={`${todo} to look at`}>{todo}</em>}</a>)}
+      {SECTIONS.map(([k, n, d]) => <a key={k} href={`#${k}`} aria-label={n} aria-current={k === at ? 'page' : undefined}><Icon d={d} /><span>{n}</span>{!!todo[k] && <em aria-label={`${todo[k]} to look at`}>{todo[k]}</em>}</a>)}
       <button type="button" aria-label="Log out" onClick={() => { sessionStorage.removeItem(KEY); location.reload(); }}><Icon d="M13.500 4H6.500a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h7M11 12h9.500M17 8.500l3.500 3.500-3.500 3.500" /><span>Log out</span></button></nav>
     <main className="ad-main" aria-busy={busy}>
       <header className="ad-top"><h1>{name}</h1>{span && <div className="ad-days" role="group" aria-label="Which days">{[7, 28, 90].map((d) => <button key={d} type="button" aria-pressed={d === days} disabled={busy} onClick={() => void load(d)}>{d} days</button>)}</div>}</header>
-      {at === 'overview' ? <Overview got={got} visits={visits} /> : at === 'people' ? <People got={got} /> : at === 'tapes' ? <Tapes got={got} /> : at === 'songs' ? <Songs got={got} /> : at === 'visitors' ? <Visitors v={visits} days={days} />
+      {at === 'overview' ? <Overview got={got} visits={visits} /> : at === 'promotion' ? <Promotion promo={promo} act={promote} /> : at === 'people' ? <People got={got} /> : at === 'tapes' ? <Tapes got={got} /> : at === 'songs' ? <Songs got={got} /> : at === 'visitors' ? <Visitors v={visits} days={days} />
         : at === 'homepage' ? <Mixes call={call} /> : at === 'inbox' ? <Inbox messages={messages} reports={reports} wishes={wishes} act={act} pw={pw} fail={setErr} /> : <Health got={got} gone={gone} />}
     </main>
     {err && <p className="hm-toast" role="alert"><span>{err}</span></p>}

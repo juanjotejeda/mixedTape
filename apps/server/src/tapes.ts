@@ -43,7 +43,7 @@ async function publicTape(db: Db, id: string, own = false) {
   if (!t || t.status !== 'finished') return null;
   const all = !t.isPublic || own;
   const msgs = all ? (await db.select({ id: voices.id, secs: voices.secs, after: voices.after }).from(voices).where(and(eq(voices.tapeId, id), or(voices.keep, gt(voices.createdAt, fresh())))).orderBy(voices.after, voices.seq)).map((v) => ({ ...v, secs: Math.round(v.secs * 10) / 10 })) : [];
-  return { voice: msgs[0]?.secs ?? null, voices: msgs, id: t.id, trackId: t.trackId, tracks: t.tracks, public: t.isPublic, sleeve: t.sleeve, shell: t.shell, words: t.words, note: all ? t.note : '', label: t.label, hue: t.hue, clear: t.clear, sticker: t.sticker, style: t.style, decor: t.decor, fromName: t.fromName, toName: all ? t.toName : '', madeBy: t.madeBy, played: t.firstPlayedAt !== null };
+  return { voice: msgs[0]?.secs ?? null, voices: msgs, id: t.id, trackId: t.trackId, tracks: t.tracks, public: t.isPublic, sleeve: t.sleeve, shell: t.shell, words: t.words, note: all ? t.note : '', label: t.label, hue: t.hue, clear: t.clear, sticker: t.sticker, style: t.style, decor: t.decor, fromName: t.fromName, toName: all ? t.toName : '', madeBy: t.madeBy, played: t.firstPlayedAt !== null, ...(t.forArtist && { forArtist: true }) };
 }
 
 export async function tapeRoutes(app: FastifyInstance, { db, mail, check, indexHtml }: { db: Db; mail: Mailing; check?: ReturnType<typeof budget>; indexHtml?: string }) {
