@@ -16,6 +16,13 @@ export const CLIPS = [
   { id: 'tiktok-youtube', name: 'TikTok and YouTube', hook: 'You have never heard this song' },
   { id: 'instagram', name: 'Instagram', hook: 'Send this to the friend who always asks what you are listening to' },
 ] as const;
+/** What an artist can open their own video with. */
+export const LINES = ['You have never heard this song', 'I put my song on a cassette', 'Send this to the friend who always asks what you are listening to'] as const;
+export type Look = 'dark' | 'light' | 'colour';
+export const LOOKS: [Look, string][] = [['dark', 'Dark'], ['light', 'Light'], ['colour', 'Colour']];
+/** The room round the player: its middle and edge, the words, the city, the last line. */
+const roomOf = (look: Look, hue: number) => look === 'light' ? { mid: '#fff', edge: '#d4d4d4', text: '#1a1a1a', soft: '#555', end: '#ff4400' }
+  : look === 'colour' ? { mid: `hsl(${hue} 50% 34%)`, edge: `hsl(${hue} 55% 15%)`, text: '#fff', soft: '#ffffffc9', end: '#fff' } : { mid: '#3a3a3b', edge: '#161617', text: '#fff', soft: '#c9c9c9', end: '#ff4400' };
 export const W = 1080, H = 1920, LEN = 15, SONG = 10.9; // SONG: how much of the file is heard, in seconds
 const LAND = 0.95, PLAY = 1.75, MUSIC = 2, STOP = 12.15, LIFT = 12.55; // the tape sits, play goes down, the music starts, stop goes down, the tape leaves
 
@@ -63,7 +70,8 @@ let loaded: ReturnType<typeof parts> | undefined;
 const fonts = (w: Words) => Promise.all([`700 32px Doto`, `92px "Indie Flower"`, '400 56px Inter', '500 92px Inter'].map((f) => document.fonts.load(f, `Aa${w.artist}${w.title}${w.city}`)));
 
 /** Everything that stays the same is drawn once; gives back the drawing of one moment. */
-export async function painter(w: Words, hue: number) {
+export async function painter(w: Words, hue: number, look: Look = 'dark') {
+  const room = roomOf(look, hue);
   loaded ??= parts(); loaded.catch(() => { loaded = undefined; });
   const [[deck, down, inside, hub, drive, shell, label]] = await Promise.all([loaded, fonts(w)]);
   const artist = w.artist.trim(), title = w.title.trim(), city = w.city.trim();
@@ -76,17 +84,17 @@ export async function painter(w: Words, hue: number) {
   bx.scale(DENSE, DENSE); bx.translate(EDGE, EDGE); bx.shadowColor = '#000a'; bx.shadowBlur = 50 * DENSE; bx.shadowOffsetY = 24 * DENSE; bx.drawImage(deck, 0, 0, DW, DH); bx.shadowColor = 'transparent';
   for (const k of [FF, STOPKEY, PLAYKEY]) icon(bx, k, '#141414');
   const [back, kx] = sheet(W, H), glow = kx.createRadialGradient(540, 950, 100, 540, 950, 1100);
-  glow.addColorStop(0, '#3a3a3b'); glow.addColorStop(1, '#161617'); kx.fillStyle = glow; kx.fillRect(0, 0, W, H);
-  const [shade, sx] = sheet(W, 520), dark = sx.createLinearGradient(0, 0, 0, 520); // keeps the words readable while the tape falls behind them
-  dark.addColorStop(0, '#161617ee'); dark.addColorStop(0.72, '#161617aa'); dark.addColorStop(1, '#16161700'); sx.fillStyle = dark; sx.fillRect(0, 0, W, 520);
+  glow.addColorStop(0, room.mid); glow.addColorStop(1, room.edge); kx.fillStyle = glow; kx.fillRect(0, 0, W, H);
+  const [shade, sx] = sheet(W, 520), fade = sx.createLinearGradient(0, 0, 0, 520); // the room again, over the falling tape, so the words stay readable
+  sx.drawImage(back, 0, 0); fade.addColorStop(0, '#000e'); fade.addColorStop(0.72, '#000a'); fade.addColorStop(1, '#0000'); sx.globalCompositeOperation = 'destination-in'; sx.fillStyle = fade; sx.fillRect(0, 0, W, 520);
 
   type Line = { text: string; size: number; weight: number; colour: string };
   const [, ruler] = sheet(1, 1), wide = (weight: number) => (s: string) => { ruler.font = `${weight} 100px Inter`; return ruler.measureText(s).width / 100; };
   const lines = (text: string, big: number, two: number, weight: number, colour: string): Line[] => { const f = fit(text, big, two, 940, wide(weight)); return f.lines.map((l) => ({ text: l, size: f.size, weight, colour })); };
-  const about = [...lines(artist, 92, 68, 500, '#fff'), ...lines(title, 56, 44, 400, '#fff'), ...(city ? lines(city, 44, 30, 400, '#c9c9c9') : [])];
-  const end: Line[] = [{ text: 'Full song on', size: 64, weight: 400, colour: '#fff' }, { text: 'mymixtape.fun', size: 108, weight: 500, colour: '#ff4400' }];
+  const about = [...lines(artist, 92, 68, 500, room.text), ...lines(title, 56, 44, 400, room.text), ...(city ? lines(city, 44, 30, 400, room.soft) : [])];
+  const end: Line[] = [{ text: 'Full song on', size: 64, weight: 400, colour: room.text }, { text: 'mymixtape.fun', size: 108, weight: 500, colour: room.end }];
   const hooks = new Map<string, Line[]>();
-  const hookOf = (hook: string) => { if (!hooks.has(hook)) { const long = hook.length > 40, size = long ? 68 : 88; hooks.set(hook, wrap(hook, (long ? 900 : 800) / size, wide(500)).map((text) => ({ text, size, weight: 500, colour: '#fff' }))); } return hooks.get(hook)!; };
+  const hookOf = (hook: string) => { if (!hooks.has(hook)) { const long = hook.length > 40, size = long ? 68 : 88; hooks.set(hook, wrap(hook, (long ? 900 : 800) / size, wide(500)).map((text) => ({ text, size, weight: 500, colour: room.text }))); } return hooks.get(hook)!; };
   const say = (g: CanvasRenderingContext2D, ls: Line[], alpha: number, dy = 0) => {
     if (alpha <= 0) return;
     let y = 292 - ls.reduce((n, l) => n + l.size * 1.18, 0) / 2 + dy; // always round the middle of the free room above the player

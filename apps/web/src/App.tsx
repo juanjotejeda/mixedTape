@@ -19,6 +19,7 @@ const PrivacyPage = lazy(() => import('./pages/Legal').then((m) => ({ default: m
 const TermsPage = lazy(() => import('./pages/Legal').then((m) => ({ default: m.TermsPage })));
 const ImprintPage = lazy(() => import('./pages/Legal').then((m) => ({ default: m.ImprintPage })));
 const MakeTape = lazy(() => import('./home/MakeTape').then((m) => ({ default: m.MakeTape })));
+const ArtistsPage = lazy(() => import('./pages/Artists').then((m) => ({ default: m.ArtistsPage })));
 const WishesPage = lazy(() => import('./pages/Wishes').then((m) => ({ default: m.WishesPage })));
 
 /** Making a mixtape needs an account (docs/prd); picking and sending one song doesn't. */
@@ -47,7 +48,7 @@ export function App() {
   if (/^\/(make|sent)\/?$/.test(location.pathname)) { location.replace('/songs?send=1'); return null; } // pages that are gone
   const body = {
     tape: <TapePage id={page.tapeId!} />, '/login': <LoginPage />, '/signup': <LoginPage create />, '/account': <AccountPage />, '/news': <NewsPage />,
-    '/privacy': <PrivacyPage />, '/terms': <TermsPage />, '/imprint': <ImprintPage />, '/wishes': <WishesPage />, '/how-it-works': <HowPage />,
+    '/privacy': <PrivacyPage />, '/terms': <TermsPage />, '/imprint': <ImprintPage />, '/wishes': <WishesPage />, '/artists': <ArtistsPage />, '/how-it-works': <HowPage />,
   }[page.name] ?? <Info title="There’s nothing here" says="Nothing on this one" hue={24}><p className="info-lead">This page doesn’t exist, or it moved.</p><div className="door-acts"><Pill href="/">Go to the homepage</Pill></div></Info>;
   return (
     <>

@@ -290,6 +290,7 @@ body:has(.hm){background:#fff}
 .hm-art .name{flex:1 1 260px;min-width:0;padding-bottom:8px}
 .hm-art h1{margin:0;color:inherit;font-size:clamp(36px,4vw,56px);font-weight:300;line-height:1.1;letter-spacing:-.03em;overflow-wrap:anywhere}
 .hm-art .name p{margin:6px 0 0;line-height:24px;color:#636363}
+.hm .hm-art .acts .soft{height:48px;border-radius:24px}
 .hm-art .acts{display:flex;flex-wrap:wrap;gap:12px;padding-bottom:8px}
 .hm .like{display:flex;align-items:center;gap:8px;height:48px;padding:0 20px;border:0;border-radius:24px;background:#f3f3f3}
 .hm .like:hover{background:#e4e4e4}
