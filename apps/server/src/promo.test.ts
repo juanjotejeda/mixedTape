@@ -60,6 +60,18 @@ describe('promotion', () => {
     expect((await song('free')).clip).toBe(true);
   });
 
+  it('asks again right before a video, and remembers where the music starts', async () => {
+    const clip = async (id: string, p: object) => (await call('PUT', `/${id}/clip`, p)).statusCode;
+    expect(await clip('aaa', { start: 30, made: false })).toBe(409); // the yes was taken back
+    expect(await clip('zzz', { start: 30, made: false })).toBe(404);
+    expect(await clip('free', { start: -1, made: false })).toBe(400);
+    expect(await clip('free', { start: 42, made: false })).toBe(204);
+    expect(await song('free')).toMatchObject({ startAt: 42, clipAt: null });
+    expect(await clip('free', { start: 42, made: true })).toBe(204);
+    expect((await song('free')).clipAt).toBeTruthy();
+    expect((await app.inject({ method: 'PUT', url: '/api/admin/promo/free/clip', payload: { start: 1, made: false } })).statusCode).toBe(401);
+  });
+
   it('closes a song after a week without an answer', () => {
     const now = Date.now(), s = { state: 'sent' as const, free: false, sentAt: new Date(now - 6 * DAY) };
     expect(stateOf(s, none, now)).toBe('sent');

@@ -1,13 +1,16 @@
 // Promotion: pick a song, send its artist a tape, keep what they answered. Titles, names and licenses come live from Audius, never from our database.
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Pic } from '../home/Listen';
 import { anyPile, getJSON, newList, NO_COVER, store, streamUrl, urlFor, type Track } from '../pile/audius';
+import { photoHue } from '../pile/Case';
 import { useTracks } from '../pile/mix';
 import { Card } from './charts';
 import { isCopy, isFree, messages, profileOf } from './outreach';
 
+const Clip = lazy(() => import('./Clip'));
+
 type Said = { reply: string; channel: string; day: string; owns: boolean; nobodyElse: boolean; claim: boolean; file: boolean };
-export type PromoSong = { trackId: string; why: string; free: boolean; checkedAt: string | null; state: 'picked' | 'sent' | 'silent' | 'yes' | 'no'; tapeId: string | null; sentAt: string | null; createdAt: string; said: Said; clip: boolean };
+export type PromoSong = { trackId: string; why: string; free: boolean; checkedAt: string | null; state: 'picked' | 'sent' | 'silent' | 'yes' | 'no'; tapeId: string | null; sentAt: string | null; createdAt: string; said: Said; clip: boolean; startAt: number; clipAt: string | null };
 export type Promo = { songs: PromoSong[]; known: string[]; ideas: string[] };
 type Act = (method: string, url: string, body?: unknown) => Promise<boolean>;
 const WEEK = 5; // tapes to send a week
@@ -17,12 +20,12 @@ type Todo = { song?: PromoSong; what: string; text?: 'first' | 'second' | 'file'
 /** What waits for us, the nearest to done first. */
 export function todosOf(p: Promo | null): Todo[] {
   if (!p) return [];
-  const all = p.songs.flatMap((song): Todo[] => song.state === 'yes' && !song.free && !confirmed(song.said) ? [{ song, what: 'Ask for the three confirmations', text: 'second' }]
+  const all = p.songs.flatMap((song): Todo[] => song.clip ? (song.clipAt ? [] : [{ song, what: 'Make the video' }]) : song.state === 'yes' && !song.free && !confirmed(song.said) ? [{ song, what: 'Ask for the three confirmations', text: 'second' }]
     : song.state === 'yes' && !song.said.file ? [{ song, what: 'Ask for the song file', text: 'file' }] : song.state === 'picked' ? [{ song, what: 'Send the tape', text: 'first' }] : []);
   const fresh = p.songs.filter((s) => Date.now() - Date.parse(s.createdAt) < 7 * 864e5).length;
   return fresh < WEEK ? [...all, { what: fresh ? `Pick songs for this week, ${fresh} of ${WEEK} so far` : 'Pick songs for this week' }] : all;
 }
-const status = (s: PromoSong) => s.clip ? 'Ready for the clip' : s.state === 'picked' ? 'Tape made, not sent yet' : s.state === 'sent' ? 'Sent, waiting for an answer' : s.state === 'silent' ? 'No answer, closed' : s.state === 'no' ? 'No, closed'
+const status = (s: PromoSong) => s.clip ? (s.clipAt ? 'Video made' : 'Ready for the video') : s.state === 'picked' ? 'Tape made, not sent yet' : s.state === 'sent' ? 'Sent, waiting for an answer' : s.state === 'silent' ? 'No answer, closed' : s.state === 'no' ? 'No, closed'
   : !s.free && !confirmed(s.said) ? 'Yes, confirmations missing' : 'Yes, song file missing';
 
 /** One song plays at a time. */
@@ -104,7 +107,8 @@ function One({ s, t, wait, act }: { s: PromoSong; t?: Track; wait: boolean; act:
       {yes === 'yes' && !s.free && <fieldset><legend>What the artist confirmed</legend>{say(second)}<Copy text={second}>Copy this message</Copy>{tick('owns', 'They own the song and the recording')}{tick('nobodyElse', 'Nobody else has to agree, like a co-writer, a label or GEMA')}{tick('claim', 'They release a YouTube claim on the video')}</fieldset>}
       {yes !== 'no' && (yes || s.free) && <fieldset><legend>The song file</legend>{!a.file && <>{say(file)}<Copy text={file}>Copy this reminder</Copy></>}{tick('file', 'Song file received')}<p className="ad-dim">Keep the file on your phone or computer. It isn’t uploaded here.</p></fieldset>}
       <div className="pr-row"><button className="ad-btn go" disabled={busy}>Save</button><span role="status">{saved && 'Saved'}</span></div></form></Card>
-    <Card wide title="5. The clip">{s.clip ? <p>Everything is in: this song may get a clip. The clip page comes in Part 2.</p> : <p className="ad-dim">{s.free ? 'Needs the song file first.' : 'Needs a yes, the three confirmations and the song file first.'}</p>}</Card>
+    <Card wide title="5. The video" note={s.clip ? '15 seconds with the artist’s song, made in your browser. One for TikTok and YouTube, one for Instagram.' : undefined}>{s.clip ? wait ? <p className="ad-dim">Loading…</p>
+      : <Suspense fallback={<p className="ad-dim">Loading…</p>}><Clip first={{ artist: t?.artist ?? '', title: t?.title ?? '', city: '' }} hue={photoHue(t?.art)} from={s.startAt} free={s.free} allow={(start) => act('PUT', `${url}/clip`, { start, made: false })} done={(start) => void act('PUT', `${url}/clip`, { start, made: true })} /></Suspense> : <p className="ad-dim">{s.free ? 'Needs the song file first.' : 'Needs a yes, the three confirmations and the song file first.'}</p>}</Card>
     <p className="ad-wide"><button type="button" className="ad-btn" onClick={() => void remove()}>Remove this song</button></p>
   </div>;
 }
