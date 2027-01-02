@@ -21,6 +21,14 @@ export const signingUp = (nickname: string, news: boolean) => keep('mt-signup', 
 export const signedNews = () => kept<{ news?: boolean }>('mt-signup')?.news === true;
 export const signedUp = () => { const n = kept<{ nickname?: string }>('mt-signup')?.nickname; return typeof n === 'string' ? n : ''; };
 
+/** The secret in the link that takes an artist's yes back. Out of the address at once, like the log-in link below. */
+export const stopId = (() => {
+  if (location.pathname !== '/artists') return;
+  const id = /^[\w-]{20,32}$/.exec(new URLSearchParams(location.search).get('stop') ?? '')?.[0];
+  if (id) history.replaceState(null, '', '/artists');
+  return id;
+})();
+
 /** The secret part of a log-in link. Taken out of the address before anything else on the page can see it. */
 export function linkToken() {
   const t = location.pathname === '/login' && /^#[\w-]{43}$/.test(location.hash) ? location.hash.slice(1) : '';

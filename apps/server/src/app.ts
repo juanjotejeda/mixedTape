@@ -13,6 +13,7 @@ import { anyPile, ORIGIN, PAGES, urlFor } from '@mixedtape/shared';
 import { llms, robots, sitemap, withPage } from './seo';
 import { publicMixes } from './tapes';
 import { readIndex, tapeRoutes } from './tapes';
+import { clipRoutes, type Ask } from './clips';
 
 const webDist = fileURLToPath(new URL('../../web/dist', import.meta.url));
 
@@ -22,8 +23,8 @@ export function withStart(html: string, key: string) {
   return html.replace('<head>', () => `<head>\n    <meta name="start" content="${esc(key)}">${key && `\n    <link rel="preload" as="fetch" crossorigin="anonymous" href="${esc(urlFor(key))}">`}`);
 }
 
-type Options = { logger?: boolean; db?: Db; adminPassword?: string; sitePassword?: string; mail?: Mailing; audiusUsage?: typeof audiusUsage };
-export function buildApp({ logger = false, db, adminPassword, sitePassword, mail = { site: ORIGIN }, audiusUsage: usage }: Options = {}) {
+type Options = { logger?: boolean; db?: Db; adminPassword?: string; sitePassword?: string; mail?: Mailing; audiusUsage?: typeof audiusUsage; ask?: Ask };
+export function buildApp({ logger = false, db, adminPassword, sitePassword, mail = { site: ORIGIN }, audiusUsage: usage, ask }: Options = {}) {
   const app = Fastify({ logger, trustProxy: true });
 
   // Staging only (SITE_PASSWORD set): the whole site sits behind the browser's login box and stays out of search engines.
@@ -72,6 +73,7 @@ export function buildApp({ logger = false, db, adminPassword, sitePassword, mail
   app.get('/api/status', async () => ({ locked: (await check()).level === 'locked', back: nextMonth() }));
   if (db) app.register(accountRoutes, { db, mail });
   if (db) app.register(tapeRoutes, { db, mail, check, indexHtml: readIndex(`${webDist}/index.html`) });
+  if (db) app.register(clipRoutes, { db, mail, ask });
   if (db) app.register(adminRoutes, { db, password: adminPassword, check });
 
   // Unbuilt routes answer 501 until their part is done.
@@ -92,15 +94,16 @@ export function buildApp({ logger = false, db, adminPassword, sitePassword, mail
     }); }
     // The home page's link preview: chat apps show it from their own site.
     app.get('/og.jpg', (_req, reply) => reply.header('cross-origin-resource-policy', 'cross-origin').header('cache-control', 'public, max-age=86400').sendFile('og.jpg'));
+    const quiet = (html: string) => html.replace(/<script[^>]*umami[^>]*><\/script>/, ''); // no visit counting where the address holds a secret
     for (const path of Object.keys(PAGES)) if (!(path in start) && !path.includes('?')) {
       const html = withPage(index, path);
-      app.get(path, (_req, reply) => reply.type('text/html').header('cache-control', 'no-cache').send(html));
+      app.get<{ Querystring: { stop?: string } }>(path, (req, reply) => reply.type('text/html').header('cache-control', 'no-cache').send(req.query.stop ? quiet(html) : html)); // stop: an artist's link to take a yes back
     }
     app.get('/robots.txt', (_req, reply) => reply.type('text/plain').send(robots));
     app.get('/sitemap.xml', async (_req, reply) => reply.type('application/xml').send(sitemap(db && (await publicMixes(db)))));
     app.get('/llms.txt', (_req, reply) => reply.type('text/plain; charset=utf-8').send(llms));
     // The web app routes itself: any other path gets index.html, and stays out of search engines. Only the app's own pages are a 200.
-    const unseen = index.replace(/<script[^>]*umami[^>]*><\/script>/, ''); // the log-in link is secret: no visit counting on its page
+    const unseen = quiet(index); // the log-in link is secret
     app.setNotFoundHandler((req, reply) => {
       const path = req.url.split('?')[0].replace(/(.)\/+$/, '$1');
       if (path in PAGES) return reply.redirect(path, 301);

@@ -26,6 +26,14 @@ export const PAGES: Record<string, { title: string; description: string }> = {
   '/imprint': { title: 'Imprint (Impressum) | mymixtape.fun', description: 'Who runs mymixtape.fun and how to contact us.' },
 };
 
+/** What an artist says yes to, so we may post their video. We keep the words with each yes, so changing them here changes only later ones. */
+export const CLIP_YES = [
+  'I own this song and its recording.',
+  'Nobody else has to agree, like a co-writer, a label, GEMA or another collecting society.',
+  'mymixtape.fun may post this video on its Instagram, TikTok and YouTube to promote the site, with my name and a link. I get no payment for it.',
+  'If the song is registered with YouTube Content ID, I release claims on this video.',
+] as const;
+
 export const ABOUT = 'mymixtape.fun is a free website for digital mixtapes: cassettes full of songs by independent artists that your friends have never heard. You play them in a cassette player in your browser. Make your own with up to 120 minutes of songs and your own voice messages, then send it to a friend as a link or share it with everyone. You can also send a single song on a tape. Listening and sending a song need no account; making a mixtape needs a free one. There is no app to install.';
 
 /** Making a mixtape. */

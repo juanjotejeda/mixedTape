@@ -6,6 +6,7 @@ import { photoHue } from '../pile/Case';
 import { useTracks } from '../pile/mix';
 import { Card } from './charts';
 import { isCopy, isFree, messages, profileOf } from './outreach';
+import { Team, type TeamGot } from './Team';
 
 const Clip = lazy(() => import('./Clip'));
 
@@ -13,17 +14,14 @@ type Said = { reply: string; channel: string; day: string; owns: boolean; nobody
 export type PromoSong = { trackId: string; why: string; free: boolean; checkedAt: string | null; state: 'picked' | 'sent' | 'silent' | 'yes' | 'no'; tapeId: string | null; sentAt: string | null; createdAt: string; said: Said; clip: boolean; startAt: number; clipAt: string | null };
 export type Promo = { songs: PromoSong[]; known: string[]; ideas: string[] };
 type Act = (method: string, url: string, body?: unknown) => Promise<boolean>;
-const WEEK = 5; // tapes to send a week
 
 const confirmed = (s: Said) => s.owns && s.nobodyElse && s.claim;
-type Todo = { song?: PromoSong; what: string; text?: 'first' | 'second' | 'file' };
+type Todo = { song: PromoSong; what: string; text?: 'first' | 'second' | 'file' };
 /** What waits for us, the nearest to done first. */
 export function todosOf(p: Promo | null): Todo[] {
   if (!p) return [];
-  const all = p.songs.flatMap((song): Todo[] => song.clip ? (song.clipAt ? [] : [{ song, what: 'Make the video' }]) : song.state === 'yes' && !song.free && !confirmed(song.said) ? [{ song, what: 'Ask for the three confirmations', text: 'second' }]
+  return p.songs.flatMap((song): Todo[] => song.clip ? (song.clipAt ? [] : [{ song, what: 'Make the video' }]) : song.state === 'yes' && !song.free && !confirmed(song.said) ? [{ song, what: 'Ask for the three confirmations', text: 'second' }]
     : song.state === 'yes' && !song.said.file ? [{ song, what: 'Ask for the song file', text: 'file' }] : song.state === 'picked' ? [{ song, what: 'Send the tape', text: 'first' }] : []);
-  const fresh = p.songs.filter((s) => Date.now() - Date.parse(s.createdAt) < 7 * 864e5).length;
-  return fresh < WEEK ? [...all, { what: fresh ? `Pick songs for this week, ${fresh} of ${WEEK} so far` : 'Pick songs for this week' }] : all;
 }
 const status = (s: PromoSong) => s.clip ? (s.clipAt ? 'Video made' : 'Ready for the video') : s.state === 'picked' ? 'Tape made, not sent yet' : s.state === 'sent' ? 'Sent, waiting for an answer' : s.state === 'silent' ? 'No answer, closed' : s.state === 'no' ? 'No, closed'
   : !s.free && !confirmed(s.said) ? 'Yes, confirmations missing' : 'Yes, song file missing';
@@ -49,19 +47,23 @@ const Name = ({ t, wait, children, href }: { t?: Track; wait: boolean; children?
   <span>{href ? <a className="ad-link" href={href}>{t?.title ?? (wait ? 'Loading…' : 'No longer on Audius')}</a> : <b>{t?.title ?? (wait ? 'Loading…' : 'No longer on Audius')}</b>}<small>{t?.artist}{children}</small></span></span>;
 const textFor = (s: PromoSong, t: Track | undefined, which: 'first' | 'second' | 'file') => t && (which !== 'first' || s.tapeId) ? messages({ artist: t.artist, title: t.title, link: `${location.origin}/t/${s.tapeId}`, free: s.free })[which] : undefined;
 
-export function Promotion({ promo, act }: { promo: Promo | null; act: Act }) {
+export function Promotion({ promo, team, act, load }: { promo: Promo | null; team: TeamGot | null; act: Act; load: (url: string) => Promise<Blob | null> }) {
   const open = () => location.hash.split('/')[1] ?? '', [id, setId] = useState(open);
   useEffect(() => { const turn = () => setId(open()); addEventListener('hashchange', turn); return () => removeEventListener('hashchange', turn); }, []);
   const ids = useMemo(() => promo?.songs.map((s) => s.trackId) ?? [], [promo]), known = useTracks(ids), wait = known.state === 'loading';
-  if (!promo) return <p className="ad-dim">Loading…</p>;
+  if (!promo || !team) return <p className="ad-dim">Loading…</p>;
   const of = (s: PromoSong) => store.byId.get(s.trackId), song = promo.songs.find((s) => s.trackId === id);
   if (id) return song ? <One key={id} s={song} t={of(song)} wait={wait} act={act} /> : <p className="ad-dim">This song isn’t here. <a className="ad-link" href="#promotion">All songs</a></p>;
   const todos = todosOf(promo);
   return <div className="ad-grid">
-    <Card wide title="Your tasks">{<ul className="ad-mail">{todos.map(({ song: s, what, text }, i) => <li key={i}><div>{s ? <Name t={of(s)} wait={wait}>{of(s) && ', '}{what.toLowerCase()}</Name> : <b>{what}</b>}</div>
-      <span className="acts">{s && text && <Copy text={textFor(s, of(s), text)}>Copy message</Copy>}<a className="ad-btn" href={s ? `#promotion/${s.trackId}` : '#promotion'} onClick={s ? undefined : (e) => { e.preventDefault(); document.getElementById('ideas')?.scrollIntoView({ behavior: 'smooth' }); }}>{s ? 'Open' : 'Choose songs'}</a></span></li>)}</ul>}{!todos.length && <p className="ad-dim">Nothing right now.</p>}</Card>
+    <Team got={team} act={act} load={load} />
+    <details className="ad-wide pr-more" open={todos.length > 0}><summary>Invite an artist yourself</summary><div className="ad-grid">
+    <p className="ad-wide ad-dim">For a song you love. Pick it, the site makes a tape for its artist, and you send the message from your own account.</p>
+    {todos.length > 0 && <Card wide title="Your next steps"><ul className="ad-mail">{todos.map(({ song: s, what, text }) => <li key={s.trackId}><div><Name t={of(s)} wait={wait}>{of(s) && ', '}{what.toLowerCase()}</Name></div>
+      <span className="acts">{text && <Copy text={textFor(s, of(s), text)}>Copy message</Copy>}<a className="ad-btn" href={`#promotion/${s.trackId}`}>Open</a></span></li>)}</ul></Card>}
     <Card wide title="Songs">{promo.songs.length ? <ul className="ad-mail">{promo.songs.map((s) => <li key={s.trackId} className={s.state === 'no' || s.state === 'silent' ? 'old' : undefined}><div><Name t={of(s)} wait={wait} href={`#promotion/${s.trackId}`} /></div><span className="pr-state">{status(s)}</span><Badge free={s.free} /></li>)}</ul> : <p className="ad-dim">No songs yet. Pick one below.</p>}</Card>
     <Ideas promo={promo} act={act} />
+    </div></details>
   </div>;
 }
 
