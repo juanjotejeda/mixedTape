@@ -13,6 +13,7 @@ const pages: Record<string, string> = {
   '/privacy': 'Privacy policy',
   '/terms': 'Terms',
   '/imprint': 'Imprint (Impressum)',
+  '/artists': 'Free video for your song',
   '/wishes': 'Wishes',
   '/how-it-works': 'How it works',
 };

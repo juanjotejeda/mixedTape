@@ -4,7 +4,7 @@ import { PLAIN } from '@mixedtape/shared';
 import { Cassette } from '../pile/Case';
 import { Mark, Rail, You } from './Shell';
 
-const PAGES = [['How it works', '/how-it-works'], ['Wishes', '/wishes'], ['Privacy', '/privacy'], ['Terms', '/terms'], ['Imprint', '/imprint']] as const;
+const PAGES = [['How it works', '/how-it-works'], ['For artists', '/artists'], ['Wishes', '/wishes'], ['Privacy', '/privacy'], ['Terms', '/terms'], ['Imprint', '/imprint']] as const;
 
 /** `says`: on the display. `hue`: the cassette's colour, one for each page. */
 export function Info({ at, title, says, hue, children }: { at?: (typeof PAGES)[number][1]; title: string; says: string; hue: number; children: ReactNode }) {

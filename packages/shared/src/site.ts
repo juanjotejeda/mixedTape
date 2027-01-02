@@ -19,6 +19,7 @@ export const PAGES: Record<string, { title: string; description: string }> = {
     title: 'How to send a digital mixtape | mymixtape.fun',
     description: 'How mymixtape.fun works: pick a song, record a message, customize your cassette and send the link. Free, on phone and computer.',
   },
+  '/artists': { title: 'Free music video for your song, for TikTok, Reels and Shorts | mymixtape.fun', description: 'For independent artists: get a free 15-second vertical video of your song playing in a real cassette player. Made in your browser, no account needed.' },
   '/wishes': { title: 'Wishes: tell us what to build next | mymixtape.fun', description: 'What should mymixtape.fun do next? Tell us which features you would like to see.' },
   '/privacy': { title: 'Privacy policy | mymixtape.fun', description: 'What mymixtape.fun stores when you make or open a tape, and how to have it deleted. No ads.' },
   '/terms': { title: 'Terms | mymixtape.fun', description: 'The terms for sending a song with mymixtape.fun, a free website.' },
