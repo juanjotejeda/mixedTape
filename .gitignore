@@ -9,3 +9,6 @@ dist
 # iCloud duplicate copies (\"file 2.ts\")
 * [0-9].*
 * [0-9]
+
+# Private plans: this repo is public
+docs/private

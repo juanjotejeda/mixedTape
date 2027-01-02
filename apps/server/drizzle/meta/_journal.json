@@ -134,6 +134,13 @@
       "when": 1798780004000,
       "tag": "0018_news_people",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798880004000,
+      "tag": "0019_promotion",
+      "breakpoints": true
     }
   ]
 }

@@ -76,6 +76,7 @@ export const tapes = pgTable('tapes', {
   toEmail: varchar('to_email', { length: 254 }), // only if emailed; erased 30 days after sending
   emailed: boolean('emailed').notNull().default(false),
   replyTo: varchar('reply_to', { length: 32 }),
+  forArtist: boolean('for_artist').notNull().default(false), // made in the admin for the artist of its song: the page writes their name on the label, live from Audius
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
   firstPlayedAt: timestamp('first_played_at', { withTimezone: true }),
@@ -141,6 +142,30 @@ export const wishes = pgTable('wishes', {
   why: varchar('why', { length: 1000 }).notNull().default(''),
   device: varchar('device', { length: 8 }).notNull().default(''), // phone, computer, both
   at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Songs we'd like to promote (promo.ts). Ids and our own words only: no title, artist name or license text from Audius.
+export const promoSongs = pgTable('promo_songs', {
+  trackId: varchar('track_id', { length: 64 }).primaryKey(),
+  why: varchar('why', { length: 300 }).notNull().default(''), // our reason, also the note on the tape
+  free: boolean('free').notNull().default(false), // free to use (CC BY) when we looked, on checkedAt; else ask first
+  checkedAt: timestamp('checked_at', { withTimezone: true }).defaultNow(),
+  state: varchar('state', { length: 8 }).$type<'picked' | 'sent' | 'yes' | 'no' | 'gone'>().notNull().default('picked'), // gone: everything but the id is deleted, so it isn't suggested again
+  tapeId: varchar('tape_id', { length: 32 }).references(() => tapes.id, { onDelete: 'set null' }),
+  sentAt: timestamp('sent_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+// What the artist answered. The song file itself never comes here, only whether we have it.
+export const promoPermissions = pgTable('promo_permissions', {
+  trackId: varchar('track_id', { length: 64 }).primaryKey().references(() => promoSongs.trackId, { onDelete: 'cascade' }),
+  reply: varchar('reply', { length: 4000 }).notNull().default(''),
+  channel: varchar('channel', { length: 40 }).notNull().default(''),
+  day: varchar('day', { length: 10 }).notNull().default(''), // 2027-01-08
+  owns: boolean('owns').notNull().default(false), // they own the song and the recording
+  nobodyElse: boolean('nobody_else').notNull().default(false), // no co-writer, label or GEMA has to agree
+  claim: boolean('claim').notNull().default(false), // they release a YouTube claim on the video
+  file: boolean('file').notNull().default(false),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 // Messages from the contact form on the imprint. Gone after six months at the latest (tapes.ts).
