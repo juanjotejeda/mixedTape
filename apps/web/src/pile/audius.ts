@@ -13,11 +13,13 @@ export type Track = {
   id: string; i: number; title: string; artist: string; genre: string; mood?: string;
   art: string; mirrors: string[]; url: string; secs: number;
   by?: Artist; year?: string;
+  license?: string; copy?: boolean; // as Audius states it; a cover or a remix
   mix?: string; // a public mixtape in the home's box, not a song: its tape id
 };
 export type List = { tracks: Track[]; seen: Set<string>; failed: boolean; done?: boolean; part?: boolean };
 export type Raw = {
   id: string; title: string; genre?: string; mood?: string; duration?: number; permalink?: string;
+  license?: string | null; remix_of?: { tracks?: unknown[] | null } | null; cover_original_song_title?: string | null; cover_original_artist?: string | null;
   is_streamable?: boolean; release_date?: string; user?: { id?: string; name?: string; follower_count?: number; profile_picture?: (Record<string, string> & { mirrors?: string[] }) | null }; artwork?: Record<string, string> & { mirrors?: string[] };
 };
 
@@ -43,6 +45,7 @@ export class Store {
       if (!x) {
         x = { id: t.id, i: this.counter++, title: t.title, artist: t.user?.name || 'Unknown', genre: t.genre || 'Other', mood: t.mood,
           art, mirrors: t.artwork?.mirrors || [], url: 'https://audius.co' + (t.permalink || ''), secs: t.duration || 0, year: /^(19|20)\d\d/.exec(t.release_date ?? '')?.[0],
+          license: t.license ?? undefined, copy: !!(t.remix_of?.tracks?.length || t.cover_original_song_title || t.cover_original_artist),
           by: t.user?.id ? { id: t.user.id, name: t.user.name || 'Unknown', pic: t.user.profile_picture?.['480x480'], mirrors: t.user.profile_picture?.mirrors || [], fans: t.user.follower_count } : undefined };
         this.byId.set(t.id, x);
         if (x.mirrors.length) mirrorsOf.set(art, x.mirrors);

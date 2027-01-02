@@ -91,7 +91,7 @@ type Player = ReturnType<typeof usePlayer>;
 function TapeView({ tape, t, player, back, phone, waiting, mix }: { mix?: Mix; tape: Saved; t: Track | null | undefined; player: Player; back: string; phone: boolean; waiting: boolean }) {
   const cover = mix ? mix.cover : t;
   const pal = useCoverPalette(cover?.art), { tools, toast } = useTools();
-  const look = lookOfTape(tape, cover?.title);
+  const look = lookOfTape(tape, tape.forArtist ? t?.artist || 'For you' : cover?.title); // one we made for the song's artist: their name, live from Audius
   const first = useRef<HTMLButtonElement>(null);
   const [wind, setWind] = useState<Wind>(null);
   const timer = useRef(0), resume = useRef(false), live = useRef(player);
@@ -122,10 +122,11 @@ function TapeView({ tape, t, player, back, phone, waiting, mix }: { mix?: Mix; t
   const n = mix && t ? `${mix.ids.indexOf(t.id) + 1}/${mix.ids.length} ` : '';
   // Mixtapes are made on computers for now; a phone offers a song instead.
   const own = phone ? { href: '/songs?send=1', text: 'Send a friend a song' } : { href: '/songs?make=1', text: 'Make your own mixtape' };
+  const answer = !mix && !tape.forArtist; // a friend sent one song: send one back
   const deck = t && cover ? (
     <TapeDeck t={t} songs={!!mix} playing={player.playing || !!wind} wind={wind} first={first} className={`reels${player.sounding ? ' on' : ''}${wind ? ` ${wind}` : ''}`}
       onToggle={() => { if (wind) { hush.current?.(); clearTimeout(timer.current); setWind(null); if (mix) mix.winding.current = false; resume.current = false; } if (player.playing) player.stop(); else if (!wind) void player.play(); }} onSkip={skip}
-      say={waiting ? `TAP ANYWHERE TO PLAY ▶ A TAPE FROM ${name.toUpperCase()}` : player.ended ? (mix ? (phone ? 'YOUR TURN! SEND A FRIEND A SONG' : 'YOUR TURN! MAKE YOUR OWN MIXTAPE') : `YOUR TURN! SEND ${name.toUpperCase()} A TAPE`) : player.buffering ? 'LOADING…' : player.inIntro || mix?.said ? `A message from ${name}` : mix ? `${n}${t.title} – ${t.artist}` : undefined} recTip={mix ? own.text : `Send a tape to ${name} with a message`}>
+      say={waiting ? `TAP ANYWHERE TO PLAY ▶ A TAPE FROM ${name.toUpperCase()}` : player.ended ? (!answer ? (phone ? 'YOUR TURN! SEND A FRIEND A SONG' : 'YOUR TURN! MAKE YOUR OWN MIXTAPE') : `YOUR TURN! SEND ${name.toUpperCase()} A TAPE`) : player.buffering ? 'LOADING…' : player.inIntro || mix?.said ? `A message from ${name}` : mix ? `${n}${t.title} – ${t.artist}` : undefined} recTip={!answer ? own.text : `Send a tape to ${name} with a message`}>
       <div className="slot"><Cassette shell={look.sh} colours={pal} hue={tape.hue ?? undefined} clear={tape.clear} sticker={tape.sticker} dress={tape.style} by={mix && (tape.madeBy ?? tape.fromName)} art={cover.art} words={look.tape} decor={look.decor} label={look.label ?? labelFor(pal)} solo photo /></div>
       <span className="dshade" aria-hidden="true" />
     </TapeDeck>
@@ -146,7 +147,7 @@ function TapeView({ tape, t, player, back, phone, waiting, mix }: { mix?: Mix; t
     </CaseBack>
   );
   const foot = (<>
-    <Pill href={mix ? own.href : back}>{mix ? own.text : `Send ${name} a tape`}</Pill>
+    <Pill href={!answer ? own.href : back}>{!answer ? own.text : `Send ${name} a tape`}</Pill>
     {mix && <p className="credits">Music streams from Audius under the Open Music License. <a href="https://audius.co/legal/api-terms" target="_blank" rel="noopener">API Terms</a> · <a href="https://audius.co/legal/privacy-policy" target="_blank" rel="noopener">Audius Privacy Policy</a></p>}
     {!mix && !tape.note && t && <Credits t={t} />}
     <Report id={tape.id} />

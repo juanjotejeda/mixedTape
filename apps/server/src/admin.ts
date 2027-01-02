@@ -5,6 +5,7 @@ import { AUDIUS_KEY } from '@mixedtape/shared';
 import type { Usage, budget } from './budget';
 import { schema, type Db } from './db';
 import { numbers } from './numbers';
+import { promoRoutes } from './promo';
 import { visits } from './umami';
 
 const { tapes, reports, wishes, goneSongs, messages } = schema;
@@ -98,6 +99,8 @@ export async function adminRoutes(app: FastifyInstance, { db, password, check }:
     await db.delete(messages).where(eq(messages.id, Number(req.params.id) || 0));
     return reply.status(204).send();
   });
+
+  promoRoutes(app, db, limit);
 
   const allWishes = () => db.select().from(wishes).orderBy(desc(wishes.at));
   app.get('/api/admin/wishes', limit, allWishes);

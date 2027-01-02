@@ -17,7 +17,7 @@ export async function numbers(db: Db, days: number) {
   // ponytail: a row per tape, without its texts and drawings, summed here; sum in the database once there are tens of thousands.
   const [all, people, open, unfinished, heard, sums, byDay, gone, spoken, links, [footer]] = await Promise.all([
     db.select({ id: tapes.id, day: dayOf(tapes.createdAt), at: tapes.createdAt, one: tapes.trackId, tracks: tapes.tracks, status: tapes.status, public: tapes.isPublic, madeBy: tapes.madeBy, account: tapes.accountId, title: tapes.words, by: tapes.fromName, played: tapes.firstPlayedAt, replyTo: tapes.replyTo,
-      sticker: tapes.sticker, noted: sql<boolean>`${tapes.note} <> ''`, stickers: sql<boolean>`jsonb_array_length(${tapes.decor}) > 0`, drawn: sql<boolean>`coalesce(jsonb_array_length(${tapes.style}->'draw') > 0, false)` }).from(tapes),
+      sticker: tapes.sticker, noted: sql<boolean>`${tapes.note} <> ''`, stickers: sql<boolean>`jsonb_array_length(${tapes.decor}) > 0`, drawn: sql<boolean>`coalesce(jsonb_array_length(${tapes.style}->'draw') > 0, false)` }).from(tapes).where(eq(tapes.forArtist, false)), // the ones we make for artists aren't visitors' tapes
     db.select({ id: accounts.id, name: accounts.nickname, at: accounts.createdAt, tell: accounts.tellPlayed, news: accounts.newsAt }).from(accounts).orderBy(desc(accounts.createdAt)),
     db.select({ id: sessions.accountId, until: sql<string>`max(${sessions.expiresAt})` }).from(sessions).where(gt(sessions.expiresAt, new Date())).groupBy(sessions.accountId),
     db.select({ id: drafts.accountId, n: count() }).from(drafts).groupBy(drafts.accountId),
@@ -33,7 +33,7 @@ export async function numbers(db: Db, days: number) {
   const tally = async (what: string) => byDay.filter((t) => t.what === what);
   const rows = {
     accounts: per(accounts, accounts.createdAt), mixtapes: per(tapes, tapes.createdAt, own), sentOn: per(tapes, tapes.createdAt, isNotNull(tapes.madeBy)),
-    songsSent: per(tapes, tapes.createdAt, sql`jsonb_array_length(${tapes.tracks}) = 0`), opened: event('opened'), played: event('played'), replied: event('replied'),
+    songsSent: per(tapes, tapes.createdAt, sql`jsonb_array_length(${tapes.tracks}) = 0 and not ${tapes.forArtist}`), opened: event('opened'), played: event('played'), replied: event('replied'),
     voices: per(voices, voices.createdAt, isNotNull(voices.tapeId)), songs: tally('song'), previews: tally('preview'), likes: tally('like'), artistLikes: tally('artist'),
   };
   const list = Array.from({ length: days }, (_, i) => today(days - 1 - i)), prev = today(2 * days - 1);
