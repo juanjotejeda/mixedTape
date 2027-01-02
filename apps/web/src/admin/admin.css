@@ -153,6 +153,24 @@ html:has(.ad){scrollbar-gutter:stable}
 .pr-form fieldset{display:block;box-sizing:border-box;min-width:0;margin:0;padding:0;border:0}
 .pr-form legend{margin-bottom:8px;padding:0;font-size:16px;font-weight:500}
 .pr-say{max-width:640px;box-sizing:border-box;margin:0 0 12px;padding:16px 20px;border-radius:16px;background:#fff;font-size:15px;line-height:22px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pr-lead{max-width:720px;margin:0;font-size:17px;line-height:27px}
+.pr-sums{display:grid;gap:12px;margin:0}
+.pr-sums>div{display:grid;grid-template-columns:minmax(140px,220px) repeat(3,minmax(0,140px));align-items:baseline;gap:4px 16px}
+.pr-sums dt{font-weight:500}
+.pr-sums dd{margin:0;color:#636363}
+.pr-sums dd b{margin-right:4px;font-size:26px;font-weight:400;color:#1a1a1a}
+.pr-team{margin:0;padding:0;list-style:none}
+.pr-team li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 32px;align-items:center;padding:14px 0 14px 26px;border-top:1px solid #e2e2e2;position:relative}
+.pr-team li:first-child{border-top:0}
+.pr-team li::before{content:'';position:absolute;left:0;top:23px;box-sizing:border-box;width:12px;height:12px;border:2px solid #9a9a9a;border-radius:50%}
+.pr-team li.on::before{border:0;background:#ff4400}
+.pr-team :is(b,small),.pr-videos div :is(b,small){display:block}
+.pr-team b,.pr-videos div b{font-weight:500}
+.pr-team :is(small,li:not(.on)>span),.pr-videos small{font-size:14px;line-height:20px;color:#636363}
+.pr-videos video{display:block;width:240px;max-width:100%;aspect-ratio:9/16;margin-top:12px;border-radius:16px;background:#161617}
+.pr-gate{margin-top:20px}
+.pr-more>summary{min-height:44px;line-height:44px;font-size:17px;font-weight:500;cursor:pointer}
+.pr-more>.ad-grid{margin-top:12px}
 .pr-clip{display:grid;grid-template-columns:300px minmax(0,640px);align-items:start;gap:32px}
 .pr-clip canvas{display:block;width:100%;height:auto;border-radius:16px;background:#161617}
 .pr-clip .pr-form>:is(div,p){width:100%;max-width:640px;margin:0}
@@ -172,6 +190,10 @@ html:has(.ad){scrollbar-gutter:stable}
   .hm .ad-rail :is(a:not(.mark),button){flex:1 1 0;min-width:32px;max-width:44px}
   .ad-mail li>div{flex-basis:100%}
   .hm.ad.ad .acts>:first-child{margin-left:0}
+  .pr-team li{grid-template-columns:minmax(0,1fr)}
+  .pr-sums>div{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pr-sums dt{grid-column:1/-1}
+  .pr-sums dd b{display:block}
   .pr-clip{grid-template-columns:minmax(0,1fr);gap:24px}
   .pr-clip canvas{width:min(240px,100%);margin:0 auto}
   .pr-form .ad-days{max-width:100%;box-sizing:border-box}

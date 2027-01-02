@@ -170,6 +170,26 @@ export const promoPermissions = pgTable('promo_permissions', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+// Videos artists offer for our channels (clips.ts). The names are what the artist typed; from Audius only ids. Never the song file.
+export const clips = pgTable('clips', {
+  id: varchar('id', { length: 32 }).primaryKey(), // secret: who has it can finish the offer or take it back
+  trackId: varchar('track_id', { length: 64 }).notNull(),
+  artistId: varchar('artist_id', { length: 32 }).notNull(), // whose song it is on Audius
+  code: varchar('code', { length: 16 }).notNull(), // they put it in their Audius profile to show it's theirs
+  state: varchar('state', { length: 10 }).$type<'code' | 'proven' | 'waiting' | 'approved' | 'skipped' | 'back'>().notNull().default('code'), // back: they took their yes back
+  email: varchar('email', { length: 254 }).notNull(),
+  artist: varchar('artist', { length: 80 }).notNull(),
+  title: varchar('title', { length: 120 }).notNull(),
+  city: varchar('city', { length: 60 }).notNull().default(''),
+  agreed: varchar('agreed', { length: 1000 }).notNull(), // the words they said yes to
+  video: bytea('video'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  changedAt: timestamp('changed_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index('clips_track_id_idx').on(t.trackId)]);
+
+// On or off, set in the admin.
+export const switches = pgTable('switches', { name: varchar('name', { length: 20 }).primaryKey(), on: boolean('on').notNull().default(false) });
+
 // Messages from the contact form on the imprint. Gone after six months at the latest (tapes.ts).
 export const messages = pgTable('messages', {
   id: serial('id').primaryKey(),

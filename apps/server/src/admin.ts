@@ -5,6 +5,7 @@ import { AUDIUS_KEY } from '@mixedtape/shared';
 import type { Usage, budget } from './budget';
 import { schema, type Db } from './db';
 import { numbers } from './numbers';
+import { clipAdmin } from './clips';
 import { promoRoutes } from './promo';
 import { visits } from './umami';
 
@@ -101,6 +102,7 @@ export async function adminRoutes(app: FastifyInstance, { db, password, check }:
   });
 
   promoRoutes(app, db, limit);
+  clipAdmin(app, db, limit);
 
   const allWishes = () => db.select().from(wishes).orderBy(desc(wishes.at));
   app.get('/api/admin/wishes', limit, allWishes);
