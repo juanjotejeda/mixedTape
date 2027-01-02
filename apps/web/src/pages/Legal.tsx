@@ -85,6 +85,8 @@ export const PrivacyPage = () => (
 
     <h2>Free videos for artists</h2>
     <p>On the page for artists, your browser makes the video on your own device. Your song file, what you type and the finished video aren’t sent to us. We only count how many videos were made for a song, and how often a link from a video was opened, without storing who it was.</p>
+    <p>If you offer us the video for our own channels, we store it with your email address, the name, title and city you typed, the song’s Audius number, and the exact words you said yes to with the time. To check that the song is yours, we look for a code in your public Audius profile. We email you once, through Amazon SES (see “If you have an account”), with a link to take your yes back at any time.
+      Videos we don’t use and offers you don’t finish are deleted after 30 days at the latest, and every stored video after 30 days. We keep your yes for as long as the video is online and we may need to prove it. Legal basis: your agreement with us (Art. 6(1)(b) GDPR) and our legitimate interest in proving it (Art. 6(1)(f) GDPR).</p>
     <h2>Artists we write to</h2>
     <p>If we like a song, we may make a tape for its artist and ask whether we can use a short part of it in a video about mymixtape.fun. We then keep which song it is, why we like it, when we wrote, and the artist’s answer with its date and where it came from. Legal basis: our legitimate interest in asking and in being able to prove a permission (Art. 6(1)(f) GDPR).
       After a no, or without an answer, we delete all of it after six months, except the song’s Audius number, so we don’t ask again. We keep a yes for as long as we use the song and may need to prove it. Artists can object at any time by writing to us.</p>

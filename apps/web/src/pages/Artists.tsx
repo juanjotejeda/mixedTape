@@ -8,7 +8,8 @@ import { Pic } from '../home/Listen';
 import { Ic } from '../home/Shell';
 import { API, getJSON, newList, NO_COVER, store, urlFor, type Raw, type Track } from '../pile/audius';
 import { photoHue } from '../pile/Case';
-import { APP, AUDIUS_KEY } from '@mixedtape/shared';
+import { APP, AUDIUS_KEY, CLIP_YES } from '@mixedtape/shared';
+import { api, stopId } from '../account';
 import './artists.css';
 
 const at = (path: string, q: Record<string, string>) => `${API}${path}?${new URLSearchParams({ ...q, app_name: APP, api_key: AUDIUS_KEY })}`;
@@ -21,7 +22,40 @@ async function look4(q: string): Promise<Track[] | null> {
   return !got ? [] : Array.isArray(got) ? [] : got.handle ? songsOf(got.id) : shape([got]);
 }
 
-export function ArtistsPage() {
+/** The artist lets us post the video too: the yes, then a code in their Audius profile as proof, then the video itself. */
+function Offer({ t, words, file }: { t: Track; words: Words; file: File }) {
+  const [open, setOpen] = useState(false), [yes, setYes] = useState<boolean[]>(CLIP_YES.map(() => false)), [email, setEmail] = useState(''), [got, setGot] = useState<{ id: string; code: string }>(), [busy, setBusy] = useState(false), [err, setErr] = useState(''), [done, setDone] = useState(false);
+  useEffect(() => { void api<{ open: boolean }>('GET', '/api/clips/open').then((r) => setOpen(!!r.data?.open)); }, []);
+  if (!open) return null;
+  const ask = async (e: FormEvent) => { e.preventDefault(); setBusy(true); setErr(''); const r = await api<{ id: string; code: string }>('POST', '/api/clips', { trackId: t.id, email, ...words, yes }); if (r.ok) setGot(r.data); else setErr(r.error!); setBusy(false); };
+  const prove = async () => {
+    setBusy(true); setErr('');
+    const p = await api('POST', `/api/clips/${got!.id}/prove`); if (!p.ok) { setErr(p.error!); return setBusy(false); }
+    const r = await fetch(`/api/clips/${got!.id}/video`, { method: 'POST', headers: { 'content-type': 'video/mp4' }, body: file }).catch(() => null);
+    if (r?.ok) setDone(true); else setErr((await r?.json().catch(() => null))?.error ?? 'The video didn’t go through. Check your connection and try again.');
+    setBusy(false);
+  };
+  return <section className="f"><h2>5. Want it on our channels too?</h2>
+    {done ? <p role="status">Thank you, we have your video. We look at every one first and can’t post all of them. An email is on its way with a link to take your yes back at any time. You can delete the code from your Audius bio now.</p>
+    : !got ? <form className="av-offer" onSubmit={ask}><p>We can also post your video on mymixtape.fun’s Instagram, TikTok and YouTube. It’s free, and it’s up to you.</p>
+      {CLIP_YES.map((l, i) => <label key={l} className="av-tick"><input type="checkbox" required checked={yes[i]} onChange={(e) => setYes(yes.map((y, j) => (j === i ? e.target.checked : y)))} /><span>{l}</span></label>)}
+      <label>Your email<input type="email" required maxLength={254} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label><p className="hint">Only for this video. <a href="/privacy">Privacy</a></p>
+      <button className="pill" disabled={busy}>Go on<span><Ic n="go" s={18} /></span></button></form>
+    : <><p>One last step, so nobody can offer your song for you. Put this code anywhere in your Audius bio and save your profile:</p><p className="av-text av-code">{got.code}</p>
+      <div className="av-row"><a className="soft" href="https://audius.co/settings" target="_blank" rel="noopener">Open Audius</a><button type="button" className="pill" disabled={busy} onClick={() => void prove()}>{busy ? 'Checking…' : 'The code is there'}<span><Ic n="go" s={18} /></span></button></div><p className="hint">Keep this page open. You can delete the code again right after.</p></>}
+    {err && <p role="alert">{err}</p>}</section>;
+}
+
+/** From the email: an artist takes their yes back. */
+function Stop({ id }: { id: string }) {
+  const [said, setSaid] = useState(''), [busy, setBusy] = useState(false);
+  const stop = async () => { setBusy(true); const r = await api('POST', `/api/clips/${id}/stop`); setBusy(false); setSaid(r.ok ? 'Done. We won’t post your video, and if it’s already on our channels, we’ll take it down.' : r.error!); };
+  return <Info at="/artists" title="Take your yes back" says="Stop" hue={18}><p className="info-lead" role="status">{said || 'We’ll stop using your video on our channels. The one you saved stays yours.'}</p>{!said && <div className="door-acts"><button type="button" className="pill" disabled={busy} onClick={() => void stop()}>Take my yes back<span><Ic n="go" s={18} /></span></button></div>}</Info>;
+}
+
+export function ArtistsPage() { return stopId ? <Stop id={stopId} /> : <Maker />; }
+
+function Maker() {
   const [q, setQ] = useState(''), [list, setList] = useState<Track[] | null>(), [finding, setFinding] = useState(false), [all, setAll] = useState(false), [t, setT] = useState<Track>();
   const [words, setWords] = useState<Words>({ artist: '', title: '', city: '' }), [hue, setHue] = useState(18), [look, setLook] = useState<Look>('dark'), [line, setLine] = useState(0), [mine, setMine] = useState(false), [said, setSaid] = useState('');
   const shown = useMemo(() => (t ? words : { artist: 'Your name', title: 'Your song', city: 'Your city' }), [t, words]);
@@ -63,6 +97,7 @@ export function ArtistsPage() {
           {video && <section className="f"><h2>4. Your video is ready</h2><video src={video.url} controls playsInline preload="metadata" />
             <button type="button" className="pill" onClick={() => save(video)}>Save video<span><Ic n="go" s={18} /></span></button>
             <p>Post it with this text. The link opens your song here, ready to play.</p><p className="av-text">{text}</p><button type="button" className="soft" onClick={copy} aria-live="polite">{said || 'Copy text'}</button></section>}
+          {video && <Offer key={video.url} t={t} words={words} file={video.file} />}
         </>}
       </div>
     </div>

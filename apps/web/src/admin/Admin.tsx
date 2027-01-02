@@ -9,6 +9,7 @@ import { NO_COVER, type Track } from '../pile/audius';
 import { useTracks } from '../pile/mix';
 import { ago, Bars, Card, Columns, date, Meter, nice, share, Sheet, Tile, Tiles, type Col, type Pair, type Series } from './charts';
 import { Promotion, todosOf, type Promo } from './Promo';
+import { waiting, type TeamGot } from './Team';
 import './admin.css';
 
 type Call = (method: string, url: string, body?: unknown) => Promise<unknown>;
@@ -50,7 +51,7 @@ const BROWSERS: Record<string, string> = { crios: 'Chrome on iPhone', ios: 'Safa
 
 export function AdminPage() {
   const [pw, setPw] = useState(() => sessionStorage.getItem(KEY) ?? ''), [days, setDays] = useState(28), [at, setAt] = useState(where);
-  const [got, setGot] = useState<Numbers | null>(null), [visits, setVisits] = useState<Visits | null>(null), [reports, setReports] = useState<Report[]>([]), [wishes, setWishes] = useState<Wish[]>([]), [gone, setGone] = useState<GoneTape[]>([]), [messages, setMessages] = useState<Message[]>([]), [promo, setPromo] = useState<Promo | null>(null);
+  const [got, setGot] = useState<Numbers | null>(null), [visits, setVisits] = useState<Visits | null>(null), [reports, setReports] = useState<Report[]>([]), [wishes, setWishes] = useState<Wish[]>([]), [gone, setGone] = useState<GoneTape[]>([]), [messages, setMessages] = useState<Message[]>([]), [promo, setPromo] = useState<Promo | null>(null), [team, setTeam] = useState<TeamGot | null>(null);
   const [busy, setBusy] = useState(false), [err, setErr] = useState('');
   useEffect(() => { const turn = () => { setAt(where()); scrollTo(0, 0); }; addEventListener('hashchange', turn); return () => removeEventListener('hashchange', turn); }, []);
 
@@ -67,29 +68,30 @@ export function AdminPage() {
     const s = await call('GET', `/api/admin/numbers?days=${span}`) as Numbers | null;
     if (s) {
       sessionStorage.setItem(KEY, pw); setGot(s); setDays(span);
-      const [v, r, w, g, m, p] = await Promise.all(['visits?days=' + span, 'reports', 'wishes', 'gone', 'messages', 'promo'].map((p) => call('GET', `/api/admin/${p}`)));
-      setVisits(v as Visits | null); setReports((r ?? []) as Report[]); setWishes((w ?? []) as Wish[]); setGone((g ?? []) as GoneTape[]); setMessages((m ?? []) as Message[]); setPromo(p as Promo | null);
+      const [v, r, w, g, m, p, t] = await Promise.all(['visits?days=' + span, 'reports', 'wishes', 'gone', 'messages', 'promo', 'clips'].map((p) => call('GET', `/api/admin/${p}`)));
+      setVisits(v as Visits | null); setReports((r ?? []) as Report[]); setWishes((w ?? []) as Wish[]); setGone((g ?? []) as GoneTape[]); setMessages((m ?? []) as Message[]); setPromo(p as Promo | null); setTeam(t as TeamGot | null);
     }
     setBusy(false);
   };
   useEffect(() => { if (pw) void load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const act = async (method: string, url: string, ask?: string) => { if (ask && !confirm(ask)) return false; const ok = await call(method, url); if (ok) void load(); return !!ok; };
 
-  const promote = async (method: string, url: string, body?: unknown) => { if (!(await call(method, url, body))) return false; setPromo(await call('GET', '/api/admin/promo') as Promo | null); return true; };
+  const promote = async (method: string, url: string, body?: unknown) => { if (!(await call(method, url, body))) return false; const [p, t] = await Promise.all([call('GET', '/api/admin/promo'), call('GET', '/api/admin/clips')]); setPromo(p as Promo | null); setTeam(t as TeamGot | null); return true; };
+  const film = async (url: string) => { const r = await fetch(url, { headers: { authorization: `Bearer ${pw}` } }).catch(() => null); if (r?.ok) return r.blob(); setErr('The video didn’t load. Try again.'); return null; };
 
   if (!got) return <div className="hm ad-door"><form onSubmit={(e) => { e.preventDefault(); void load(); }}>
     <img src={logo} alt="mymixtape.fun" /><h1>Admin</h1>
     <label>Password<input type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} required /></label>
     <p className="err" role="alert">{err}</p><button className="ad-go" disabled={busy}>{busy ? 'Opening…' : 'Open'}</button></form></div>;
 
-  const todo: Partial<Record<At, number>> = { inbox: got.health.reports + got.health.messages, promotion: todosOf(promo).length }, [, name, , span] = SECTIONS.find(([k]) => k === at)!;
+  const todo: Partial<Record<At, number>> = { inbox: got.health.reports + got.health.messages, promotion: todosOf(promo).length + waiting(team) }, [, name, , span] = SECTIONS.find(([k]) => k === at)!;
   return <div className="hm ad">
     <nav className="ad-rail" aria-label="Admin"><a className="mark" href="/" aria-label="mymixtape.fun, to the site"><img src={logo} alt="" /></a>
       {SECTIONS.map(([k, n, d]) => <a key={k} href={`#${k}`} aria-label={n} aria-current={k === at ? 'page' : undefined}><Icon d={d} /><span>{n}</span>{!!todo[k] && <em aria-label={`${todo[k]} to look at`}>{todo[k]}</em>}</a>)}
       <button type="button" aria-label="Log out" onClick={() => { sessionStorage.removeItem(KEY); location.reload(); }}><Icon d="M13.500 4H6.500a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h7M11 12h9.500M17 8.500l3.500 3.500-3.500 3.500" /><span>Log out</span></button></nav>
     <main className="ad-main" aria-busy={busy}>
       <header className="ad-top"><h1>{name}</h1>{span && <div className="ad-days" role="group" aria-label="Which days">{[7, 28, 90].map((d) => <button key={d} type="button" aria-pressed={d === days} disabled={busy} onClick={() => void load(d)}>{d} days</button>)}</div>}</header>
-      {at === 'overview' ? <Overview got={got} visits={visits} /> : at === 'promotion' ? <Promotion promo={promo} act={promote} /> : at === 'people' ? <People got={got} /> : at === 'tapes' ? <Tapes got={got} /> : at === 'songs' ? <Songs got={got} /> : at === 'visitors' ? <Visitors v={visits} days={days} />
+      {at === 'overview' ? <Overview got={got} visits={visits} /> : at === 'promotion' ? <Promotion promo={promo} team={team} act={promote} load={film} /> : at === 'people' ? <People got={got} /> : at === 'tapes' ? <Tapes got={got} /> : at === 'songs' ? <Songs got={got} /> : at === 'visitors' ? <Visitors v={visits} days={days} />
         : at === 'homepage' ? <Mixes call={call} /> : at === 'inbox' ? <Inbox messages={messages} reports={reports} wishes={wishes} act={act} pw={pw} fail={setErr} /> : <Health got={got} gone={gone} />}
     </main>
     {err && <p className="hm-toast" role="alert"><span>{err}</span></p>}

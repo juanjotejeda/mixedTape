@@ -6,7 +6,7 @@
 .hm .av h2{margin:0;font-size:22px;font-weight:500;line-height:30px}
 .av section>label,.av-find>label{display:block;width:100%}
 .av p{margin:0;font-weight:400}
-.av :is(input:not([type]),input[type=search],select){display:block;box-sizing:border-box;width:100%;height:48px;margin-top:8px;padding:0 18px;border:1.5px solid #cfcfcf;border-radius:12px;background:#fff;color:#1a1a1a;font:400 17px/1.2 Inter,system-ui,sans-serif}
+.av :is(input:not([type]),input:is([type=search],[type=email]),select){display:block;box-sizing:border-box;width:100%;height:48px;margin-top:8px;padding:0 18px;border:1.5px solid #cfcfcf;border-radius:12px;background:#fff;color:#1a1a1a;font:400 17px/1.2 Inter,system-ui,sans-serif}
 .av select{padding-right:36px;text-overflow:ellipsis}
 .av .info-form .f input[type=range]{display:block;width:100%;height:44px;margin:0;padding:0;border:0;accent-color:#ff4400}
 .av-find{width:100%}
@@ -29,7 +29,12 @@
 .av .info-form .f input.av-file{position:absolute;width:1px;height:1px;margin:0;padding:0;border:0;opacity:0;overflow:hidden}
 .av-file:focus-visible+label{outline:3px solid #ff4400;outline-offset:3px}
 .av-tick{display:flex;align-items:center;gap:12px;min-height:44px;font-size:16px;line-height:22px}
+.av .info-form .f .av-tick input{width:22px;height:22px;padding:0;border:0}
 .av-tick input{flex:none;width:22px;height:22px;margin:0;accent-color:#ff4400}
+.av-offer{display:flex;flex-direction:column;align-items:flex-start;gap:16px;width:100%}
+.av-offer>label:not(.av-tick){width:100%}
+.av .info-form .av-offer .av-tick{align-items:flex-start;min-height:24px;font-weight:400}
+.av-code{font-size:20px;font-weight:500}
 .av-say:empty{display:none}
 .av video{display:block;width:min(300px,100%);aspect-ratio:9/16;border-radius:18px;background:#161617}
 .av-text{box-sizing:border-box;width:100%;padding:16px 18px;border-radius:12px;background:#f3f3f3;white-space:pre-wrap;overflow-wrap:anywhere}
