@@ -12,6 +12,7 @@ const DAY = 864e5, WAIT = 7 * DAY, FORGET = 182 * DAY; // a week for an answer; 
 const SONG = z.string().regex(/^[A-Za-z0-9]{1,64}$/);
 
 const pick = z.object({ trackId: SONG, why: z.string().trim().min(1, 'Write one line on why').max(300), free: z.boolean() });
+const clip = z.object({ start: z.number().int().min(0).max(36000), made: z.boolean() });
 const answer = z.object({
   answer: z.enum(['yes', 'no']).nullable(), reply: z.string().trim().max(4000), channel: z.string().trim().max(40),
   day: z.union([z.literal(''), z.iso.date()]), owns: z.boolean(), nobodyElse: z.boolean(), claim: z.boolean(), file: z.boolean(),
@@ -40,7 +41,7 @@ export async function forgetPromo(db: Db, now = Date.now()) {
     .filter((r) => r.promo_songs.state === 'no' || stateOf(r.promo_songs, r.promo_permissions ?? NOTHING, now) === 'silent').map((r) => r.promo_songs);
   for (const s of rows) await db.transaction(async (tx) => {
     await tx.delete(promoPermissions).where(eq(promoPermissions.trackId, s.trackId));
-    await tx.update(promoSongs).set({ state: 'gone', why: '', free: false, checkedAt: null, sentAt: null }).where(eq(promoSongs.trackId, s.trackId));
+    await tx.update(promoSongs).set({ state: 'gone', why: '', free: false, checkedAt: null, sentAt: null, startAt: 0, clipAt: null }).where(eq(promoSongs.trackId, s.trackId));
     if (s.tapeId) await tx.delete(tapes).where(eq(tapes.id, s.tapeId));
   });
 }
@@ -101,6 +102,17 @@ export function promoRoutes(app: FastifyInstance, db: Db, limit: object) {
       return true;
     });
     return reply.status(ok ? 204 : 404).send();
+  });
+
+  // Asked right before a video is made (made: false) and again when it's there. The video and the song file never come here.
+  app.put<{ Params: { id: string } }>('/api/admin/promo/:id/clip', limit, async (req, reply) => {
+    const got = clip.safeParse(req.body), trackId = req.params.id;
+    if (!got.success) return reply.status(400).send({ error: got.error.issues[0].message });
+    const [r] = await db.select().from(promoSongs).leftJoin(promoPermissions, eq(promoPermissions.trackId, promoSongs.trackId)).where(eq(promoSongs.trackId, trackId)).limit(1);
+    if (!r) return reply.status(404).send({ error: 'This song isn’t here any more' });
+    if (!mayClip(r.promo_songs, r.promo_permissions ?? NOTHING)) return reply.status(409).send({ error: 'This song may not have a video: the yes or the song file is missing' });
+    await db.update(promoSongs).set({ startAt: got.data.start, ...(got.data.made && { clipAt: new Date() }) }).where(eq(promoSongs.trackId, trackId));
+    return reply.status(204).send();
   });
 
   // Picked by mistake: the song, the answer and the tape go.

@@ -153,6 +153,8 @@ export const promoSongs = pgTable('promo_songs', {
   state: varchar('state', { length: 8 }).$type<'picked' | 'sent' | 'yes' | 'no' | 'gone'>().notNull().default('picked'), // gone: everything but the id is deleted, so it isn't suggested again
   tapeId: varchar('tape_id', { length: 32 }).references(() => tapes.id, { onDelete: 'set null' }),
   sentAt: timestamp('sent_at', { withTimezone: true }),
+  startAt: integer('start_at').notNull().default(0), // the second of the song file where the video's music starts
+  clipAt: timestamp('clip_at', { withTimezone: true }), // when its videos were made; they stay on our own device
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 // What the artist answered. The song file itself never comes here, only whether we have it.
